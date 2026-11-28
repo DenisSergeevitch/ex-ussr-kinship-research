@@ -388,6 +388,11 @@ class RegistrationTests(unittest.TestCase):
                                 "--case-dir", str(self.case), "--json"], capture_output=True, encoding="utf-8")
         self.assertEqual(audit.returncode, 0, audit.stdout + audit.stderr)
 
+    def test_next_id_keeps_case_number_width(self):
+        rows = [{"artifact_id": "A-001"}, {"artifact_id": "A-242"}]
+        self.assertEqual(register_search.next_id(rows, "artifact_id", "A-"), "A-243")
+        self.assertEqual(register_search.next_id([], "artifact_id", "A-"), "A-0001")
+
     def test_manual_sources_with_same_local_record_id_stay_separate(self):
         item = {"id": "page-1", "source_title": "Локальная заметка", "snapshot": {"line": "Условный текст"}}
         self.register_manual(self.manual_input(source_or_domain="Источник A", items=[item]))

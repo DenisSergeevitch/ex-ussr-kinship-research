@@ -44,7 +44,11 @@ def save_register(path, fields, rows):
 
 def next_id(rows, field, prefix):
     numbers = [int(match.group(1)) for row in rows if (match := re.fullmatch(re.escape(prefix) + r"(\d+)", row[field]))]
-    return f"{prefix}{max(numbers, default=0) + 1:04d}"
+    # Ширина номера берётся из реестра: в деле могут быть A-001…A-242 (3 знака),
+    # в шаблоне навыка — A-0001 (4 знака). Новый ID продолжает местную нумерацию.
+    width = max((len(match.group(1)) for row in rows
+                 if (match := re.fullmatch(re.escape(prefix) + r"(\d+)", row[field]))), default=4)
+    return f"{prefix}{max(numbers, default=0) + 1:0{width}d}"
 
 
 def encode(value):
