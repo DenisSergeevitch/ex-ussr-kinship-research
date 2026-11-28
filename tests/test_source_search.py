@@ -353,6 +353,46 @@ class RegistrationTests(unittest.TestCase):
         for name, content in untouched.items():
             self.assertEqual((self.case / name).read_bytes(), content)
 
+    def test_register_adapts_to_split_locator_columns(self):
+        """Дело может хранить ссылку и локальную копию в двух колонках.
+
+        Локальная доработка реестра (source_url + local_path) не должна
+        ломать запись после обновления навыка.
+        """
+        register_path = self.case / "artifact-register.csv"
+        header = register_path.read_text(encoding="utf-8").splitlines(keepends=True)
+        header[0] = header[0].replace("source_url_or_path", "source_url,local_path")
+        register_path.write_text("".join(header), encoding="utf-8")
+        copy = self.case / "sources" / "extract.txt"
+        copy.parent.mkdir(parents=True, exist_ok=True)
+        copy.write_text("Иванов Пётр, мещанин\n", encoding="utf-8")
+        data = self.manual_input(items=[
+            {"id": "page-1", "source_title": "Выписка", "source_url": "https://example.org/book",
+             "local_path": "sources/extract.txt", "names_as_written": "Иванов Пётр",
+             "independence_group": "book-1900", "snapshot": {"line": "Иванов Пётр"}},
+            {"id": "page-2", "source_title": "Заметка без ссылки",
+             "names_as_written": "Иванова Анна", "snapshot": {"line": "Иванова Анна"}}])
+        report = self.register_manual(data)
+        self.assertEqual(report["added_artifacts"], 2)
+        artifact = self.rows("artifact-register.csv")[0]
+        self.assertEqual(artifact["source_url"], "https://example.org/book")
+        self.assertEqual(artifact["local_path"], "sources/extract.txt")
+        self.assertEqual(artifact["independence_group"], "book-1900")
+        self.assertEqual(artifact["sha256"], hashlib.sha256(copy.read_bytes()).hexdigest())
+        self.assertNotIn("source_url_or_path", artifact)
+        note = self.rows("artifact-register.csv")[1]
+        self.assertEqual(note["source_url"], "")
+        self.assertTrue(note["local_path"].startswith("sources/manual/"))
+        self.assertEqual(self.register_manual(data)["added_artifacts"], 0)
+        audit = subprocess.run([sys.executable, str(SCRIPTS / "audit_evidence.py"),
+                                "--case-dir", str(self.case), "--json"], capture_output=True, encoding="utf-8")
+        self.assertEqual(audit.returncode, 0, audit.stdout + audit.stderr)
+
+    def test_next_id_keeps_case_number_width(self):
+        rows = [{"artifact_id": "A-001"}, {"artifact_id": "A-242"}]
+        self.assertEqual(register_search.next_id(rows, "artifact_id", "A-"), "A-243")
+        self.assertEqual(register_search.next_id([], "artifact_id", "A-"), "A-0001")
+
     def test_manual_sources_with_same_local_record_id_stay_separate(self):
         item = {"id": "page-1", "source_title": "Локальная заметка", "snapshot": {"line": "Условный текст"}}
         self.register_manual(self.manual_input(source_or_domain="Источник A", items=[item]))
