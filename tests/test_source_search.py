@@ -445,15 +445,38 @@ class RegistrationTests(unittest.TestCase):
         self.assertIn("sha256_of=snapshot", row["access_notes"])
 
     def test_single_column_local_path_hashes_the_recorded_copy(self):
-        copy = self.case / "extract.txt"
+        copy = self.case / "scan:page.txt"
         copy.write_bytes(b"synthetic copy")
-        for i, locator in enumerate(("extract.txt", str(copy))):
+        for i, locator in enumerate((copy.name, str(copy))):
             with self.subTest(locator=locator):
                 item = {"id": f"local-{i}", "source_title": "Local source", "source_url_or_path": locator}
                 self.register_manual(self.manual_input(items=[item]))
                 row = self.rows("artifact-register.csv")[-1]
                 self.assertEqual(row["source_url_or_path"], locator)
                 self.assertEqual(row["sha256"], hashlib.sha256(copy.read_bytes()).hexdigest())
+
+    def test_combined_locator_keeps_windows_and_colon_paths_local(self):
+        for locator in (r"C:\scans\page.jpg", "C:/scans/page.jpg", "scan:page.jpg"):
+            with self.subTest(locator=locator):
+                values = register_search.locator_values({"source_url_or_path": locator},
+                                                         Path("snapshot.json"), ("source_url", "local_path"))
+                self.assertEqual(values, {"source_url": "", "local_path": locator})
+        self.assertTrue(register_search.is_url_locator("https://example.org/scan"))
+        explicit = register_search.locator_values({"source_url": "urn:synthetic:source"},
+                                                  Path("snapshot.json"), ("source_url", "local_path"))
+        self.assertEqual(explicit, {"source_url": "urn:synthetic:source", "local_path": ""})
+
+    def test_explicit_source_url_remains_authoritative_for_hash(self):
+        item = {"id": "explicit", "source_title": "Explicit URI", "source_url": "urn:synthetic:source"}
+        self.register_manual(self.manual_input(items=[item]))
+        row = self.rows("artifact-register.csv")[0]
+        snapshot = next((self.case / "sources" / "manual").glob("*.json"))
+        self.assertEqual(row["source_url_or_path"], item["source_url"])
+        self.assertEqual(row["sha256"], hashlib.sha256(snapshot.read_bytes()).hexdigest())
+
+    def test_unresolved_home_keeps_local_copy_hash_unknown(self):
+        with patch.object(Path, "expanduser", side_effect=RuntimeError("unresolved home")):
+            self.assertEqual(register_search.local_copy_hash(self.case, "~unavailable/scan.jpg"), "")
 
     def test_manual_sources_with_same_local_record_id_stay_separate(self):
         item = {"id": "page-1", "source_title": "Локальная заметка", "snapshot": {"line": "Условный текст"}}

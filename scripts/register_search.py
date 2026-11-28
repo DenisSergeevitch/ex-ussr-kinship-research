@@ -136,8 +136,15 @@ def local_copy_hash(case, locator):
         if not path.is_absolute():
             path = case / path
         return sha256_file(path) if path.is_file() else ""
-    except (OSError, ValueError):
+    except (OSError, ValueError, RuntimeError):
         return ""
+
+
+def is_url_locator(locator):
+    """Recognize URL syntax without mistaking drive letters or colon filenames for schemes."""
+    if re.match(r"^[A-Za-z]:", locator):
+        return False
+    return bool(re.match(r"^[A-Za-z][A-Za-z0-9+.-]*://", locator))
 
 
 def locator_values(item, snapshot, fields):
@@ -148,7 +155,7 @@ def locator_values(item, snapshot, fields):
     Скрипт подстраивается под шапку реестра, а не диктует её.
     """
     combined = (item.get("source_url_or_path") or "").strip()
-    combined_is_url = bool(urllib.parse.urlsplit(combined).scheme)
+    combined_is_url = is_url_locator(combined)
     explicit_url = (item.get("source_url") or "").strip()
     url = explicit_url or (combined if combined_is_url else "")
     local = (item.get("local_path") or "").strip() or (combined if not combined_is_url else "")
@@ -270,7 +277,7 @@ def register(case, input_path, goal):
             locators = locator_values(item, snapshot, artifact_fields)
             local = locators.get("local_path", "")
             combined = locators.get("source_url_or_path", "")
-            if not local and combined and not urllib.parse.urlsplit(combined).scheme:
+            if not local and combined and not (item.get("source_url") or "").strip() and not is_url_locator(combined):
                 local = combined
             # Хеш относится к сохраняемому локатору копии; у URL без колонки
             # локальной копии сохраняется прежний хеш снапшота.
