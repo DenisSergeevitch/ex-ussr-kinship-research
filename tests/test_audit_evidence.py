@@ -221,6 +221,13 @@ class AuditCase(unittest.TestCase):
             self.assertTrue(any(w.startswith(record_id + ": strongly-corroborated без единой прямой записи")
                                 for w in warnings))
 
+    def test_direct_record_accepts_split_locator_columns(self):
+        """Прямая запись ищется и в раздельных source_url/local_path."""
+        base = {"directness": "direct", "originality": "original", "provenance_level": "documented"}
+        self.assertTrue(has_direct_record(["A-0001"], {"A-0001": {**base, "source_url": "https://example.org"}}))
+        self.assertTrue(has_direct_record(["A-0001"], {"A-0001": {**base, "local_path": "sources/scan.jpg"}}))
+        self.assertFalse(has_direct_record(["A-0001"], {"A-0001": {**base, "source_url": " ", "local_path": "\t"}}))
+
     def test_strong_corroboration_checks_provenance_and_locator(self):
         self.assertFalse(has_direct_record(["A-0001"], {
             "A-0001": {"directness": "direct", "originality": "original", "provenance_level": "documented",
