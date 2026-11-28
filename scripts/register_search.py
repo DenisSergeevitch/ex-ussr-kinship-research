@@ -17,6 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))  # `python -I` omits th
 
 from research_common import (configure_utf8_stdio, SourceError, atomic_bytes, fingerprint, outside_skill,
                              output_json, state_lock, timestamp)
+from hash_artifact import sha256_file
 
 
 def read_register(path, id_field):
@@ -124,20 +125,19 @@ MANUAL_TEXT_FIELDS = ("source_url_or_path", "source_url", "local_path", "reposit
 MANUAL_ITEM_KEYS = {"id", "source_title", "snapshot", *MANUAL_TEXT_FIELDS}
 
 
-def local_copy_bytes(case, locator):
-    """Прочитать локальную копию артефакта, если она указана и существует.
+def local_copy_hash(case, locator):
+    """Хеш указанной копии: относительный путь считается от корня дела.
 
-    Путь в реестре может быть относителен корня дела или корня проекта;
-    отсутствие файла не ошибка — тогда хешируется сохранённый снапшот.
+    Не подменять отсутствующую копию одноимённым файлом в другом каталоге
+    или хешем снапшота. Пустой результат оставляет проверку копии открытой.
     """
-    locator = (locator or "").strip()
-    if not locator:
-        return None
-    candidates = [case / locator, case.parent / locator]
-    for candidate in candidates:
-        if candidate.is_file():
-            return candidate.read_bytes()
-    return None
+    try:
+        path = Path(locator).expanduser()
+        if not path.is_absolute():
+            path = case / path
+        return sha256_file(path) if path.is_file() else ""
+    except (OSError, ValueError):
+        return ""
 
 
 def locator_values(item, snapshot, fields):
@@ -147,8 +147,11 @@ def locator_values(item, snapshot, fields):
     (`source_url`/`local_path`) или одной колонкой (`source_url_or_path`).
     Скрипт подстраивается под шапку реестра, а не диктует её.
     """
-    url = (item.get("source_url") or item.get("source_url_or_path") or "").strip()
-    local = (item.get("local_path") or "").strip()
+    combined = (item.get("source_url_or_path") or "").strip()
+    combined_is_url = bool(urllib.parse.urlsplit(combined).scheme)
+    explicit_url = (item.get("source_url") or "").strip()
+    url = explicit_url or (combined if combined_is_url else "")
+    local = (item.get("local_path") or "").strip() or (combined if not combined_is_url else "")
     fallback = str(snapshot)  # Публичной ссылки нет — остаётся путь к снапшоту.
     values = {}
     if "source_url" in fields:
@@ -156,7 +159,7 @@ def locator_values(item, snapshot, fields):
     if "local_path" in fields:
         values["local_path"] = local or ("" if url else fallback)
     if "source_url_or_path" in fields:
-        values["source_url_or_path"] = url or local or fallback
+        values["source_url_or_path"] = explicit_url or combined or local or fallback
     return values
 
 
@@ -264,20 +267,26 @@ def register(case, input_path, goal):
             artifact_id = next_id(artifacts, "artifact_id", "A-")
             row = {field: "" for field in artifact_fields}
             row.update({key: value for key, value in item.items() if key in row})
-            # В делах с колонкой local_path preflight сверяет sha256 с файлом копии,
-            # поэтому при указанной локальной копии хешируется именно она.
-            local_copy = local_copy_bytes(case, item.get("local_path"))
-            digest = hashlib.sha256(local_copy if local_copy is not None else content).hexdigest()
+            locators = locator_values(item, snapshot, artifact_fields)
+            local = locators.get("local_path", "")
+            combined = locators.get("source_url_or_path", "")
+            if not local and combined and not urllib.parse.urlsplit(combined).scheme:
+                local = combined
+            # Хеш относится к сохраняемому локатору копии; у URL без колонки
+            # локальной копии сохраняется прежний хеш снапшота.
+            digest = local_copy_hash(case, local) if local else hashlib.sha256(content).hexdigest()
+            hash_note = (f"; sha256_of={local}" if local else "; sha256_of=snapshot") if digest else "; local_copy_hash=unavailable"
             row.update({"artifact_id": artifact_id, "captured_at": item["captured_at"] or timestamp(),
-                        **locator_values(item, snapshot.relative_to(case), artifact_fields),
+                        **locators,
                         "source_type": item.get("source_type") or ("unknown" if source == "manual" else "index"),
                         "originality": "unknown" if source == "manual" else "index",
                         "directness": "lead-only", "status": "lead-only",
                         "provenance_level": ("Ручная заметка; происхождение первоисточника не проверено"
                                              if source == "manual" else "источник индекса установлен; оригинал не проверен"),
-                        "access_notes": f"{marker}; snapshot={snapshot.relative_to(case)}",
+                        "access_notes": f"{marker}; snapshot={snapshot.relative_to(case)}{hash_note}",
                         "sha256": digest,
-                        "reliability_notes": "Совпадение — кандидат. Независимость не установлена; назначьте группу исходного документа после проверки."
+                        "reliability_notes": "Совпадение — кандидат. Происхождение и группу исходного документа проверить по источнику."
+                        + (" Локальная копия недоступна для хеширования; её sha256 не установлен, снимок заметки сохранён отдельно." if local and not digest else "")
                         + (" Дата исходного получения неизвестна; captured_at — дата регистрации." if not item["captured_at"] else "")})
             artifacts.append(row)
             existing_keys[key] = row
