@@ -17,6 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))  # `python -I` omits th
 
 from research_common import (configure_utf8_stdio, SourceError, atomic_bytes, fingerprint, outside_skill,
                              output_json, state_lock, timestamp)
+from hash_artifact import sha256_file
 
 
 def read_register(path, id_field):
@@ -44,7 +45,11 @@ def save_register(path, fields, rows):
 
 def next_id(rows, field, prefix):
     numbers = [int(match.group(1)) for row in rows if (match := re.fullmatch(re.escape(prefix) + r"(\d+)", row[field]))]
-    return f"{prefix}{max(numbers, default=0) + 1:04d}"
+    # Ширина номера берётся из реестра: в деле могут быть A-001…A-242 (3 знака),
+    # в шаблоне навыка — A-0001 (4 знака). Новый ID продолжает местную нумерацию.
+    width = max((len(match.group(1)) for row in rows
+                 if (match := re.fullmatch(re.escape(prefix) + r"(\d+)", row[field]))), default=4)
+    return f"{prefix}{max(numbers, default=0) + 1:0{width}d}"
 
 
 def encode(value):
@@ -113,9 +118,56 @@ def gwar_items(data):
                "summary": "Карточка Первой мировой; место и одноимённые лица требуют проверки по документу."}
 
 
-MANUAL_TEXT_FIELDS = ("source_url_or_path", "repository_or_archive", "archival_reference", "record_date",
-                      "place_as_written", "names_as_written", "language_script", "summary")
+MANUAL_TEXT_FIELDS = ("source_url_or_path", "source_url", "local_path", "repository_or_archive",
+                      "archival_reference", "record_date", "place_as_written", "names_as_written",
+                      "language_script", "summary", "independence_group", "source_type", "legibility",
+                      "person_ids")
 MANUAL_ITEM_KEYS = {"id", "source_title", "snapshot", *MANUAL_TEXT_FIELDS}
+
+
+def local_copy_hash(case, locator):
+    """Хеш указанной копии: относительный путь считается от корня дела.
+
+    Не подменять отсутствующую копию одноимённым файлом в другом каталоге
+    или хешем снапшота. Пустой результат оставляет проверку копии открытой.
+    """
+    try:
+        path = Path(locator).expanduser()
+        if not path.is_absolute():
+            path = case / path
+        return sha256_file(path) if path.is_file() else ""
+    except (OSError, ValueError, RuntimeError):
+        return ""
+
+
+def is_url_locator(locator):
+    """Recognize URL syntax without mistaking drive letters or colon filenames for schemes."""
+    if re.match(r"^[A-Za-z]:", locator):
+        return False
+    return bool(re.match(r"^[A-Za-z][A-Za-z0-9+.-]*://", locator))
+
+
+def locator_values(item, snapshot, fields):
+    """Разложить локатор по колонкам конкретного реестра.
+
+    Дело может хранить внешнюю ссылку и локальную копию раздельно
+    (`source_url`/`local_path`) или одной колонкой (`source_url_or_path`).
+    Скрипт подстраивается под шапку реестра, а не диктует её.
+    """
+    combined = (item.get("source_url_or_path") or "").strip()
+    combined_is_url = is_url_locator(combined)
+    explicit_url = (item.get("source_url") or "").strip()
+    url = explicit_url or (combined if combined_is_url else "")
+    local = (item.get("local_path") or "").strip() or (combined if not combined_is_url else "")
+    fallback = str(snapshot)  # Публичной ссылки нет — остаётся путь к снапшоту.
+    values = {}
+    if "source_url" in fields:
+        values["source_url"] = url
+    if "local_path" in fields:
+        values["local_path"] = local or ("" if url else fallback)
+    if "source_url_or_path" in fields:
+        values["source_url_or_path"] = explicit_url or combined or local or fallback
+    return values
 
 
 def manual_items(data):
@@ -222,16 +274,26 @@ def register(case, input_path, goal):
             artifact_id = next_id(artifacts, "artifact_id", "A-")
             row = {field: "" for field in artifact_fields}
             row.update({key: value for key, value in item.items() if key in row})
+            locators = locator_values(item, snapshot, artifact_fields)
+            local = locators.get("local_path", "")
+            combined = locators.get("source_url_or_path", "")
+            if not local and combined and not (item.get("source_url") or "").strip() and not is_url_locator(combined):
+                local = combined
+            # Хеш относится к сохраняемому локатору копии; у URL без колонки
+            # локальной копии сохраняется прежний хеш снапшота.
+            digest = local_copy_hash(case, local) if local else hashlib.sha256(content).hexdigest()
+            hash_note = (f"; sha256_of={local}" if local else "; sha256_of=snapshot") if digest else "; local_copy_hash=unavailable"
             row.update({"artifact_id": artifact_id, "captured_at": item["captured_at"] or timestamp(),
-                        "source_url_or_path": item["source_url_or_path"] or str(snapshot),
-                        "source_type": "unknown" if source == "manual" else "index",
+                        **locators,
+                        "source_type": item.get("source_type") or ("unknown" if source == "manual" else "index"),
                         "originality": "unknown" if source == "manual" else "index",
                         "directness": "lead-only", "status": "lead-only",
                         "provenance_level": ("Ручная заметка; происхождение первоисточника не проверено"
                                              if source == "manual" else "источник индекса установлен; оригинал не проверен"),
-                        "access_notes": f"{marker}; snapshot={snapshot.relative_to(case)}",
-                        "sha256": hashlib.sha256(content).hexdigest(),
-                        "reliability_notes": "Совпадение — кандидат. Независимость не установлена; назначьте группу исходного документа после проверки."
+                        "access_notes": f"{marker}; snapshot={snapshot.relative_to(case)}{hash_note}",
+                        "sha256": digest,
+                        "reliability_notes": "Совпадение — кандидат. Происхождение и группу исходного документа проверить по источнику."
+                        + (" Локальная копия недоступна для хеширования; её sha256 не установлен, снимок заметки сохранён отдельно." if local and not digest else "")
                         + (" Дата исходного получения неизвестна; captured_at — дата регистрации." if not item["captured_at"] else "")})
             artifacts.append(row)
             existing_keys[key] = row
