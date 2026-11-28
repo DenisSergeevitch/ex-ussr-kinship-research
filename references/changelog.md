@@ -1,5 +1,11 @@
 # Release history
 
+## 1.58.0 — 2026-11-28
+
+- Register manual search leads in cases with split URL and local-copy columns, preserve local ID widths, and recognize split locators in the evidence audit while retaining lead-only defaults ([#352](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/352)).
+- Add qualified Tomsk, Perm and Bashkortostan source routes; refine filter diagnostics, historically relevant archive groups and case-relevant near-hit registration without exhaustive search obligations ([#350](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/350), [#351](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/351)).
+- Correct the exclusion of vanished settlements from OpenStreetMap research routes, keeping locality markers separate from verified historical locations and coordinate precision ([#353](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/353)).
+
 ## 1.57.0 — 2026-11-28
 
 - Add a manually contributed Turkish README and its link in the canonical English language bar, with focused translation corrections ([#342](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/342)).
