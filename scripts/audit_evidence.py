@@ -131,7 +131,12 @@ def has_direct_record(artifact_ids: Iterable[str], artifact_by_id: dict[str, dic
             and row.get("originality", "").casefold()
             in {"original", "image-of-original", "official-extract"}
             and provenance not in {"", "unknown", "неизвестно", "не установлено"}
-            and (row.get("source_url_or_path", "").strip() or row.get("archival_reference", "").strip())
+            and (
+                row.get("source_url_or_path", "").strip()
+                or row.get("source_url", "").strip()
+                or row.get("local_path", "").strip()
+                or row.get("archival_reference", "").strip()
+            )
         ):
             return True
     return False

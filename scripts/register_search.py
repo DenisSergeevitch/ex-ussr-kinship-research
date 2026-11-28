@@ -113,9 +113,47 @@ def gwar_items(data):
                "summary": "Карточка Первой мировой; место и одноимённые лица требуют проверки по документу."}
 
 
-MANUAL_TEXT_FIELDS = ("source_url_or_path", "repository_or_archive", "archival_reference", "record_date",
-                      "place_as_written", "names_as_written", "language_script", "summary")
+MANUAL_TEXT_FIELDS = ("source_url_or_path", "source_url", "local_path", "repository_or_archive",
+                      "archival_reference", "record_date", "place_as_written", "names_as_written",
+                      "language_script", "summary", "independence_group", "source_type", "legibility",
+                      "person_ids")
 MANUAL_ITEM_KEYS = {"id", "source_title", "snapshot", *MANUAL_TEXT_FIELDS}
+
+
+def local_copy_bytes(case, locator):
+    """Прочитать локальную копию артефакта, если она указана и существует.
+
+    Путь в реестре может быть относителен корня дела или корня проекта;
+    отсутствие файла не ошибка — тогда хешируется сохранённый снапшот.
+    """
+    locator = (locator or "").strip()
+    if not locator:
+        return None
+    candidates = [case / locator, case.parent / locator]
+    for candidate in candidates:
+        if candidate.is_file():
+            return candidate.read_bytes()
+    return None
+
+
+def locator_values(item, snapshot, fields):
+    """Разложить локатор по колонкам конкретного реестра.
+
+    Дело может хранить внешнюю ссылку и локальную копию раздельно
+    (`source_url`/`local_path`) или одной колонкой (`source_url_or_path`).
+    Скрипт подстраивается под шапку реестра, а не диктует её.
+    """
+    url = (item.get("source_url") or item.get("source_url_or_path") or "").strip()
+    local = (item.get("local_path") or "").strip()
+    fallback = str(snapshot)  # Публичной ссылки нет — остаётся путь к снапшоту.
+    values = {}
+    if "source_url" in fields:
+        values["source_url"] = url
+    if "local_path" in fields:
+        values["local_path"] = local or ("" if url else fallback)
+    if "source_url_or_path" in fields:
+        values["source_url_or_path"] = url or local or fallback
+    return values
 
 
 def manual_items(data):
@@ -222,15 +260,19 @@ def register(case, input_path, goal):
             artifact_id = next_id(artifacts, "artifact_id", "A-")
             row = {field: "" for field in artifact_fields}
             row.update({key: value for key, value in item.items() if key in row})
+            # В делах с колонкой local_path preflight сверяет sha256 с файлом копии,
+            # поэтому при указанной локальной копии хешируется именно она.
+            local_copy = local_copy_bytes(case, item.get("local_path"))
+            digest = hashlib.sha256(local_copy if local_copy is not None else content).hexdigest()
             row.update({"artifact_id": artifact_id, "captured_at": item["captured_at"] or timestamp(),
-                        "source_url_or_path": item["source_url_or_path"] or str(snapshot),
-                        "source_type": "unknown" if source == "manual" else "index",
+                        **locator_values(item, snapshot.relative_to(case), artifact_fields),
+                        "source_type": item.get("source_type") or ("unknown" if source == "manual" else "index"),
                         "originality": "unknown" if source == "manual" else "index",
                         "directness": "lead-only", "status": "lead-only",
                         "provenance_level": ("Ручная заметка; происхождение первоисточника не проверено"
                                              if source == "manual" else "источник индекса установлен; оригинал не проверен"),
                         "access_notes": f"{marker}; snapshot={snapshot.relative_to(case)}",
-                        "sha256": hashlib.sha256(content).hexdigest(),
+                        "sha256": digest,
                         "reliability_notes": "Совпадение — кандидат. Независимость не установлена; назначьте группу исходного документа после проверки."
                         + (" Дата исходного получения неизвестна; captured_at — дата регистрации." if not item["captured_at"] else "")})
             artifacts.append(row)
