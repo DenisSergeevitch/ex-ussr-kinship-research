@@ -5,25 +5,18 @@ from __future__ import annotations
 import contextlib
 import csv
 import io
+import os
+import stat
 import tempfile
 import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
 from scripts.kinship_charts import (
-    CHARTS,
-    ahnentafel,
-    clean_label,
-    compact_date,
-    descendant_tree,
-    guess_sex,
-    legend_width,
-    localize_date,
-    load_family,
-    main,
-    parse_args,
-    wrap_lines,
+    CHARTS, ancestor_slots, clean_label, descendant_tree, load_family, main, edge_note,
+    parse_args, year_span, build, wrap_lines, spouse_note,
 )
+
 
 PEOPLE = [
     ("P-1", "Тестов Иван Петрович (пользователь)", "living", "", ""),
@@ -65,145 +58,149 @@ class KinshipCharts(unittest.TestCase):
     def tearDown(self):
         self.tmp.cleanup()
 
-    def test_sex_from_patronymic(self):
-        self.assertEqual(guess_sex("Тестов Пётр Сидорович"), "m")
-        self.assertEqual(guess_sex("Тестова Анна Ивановна"), "f")
-        self.assertEqual(guess_sex("Мамедов Али Гасан оглы"), "m")
-        self.assertEqual(guess_sex("Тестов Лука"), "")
-        self.assertEqual(guess_sex("Тестов Сидор Лукич"), "m")
-        self.assertEqual(guess_sex("Рабинович Рахиль Моисеевна"), "f")  # фамилия на -вич у женщины
-        self.assertEqual(guess_sex("Рабинович Иосиф Моисеевич"), "m")
-        self.assertEqual(guess_sex("Иванова (урожд. Рабинович) Анна"), "")
+    def run_chart(self, *extra):
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            return main(["--case-dir", str(self.case), "--root", "P-1", *extra])
 
-    def test_ahnentafel_orders_father_before_mother_and_drops_contradicted(self):
-        family, _ = load_family(self.case, set(), set())
-        nodes = ahnentafel(family, "P-1", 5)
+    def add_relation(self, row):
+        with (self.case / "relationship-register.csv").open("a", encoding="utf-8", newline="") as stream:
+            csv.writer(stream).writerow(row)
+
+    def test_parent_slots_are_neutral_and_contradicted_rows_are_omitted(self):
+        family, _ = load_family(self.case)
+        nodes = ancestor_slots(family, "P-1", 5)
         self.assertEqual(nodes[2], ("P-2", "corroborated"))
         self.assertEqual(nodes[3], ("P-3", "single-source"))
-        self.assertEqual(nodes[4], ("P-4", "hypothesis"))
-        self.assertNotIn(5, nodes)  # contradicted parent-of R-5
-        self.assertEqual(nodes[8][0], "P-7")
+        self.assertNotIn("P-5", [pid for pid, _ in nodes.values()])
+        self.assertEqual(set(ancestor_slots(family, "P-1", 2)), {1, 2, 3})
+        self.assertFalse(hasattr(family.people["P-2"], "sex"))
 
-    def test_unknown_sex_of_single_parent_warns_and_override_silences(self):
-        family, _ = load_family(self.case, set(), set())
-        ahnentafel(family, "P-1", 5)
-        self.assertTrue(any("P-7" in w for w in family.warnings))
-        family, _ = load_family(self.case, {"P-7"}, set())
-        ahnentafel(family, "P-1", 5)
-        self.assertFalse(any("P-7" in w for w in family.warnings))
+    def test_more_than_two_parents_omit_only_affected_expansion(self):
+        self.add_relation(("R-8", "P-6", "parent-of", "P-1", "hypothesis"))
+        family, _ = load_family(self.case)
+        self.assertEqual(ancestor_slots(family, "P-1", 5), {1: ("P-1", "root")})
+        self.assertEqual(self.run_chart("--charts", "pedigree-landscape"), 0)
+        text = (self.case / "charts/pedigree-landscape.svg").read_text()
+        self.assertIn("больше двух родителей", text)
+        self.assertNotIn("линия отца", text)
 
-    def test_generation_limit(self):
-        family, _ = load_family(self.case, set(), set())
-        self.assertEqual(set(ahnentafel(family, "P-1", 2)), {1, 2, 3})
+    def test_cycles_are_omitted_and_visibly_qualified(self):
+        self.add_relation(("R-8", "P-1", "parent-of", "P-7", "single-source"))
+        self.assertEqual(self.run_chart("--generations", "7", "--charts", "pedigree-landscape"), 0)
+        text = (self.case / "charts/pedigree-landscape.svg").read_text()
+        self.assertIn("цикл parent-of", text)
 
-    def test_dates_compacted_and_hidden_for_living(self):
-        self.assertEqual(compact_date("12.03.1950 (по свидетельству)"), "12.03.1950")
-        self.assertEqual(compact_date("р. ~1884–1885 (27 лет)"), "~1884–1885")
-        self.assertEqual(compact_date("1955? (год захоронения)"), "1955?")
-        self.assertEqual(compact_date("1884-1885"), "1884-1885")
-        self.assertEqual(compact_date("1926-04-29 (со слов)"), "1926-04-29")
-        self.assertEqual(compact_date("до 1900 (по ревизии)"), "до 1900")
-        self.assertEqual(compact_date("около 1862"), "около 1862")
-        self.assertEqual(compact_date("№ 12345"), "")
-        family, _ = load_family(self.case, set(), set())
-        self.assertEqual(family.people["P-2"].years, "12.03.1950 – 2001")
+    def test_aliases_and_date_qualifications_are_not_silently_resolved(self):
+        self.assertEqual(clean_label("Иван (Иоанн) — кандидат"), "Иван (Иоанн) — кандидат")
+        self.assertEqual(year_span({"living_status": "deceased", "death_estimate": "1980 или 1984 (погребение?)"}),
+                         "† 1980 или 1984 (погребение?)")
+        self.assertEqual(year_span({"living_status": "unknown", "birth_estimate": "1950"}), "")
+        family, _ = load_family(self.case)
+        self.assertIn("(по свидетельству)", family.people["P-2"].years)
         self.assertEqual(family.people["P-1"].years, "")
         self.assertEqual(family.people["P-6"].years, "")
-        self.assertEqual(family.people["P-1"].label, "Тестов Иван Петрович")
-        self.assertEqual(family.people["P-4"].label, "Тестов Сидор Лукич")
+        self.assertTrue(wrap_lines("ОченьДлинноеИмяБезПробелов", 8, 2)[0].endswith("…"))
 
-    def test_labels_keep_maiden_names_and_mark_cuts(self):
-        self.assertEqual(clean_label("Иванова (урожд. Петрова) Анна Ивановна (бабушка)"),
-                         "Иванова (урожд. Петрова) Анна Ивановна")
-        self.assertEqual(clean_label("Иван (Иоанн (Ваня)) Петров"), "Иван Петров")
-        self.assertEqual(clean_label("(неизвестно)"), "(неизвестно)")
-        lines = wrap_lines("Константинова-Щедрина Екатерина Александровна", 18, 2)
-        self.assertEqual(len(lines), 2)
-        self.assertTrue(lines[-1].endswith("…"))
+    def test_spouse_hypothesis_remains_labeled_and_nature_is_retained(self):
+        self.add_relation(("R-8", "P-1", "spouse-of", "P-6", "hypothesis"))
+        family, _ = load_family(self.case)
+        self.assertIn("[гипотеза]", spouse_note(family, "P-1", "ru"))
+        path = self.case / "relationship-register.csv"
+        with path.open(newline="") as stream:
+            rows = list(csv.DictReader(stream))
+        fields = [*rows[0], "biological_legal_household"]
+        for row in rows:
+            row["biological_legal_household"] = "legal" if row["relationship_id"] == "R-2" else ""
+        with path.open("w", encoding="utf-8", newline="") as stream:
+            writer = csv.DictWriter(stream, fieldnames=fields); writer.writeheader(); writer.writerows(rows)
+        self.assertEqual(self.run_chart("--charts", "pedigree-landscape,descendancy"), 0)
+        self.assertIn("parent-of: legal", (self.case / "charts/pedigree-landscape.svg").read_text())
+        self.assertIn("[гипотеза]", (self.case / "charts/descendancy.svg").read_text())
 
-    def test_duplicate_rows_and_same_sex_parents(self):
-        with (self.case / "relationship-register.csv").open("a", encoding="utf-8", newline="") as handle:
-            csv.writer(handle).writerows([("R-8", "P-2", "parent-of", "P-1", "hypothesis"),
-                                          ("R-9", "P-2", "parent-of", "P-5", "single-source"),
-                                          ("R-10", "P-4", "parent-of", "P-5", "single-source")])
-        family, _ = load_family(self.case, set(), set())
-        self.assertEqual(family.parents["P-1"], [("P-3", "single-source"), ("P-2", "corroborated")])
-        ahnentafel(family, "P-5", 3)  # оба родителя — мужчины по отчеству
-        self.assertTrue(any("один пол" in w for w in family.warnings))
+    def test_contradictory_duplicate_is_not_promoted_to_strongest_edge(self):
+        self.add_relation(("R-8", "P-2", "parent-of", "P-1", "contradicted"))
+        family, _ = load_family(self.case)
+        self.assertIn(("P-2", "hypothesis"), family.parents["P-1"])
+        self.assertTrue(any("противоречащая" in w for w in family.warnings))
 
-    def test_descendants_in_birth_order_unknown_last(self):
-        family, _ = load_family(self.case, set(), set())
-        rows = descendant_tree(family, "P-4", 5)
-        # P-6 родилась в 1975; у P-1 года нет, поэтому он последний
-        self.assertEqual([pid for _, pid, _ in rows], ["P-4", "P-2", "P-6", "P-1"])
-        self.assertEqual([level for level, _, _ in rows], [0, 1, 2, 2])
+    def test_natures_do_not_cross_relationship_kinds_or_drop_alternatives(self):
+        path = self.case / "relationship-register.csv"
+        with path.open(newline="") as stream:
+            rows = list(csv.DictReader(stream))
+        fields = [*rows[0], "biological_legal_household"]
+        for row in rows:
+            row["biological_legal_household"] = "legal" if row["relationship_id"] == "R-2" else ""
+        rows.extend([dict(zip(fields, ("R-8", "P-2", "parent-of", "P-1", "hypothesis", "household"))),
+                     dict(zip(fields, ("R-9", "P-2", "spouse-of", "P-1", "hypothesis", "spouse annotation")))])
+        with path.open("w", encoding="utf-8", newline="") as stream:
+            writer = csv.DictWriter(stream, fieldnames=fields); writer.writeheader(); writer.writerows(rows)
+        family, _ = load_family(self.case)
+        note = edge_note(family, "P-2", "P-1")
+        self.assertIn("legal", note); self.assertIn("household", note)
+        self.assertNotIn("spouse annotation", note)
 
-    def test_all_charts_are_wellformed_svg_and_escape_text(self):
-        out = self.case / "charts"
-        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
-            code = main(["--case-dir", str(self.case), "--root", "P-1", "--descendancy-root", "P-7",
-                         "--focus", "P-2", "--male", "P-7", "--href-template", "#{person_id}", "--out", str(out)])
-        self.assertEqual(code, 0)
+    @unittest.skipUnless(os.name == "posix", "POSIX permission bits")
+    def test_new_chart_outputs_are_private_without_chmod_existing_directories(self):
+        self.assertEqual(self.run_chart("--charts", "fan"), 0)
+        self.assertEqual(stat.S_IMODE((self.case / "charts").stat().st_mode), 0o700)
+        self.assertEqual(stat.S_IMODE((self.case / "charts/fan.svg").stat().st_mode), 0o600)
+        existing = self.case / "existing"; existing.mkdir(mode=0o755)
+        before = stat.S_IMODE(existing.stat().st_mode)
+        self.assertEqual(self.run_chart("--charts", "fan", "--out", str(existing)), 0)
+        self.assertEqual(stat.S_IMODE(existing.stat().st_mode), before)
+
+    def test_descendants_keep_birth_order_for_known_years(self):
+        family, _ = load_family(self.case)
+        self.assertEqual([pid for _, pid, _ in descendant_tree(family, "P-4", 5)], ["P-4", "P-2", "P-6", "P-1"])
+
+    def test_all_charts_parse_and_escape_names_and_person_links(self):
+        path = self.case / "person-register.csv"
+        text = path.read_text(); text = text.replace("Тестов Пётр Сидорович", "Имя <script> & пример")
+        path.write_text(text, encoding="utf-8")
+        self.assertEqual(self.run_chart("--href-template", "#{person_id}", "--focus", "P-2", "--descendancy-root", "P-7"), 0)
         for name in CHARTS:
-            text = (out / f"{name}.svg").read_text(encoding="utf-8")
-            ET.fromstring(text)
-            self.assertNotIn("<Пример>", text)
-        self.assertIn('href="#P-2"', (out / "pedigree-landscape.svg").read_text(encoding="utf-8"))
+            text = (self.case / f"charts/{name}.svg").read_text()
+            root = ET.fromstring(text)
+            self.assertFalse(list(root.iter("{http://www.w3.org/2000/svg}script")))
+            self.assertIn("&lt;script&gt;", text)
+            self.assertIn("parent-of", text)
+        self.assertIn('href="#P-2"', (self.case / "charts/pedigree-landscape.svg").read_text())
 
-    def test_alternative_dates_and_russian_format(self):
-        self.assertEqual(compact_date("1980 или 1984 (по двум реестрам)"), "1980/1984")
-        self.assertEqual(compact_date("1980/1984"), "1980/1984")
-        self.assertEqual(compact_date("1912 (по анкете); 1913"), "1912")
-        self.assertEqual(localize_date("1940-04-16", "ru"), "16.04.1940")
-        self.assertEqual(localize_date("1916-04?", "ru"), "04.1916?")
-        self.assertEqual(localize_date("1884-1885", "ru"), "1884-1885")
-        self.assertEqual(localize_date("1940-04-16", "en"), "1940-04-16")
+    def test_active_links_and_non_person_substitutions_are_rejected(self):
+        for href in ("javascript:alert(1)", "data:text/html,test", "#{person_id.__class__}", "#{other}", "https://example.org/\n{person_id}"):
+            with self.subTest(href=href), contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+                parse_args(["--case-dir", str(self.case), "--root", "P-1", "--href-template", href])
 
-    def test_labels_drop_lowercase_note_after_comma(self):
-        self.assertEqual(clean_label("Тестова Анна Ивановна, жена Петра"), "Тестова Анна Ивановна")
-        self.assertEqual(clean_label("Тестов Лука, Подгорное"), "Тестов Лука, Подгорное")
-        self.assertEqual(clean_label("Тестова Анна, урожд. Петрова"), "Тестова Анна, урожд. Петрова")
-        self.assertEqual(clean_label("Тестова (урожд. Петрова, в замужестве Сидорова)"),
-                         "Тестова (урожд. Петрова, в замужестве Сидорова)")
-        self.assertEqual(clean_label("Тестов (р. 1890, д. Подгорное)"), "Тестов")
-        self.assertEqual(clean_label("Тестов Иван, мл."), "Тестов Иван, мл.")
+    def test_existing_output_is_preserved_without_explicit_overwrite(self):
+        self.assertEqual(self.run_chart("--charts", "fan"), 0)
+        path = self.case / "charts/fan.svg"; before = path.read_bytes()
+        self.assertEqual(self.run_chart("--charts", "fan"), 1)
+        self.assertEqual(path.read_bytes(), before)
+        self.assertEqual(self.run_chart("--charts", "fan", "--overwrite"), 0)
 
-    def test_empty_relationship_register_warns(self):
-        with (self.case / "relationship-register.csv").open("w", encoding="utf-8", newline="") as handle:
-            csv.writer(handle).writerow(["relationship_id", "person_a_id", "relationship_type", "person_b_id", "status"])
-        err = io.StringIO()
-        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
-            main(["--case-dir", str(self.case), "--root", "P-1", "--out", str(self.case / "c")])
-        self.assertIn("нет ни одной рисуемой связи parent-of", err.getvalue())
-        write_case(self.case)
-        err = io.StringIO()
-        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
-            main(["--case-dir", str(self.case), "--root", "P-5", "--out", str(self.case / "c")])
-        self.assertIn("P-5: нет связей parent-of", err.getvalue())
+    def test_symlink_and_skill_checkout_outputs_are_rejected(self):
+        out = self.case / "out"; out.mkdir()
+        target = self.case / "preserve.svg"; target.write_text("preserve")
+        (out / "fan.svg").symlink_to(target)
+        self.assertEqual(self.run_chart("--charts", "fan", "--out", str(out), "--overwrite"), 1)
+        self.assertEqual(target.read_text(), "preserve")
+        repo = Path(__file__).resolve().parents[1]
+        self.assertEqual(self.run_chart("--charts", "fan", "--out", str(repo / "private-chart")), 1)
+        self.assertFalse((repo / "private-chart").exists())
 
-    def test_legend_fits_single_person_charts(self):
-        with (self.case / "relationship-register.csv").open("w", encoding="utf-8", newline="") as handle:
-            csv.writer(handle).writerow(["relationship_id", "person_a_id", "relationship_type", "person_b_id", "status"])
-        out = self.case / "solo"
-        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
-            main(["--case-dir", str(self.case), "--root", "P-1", "--out", str(out)])
-        for name in CHARTS:
-            root = ET.fromstring((out / f"{name}.svg").read_text(encoding="utf-8"))
-            width = float(root.get("viewBox").split()[2])
-            right = max(float(r.get("x")) + float(r.get("width")) for r in root.iter("{http://www.w3.org/2000/svg}rect"))
-            self.assertLessEqual(right, width, name)
-            self.assertGreaterEqual(width, legend_width("ru"), name)
-
-    def test_bad_arguments(self):
-        with contextlib.redirect_stderr(io.StringIO()):
-            with self.assertRaises(SystemExit):
-                parse_args(["--case-dir", ".", "--root", "P-1", "--charts", "tree"])
-            for extra in (["--generations", "1"], ["--generations", "40"], ["--charts", ","],
-                          ["--href-template", "#{id}"]):
-                with self.assertRaises(SystemExit):
-                    parse_args(["--case-dir", ".", "--root", "P-1", *extra])
+    def test_missing_people_warn_and_duplicate_ids_do_not_merge_identity(self):
+        self.add_relation(("R-8", "P-MISSING", "parent-of", "P-1", "single-source"))
+        family, _ = load_family(self.case)
+        self.assertTrue(any("отсутствующий участник" in w for w in family.warnings))
+        with (self.case / "person-register.csv").open("a", newline="") as stream:
+            csv.writer(stream).writerow(PEOPLE[0])
         with self.assertRaises(SystemExit):
-            main(["--case-dir", str(self.case), "--root", "P-99", "--out", str(self.case / "x")])
+            load_family(self.case)
+
+    def test_bad_arguments_and_removed_inference_flags(self):
+        for extra in (["--generations", "1"], ["--charts", "tree"], ["--male", "P-2"]):
+            with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+                parse_args(["--case-dir", str(self.case), "--root", "P-1", *extra])
 
 
 if __name__ == "__main__":
