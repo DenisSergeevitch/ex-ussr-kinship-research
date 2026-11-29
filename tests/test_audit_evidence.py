@@ -14,11 +14,11 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from scripts.audit_evidence import artifact_groups, has_direct_record
+from scripts.audit_evidence import artifact_groups, has_direct_record, ReportHTMLReader
 
 SCRIPTS = Path(__file__).resolve().parent.parent / "scripts"
 CLI_SCRIPTS = ("audit_evidence.py", "build_pdf.py", "check_gedcom.py", "familysearch.py", "gwar.py",
-               "hash_artifact.py", "init_case.py", "register_search.py")
+               "hash_artifact.py", "init_case.py", "register_search.py", "kinship_charts.py")
 
 ARTIFACT = "{id},,title,url,,,,,,,P-0001,,,,direct,image-of-original,{group},clear,,,{claims},,"
 CLAIM = "{id},text,P-0001,birth,{artifacts},{groups},,{status},moderate,rationale,"
@@ -93,7 +93,9 @@ class AuditCase(unittest.TestCase):
 
     def test_cyrillic_output_survives_legacy_pipe_encoding(self):
         # На Windows вывод в pipe идёт в cp1252; PYTHONIOENCODING воспроизводит это на любой ОС.
-        env = {**os.environ, "PYTHONIOENCODING": "cp1252"}
+        env = {"PYTHONIOENCODING": "cp1252"}
+        if sys.platform == "win32" and os.environ.get("SystemRoot"):
+            env["SystemRoot"] = os.environ["SystemRoot"]
         for script in CLI_SCRIPTS:
             with self.subTest(script=script):
                 proc = subprocess.run([sys.executable, str(SCRIPTS / script), "--help"],
@@ -331,6 +333,80 @@ class AuditCase(unittest.TestCase):
         errors = self.audit()["errors"]
         self.assertTrue(any("R-0001 — в отчёте corroborated, в реестре single-source" in e for e in errors))
         self.assertTrue(any("C-0001 — в отчёте corroborated, в реестре single-source" in e for e in errors))
+
+    def test_inline_status_and_confidence_drift_warns(self):
+        self.two_artifacts()
+        self.append("claims-register.csv",
+                    CLAIM.format(id="C-0001", artifacts="A-0001", groups="", status="single-source"))
+        self.append("final-report.md", "",
+                    "Вывод (C-0001, `corroborated`, moderate).",
+                    "Ещё раз: C-0001 · single-source, high.",
+                    "Верно: C-0001 · single-source, moderate.",
+                    "История: C-0001; тогда hypothesis, теперь иначе.",
+                    "Переход: (C-0001, `hypothesis` → `single-source`).")
+        result = self.audit()
+        self.assertEqual(result["errors"], [])
+        warnings = [e for e in result["warnings"] if e.startswith("final-report.md:")]
+        self.assertEqual(len(warnings), 2, warnings)
+        self.assertIn("статус corroborated, в реестре single-source", warnings[0])
+        self.assertIn("уверенность high, в реестре moderate", warnings[1])
+
+    def test_html_report_ids_and_inline_statuses_are_checked(self):
+        self.two_artifacts()
+        self.append("claims-register.csv",
+                    CLAIM.format(id="C-0001", artifacts="A-0001", groups="", status="hypothesis"))
+        (self.case / "report.html").write_text(
+            "<html><head><style>.x::after { content: 'A-0099'; }</style></head><body>\n"
+            "<p>Вывод <span class=\"tag ok\">подтверждено</span> <code>C-0001 · corroborated, moderate</code></p>\n"
+            "<p>См. [A-0077] и (C-0001, <code>hypothesis</code>, moderate).</p>\n"
+            "<table><tr><td><code>P-0001</code></td><td>26</td></tr></table>\n"
+            "<!-- черновик: C-0099 -->\n"
+            "<a\n href=\"#x\">многострочный тег</a>\n"
+            "<table><tr><td>C-0001</td><td>текст</td>\n<td class=\"t\"><span>corroborated (high)</span></td></tr></table>\n"
+            "<p>Переход: C-0001, hypothesis → corroborated; (C-0001, <code>hypothesis</code> → corroborated).</p>\n"
+            "</body></html>\n", encoding="utf-8")
+        result = self.audit()
+        errors, warnings = result["errors"], result["warnings"]
+        self.assertTrue(any("report.html: ссылка на A-0077" in e for e in errors), errors)
+        diagnostics = errors + warnings
+        self.assertFalse(any("A-0099" in e for e in diagnostics), diagnostics)
+        self.assertFalse(any("P-000126" in e for e in diagnostics), diagnostics)
+        self.assertFalse(any("C-0099" in e for e in diagnostics), diagnostics)
+        self.assertTrue(any(e.startswith("report.html:2: C-0001") for e in warnings), warnings)
+        self.assertTrue(any(e.startswith("report.html:8: C-0001") for e in warnings), warnings)
+        self.assertFalse(any(e.startswith(("report.html:3:", "report.html:10:")) for e in warnings), warnings)
+
+    def test_historical_inline_status_does_not_fail_default_audit(self):
+        self.two_artifacts()
+        self.append("claims-register.csv",
+                    CLAIM.format(id="C-0001", artifacts="A-0001;A-0002", groups="", status="corroborated"))
+        self.append("final-report.md", "История: ранее было (C-0001, hypothesis, moderate).")
+        proc = subprocess.run([sys.executable, str(SCRIPTS / "audit_evidence.py"),
+                               "--case-dir", str(self.case), "--json"],
+                              capture_output=True, encoding="utf-8")
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        result = json.loads(proc.stdout)
+        self.assertEqual(result["errors"], [])
+        self.assertTrue(any("возможное расхождение" in w for w in result["warnings"]))
+
+    def test_markdown_like_html_prose_is_not_a_hard_status_gate(self):
+        self.two_artifacts()
+        self.append("claims-register.csv",
+                    CLAIM.format(id="C-0001", artifacts="A-0001", groups="", status="single-source"))
+        (self.case / "report.html").write_text(
+            "<p>Историческая цитата:</p><pre>| C-0001 | corroborated |</pre>", encoding="utf-8")
+        self.assertEqual(self.audit()["errors"], [])
+
+    def test_html_attributes_and_entities_preserve_real_text_and_source_lines(self):
+        raw = ('<p title="> C-0099">A-0001&#10; shown</p>\n'
+               '<script>const secret = "C-0088";</script><!-- A-0077 -->\n'
+               '<table><tr><td>C-0001</td><td title="> R-0099">HYPOTHESIS (HIGH)</td></tr></table>')
+        parsed = ReportHTMLReader(raw)
+        self.assertEqual(parsed.text().count("\n"), 2)
+        self.assertIn("A-0001", parsed.text())
+        self.assertFalse(any(value in parsed.text() for value in ("C-0099", "C-0088", "A-0077", "R-0099")))
+        self.assertEqual(parsed.rows, [(3, ["C-0001", "HYPOTHESIS (HIGH)"])])
+
 
     def test_summary_counts_open_items(self):
         self.two_artifacts()
