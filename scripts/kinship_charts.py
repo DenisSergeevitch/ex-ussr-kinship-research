@@ -17,7 +17,9 @@ strongly-corroborated, single-source, hypothesis/unresolved (пунктир).
 отчеству в `preferred_label` (…вич / …вна, …оглы / …кызы) и уточняется
 ключами --male и --female. Если пары родителей не удалось упорядочить,
 скрипт предупреждает и ставит их в порядке `person_id`. Даты берутся из
-свободного текста реестра: первая дата вместе с уточнением («до», «около»).
+свободного текста реестра: первая дата вместе с уточнением («до», «около»)
+и альтернативой через «или» / «/» («1980 или 1984» → «1980/1984»); при
+`--lang ru` даты вида 1940-04-16 выводятся как 16.04.1940.
 
 Схемы пишутся файлами `<имя>.svg` в --out (по умолчанию `<дело>/charts`);
 их можно встроить в report.html как <img> или вставить SVG целиком.
@@ -86,16 +88,33 @@ class Family:
     warnings: list[str] = field(default_factory=list)
 
 
-KEEP_IN_PARENS = re.compile(r"^(урожд|ур\.|в девичестве|née|nee|geb\.)", re.IGNORECASE)
+KEEP_IN_PARENS = re.compile(r"^(урож|ур\.|в девичестве|née|nee|geb\.)", re.IGNORECASE)
+KEEP_AFTER_COMMA = re.compile(r"^(мл\.|ст\.|младш|старш)", re.IGNORECASE)
+
+
+def top_level_note(value: str) -> int | None:
+    """Позиция запятой вне скобок, за которой идёт пояснение со строчной буквы."""
+    depth = 0
+    for i, char in enumerate(value):
+        depth += (char == "(") - (char == ")")
+        if char == "," and depth == 0:
+            rest = value[i + 1:].lstrip()
+            if rest[:1].islower() and not (KEEP_IN_PARENS.match(rest) or KEEP_AFTER_COMMA.match(rest)):
+                return i
+    return None
 
 
 def clean_label(value: str) -> str:
     """Убирает служебные пояснения: «Иван Петров (дед) — кандидат» → «Иван Петров».
 
     Скобки с девичьей фамилией («(урожд. Петрова)») сохраняются; текст после
-    « — » считается пояснением, как в реестрах дела.
+    « — » считается пояснением, как в реестрах дела, как и текст после запятой,
+    если он начинается со строчной буквы («Анна Ивановна, жена Петра»).
     """
     value = original = re.split(r"\s+[—–]\s+", value, maxsplit=1)[0]
+    cut = top_level_note(value)
+    if cut is not None:
+        value = value[:cut]
     previous = None
     while previous != value:  # вложенные скобки снимаются изнутри наружу
         previous = value
@@ -128,18 +147,38 @@ DATE = re.compile(
 )
 
 
+ALTERNATIVE = re.compile(r"\s*(?:или|or|/)\s*", re.IGNORECASE)
+
+
 def compact_date(value: str) -> str:
     """Первая дата из свободного текста реестра с уточнением точности:
-    «10.01.1919 (по УПК)» → «10.01.1919», «до 1900» → «до 1900»."""
-    match = DATE.search(value)
-    return re.sub(r"\s*([–-])\s*(?=\d{4})", r"\1", match.group(0)) if match else ""
+    «10.01.1919 (по УПК)» → «10.01.1919», «до 1900» → «до 1900».
+    Альтернатива сразу после неё сохраняется: «1980 или 1984 (…)» → «1980/1984»."""
+    found = []
+    pos = 0
+    while (match := DATE.search(value, pos)) is not None:
+        found.append(re.sub(r"\s*([–-])\s*(?=\d{4})", r"\1", match.group(0)))
+        pos = match.end()
+        joint = ALTERNATIVE.match(value, pos)
+        if not joint or not DATE.match(value, joint.end()):
+            break
+        pos = joint.end()
+    return "/".join(found)
 
 
-def year_span(row: dict[str, str]) -> str:
+def localize_date(value: str, lang: str) -> str:
+    """ISO-даты реестра в привычный вид для русских подписей: 1940-04-16 → 16.04.1940."""
+    if lang != "ru":
+        return value
+    value = re.sub(r"(?<!\d)(\d{4})-(\d{2})-(\d{2})(?!\d)", r"\3.\2.\1", value)
+    return re.sub(r"(?<![\d.])(\d{4})-(\d{2})(?![\d.])", r"\2.\1", value)
+
+
+def year_span(row: dict[str, str], lang: str = "ru") -> str:
     if not (row.get("living_status") or "").lower().startswith("deceased"):
         return ""
-    birth = compact_date(row.get("birth_estimate", ""))
-    death = compact_date(row.get("death_estimate", ""))
+    birth = localize_date(compact_date(row.get("birth_estimate", "")), lang)
+    death = localize_date(compact_date(row.get("death_estimate", "")), lang)
     if birth and death:
         return f"{birth} – {death}"
     if birth:
@@ -165,7 +204,8 @@ def add_edge(edges: list[tuple[str, str]], pid: str, strength: str) -> None:
     edges.append((pid, strength))
 
 
-def load_family(case_dir: Path, male: set[str], female: set[str]) -> tuple[Family, dict[str, str]]:
+def load_family(case_dir: Path, male: set[str], female: set[str],
+                lang: str = "ru") -> tuple[Family, dict[str, str]]:
     people_rows, errors = read_csv(case_dir / "person-register.csv", {"person_id", "preferred_label"})
     rel_rows, rel_errors = read_csv(case_dir / "relationship-register.csv",
                                     {"person_a_id", "relationship_type", "person_b_id", "status"})
@@ -177,7 +217,7 @@ def load_family(case_dir: Path, male: set[str], female: set[str]) -> tuple[Famil
         pid = row["person_id"]
         label = clean_label(row["preferred_label"])
         sex = "m" if pid in male else "f" if pid in female else guess_sex(label)
-        people[pid] = Person(pid, label, year_span(row), sex)
+        people[pid] = Person(pid, label, year_span(row, lang), sex)
         births[pid] = row.get("birth_estimate", "")
     family = Family(people)
     for row in rel_rows:
@@ -309,6 +349,11 @@ def person_box(person: Person, strength: str, x: float, y: float, w: float, h: f
     return link(f'<g>{"".join(parts)}</g>', person.pid, href_template)
 
 
+def legend_width(lang: str) -> float:
+    """Ширина строки легенды — по той же формуле шага, что и в legend()."""
+    return sum(34 + len(LEGEND[lang][key]) * 7 for key in ("corroborated", "single-source", "hypothesis"))
+
+
 def legend(x: float, y: float, lang: str) -> str:
     parts, cursor = [], x
     for key in ("corroborated", "single-source", "hypothesis"):
@@ -348,7 +393,7 @@ def pedigree_landscape(family: Family, nodes: dict[int, tuple[str, str]], args) 
     bw, bh, col, row, top = 168, 50, 192, 62, 40
     pos = leaf_positions(nodes, row)
     generations = max(n.bit_length() for n in nodes)
-    width = (generations - 1) * col + bw + 20
+    width = max((generations - 1) * col + bw + 20, 10 + legend_width(args.lang))
     height = max(pos.values()) + row + top + 40
     svg = Svg(width, height, "Pedigree chart (landscape)")
     for g in range(1, generations + 1):
@@ -374,7 +419,7 @@ def pedigree_portrait(family: Family, nodes: dict[int, tuple[str, str]], args) -
     bw, bh, col, row, left = 132, 66, 142, 96, 20
     pos = leaf_positions(nodes, col)
     generations = max(n.bit_length() for n in nodes)
-    width = max(pos.values()) + col + 2 * left
+    width = max(max(pos.values()) + col + 2 * left, left + legend_width(args.lang))
     height = generations * row + 70
 
     def y_of(n: int) -> float:
@@ -401,7 +446,7 @@ def fan(family: Family, nodes: dict[int, tuple[str, str]], args) -> str:
     generations = max(2, max(n.bit_length() for n in nodes))
     r0, ring = 92, 96
     rmax = r0 + (generations - 1) * ring
-    width, height = 2 * rmax + 40, rmax + 100
+    width, height = max(2 * rmax + 40, legend_width(args.lang) + 40), rmax + 100
     cx, cy = width / 2, rmax + 20
 
     def point(r: float, a: float) -> tuple[float, float]:
@@ -461,7 +506,7 @@ def fan(family: Family, nodes: dict[int, tuple[str, str]], args) -> str:
             f'{esc(LEGEND[args.lang]["paternal"])}</text>')
     svg.add(f'<text x="{cx + rmax - 10:.1f}" y="{cy + 22:.1f}" font-size="12" text-anchor="end" '
             f'fill="#8a8480">{esc(LEGEND[args.lang]["maternal"])}</text>')
-    svg.add(legend(cx - 220, cy + 60, args.lang))
+    svg.add(legend(cx - legend_width(args.lang) / 2, cy + 60, args.lang))
     return svg.text()
 
 
@@ -494,7 +539,7 @@ def descendancy(family: Family, root: str, args) -> str:
     rows = descendant_tree(family, root, args.generations)
     indent, row_h, box_h, box_w, left, top = 46, 44, 36, 560, 20, 20
     depth = max(level for level, _, _ in rows)
-    width = left + depth * indent + box_w + 20
+    width = max(left + depth * indent + box_w + 20, left + legend_width(args.lang))
     height = top + len(rows) * row_h + 50
     svg = Svg(width, height, "Descendancy chart")
     last_at: dict[int, float] = {}
@@ -560,7 +605,7 @@ def hourglass(family: Family, focus: str, args) -> str:
     xs_up = {n: x + shift_up + 110 for n, x in up_pos.items()}
     xs_down = {i: x + shift_down + 110 for i, x in down_pos.items()}
     down_levels = max(level for level, _, _ in down)
-    width = max(list(xs_up.values()) + list(xs_down.values())) + bw + 20
+    width = max(max(list(xs_up.values()) + list(xs_down.values())) + bw + 20, 110 + legend_width(args.lang))
     height = (up_gens + down_levels) * row + 70
 
     def y_up(n: int) -> float:
@@ -644,10 +689,21 @@ def id_set(value: str) -> set[str]:
 
 
 def build(args: argparse.Namespace) -> tuple[dict[str, str], list[str]]:
-    family, _ = load_family(args.case_dir, id_set(args.male), id_set(args.female))
+    family, _ = load_family(args.case_dir, id_set(args.male), id_set(args.female), args.lang)
     for pid in filter(None, (args.root, args.focus, args.descendancy_root)):
         if pid not in family.people:
             raise SystemExit(f"{pid}: нет в person-register.csv")
+    if not family.parents:
+        family.warnings.append("в relationship-register.csv нет ни одной рисуемой связи parent-of: "
+                               "схемы покажут только корень; заполните реестр связей")
+    else:
+        chosen = [args.root] if {"pedigree-landscape", "pedigree-portrait", "fan"} & set(args.charts) else []
+        chosen += [args.focus or args.root] if "hourglass" in args.charts else []
+        chosen += [args.descendancy_root or args.root] if "descendancy" in args.charts else []
+        for pid in dict.fromkeys(chosen):
+            if pid not in family.parents and pid not in family.children:
+                family.warnings.append(f"{pid}: нет связей parent-of в relationship-register.csv; "
+                                       "на схемах будет один человек")
     nodes = ahnentafel(family, args.root, args.generations)
     out: dict[str, str] = {}
     for chart in args.charts:

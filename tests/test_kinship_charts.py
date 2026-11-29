@@ -17,6 +17,8 @@ from scripts.kinship_charts import (
     compact_date,
     descendant_tree,
     guess_sex,
+    legend_width,
+    localize_date,
     load_family,
     main,
     parse_args,
@@ -147,6 +149,50 @@ class KinshipCharts(unittest.TestCase):
             ET.fromstring(text)
             self.assertNotIn("<Пример>", text)
         self.assertIn('href="#P-2"', (out / "pedigree-landscape.svg").read_text(encoding="utf-8"))
+
+    def test_alternative_dates_and_russian_format(self):
+        self.assertEqual(compact_date("1980 или 1984 (по двум реестрам)"), "1980/1984")
+        self.assertEqual(compact_date("1980/1984"), "1980/1984")
+        self.assertEqual(compact_date("1912 (по анкете); 1913"), "1912")
+        self.assertEqual(localize_date("1940-04-16", "ru"), "16.04.1940")
+        self.assertEqual(localize_date("1916-04?", "ru"), "04.1916?")
+        self.assertEqual(localize_date("1884-1885", "ru"), "1884-1885")
+        self.assertEqual(localize_date("1940-04-16", "en"), "1940-04-16")
+
+    def test_labels_drop_lowercase_note_after_comma(self):
+        self.assertEqual(clean_label("Тестова Анна Ивановна, жена Петра"), "Тестова Анна Ивановна")
+        self.assertEqual(clean_label("Тестов Лука, Подгорное"), "Тестов Лука, Подгорное")
+        self.assertEqual(clean_label("Тестова Анна, урожд. Петрова"), "Тестова Анна, урожд. Петрова")
+        self.assertEqual(clean_label("Тестова (урожд. Петрова, в замужестве Сидорова)"),
+                         "Тестова (урожд. Петрова, в замужестве Сидорова)")
+        self.assertEqual(clean_label("Тестов (р. 1890, д. Подгорное)"), "Тестов")
+        self.assertEqual(clean_label("Тестов Иван, мл."), "Тестов Иван, мл.")
+
+    def test_empty_relationship_register_warns(self):
+        with (self.case / "relationship-register.csv").open("w", encoding="utf-8", newline="") as handle:
+            csv.writer(handle).writerow(["relationship_id", "person_a_id", "relationship_type", "person_b_id", "status"])
+        err = io.StringIO()
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
+            main(["--case-dir", str(self.case), "--root", "P-1", "--out", str(self.case / "c")])
+        self.assertIn("нет ни одной рисуемой связи parent-of", err.getvalue())
+        write_case(self.case)
+        err = io.StringIO()
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
+            main(["--case-dir", str(self.case), "--root", "P-5", "--out", str(self.case / "c")])
+        self.assertIn("P-5: нет связей parent-of", err.getvalue())
+
+    def test_legend_fits_single_person_charts(self):
+        with (self.case / "relationship-register.csv").open("w", encoding="utf-8", newline="") as handle:
+            csv.writer(handle).writerow(["relationship_id", "person_a_id", "relationship_type", "person_b_id", "status"])
+        out = self.case / "solo"
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            main(["--case-dir", str(self.case), "--root", "P-1", "--out", str(out)])
+        for name in CHARTS:
+            root = ET.fromstring((out / f"{name}.svg").read_text(encoding="utf-8"))
+            width = float(root.get("viewBox").split()[2])
+            right = max(float(r.get("x")) + float(r.get("width")) for r in root.iter("{http://www.w3.org/2000/svg}rect"))
+            self.assertLessEqual(right, width, name)
+            self.assertGreaterEqual(width, legend_width("ru"), name)
 
     def test_bad_arguments(self):
         with contextlib.redirect_stderr(io.StringIO()):
