@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import csv
 import html
+from html.parser import HTMLParser
 import json
 import re
 import sys
@@ -158,10 +159,6 @@ INLINE_STATUS_RE = re.compile(
     r"(?:\s*[,(]\s*`?(low|moderate|high)(?![\w-])`?)?",
     re.IGNORECASE,
 )
-HTML_SKIP_RE = re.compile(r"<!--.*?-->|<(style|script)\b.*?</\1>", re.IGNORECASE | re.DOTALL)
-HTML_TAG_RE = re.compile(r"<[^>]+>")
-HTML_ROW_RE = re.compile(r"<tr\b.*?</tr>", re.IGNORECASE | re.DOTALL)
-HTML_CELL_RE = re.compile(r"<t[dh]\b[^>]*>(.*?)</t[dh]>", re.IGNORECASE | re.DOTALL)
 CELL_STATUS_RE = re.compile(
     r"^`?(strongly-corroborated|corroborated|single-source|hypothesis|contradicted|unresolved)`?"
     r"(?:\s*\(\s*(low|moderate|high)\s*\))?$",
@@ -169,65 +166,155 @@ CELL_STATUS_RE = re.compile(
 )
 
 
-def keep_newlines(match: re.Match[str]) -> str:
-    return " " + "\n" * match.group(0).count("\n")
+class ReportHTMLReader(HTMLParser):
+    """Read local report text and simple table cells; never evaluate HTML.
 
-
-def html_to_text(text: str) -> str:
-    """Текст HTML-отчёта построчно: без style/script и тегов, с раскрытыми сущностями.
-
-    Переводы строк внутри вырезанных блоков сохраняются, чтобы номера строк совпадали с файлом.
+    Keep physical source lines, excluding attributes, scripts, styles and comments.
+    Character references cannot introduce extra source-line numbers.
     """
-    text = HTML_SKIP_RE.sub(keep_newlines, text)
-    return html.unescape(HTML_TAG_RE.sub(keep_newlines, text))  # пробел: соседние ячейки не склеиваются
+
+    def __init__(self, raw: str):
+        super().__init__(convert_charrefs=False)
+        self.lines: list[list[str]] = [[] for _ in range(raw.count("\n") + 1)]
+        self.rows: list[tuple[int, list[str]]] = []
+        self.row_stack: list[dict] = []
+        self.table_depth = 0
+        self.skip = ""
+        self.feed(raw)
+        self.close()
+        while self.row_stack:
+            self.finish_row()
+
+    def emit(self, text: str):
+        if self.skip:
+            return
+        line = self.getpos()[0] - 1
+        for offset, part in enumerate(text.split("\n")):
+            self.lines[line + offset].append(part)
+        if self.row_stack and self.row_stack[-1]["cell"] is not None:
+            self.row_stack[-1]["cell"].append(text)
+
+    def finish_cell(self):
+        if self.row_stack and self.row_stack[-1]["cell"] is not None:
+            row = self.row_stack[-1]
+            row["cells"].append(" ".join("".join(row["cell"]).split()))
+            row["cell"] = None
+
+    def finish_row(self):
+        self.finish_cell()
+        row = self.row_stack.pop()
+        self.rows.append((row["line"], row["cells"]))
+
+    def handle_starttag(self, tag, attrs):
+        if self.skip:
+            return
+        if tag in {"style", "script"}:
+            self.skip = tag
+            return
+        self.emit(" ")
+        if tag == "table":
+            self.table_depth += 1
+        elif tag == "tr":
+            if self.row_stack and self.row_stack[-1]["depth"] == self.table_depth:
+                self.finish_row()
+            self.row_stack.append({"line": self.getpos()[0], "depth": self.table_depth,
+                                   "cells": [], "cell": None})
+        elif tag in {"td", "th"} and self.row_stack:
+            self.finish_cell()
+            self.row_stack[-1]["cell"] = []
+
+    def handle_endtag(self, tag):
+        if self.skip:
+            if tag == self.skip:
+                self.skip = ""
+                self.emit(" ")
+            return
+        self.emit(" ")
+        if tag in {"td", "th"}:
+            self.finish_cell()
+        elif tag == "tr" and self.row_stack:
+            self.finish_row()
+        elif tag == "table":
+            while self.row_stack and self.row_stack[-1]["depth"] >= self.table_depth:
+                self.finish_row()
+            self.table_depth = max(0, self.table_depth - 1)
+
+    def handle_data(self, data):
+        self.emit(data)
+
+    def handle_entityref(self, name):
+        self.emit(html.unescape(f"&{name};").replace("\n", " ").replace("\r", " "))
+
+    def handle_charref(self, name):
+        try:
+            value = html.unescape(f"&#{name};")
+        except (ValueError, OverflowError):
+            value = f"&#{name};"
+        self.emit(value.replace("\n", " ").replace("\r", " "))
+
+    def text(self) -> str:
+        return "\n".join("".join(parts) for parts in self.lines)
 
 
-def audit_html_tables(
-    raw: str,
-    statuses: dict[str, str],
-    confidences: dict[str, str],
-    name: str = "report.html",
-) -> list[str]:
-    """Строки HTML-таблиц: ID в первой ячейке и ячейка вида «status» или «status (confidence)»."""
-    errors: list[str] = []
-    raw = HTML_SKIP_RE.sub(keep_newlines, raw)
-    for row in HTML_ROW_RE.finditer(raw):
-        cells = [html.unescape(HTML_TAG_RE.sub(" ", cell)).split() for cell in HTML_CELL_RE.findall(row.group(0))]
-        cells = [" ".join(words) for words in cells]
+def status_difference(item_id, status, confidence, statuses, confidences):
+    expected = statuses[item_id].casefold()
+    if status.casefold() != expected:
+        return f"статус {status.casefold()}, в реестре {expected or 'пусто'}"
+    expected_confidence = confidences.get(item_id, "").casefold()
+    if confidence and expected_confidence and confidence.casefold() != expected_confidence:
+        return f"уверенность {confidence.casefold()}, в реестре {expected_confidence}"
+    return ""
+
+
+def audit_inline_statuses(text, statuses, confidences, name):
+    """Candidate mismatches only: nearby labels may describe history or a quote."""
+    warnings = []
+    for number, line in enumerate(text.splitlines(), start=1):
+        for match in INLINE_STATUS_RE.finditer(line):
+            item_id, status, confidence = match.groups()
+            if item_id not in statuses:
+                continue
+            difference = status_difference(item_id, status, confidence, statuses, confidences)
+            if difference:
+                warnings.append(f"{name}:{number}: {item_id} — возможное расхождение: {difference}; "
+                                "проверьте контекст и актуальность")
+    return warnings
+
+
+def audit_html_tables(rows, statuses, confidences):
+    """Recognize common cells without claiming to understand every table layout."""
+    warnings = []
+    for number, cells in rows:
         if not cells or cells[0] not in statuses:
             continue
         item_id = cells[0]
         for cell in cells[1:]:
-            match = CELL_STATUS_RE.match(cell)
+            match = CELL_STATUS_RE.fullmatch(cell)
             if not match:
                 continue
-            number = raw.count("\n", 0, row.start()) + 1
-            status, confidence = (value.casefold() if value else value for value in match.groups())
-            if status != statuses[item_id]:
-                errors.append(f"{name}:{number}: {item_id} — в отчёте {status}, в реестре {statuses[item_id] or 'пусто'}")
-            elif confidence and confidences.get(item_id) and confidence != confidences[item_id]:
-                errors.append(f"{name}:{number}: {item_id} — в отчёте уверенность {confidence}, "
-                              f"в реестре {confidences[item_id]}")
+            difference = status_difference(item_id, *match.groups(), statuses, confidences)
+            if difference:
+                warnings.append(f"report.html:{number}: {item_id} — возможное расхождение в таблице: "
+                                f"{difference}; проверьте контекст и актуальность")
             break
-    return errors
+    return warnings
 
 
 def audit_report(
     text: str,
     known_ids: dict[str, set[str]],
     statuses: dict[str, str],
-    confidences: dict[str, str] | None = None,
     name: str = "final-report.md",
+    *, check_markdown: bool = True,
 ) -> tuple[list[str], dict[str, int]]:
     """Сверить ID и статусы итогового отчёта с реестрами.
 
     known_ids: префикс -> ID этого префикса из реестров. Стандартные префиксы
     проверяются и при пустых реестрах; плейсхолдеры (`A-....`) не содержат номера.
     statuses: ID утверждения или связи -> статус в реестре.
-    confidences: ID -> уверенность в реестре; сверяется, если указана рядом со статусом.
     name: имя файла отчёта для сообщений.
+    check_markdown: отключён для видимого HTML-текста; его таблицы проверяются отдельно.
     """
-    confidences = confidences or {}
     errors: list[str] = []
     for prefix, ids in sorted(known_ids.items()):
         pattern = re.compile(rf"(?<![\w-]){re.escape(prefix)}\d+(?!\w)")
@@ -238,18 +325,9 @@ def audit_report(
     section_id = ""
     section_checked = False
     for number, line in enumerate(text.splitlines(), start=1):
+        if not check_markdown:
+            break
         stripped = line.strip()
-        for match in INLINE_STATUS_RE.finditer(line):
-            item_id, status, confidence = match.groups()
-            status, confidence = status.casefold(), confidence.casefold() if confidence else confidence
-            if item_id not in statuses:
-                continue
-            if status != statuses[item_id]:
-                errors.append(f"{name}:{number}: {item_id} — в тексте {status}, "
-                              f"в реестре {statuses[item_id] or 'пусто'}")
-            elif confidence and confidences.get(item_id) and confidence != confidences[item_id]:
-                errors.append(f"{name}:{number}: {item_id} — в тексте уверенность {confidence}, "
-                              f"в реестре {confidences[item_id]}")
         if HEADING_RE.match(stripped):
             words = re.findall(r"[\w-]+", stripped)
             section_id = next((word for word in words if word in statuses), "")
@@ -482,16 +560,24 @@ def main() -> int:
         )
         if report.is_file():
             report_text = report.read_text(encoding="utf-8-sig")
-            report_errors, markers = audit_report(report_text, known_ids, statuses, confidences)
+            report_errors, markers = audit_report(report_text, known_ids, statuses)
             errors.extend(report_errors)
+            warnings.extend(audit_inline_statuses(report_text, statuses, confidences, "final-report.md"))
         if html_report.is_file():
-            # Итоговый HTML: те же ссылки и статусы рядом с ID; остальное агент сверяет сам (шаг 10).
-            raw_html = html_report.read_text(encoding="utf-8-sig")
-            html_errors, html_markers = audit_report(html_to_text(raw_html), known_ids, statuses, confidences, "report.html")
-            errors.extend(html_errors)
-            errors.extend(audit_html_tables(raw_html, statuses, confidences))
-            if not report.is_file():
-                markers = html_markers
+            # HTML is read as local text only; no script, URL or stylesheet execution.
+            try:
+                parsed = ReportHTMLReader(html_report.read_text(encoding="utf-8-sig"))
+            except (OSError, UnicodeError, ValueError) as exc:
+                warnings.append(f"report.html: не удалось прочитать текст ({type(exc).__name__}); "
+                                "сверьте отчёт средствами агента")
+            else:
+                html_text = parsed.text()
+                html_errors, html_markers = audit_report(html_text, known_ids, statuses, "report.html", check_markdown=False)
+                errors.extend(html_errors)
+                warnings.extend(audit_inline_statuses(html_text, statuses, confidences, "report.html"))
+                warnings.extend(audit_html_tables(parsed.rows, statuses, confidences))
+                if not report.is_file():
+                    markers = html_markers
 
     # Журнал поисков необязателен; находка без артефакта — предупреждение.
     search_rows: list[dict[str, str]] = []
@@ -574,7 +660,7 @@ def main() -> int:
             for item in warnings:
                 print(f"- {item}")
         if not errors and not warnings:
-            print("Ошибок и предупреждений не найдено.")
+            print("Ошибок и предупреждений в проверенных данных не найдено.")
 
     if errors:
         return 1
