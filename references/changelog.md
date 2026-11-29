@@ -1,5 +1,12 @@
 # Release history
 
+## 1.59.0 — 2026-11-29
+
+- Add optional local SVG kinship-chart layouts from case registers, preserving uncertainty, relationship nature, unknown dates and safe output handling ([#355](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/355)).
+- Extend report auditing to HTML IDs and common inline/table status and confidence forms, with context-sensitive warnings and no required report syntax. Minimize the Cyrillic CLI test environment while preserving its legacy-encoding checks ([#356](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/356), [#363](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/issues/363)).
+- Add qualified Finnish-exile, orphan/guardianship/adoption and twentieth-century Bashkortostan record routes, preserving jurisdiction, provenance, privacy and actual access limits ([#357](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/357), [#358](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/358), [#364](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/364)).
+- Refine UaRoots file/place counts, confession-register numbering, FamilySearch place/copy correspondence and network-failure diagnosis without automatic identity, household, coverage or access conclusions ([#359](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/359), [#360](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/360), [#361](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/361), [#362](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/362)).
+
 ## 1.58.0 — 2026-11-28
 
 - Register manual search leads in cases with split URL and local-copy columns, preserve local ID widths, and recognize split locators in the evidence audit while retaining lead-only defaults ([#352](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/352)).
