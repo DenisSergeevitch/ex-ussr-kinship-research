@@ -332,6 +332,45 @@ class AuditCase(unittest.TestCase):
         self.assertTrue(any("R-0001 — в отчёте corroborated, в реестре single-source" in e for e in errors))
         self.assertTrue(any("C-0001 — в отчёте corroborated, в реестре single-source" in e for e in errors))
 
+    def test_inline_status_and_confidence_must_match_register(self):
+        self.two_artifacts()
+        self.append("claims-register.csv",
+                    CLAIM.format(id="C-0001", artifacts="A-0001", groups="", status="single-source"))
+        self.append("final-report.md", "",
+                    "Вывод (C-0001, `corroborated`, moderate).",
+                    "Ещё раз: C-0001 · single-source, high.",
+                    "Верно: C-0001 · single-source, moderate.",
+                    "История: C-0001; тогда hypothesis, теперь иначе.",
+                    "Переход: (C-0001, `hypothesis` → `single-source`).")
+        errors = [e for e in self.audit()["errors"] if e.startswith("final-report.md:")]
+        self.assertEqual(len(errors), 2, errors)
+        self.assertIn("C-0001 — в тексте corroborated, в реестре single-source", errors[0])
+        self.assertIn("C-0001 — в тексте уверенность high, в реестре moderate", errors[1])
+
+    def test_html_report_ids_and_inline_statuses_are_checked(self):
+        self.two_artifacts()
+        self.append("claims-register.csv",
+                    CLAIM.format(id="C-0001", artifacts="A-0001", groups="", status="hypothesis"))
+        (self.case / "report.html").write_text(
+            "<html><head><style>.x::after { content: 'A-0099'; }</style></head><body>\n"
+            "<p>Вывод <span class=\"tag ok\">подтверждено</span> <code>C-0001 · corroborated, moderate</code></p>\n"
+            "<p>См. [A-0077] и (C-0001, <code>hypothesis</code>, moderate).</p>\n"
+            "<table><tr><td><code>P-0001</code></td><td>26</td></tr></table>\n"
+            "<!-- черновик: C-0099 -->\n"
+            "<a\n href=\"#x\">многострочный тег</a>\n"
+            "<table><tr><td>C-0001</td><td>текст</td>\n<td class=\"t\"><span>corroborated (high)</span></td></tr></table>\n"
+            "<p>Переход: C-0001, hypothesis → corroborated; (C-0001, <code>hypothesis</code> → corroborated).</p>\n"
+            "</body></html>\n", encoding="utf-8")
+        errors = self.audit()["errors"]
+        self.assertTrue(any(e.startswith("report.html:2: C-0001 — в тексте corroborated") for e in errors), errors)
+        self.assertTrue(any("report.html: ссылка на A-0077" in e for e in errors), errors)
+        self.assertFalse(any("A-0099" in e for e in errors), errors)        # CSS не текст отчёта
+        self.assertFalse(any("P-000126" in e for e in errors), errors)      # ячейки не склеиваются
+        self.assertFalse(any("report.html:3" in e for e in errors), errors)  # статус совпадает
+        self.assertFalse(any("C-0099" in e for e in errors), errors)        # комментарий не текст отчёта
+        self.assertTrue(any(e.startswith("report.html:8: C-0001 — в отчёте corroborated") for e in errors), errors)
+        self.assertFalse(any("report.html:10" in e for e in errors), errors)  # описание перехода
+
     def test_summary_counts_open_items(self):
         self.two_artifacts()
         self.append("claims-register.csv",

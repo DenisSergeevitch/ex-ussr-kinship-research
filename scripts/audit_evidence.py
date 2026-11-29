@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import html
 import json
 import re
 import sys
@@ -149,30 +150,106 @@ def id_prefix(value: str) -> str:
 
 REPORT_MARKERS = ("[неразборчиво]", "[предположительно")
 HEADING_RE = re.compile(r"^#{2,6}\s")
+# Статус и уверенность сразу после ID в тексте: «C-0007 · corroborated, high»,
+# «(C-0007, `hypothesis`, moderate)», «R-0003, single-source (low)».
+INLINE_STATUS_RE = re.compile(
+    r"(?<![\w-])([CR]-\d+)\s*[·,]\s*`?(strongly-corroborated|corroborated|single-source|hypothesis|contradicted|unresolved)"
+    r"(?![\w-])(?!`?\s*(?:→|->))`?"  # «hypothesis → corroborated» — описание перехода, не текущий статус
+    r"(?:\s*[,(]\s*`?(low|moderate|high)(?![\w-])`?)?",
+    re.IGNORECASE,
+)
+HTML_SKIP_RE = re.compile(r"<!--.*?-->|<(style|script)\b.*?</\1>", re.IGNORECASE | re.DOTALL)
+HTML_TAG_RE = re.compile(r"<[^>]+>")
+HTML_ROW_RE = re.compile(r"<tr\b.*?</tr>", re.IGNORECASE | re.DOTALL)
+HTML_CELL_RE = re.compile(r"<t[dh]\b[^>]*>(.*?)</t[dh]>", re.IGNORECASE | re.DOTALL)
+CELL_STATUS_RE = re.compile(
+    r"^`?(strongly-corroborated|corroborated|single-source|hypothesis|contradicted|unresolved)`?"
+    r"(?:\s*\(\s*(low|moderate|high)\s*\))?$",
+    re.IGNORECASE,
+)
+
+
+def keep_newlines(match: re.Match[str]) -> str:
+    return " " + "\n" * match.group(0).count("\n")
+
+
+def html_to_text(text: str) -> str:
+    """Текст HTML-отчёта построчно: без style/script и тегов, с раскрытыми сущностями.
+
+    Переводы строк внутри вырезанных блоков сохраняются, чтобы номера строк совпадали с файлом.
+    """
+    text = HTML_SKIP_RE.sub(keep_newlines, text)
+    return html.unescape(HTML_TAG_RE.sub(keep_newlines, text))  # пробел: соседние ячейки не склеиваются
+
+
+def audit_html_tables(
+    raw: str,
+    statuses: dict[str, str],
+    confidences: dict[str, str],
+    name: str = "report.html",
+) -> list[str]:
+    """Строки HTML-таблиц: ID в первой ячейке и ячейка вида «status» или «status (confidence)»."""
+    errors: list[str] = []
+    raw = HTML_SKIP_RE.sub(keep_newlines, raw)
+    for row in HTML_ROW_RE.finditer(raw):
+        cells = [html.unescape(HTML_TAG_RE.sub(" ", cell)).split() for cell in HTML_CELL_RE.findall(row.group(0))]
+        cells = [" ".join(words) for words in cells]
+        if not cells or cells[0] not in statuses:
+            continue
+        item_id = cells[0]
+        for cell in cells[1:]:
+            match = CELL_STATUS_RE.match(cell)
+            if not match:
+                continue
+            number = raw.count("\n", 0, row.start()) + 1
+            status, confidence = (value.casefold() if value else value for value in match.groups())
+            if status != statuses[item_id]:
+                errors.append(f"{name}:{number}: {item_id} — в отчёте {status}, в реестре {statuses[item_id] or 'пусто'}")
+            elif confidence and confidences.get(item_id) and confidence != confidences[item_id]:
+                errors.append(f"{name}:{number}: {item_id} — в отчёте уверенность {confidence}, "
+                              f"в реестре {confidences[item_id]}")
+            break
+    return errors
 
 
 def audit_report(
     text: str,
     known_ids: dict[str, set[str]],
     statuses: dict[str, str],
+    confidences: dict[str, str] | None = None,
+    name: str = "final-report.md",
 ) -> tuple[list[str], dict[str, int]]:
     """Сверить ID и статусы итогового отчёта с реестрами.
 
     known_ids: префикс -> ID этого префикса из реестров. Стандартные префиксы
     проверяются и при пустых реестрах; плейсхолдеры (`A-....`) не содержат номера.
     statuses: ID утверждения или связи -> статус в реестре.
+    confidences: ID -> уверенность в реестре; сверяется, если указана рядом со статусом.
+    name: имя файла отчёта для сообщений.
     """
+    confidences = confidences or {}
     errors: list[str] = []
     for prefix, ids in sorted(known_ids.items()):
         pattern = re.compile(rf"(?<![\w-]){re.escape(prefix)}\d+(?!\w)")
         for cited in sorted(set(pattern.findall(text)) - ids):
-            errors.append(f"final-report.md: ссылка на {cited}, которого нет в реестрах")
+            errors.append(f"{name}: ссылка на {cited}, которого нет в реестрах")
 
     valid = VALID_CLAIM_STATUSES - {""}
     section_id = ""
     section_checked = False
     for number, line in enumerate(text.splitlines(), start=1):
         stripped = line.strip()
+        for match in INLINE_STATUS_RE.finditer(line):
+            item_id, status, confidence = match.groups()
+            status, confidence = status.casefold(), confidence.casefold() if confidence else confidence
+            if item_id not in statuses:
+                continue
+            if status != statuses[item_id]:
+                errors.append(f"{name}:{number}: {item_id} — в тексте {status}, "
+                              f"в реестре {statuses[item_id] or 'пусто'}")
+            elif confidence and confidences.get(item_id) and confidence != confidences[item_id]:
+                errors.append(f"{name}:{number}: {item_id} — в тексте уверенность {confidence}, "
+                              f"в реестре {confidences[item_id]}")
         if HEADING_RE.match(stripped):
             words = re.findall(r"[\w-]+", stripped)
             section_id = next((word for word in words if word in statuses), "")
@@ -184,7 +261,7 @@ def audit_report(
             row_id, row_statuses = cells[0], [cell for cell in cells[1:] if cell in valid]
             if row_id in statuses and row_statuses and statuses[row_id] not in row_statuses:
                 errors.append(
-                    f"final-report.md:{number}: {row_id} — в отчёте {row_statuses[0]}, в реестре {statuses[row_id] or 'пусто'}"
+                    f"{name}:{number}: {row_id} — в отчёте {row_statuses[0]}, в реестре {statuses[row_id] or 'пусто'}"
                 )
             continue
         # Первое поле вида **Статус:** value в секции связи/утверждения.
@@ -193,7 +270,7 @@ def audit_report(
             section_checked = True
             if match.group(1) != statuses[section_id]:
                 errors.append(
-                    f"final-report.md:{number}: {section_id} — в отчёте {match.group(1)}, в реестре {statuses[section_id] or 'пусто'}"
+                    f"{name}:{number}: {section_id} — в отчёте {match.group(1)}, в реестре {statuses[section_id] or 'пусто'}"
                 )
 
     markers = {marker.strip("[]"): text.count(marker) for marker in REPORT_MARKERS}
@@ -377,7 +454,8 @@ def main() -> int:
     # Итоговый отчёт: ссылки и статусы должны совпадать с реестрами.
     markers: dict[str, int] = {}
     report = case_dir / "final-report.md"
-    if report.is_file():
+    html_report = case_dir / "report.html"
+    if report.is_file() or html_report.is_file():
         known_ids: dict[str, set[str]] = {
             prefix: set() for prefix in ("A-", "C-", "R-", "P-")
         }
@@ -390,15 +468,30 @@ def main() -> int:
             for row in rows:
                 if row.get(field, "") and id_prefix(row[field]) != row[field]:
                     known_ids.setdefault(id_prefix(row[field]), set()).add(row[field])
-        statuses = {claim_id: row.get("status", "") for claim_id, row in claim_by_id.items()}
+        statuses = {claim_id: row.get("status", "").casefold() for claim_id, row in claim_by_id.items()}
         statuses.update(
-            (row["relationship_id"], row.get("status", ""))
+            (row["relationship_id"], row.get("status", "").casefold())
             for row in relationships
             if row.get("relationship_id")
         )
-        report_text = report.read_text(encoding="utf-8-sig")
-        report_errors, markers = audit_report(report_text, known_ids, statuses)
-        errors.extend(report_errors)
+        confidences = {claim_id: row.get("confidence", "").casefold() for claim_id, row in claim_by_id.items()}
+        confidences.update(
+            (row["relationship_id"], row.get("confidence", "").casefold())
+            for row in relationships
+            if row.get("relationship_id")
+        )
+        if report.is_file():
+            report_text = report.read_text(encoding="utf-8-sig")
+            report_errors, markers = audit_report(report_text, known_ids, statuses, confidences)
+            errors.extend(report_errors)
+        if html_report.is_file():
+            # Итоговый HTML: те же ссылки и статусы рядом с ID; остальное агент сверяет сам (шаг 10).
+            raw_html = html_report.read_text(encoding="utf-8-sig")
+            html_errors, html_markers = audit_report(html_to_text(raw_html), known_ids, statuses, confidences, "report.html")
+            errors.extend(html_errors)
+            errors.extend(audit_html_tables(raw_html, statuses, confidences))
+            if not report.is_file():
+                markers = html_markers
 
     # Журнал поисков необязателен; находка без артефакта — предупреждение.
     search_rows: list[dict[str, str]] = []
