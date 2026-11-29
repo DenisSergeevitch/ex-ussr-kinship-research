@@ -107,6 +107,7 @@ references/
   habsburg-galicia-bukovina.md   Галиция и Буковина при Габсбургах и после
   chechnya-deportation.md        чеченские семьи: депортация 1944 года, спецпоселение, имена и переименованные сёла
   germany-forced-labour.md       принудительные работники в Германии 1941–1945: Arolsen Archives и немецкие акты гражданского состояния
+  orphans-guardianship-adoption.md  сироты, опека, детские дома, ФЗО и усыновление: документы по периодам
 
   bessarabia-moldova.md          Бессарабия, Молдова, МАССР и приграничье Днестра
   familysearch-indexes.md       целевой поиск в браузере, разрешённые локальные снимки и охват

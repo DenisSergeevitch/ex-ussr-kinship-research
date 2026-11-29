@@ -114,6 +114,7 @@ references/
   habsburg-galicia-bukovina.md   Galicia and Bukovina under the Habsburgs and after
   chechnya-deportation.md        Chechen families: 1944 deportation, special settlement, names and renamed villages
   germany-forced-labour.md       Forced labourers in Germany 1941-1945: Arolsen Archives and German civil registers
+  orphans-guardianship-adoption.md  Orphans, guardianship, children's homes, FZO schools and adoption: records by period
 
   bessarabia-moldova.md          Bessarabia, Moldova, MASSR and the Dniester borderland
   familysearch-indexes.md       targeted browser research, permitted local snapshots and coverage
