@@ -1,5 +1,11 @@
 # Release history
 
+## 1.60.0 — 2026-11-30
+
+- Add Janka index guidance with a generic example and link GARF's electronic inventories. Distinguish index and catalogue coverage from reading the underlying records ([#368](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/368), [#369](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/369), [#366](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/issues/366)).
+- Check whether a search filter was applied and use known readings to assess site handwriting tools when useful ([#367](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/367), [#370](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/370)).
+- Clarify trial cancellation terms and reuse current quotes for authorized research orders. Document provider limits for user-chosen GEDCOM transfers and verify current acceptance of third-party DNA files before recommending upload ([#371](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/371), [#372](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/372), [#373](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/373), [#374](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/374)).
+
 ## 1.59.0 — 2026-11-29
 
 - Add optional local SVG kinship-chart layouts from case registers, preserving uncertainty, relationship nature, unknown dates and safe output handling ([#355](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/355)).
