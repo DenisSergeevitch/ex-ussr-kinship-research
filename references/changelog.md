@@ -1,5 +1,11 @@
 # Release history
 
+## 1.61.0 — 2026-12-01
+
+- Record Wikidata place candidates in the existing search log and verify historical jurisdiction from dated sources. Keep later photo identifications traceable and compare archive deliveries with their orders and existing copies ([#377](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/377), [#378](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/378), [#381](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/381)).
+- Add qualified Europeana guidance for catalogue and recognized-text searches. Consolidate Жніво's historical place, index, full-text, nobility and expedition routes and explain limits on optional read-only access ([#379](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/379), [#380](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/380), [#382](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/382)).
+- Clarify FamilySearch place coverage across Bessarabian periods and add qualified passenger-index and community leads ([#384](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/384)).
+
 ## 1.60.0 — 2026-11-30
 
 - Add Janka index guidance with a generic example and link GARF's electronic inventories. Distinguish index and catalogue coverage from reading the underlying records ([#368](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/368), [#369](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/369), [#366](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/issues/366)).
