@@ -7,7 +7,9 @@ ALTO, JSON или TXT по одному файлу на страницу) и р�
 `--term "Сидорчук|Сидорчик" --term "Марфа|Марѳа"`. Сравнение терпит ошибки
 распознавания: учитываются дореформенные буквы, украинские формы, латинские
 двойники кириллицы, перенос слова на следующую строку и окончания
-прилагательных фамилий.
+прилагательных фамилий. Термин латиницей («Wiese», «Wiśniewski») сравнивается
+с латинским видом строки (без диакритики), термин кириллицей — с кириллическим;
+чтобы найти обе записи, дайте оба написания: `--term "Визе|Wiese"`.
 
 Результат — список страниц для проверки по изображению, а не чтение записи.
 Отсутствие совпадений не доказывает отсутствия записи: машинное
@@ -21,6 +23,7 @@ import argparse
 import json
 import re
 import sys
+import unicodedata
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -34,14 +37,50 @@ LATIN_HOMOGLYPHS = str.maketrans({
 FOLD = (("ѣ", "е"), ("і", "и"), ("ї", "и"), ("є", "е"), ("ѳ", "ф"), ("ё", "е"),
         ("й", "и"), ("ґ", "г"), ("ы", "и"), ("ъ", ""), ("ь", ""))
 ADJ_ENDING = re.compile(r"(ск|цк)(ии|ая|ого|аго|ои|ою|ую|ие|их|ими|ому|ее|еи|а|и|е|о)$")
+LATIN_FOLD = (("ł", "l"), ("ß", "ss"), ("æ", "ae"), ("ø", "o"), ("œ", "oe"))
+LATIN_ADJ_ENDING = re.compile(r"(sk|ck|dzk)(iego|iej|iemu|ich|imi|im|ie|i|a|y|o)$")
 
 
 def normalize(text: str) -> str:
     """Сводит написание к сравнимому виду: строчные, без ъ/ь, ѣ→е, і→и и т. п."""
-    text = text.lower().translate(LATIN_HOMOGLYPHS)
+    text = unicodedata.normalize("NFKC", text).lower().translate(LATIN_HOMOGLYPHS)
     for old, new in FOLD:
         text = text.replace(old, new)
     return re.sub(r"[^а-я]", "", text)
+
+
+def normalize_latin(text: str) -> str:
+    """Латинский вид для сравнения: строчные, без диакритики (ś→s, ü→u), ł→l, ß→ss."""
+    text = unicodedata.normalize("NFKC", text).lower()
+    for old, new in LATIN_FOLD:
+        text = text.replace(old, new)
+    text = "".join(c for c in unicodedata.normalize("NFKD", text) if not unicodedata.combining(c))
+    # Keep other letters as boundaries: Wie Москва se must not become Wiese.
+    # Non-decomposable Latin letters likewise remain distinct instead of disappearing.
+    return "".join(c for c in text if c.isalpha())
+
+
+def is_latin_term(text: str) -> bool:
+    """Термин записан латиницей: латинских букв больше, чем кириллических.
+
+    Смешанное кириллическое чтение только с известными латинскими двойниками
+    сохраняет кириллический путь. Чисто латинский термин, например Wiese,
+    использует латинский путь; совместимые формы Unicode учитываются до подсчёта.
+    """
+    text = unicodedata.normalize("NFKC", text).lower()
+    latin_letters = []
+    latin = cyrillic = 0
+    for c in text:
+        if c.isalpha():
+            name = unicodedata.name(c, "")
+            if name.startswith("LATIN"):
+                latin += 1
+                latin_letters.append(c)
+            elif name.startswith("CYRILLIC"):
+                cyrillic += 1
+    if cyrillic and all(ord(c) in LATIN_HOMOGLYPHS for c in latin_letters):
+        return False
+    return latin > cyrillic
 
 
 def stem(normalized: str) -> str:
@@ -50,6 +89,11 @@ def stem(normalized: str) -> str:
     if stemmed == normalized and len(normalized) >= 6:
         stemmed = re.sub(r"[аеиоуя]$", "", normalized)
     return stemmed
+
+
+def stem_latin(normalized: str) -> str:
+    """Отбрасывает польское окончание прилагательной фамилии (-ski/-ska/-skiego…)."""
+    return LATIN_ADJ_ENDING.sub(r"\1", normalized)
 
 
 def default_edits(pattern: str) -> int:
@@ -145,19 +189,23 @@ def read_lines(path: Path, json_fields: list[str]) -> list[list[str]]:
     return lines
 
 
-def searchable(lines: list[list[str]]) -> list[tuple[str, str]]:
-    """Пары (нормализованный текст, исходная строка), включая склейку переноса."""
+def searchable(lines: list[list[str]], latin: bool = False) -> list[tuple[str, str]]:
+    """Пары (нормализованный текст, исходная строка), включая склейку переноса.
+
+    latin=True — латинский канал (для терминов латиницей), иначе кириллический.
+    """
+    norm = normalize_latin if latin else normalize
     out = []
     for variants in lines:
         for raw in variants:
             if raw:
-                out.append((normalize(raw), raw))
+                out.append((norm(raw), raw))
     for first_line, second_line in zip(lines, lines[1:]):
         for first in first_line:
             if first.rstrip().endswith(HYPHENS):
                 for second in second_line:
                     if second:
-                        out.append((normalize(first) + normalize(second), f"{first.strip()} | {second.strip()}"))
+                        out.append((norm(first) + norm(second), f"{first.strip()} | {second.strip()}"))
     return out
 
 
@@ -165,6 +213,7 @@ def searchable(lines: list[list[str]]) -> list[tuple[str, str]]:
 class Term:
     label: str
     patterns: list[str]
+    latin_patterns: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -184,23 +233,32 @@ def parse_terms(values: list[str]) -> list[Term]:
     pattern_groups = set()
     for value in values:
         variants = [v.strip() for v in value.split("|") if v.strip()]
-        patterns = sorted({stem(normalize(v)) for v in variants if len(normalize(v)) >= 3})
-        if not patterns:
+        cyrillic_variants = [v for v in variants if not is_latin_term(v)]
+        latin_variants = [v for v in variants if is_latin_term(v)]
+        patterns = sorted({stem(normalize(v)) for v in cyrillic_variants if len(normalize(v)) >= 3})
+        latin_patterns = sorted({stem_latin(normalize_latin(v)) for v in latin_variants
+                                 if len(normalize_latin(v)) >= 3})
+        if not patterns and not latin_patterns:
             raise argparse.ArgumentTypeError(f"слишком короткий термин: {value!r}")
-        if variants[0] in labels or tuple(patterns) in pattern_groups:
+        group = (tuple(patterns), tuple(latin_patterns))
+        if variants[0] in labels or group in pattern_groups:
             raise argparse.ArgumentTypeError(f"повтор поискового термина: {value!r}")
         labels.add(variants[0])
-        pattern_groups.add(tuple(patterns))
-        terms.append(Term(variants[0], patterns))
+        pattern_groups.add(group)
+        terms.append(Term(variants[0], patterns, latin_patterns))
     return terms
 
 
 def search_page(page: str, lines: list[list[str]], terms: list[Term], max_edits: int | None) -> PageResult:
     result = PageResult(page)
-    texts = searchable(lines)
+    channels = {False: searchable(lines)}
+    if any(term.latin_patterns for term in terms):
+        channels[True] = searchable(lines, latin=True)
     for term in terms:
         best = None
-        for pattern in term.patterns:
+        candidates = [(p, False) for p in term.patterns] + [(p, True) for p in term.latin_patterns]
+        for pattern, latin in candidates:
+            texts = channels[latin]
             limit = default_edits(pattern) if max_edits is None else max_edits
             for normalized, raw in texts:
                 if len(pattern) > len(normalized) + limit:
@@ -290,9 +348,9 @@ def main(argv: list[str] | None = None) -> int:
         "files_with_text": [r.source_file for r in results], "input_errors": input_errors,
         "pages_without_text": empty, "pages_failed": failed, "pages_matched": len(hits),
         "matches_shown": min(args.top, len(hits)), "min_terms": args.min_terms,
-        "terms": [{"label": t.label, "patterns": t.patterns,
+        "terms": [{"label": t.label, "patterns": t.patterns, "latin_patterns": t.latin_patterns,
                    "edit_limits": {p: default_edits(p) if args.max_edits is None else args.max_edits
-                                   for p in t.patterns}} for t in terms],
+                                   for p in t.patterns + t.latin_patterns}} for t in terms],
     }
     if args.json:
         summary["matches"] = [
