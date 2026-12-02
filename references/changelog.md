@@ -1,5 +1,10 @@
 # Release history
 
+## 1.62.0 — 2026-12-02
+
+- Keep Latin letters in HTR search terms and compare spelling variants in the appropriate script. Preserve fuzzy matching and the cited OCR line while avoiding exact hits caused by discarded letters ([#388](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/388), [#387](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/issues/387)).
+- Add Altai and Kuzbass finding aids, a Siberian list catalogue and Volga revision-list catalogue routes, with attribution and coverage limits ([#386](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/386)).
+
 ## 1.61.0 — 2026-12-01
 
 - Record Wikidata place candidates in the existing search log and verify historical jurisdiction from dated sources. Keep later photo identifications traceable and compare archive deliveries with their orders and existing copies ([#377](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/377), [#378](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/378), [#381](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/381)).
