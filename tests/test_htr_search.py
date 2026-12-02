@@ -13,8 +13,10 @@ from pathlib import Path
 
 from scripts.htr_search import (
     default_edits,
+    is_latin_term,
     main,
     normalize,
+    normalize_latin,
     parse_terms,
     read_lines,
     search_page,
@@ -221,6 +223,42 @@ class Search(unittest.TestCase):
         self.assertEqual(set(result["files_with_text"]), set(map(str, paths)))
         self.assertEqual(result["pages_matched"], 2)
         self.assertEqual(result["matches_shown"], 1)
+
+    def test_latin_terms_keep_all_letters(self):
+        self.assertEqual(normalize_latin("Wiese"), "wiese")
+        self.assertEqual(normalize_latin("Józef Wiśniewski"), "jozefwisniewski")
+        self.assertEqual(normalize_latin("Grzegorz Małecki, Strauß"), "grzegorzmaleckistrauss")
+        self.assertTrue(is_latin_term("Wiese"))
+        self.assertTrue(is_latin_term("Kowalewski"))
+        self.assertFalse(is_latin_term("Визе"))
+        terms = parse_terms(["Wiese", "Grzegorz", "Schwarz"])
+        self.assertEqual([t.latin_patterns for t in terms], [["wiese"], ["grzegorz"], ["schwarz"]])
+        self.assertEqual([t.patterns for t in terms], [[], [], []])
+
+    def test_latin_term_finds_latin_record_without_false_positive(self):
+        terms = parse_terms(["Wiese", "Rosenstein"])
+        hit = search_page("1", [["Johann Wiese und Maria geb. Rosenstein"]], terms, None)
+        self.assertEqual(set(hit.terms), {"Wiese", "Rosenstein"})
+        self.assertEqual(hit.terms["Wiese"][0], 0)
+        miss = search_page("2", [["Getauft: Anna, Tochter des Peter Ziegel und Maria"]], terms, None)
+        self.assertEqual(miss.terms, {})
+
+    def test_latin_term_tolerates_ocr_errors_and_polish_adjective_endings(self):
+        terms = parse_terms(["Rosenstein", "Wiśniewski"])
+        hit = search_page("1", [["Maria geb. Rosenstain"], ["Józefa Wisniewska"]], terms, None)
+        self.assertEqual(hit.terms["Rosenstein"][0], 1)
+        self.assertEqual(hit.terms["Wiśniewski"][0], 0)
+
+    def test_mixed_variants_search_both_scripts(self):
+        terms = parse_terms(["Визе|Wiese"])
+        self.assertEqual(terms[0].patterns, ["визе"])
+        self.assertEqual(terms[0].latin_patterns, ["wiese"])
+        self.assertTrue(search_page("1", [["Иоганнъ Визе"]], terms, None).terms)
+        self.assertTrue(search_page("2", [["Johann Wiese"]], terms, None).terms)
+
+    def test_cyrillic_term_still_reads_latin_homoglyphs(self):
+        terms = parse_terms(["Петров"])
+        self.assertTrue(search_page("1", [["Пeтpoв"]], terms, None).terms)
 
     def test_cli_rejects_invalid_numeric_options(self):
         for flags in [["--top", "-1"], ["--min-terms", "0"], ["--min-terms", "2"], ["--max-edits", "-1"]]:
