@@ -260,6 +260,48 @@ class Search(unittest.TestCase):
         terms = parse_terms(["Петров"])
         self.assertTrue(search_page("1", [["Пeтpoв"]], terms, None).terms)
 
+    def test_latin_normalization_does_not_join_around_other_letters(self):
+        terms = parse_terms(["Wiese"])
+        for raw in ("Wie Москва se", "WieМоскваse"):
+            with self.subTest(raw=raw):
+                self.assertEqual(search_page("p", [[raw]], terms, 0).terms, {})
+                self.assertEqual(search_page("p", [[raw]], terms, None).terms, {})
+        self.assertEqual(search_page("p", [["Wie Москва-"], ["se"]], terms, 0).terms, {})
+        self.assertNotEqual(normalize_latin("Đore"), normalize_latin("ore"))
+        self.assertEqual(search_page("p", [["ore"]], parse_terms(["Đore"]), 0).terms, {})
+
+    def test_compatibility_and_decomposed_latin_terms_match(self):
+        for query in ("Ｗｉｅｓｅ", "𝑾𝒊𝒆𝒔𝒆", "Wiese"):
+            with self.subTest(query=query):
+                term = parse_terms([query])[0]
+                self.assertEqual(term.latin_patterns, ["wiese"])
+                self.assertEqual(search_page("p", [["Wiese"]], [term], 0).terms[query][0], 0)
+        query = "Wis\u0301niewski"
+        terms = parse_terms([query])
+        self.assertEqual(search_page("p", [["Wiśniewski"]], terms, 0).terms[query][0], 0)
+
+    def test_latin_majority_cyrillic_confusables_keep_existing_path(self):
+        term = parse_terms(["Пeтpob"])[0]
+        self.assertEqual(term.patterns, ["петров"])
+        self.assertEqual(term.latin_patterns, [])
+        self.assertEqual(search_page("p", [["Петров"]], [term], 0).terms[term.label][0], 0)
+
+    def test_cli_latin_json_keeps_raw_evidence_and_effective_limits(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            raw = "Johann Wiese und Maria"
+            (root / "hit.txt").write_text(raw, encoding="utf-8")
+            (root / "miss.txt").write_text("Wie Москва se", encoding="utf-8")
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                status = main([str(root), "--term", "Ｗｉｅｓｅ", "--max-edits", "0", "--json"])
+            result = json.loads(out.getvalue())
+        self.assertEqual(status, 0)
+        self.assertEqual(result["pages_matched"], 1)
+        self.assertEqual(result["terms"][0]["latin_patterns"], ["wiese"])
+        self.assertEqual(result["terms"][0]["edit_limits"], {"wiese": 0})
+        self.assertEqual(result["matches"][0]["terms"]["Ｗｉｅｓｅ"], {"edits": 0, "line": raw})
+
     def test_cli_rejects_invalid_numeric_options(self):
         for flags in [["--top", "-1"], ["--min-terms", "0"], ["--min-terms", "2"], ["--max-edits", "-1"]]:
             with self.subTest(flags=flags), contextlib.redirect_stderr(io.StringIO()):

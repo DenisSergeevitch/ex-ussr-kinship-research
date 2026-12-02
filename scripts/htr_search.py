@@ -43,7 +43,7 @@ LATIN_ADJ_ENDING = re.compile(r"(sk|ck|dzk)(iego|iej|iemu|ich|imi|im|ie|i|a|y|o)
 
 def normalize(text: str) -> str:
     """Сводит написание к сравнимому виду: строчные, без ъ/ь, ѣ→е, і→и и т. п."""
-    text = text.lower().translate(LATIN_HOMOGLYPHS)
+    text = unicodedata.normalize("NFKC", text).lower().translate(LATIN_HOMOGLYPHS)
     for old, new in FOLD:
         text = text.replace(old, new)
     return re.sub(r"[^а-я]", "", text)
@@ -51,27 +51,35 @@ def normalize(text: str) -> str:
 
 def normalize_latin(text: str) -> str:
     """Латинский вид для сравнения: строчные, без диакритики (ś→s, ü→u), ł→l, ß→ss."""
-    text = text.lower()
+    text = unicodedata.normalize("NFKC", text).lower()
     for old, new in LATIN_FOLD:
         text = text.replace(old, new)
     text = "".join(c for c in unicodedata.normalize("NFKD", text) if not unicodedata.combining(c))
-    return re.sub(r"[^a-z]", "", text)
+    # Keep other letters as boundaries: Wie Москва se must not become Wiese.
+    # Non-decomposable Latin letters likewise remain distinct instead of disappearing.
+    return "".join(c for c in text if c.isalpha())
 
 
 def is_latin_term(text: str) -> bool:
     """Термин записан латиницей: латинских букв больше, чем кириллических.
 
-    Латинские двойники кириллицы в самом термине (a, e, o, p, c …) тоже
-    считаются латиницей: пользователь, набравший «Wiese», ищет латинскую запись.
+    Смешанное кириллическое чтение только с известными латинскими двойниками
+    сохраняет кириллический путь. Чисто латинский термин, например Wiese,
+    использует латинский путь; совместимые формы Unicode учитываются до подсчёта.
     """
+    text = unicodedata.normalize("NFKC", text).lower()
+    latin_letters = []
     latin = cyrillic = 0
     for c in text:
         if c.isalpha():
             name = unicodedata.name(c, "")
             if name.startswith("LATIN"):
                 latin += 1
+                latin_letters.append(c)
             elif name.startswith("CYRILLIC"):
                 cyrillic += 1
+    if cyrillic and all(ord(c) in LATIN_HOMOGLYPHS for c in latin_letters):
+        return False
     return latin > cyrillic
 
 
