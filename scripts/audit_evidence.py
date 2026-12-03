@@ -14,6 +14,14 @@ from collections import Counter
 from pathlib import Path
 from typing import Iterable
 
+if __package__:
+    from .hash_artifact import sha256_file
+    from .research_common import configure_utf8_stdio
+else:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))  # python -I omits the script directory.
+    from hash_artifact import sha256_file
+    from research_common import configure_utf8_stdio
+
 REQUIRED_FILES = {
     "artifact-register.csv": {
         "artifact_id",
@@ -355,12 +363,75 @@ def audit_report(
     return errors, markers
 
 
+URL_LOCATOR = re.compile(r"^[A-Za-z][A-Za-z0-9+.-]*://")
+
+
+def checksum_target(row: dict[str, str]) -> str:
+    """Locate the bytes described by sha256, including older register_search snapshots."""
+    local = row.get("local_path", "")
+    if not local:
+        locator = row.get("source_url_or_path", "")
+        first, separator, second = locator.partition(" ; ")
+        # Some registers keep both locators as "URL ; path" in one column.
+        local = second if separator and URL_LOCATOR.match(first) else locator
+    if URL_LOCATOR.match(local):
+        local = ""
+
+    source, has_snapshot, metadata = row.get("access_notes", "").partition("; snapshot=")
+    if source.startswith("source_key=") and has_snapshot:
+        snapshot, marker, target = metadata.partition("; sha256_of=")
+        if not marker:
+            if "; local_copy_hash=unavailable" in metadata:
+                return local
+            # Older register_search always hashed the generated snapshot.
+            return snapshot.partition("; ")[0]
+        if local and (target == local or target.startswith(local + "; ")):
+            return local
+        if target.partition("; ")[0] == "snapshot":
+            return snapshot
+        return local or target
+    return local
+
+
+def verify_local_files(case_dir: Path, artifacts: list[dict[str, str]],
+                       errors: list[str], warnings: list[str]) -> dict[str, int]:
+    counts = dict(matched=0, mismatched=0, unavailable=0, skipped=0)
+    for row in artifacts:
+        expected = row.get("sha256", "")
+        target = checksum_target(row)
+        if not expected or not target or URL_LOCATOR.match(target):
+            counts["skipped"] += 1
+            continue
+        label = f"{row.get('artifact_id') or '<без ID>'} ({target})"
+        if not re.fullmatch(r"[a-fA-F0-9]{64}", expected):
+            warnings.append(f"{label}: некорректный SHA-256 в реестре")
+            counts["skipped"] += 1
+            continue
+        try:
+            path = case_dir / Path(target).expanduser()
+            actual = sha256_file(path) if path.is_file() else None
+        except (OSError, RuntimeError, ValueError):
+            actual = None
+        if actual is None:
+            warnings.append(f"{label}: файл недоступен для проверки SHA-256")
+            counts["unavailable"] += 1
+            continue
+        if actual != expected.lower():
+            errors.append(f"{label}: SHA-256 файла отличается от записанного в реестре")
+            counts["mismatched"] += 1
+        else:
+            counts["matched"] += 1
+    return counts
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Проверяет целостность реестров и минимальные условия кроссподтверждения."
     )
     parser.add_argument("--case-dir", required=True, help="Директория дела")
     parser.add_argument("--json", action="store_true", help="Вывести JSON")
+    parser.add_argument("--verify-local-files", action="store_true",
+                        help="Сверить сохранённые локальные файлы с SHA-256 реестра")
     parser.add_argument(
         "--strict",
         action="store_true",
@@ -616,6 +687,9 @@ def main() -> int:
     if artifacts_without_search_rows is not None:
         summary["artifacts_without_search_rows"] = artifacts_without_search_rows
 
+    if args.verify_local_files:
+        summary["local_files"] = verify_local_files(case_dir, artifacts, errors, warnings)
+
     result = {
         "case_dir": str(case_dir),
         "counts": {
@@ -646,6 +720,10 @@ def main() -> int:
             line = ", ".join(f"{status}={counts[status]}" for status in sorted(counts))
             pending = sum(counts.get(status, 0) for status in open_statuses)
             print(f"- {label}: {line or 'нет'}; без кроссподтверждения: {pending}")
+        if args.verify_local_files:
+            counts = summary["local_files"]
+            print(f"- локальные файлы: совпало={counts['matched']}, расхождений={counts['mismatched']}, "
+                  f"недоступно={counts['unavailable']}, пропущено={counts['skipped']}")
         if markers:
             print("- в отчёте: " + ", ".join(f"[{name}]={count}" for name, count in markers.items()))
         if artifacts_without_search_rows:
@@ -670,8 +748,5 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from research_common import configure_utf8_stdio
-
     configure_utf8_stdio()
     raise SystemExit(main())

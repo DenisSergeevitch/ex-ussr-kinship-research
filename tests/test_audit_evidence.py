@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import csv
+import hashlib
 import json
 import os
 import subprocess
@@ -44,9 +45,9 @@ class AuditCase(unittest.TestCase):
         with (self.case / name).open("a", encoding="utf-8") as handle:
             handle.write("".join(line + "\n" for line in lines))
 
-    def audit(self) -> dict:
+    def audit(self, *flags: str) -> dict:
         proc = subprocess.run(
-            [sys.executable, str(SCRIPTS / "audit_evidence.py"), "--case-dir", str(self.case), "--json"],
+            [sys.executable, str(SCRIPTS / "audit_evidence.py"), "--case-dir", str(self.case), "--json", *flags],
             capture_output=True, encoding="utf-8",
         )
         return json.loads(proc.stdout)
@@ -416,6 +417,67 @@ class AuditCase(unittest.TestCase):
         summary = self.audit()["summary"]
         self.assertEqual(summary["claims_by_status"], {"hypothesis": 1})
         self.assertEqual(summary["report_markers"], {"неразборчиво": 1, "предположительно": 1})
+
+    def test_verify_local_files_detects_changes_and_missing_files_only_on_request(self):
+        path = self.case / "scan with spaces.bin"
+        path.write_bytes(b"first version")
+        digest = hashlib.sha256(path.read_bytes()).hexdigest().upper()
+        self.append("artifact-register.csv", ARTIFACT.format(id="A-0001", group="G1", claims=""))
+        self.update_row("artifact-register.csv", "A-0001", sha256=digest,
+                        source_url_or_path=f"https://example.invalid/folio ; {path.name}")
+        self.assertEqual(self.audit("--verify-local-files")["summary"]["local_files"]["matched"], 1)
+
+        path.write_bytes(b"second version")
+        normal = self.audit()
+        self.assertFalse(normal["errors"] or normal["warnings"])
+        self.assertNotIn("local_files", normal["summary"])
+        changed = self.audit("--verify-local-files")
+        self.assertEqual(changed["summary"]["local_files"]["mismatched"], 1)
+        self.assertIn("A-0001", changed["errors"][0])
+
+        path.unlink()
+        missing = self.audit("--verify-local-files")
+        self.assertEqual(missing["summary"]["local_files"]["unavailable"], 1)
+        self.assertIn("A-0001", missing["warnings"][0])
+
+    def test_local_checks_honor_snapshot_provenance_and_split_locators(self):
+        snapshot = self.case / "snapshot.json"
+        snapshot.write_bytes(b"index entry")
+        digest = hashlib.sha256(snapshot.read_bytes()).hexdigest()
+        copy = self.case / "original.bin"
+        copy.write_bytes(b"original")
+        register = self.case / "artifact-register.csv"
+        header = register.read_text(encoding="utf-8").replace("source_url_or_path", "source_url,local_path")
+        fields = next(csv.reader([header.strip()]))
+        with register.open("w", newline="", encoding="utf-8") as f:
+            writer = csv.DictWriter(f, fieldnames=fields)
+            writer.writeheader()
+            note = f"source_key=synthetic; snapshot={snapshot.name}"
+            for index, (local, notes, sha) in enumerate([
+                (str(copy), note, digest),                           # older register_search snapshot
+                (str(copy), note + "; sha256_of=snapshot; reviewed", digest),
+                (str(copy), note + f"; sha256_of={copy}", hashlib.sha256(copy.read_bytes()).hexdigest()),
+                (str(copy), note + "; local_copy_hash=unavailable", hashlib.sha256(copy.read_bytes()).hexdigest()),
+                ("", "", digest),                                   # remote-only, no hash target
+                (str(copy), "", ""),                                # no reference digest
+            ], 1):
+                writer.writerow(dict(artifact_id=f"A-{index:04}", independence_group=f"G{index}", sha256=sha,
+                                     local_path=local, source_url="https://example.invalid/item", access_notes=notes))
+        checked = self.audit("--verify-local-files")
+        self.assertFalse(checked["warnings"] or checked["errors"])
+        self.assertEqual(checked["summary"]["local_files"]["matched"], 4)
+        self.assertEqual(checked["summary"]["local_files"]["skipped"], 2)
+
+    def test_unavailable_snapshot_does_not_fall_back_to_a_matching_copy(self):
+        path = self.case / "scan.bin"
+        path.write_bytes(b"identical bytes")
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        self.append("artifact-register.csv", ARTIFACT.format(id="A-0001", group="G1", claims=""))
+        self.update_row("artifact-register.csv", "A-0001", sha256=digest, source_url_or_path=path.name,
+                        access_notes="source_key=synthetic; snapshot=missing.json; sha256_of=snapshot")
+        checked = self.audit("--verify-local-files")
+        self.assertEqual(checked["summary"]["local_files"]["unavailable"], 1)
+        self.assertIn("missing.json", checked["warnings"][0])
 
     def test_multiple_groups_on_one_artifact_report_the_source_of_the_error(self):
         self.two_artifacts()
