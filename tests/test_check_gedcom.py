@@ -312,6 +312,18 @@ class Version7Test(GedcomCase):
         self.assertTrue(any("используют SNOTE" in e for e in errors), errors)
         self.assertClean(self.check(gedcom(body.replace("NOTE", "SNOTE"), self.HEAD_7)))
 
+    def test_submitter_pointer_to_record_declared_in_schema(self) -> None:
+        body = "0 @U1@ _USER\n1 NAME Submitter\n0 @I1@ INDI\n1 SUBM @U1@\n"
+        schema = self.HEAD_7 + "1 SCHMA\n2 TAG _USER https://gedcom.io/terms/v7/record-SUBM\n"
+        # A substructure can share the extension tag with the record.
+        self.assertClean(self.check(gedcom(body, schema + "2 TAG _USER https://gedcom.io/terms/v7/SUBM\n")))
+        for head in (self.HEAD_7, schema.replace("record-SUBM", "SUBM"),
+                     schema.replace("record-SUBM", "record-SOUR"),
+                     schema + "2 TAG _USER https://gedcom.io/terms/v7/record-SOUR\n"):
+            with self.subTest(head=head):
+                errors = self.check(gedcom(body, head))["errors"]
+                self.assertTrue(any("указывает на _USER, ожидается SUBM" in e for e in errors), errors)
+
     def test_disproven_child_link_needs_no_asserted_reverse_child(self) -> None:
         body = "0 @I1@ INDI\n1 FAMC @F1@\n2 STAT DISPROVEN\n0 @F1@ FAM\n"
         self.assertClean(self.check(gedcom(body, self.HEAD_7)))

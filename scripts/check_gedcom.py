@@ -28,6 +28,10 @@ POINTER_TARGETS = {
     "SUBM": "SUBM", "ANCI": "SUBM", "DESI": "SUBM", "SUBN": "SUBN",
     "SOUR": "SOUR", "REPO": "REPO", "OBJE": "OBJE", "NOTE": "NOTE", "SNOTE": "SNOTE",
 }
+RECORD_URIS_7 = {
+    f"https://gedcom.io/terms/v7/record-{tag}": tag
+    for tag in ("FAM", "INDI", "OBJE", "REPO", "SNOTE", "SOUR", "SUBM")
+}
 
 EVENT_TAGS = {
     "BIRT", "CHR", "BAPM", "DEAT", "BURI", "CREM", "ADOP", "CENS", "EMIG", "IMMI", "NATU",
@@ -326,6 +330,13 @@ def unasserted_famc(link: Node) -> bool:
 
 def check_links(records: list[Node], version: str | None, errors: list[str]) -> None:
     pointer_syntax = XREF.get(version or "", ANY_POINTER)
+    record_aliases: dict[str, set[str]] = {}
+    schema = records[0].first("SCHMA") if version == "7" and records and records[0].tag == "HEAD" else None
+    if schema:
+        for definition in schema.values("TAG"):
+            alias, _, uri = definition.partition(" ")
+            if alias.startswith("_") and uri in RECORD_URIS_7:
+                record_aliases.setdefault(alias, set()).add(RECORD_URIS_7[uri])
     defined: dict[str, Node] = {}
     for record in records:
         if record.xref:
@@ -346,7 +357,7 @@ def check_links(records: list[Node], version: str | None, errors: list[str]) -> 
         expected = POINTER_TARGETS.get(node.tag)
         if version == "7" and node.tag == "NOTE":
             expected = None  # Diagnosed as a version error by check_syntax.
-        if expected and target.tag != expected:
+        if expected and target.tag != expected and record_aliases.get(target.tag) != {expected}:
             errors.append(f"строка {node.line}: {node.tag} {value} указывает на {target.tag}, ожидается {expected}")
     for record in records:
         if record.tag == "FAM" and record.xref:
