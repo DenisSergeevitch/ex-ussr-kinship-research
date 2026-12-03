@@ -71,6 +71,35 @@ class AuditCase(unittest.TestCase):
             ARTIFACT.format(id="A-0002", group=second_group, claims="C-0001"),
         )
 
+    def test_person_sources_and_search_targets_resolve_in_the_case(self):
+        self.append("artifact-register.csv", ARTIFACT.format(id="A-0001", group="G1", claims=""))
+        self.update_row("person-register.csv", "P-0001", source_artifact_ids="A-0001; A-9999")
+        self.append("search-log.csv", "S-0001,,P-0001; P-9999,,,,,,not-found,,,,")
+        result = self.audit()
+        self.assertEqual(result["errors"], [])
+        self.assertEqual(len(result["warnings"]), 2)
+        self.assertTrue(any("P-0001" in w and "A-9999" in w for w in result["warnings"]))
+        self.assertTrue(any("S-0001" in w and "P-9999" in w for w in result["warnings"]))
+
+        self.update_row("person-register.csv", "P-0001", source_artifact_ids="A-0001")
+        self.update_row("search-log.csv", "S-0001", target_person_ids="P-0001,P-0002")
+        self.assertEqual(self.audit()["warnings"], [])
+
+    def test_optional_reference_columns_can_be_absent(self):
+        for name, field in [("person-register.csv", "source_artifact_ids"),
+                            ("search-log.csv", "target_person_ids")]:
+            path = self.case / name
+            with path.open(encoding="utf-8", newline="") as src:
+                reader = csv.DictReader(src)
+                fields = [key for key in reader.fieldnames if key != field]
+                rows = list(reader)
+            with path.open("w", encoding="utf-8", newline="") as dst:
+                writer = csv.DictWriter(dst, fieldnames=fields, extrasaction="ignore")
+                writer.writeheader()
+                writer.writerows(rows)
+        self.assertEqual(self.audit()["errors"], [])
+        self.assertEqual(self.audit()["warnings"], [])
+
     def test_row_with_extra_fields_is_reported_not_crash(self):
         self.append("person-register.csv", PERSON.format(id="P-0003") + ",лишнее, поле")
         result = self.audit()
