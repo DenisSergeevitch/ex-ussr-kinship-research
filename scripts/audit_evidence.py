@@ -150,6 +150,22 @@ def id_prefix(value: str) -> str:
 
 
 REPORT_MARKERS = ("[неразборчиво]", "[предположительно")
+# Шифры вида «ГАРФ ф. R-7021» и адреса вида «…/cga/R-9713/4/65» совпадают с форматом ID,
+# но ссылками на реестры не являются.
+URL_RE = re.compile(r"(?:https?://|www\.)\S+", re.IGNORECASE)
+FOND_BEFORE_RE = re.compile(r"(?<!\w)(?:ф|f|фонд|fond|fonds)\.?\s*(?:№\s*)?$", re.IGNORECASE)
+PATH_BEFORE_RE = re.compile(r"[\w.-]/$")  # сегмент пути без схемы: «spbarchives.ru/cga/R-9713»
+ID_BEFORE_RE = re.compile(r"(?<![\w-])[A-Z]-\d+/$")  # перечень через косую: «A-0012/A-0013»
+
+
+def is_registry_id(text: str, start: int) -> bool:
+    """Совпадение формата ID в позиции start — ссылка на реестр, а не шифр фонда или часть пути."""
+    before = text[max(0, start - 20):start]
+    if FOND_BEFORE_RE.search(before):
+        return False
+    return not PATH_BEFORE_RE.search(before) or bool(ID_BEFORE_RE.search(before))
+
+
 HEADING_RE = re.compile(r"^#{2,6}\s")
 # Статус и уверенность сразу после ID в тексте: «C-0007 · corroborated, high»,
 # «(C-0007, `hypothesis`, moderate)», «R-0003, single-source (low)».
@@ -316,9 +332,13 @@ def audit_report(
     check_markdown: отключён для видимого HTML-текста; его таблицы проверяются отдельно.
     """
     errors: list[str] = []
+    id_text = URL_RE.sub(" ", text)
     for prefix, ids in sorted(known_ids.items()):
         pattern = re.compile(rf"(?<![\w-]){re.escape(prefix)}\d+(?!\w)")
-        for cited in sorted(set(pattern.findall(text)) - ids):
+        cited_ids = {
+            match.group() for match in pattern.finditer(id_text) if is_registry_id(id_text, match.start())
+        }
+        for cited in sorted(cited_ids - ids):
             errors.append(f"{name}: ссылка на {cited}, которого нет в реестрах")
 
     valid = VALID_CLAIM_STATUSES - {""}
