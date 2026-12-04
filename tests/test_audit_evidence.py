@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import csv
+import hashlib
 import json
 import os
 import subprocess
@@ -14,7 +15,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from scripts.audit_evidence import artifact_groups, has_direct_record, ReportHTMLReader
+from scripts.audit_evidence import artifact_groups, has_direct_record, ReportHTMLReader, audit_report, checksum_target
 
 SCRIPTS = Path(__file__).resolve().parent.parent / "scripts"
 CLI_SCRIPTS = ("audit_evidence.py", "build_pdf.py", "check_gedcom.py", "familysearch.py", "gwar.py",
@@ -44,9 +45,9 @@ class AuditCase(unittest.TestCase):
         with (self.case / name).open("a", encoding="utf-8") as handle:
             handle.write("".join(line + "\n" for line in lines))
 
-    def audit(self) -> dict:
+    def audit(self, *flags: str) -> dict:
         proc = subprocess.run(
-            [sys.executable, str(SCRIPTS / "audit_evidence.py"), "--case-dir", str(self.case), "--json"],
+            [sys.executable, str(SCRIPTS / "audit_evidence.py"), "--case-dir", str(self.case), "--json", *flags],
             capture_output=True, encoding="utf-8",
         )
         return json.loads(proc.stdout)
@@ -70,6 +71,35 @@ class AuditCase(unittest.TestCase):
             ARTIFACT.format(id="A-0001", group="G1", claims="C-0001"),
             ARTIFACT.format(id="A-0002", group=second_group, claims="C-0001"),
         )
+
+    def test_person_sources_and_search_targets_resolve_in_the_case(self):
+        self.append("artifact-register.csv", ARTIFACT.format(id="A-0001", group="G1", claims=""))
+        self.update_row("person-register.csv", "P-0001", source_artifact_ids="A-0001; A-9999")
+        self.append("search-log.csv", "S-0001,,P-0001; P-9999,,,,,,not-found,,,,")
+        result = self.audit()
+        self.assertEqual(result["errors"], [])
+        self.assertEqual(len(result["warnings"]), 2)
+        self.assertTrue(any("P-0001" in w and "A-9999" in w for w in result["warnings"]))
+        self.assertTrue(any("S-0001" in w and "P-9999" in w for w in result["warnings"]))
+
+        self.update_row("person-register.csv", "P-0001", source_artifact_ids="A-0001")
+        self.update_row("search-log.csv", "S-0001", target_person_ids="P-0001,P-0002")
+        self.assertEqual(self.audit()["warnings"], [])
+
+    def test_optional_reference_columns_can_be_absent(self):
+        for name, field in [("person-register.csv", "source_artifact_ids"),
+                            ("search-log.csv", "target_person_ids")]:
+            path = self.case / name
+            with path.open(encoding="utf-8", newline="") as src:
+                reader = csv.DictReader(src)
+                fields = [key for key in reader.fieldnames if key != field]
+                rows = list(reader)
+            with path.open("w", encoding="utf-8", newline="") as dst:
+                writer = csv.DictWriter(dst, fieldnames=fields, extrasaction="ignore")
+                writer.writeheader()
+                writer.writerows(rows)
+        self.assertEqual(self.audit()["errors"], [])
+        self.assertEqual(self.audit()["warnings"], [])
 
     def test_row_with_extra_fields_is_reported_not_crash(self):
         self.append("person-register.csv", PERSON.format(id="P-0003") + ",лишнее, поле")
@@ -320,6 +350,44 @@ class AuditCase(unittest.TestCase):
         for cited in ("A-0099", "C-0042", "R-0003"):
             self.assertTrue(any(cited in error for error in errors), cited)
 
+    def test_report_archival_fonds_and_urls_are_not_ids(self):
+        # Фонды советского периода (R-…) и пути в адресах архивов совпадают с форматом ID.
+        self.append("final-report.md", "",
+                    "Справка: ГАРФ, ф. R-7021, оп. 148; ЦГА СПб, Ф. R-9713; fond R-1234; фонд № R-55.",
+                    "Опись: https://spbarchives.ru/cga/R-9713/4/65 и spbarchives.ru/cga/R-4321/1.",
+                    "Сканы: www.example.org/A-0500/P-0600.")
+        (self.case / "report.html").write_text(
+            "<html><body><p><a href=\"https://spbarchives.ru/cga/R-9713/4/65\">ЦГА СПб, ф. R-9713</a>, "
+            "spbarchives.ru/cga/R-4321/1</p></body></html>\n", encoding="utf-8")
+        errors = self.audit()["errors"]
+        for fond in ("R-7021", "R-9713", "R-1234", "R-55", "R-4321", "A-0500", "P-0600"):
+            self.assertFalse(any(fond in error for error in errors), (fond, errors))
+
+    def test_report_unknown_ids_next_to_fonds_are_still_errors(self):
+        self.append("final-report.md", "",
+                    "ГАРФ, ф. R-7021 — см. R-0003 и [A-0012/A-0013]; файл R-0004.",
+                    "Шифр (fond R-1) не мешает C-0042.")
+        errors = self.audit()["errors"]
+        for cited in ("R-0003", "R-0004", "A-0012", "A-0013", "C-0042"):
+            self.assertTrue(any(cited in error for error in errors), (cited, errors))
+        self.assertFalse(any("R-7021" in error or "R-1," in error for error in errors), errors)
+
+    def test_report_url_markup_does_not_hide_adjacent_registry_ids(self):
+        text = ("[описание](https://example.org/(R-7021))C-9999 и ф. `R-7021`; [ART-0001/ART-9999] "
+                "https://[::1]/R-7021")
+        errors, _ = audit_report(text, {"C-": set(), "R-": set(), "ART-": {"ART-0001"}}, {})
+        self.assertTrue(any("C-9999" in error for error in errors))
+        self.assertTrue(any("ART-9999" in error for error in errors))
+        self.assertFalse(any("R-7021" in error for error in errors))
+
+    def test_adjacent_markdown_links_mask_each_url_but_keep_visible_ids(self):
+        text = "[one](https://example.org/R-7021)[two](https://example.org/?ref=C-9999)"
+        errors, _ = audit_report(text, {"C-": set(), "R-": set()}, {})
+        self.assertEqual(errors, [])
+        errors, _ = audit_report(text + "[C-8888](https://example.org/?ref=C-7777)", {"C-": set(), "R-": set()}, {})
+        self.assertEqual(len(errors), 1)
+        self.assertIn("C-8888", errors[0])
+
     def test_report_status_must_match_register(self):
         self.two_artifacts()
         self.append("claims-register.csv",
@@ -416,6 +484,112 @@ class AuditCase(unittest.TestCase):
         summary = self.audit()["summary"]
         self.assertEqual(summary["claims_by_status"], {"hypothesis": 1})
         self.assertEqual(summary["report_markers"], {"неразборчиво": 1, "предположительно": 1})
+
+    def test_verify_local_files_detects_changes_and_missing_files_only_on_request(self):
+        path = self.case / "scan with spaces.bin"
+        path.write_bytes(b"first version")
+        digest = hashlib.sha256(path.read_bytes()).hexdigest().upper()
+        self.append("artifact-register.csv", ARTIFACT.format(id="A-0001", group="G1", claims=""))
+        self.update_row("artifact-register.csv", "A-0001", sha256=digest,
+                        source_url_or_path=f"https://example.invalid/folio ; {path.name}")
+        self.assertEqual(self.audit("--verify-local-files")["summary"]["local_files"]["matched"], 1)
+
+        path.write_bytes(b"second version")
+        normal = self.audit()
+        self.assertFalse(normal["errors"] or normal["warnings"])
+        self.assertNotIn("local_files", normal["summary"])
+        changed = self.audit("--verify-local-files")
+        self.assertEqual(changed["summary"]["local_files"]["mismatched"], 1)
+        self.assertIn("A-0001", changed["errors"][0])
+
+        path.unlink()
+        missing = self.audit("--verify-local-files")
+        self.assertEqual(missing["summary"]["local_files"]["unavailable"], 1)
+        self.assertIn("A-0001", missing["warnings"][0])
+
+    def test_local_checks_honor_snapshot_provenance_and_split_locators(self):
+        snapshot = self.case / "snapshot.json"
+        snapshot.write_bytes(b"index entry")
+        digest = hashlib.sha256(snapshot.read_bytes()).hexdigest()
+        copy = self.case / "original.bin"
+        copy.write_bytes(b"original")
+        register = self.case / "artifact-register.csv"
+        header = register.read_text(encoding="utf-8").replace("source_url_or_path", "source_url,local_path")
+        fields = next(csv.reader([header.strip()]))
+        with register.open("w", newline="", encoding="utf-8") as f:
+            writer = csv.DictWriter(f, fieldnames=fields)
+            writer.writeheader()
+            note = f"source_key=synthetic; snapshot={snapshot.name}"
+            for index, (local, notes, sha) in enumerate([
+                (str(copy), note, digest),                           # older register_search snapshot
+                (str(copy), note + "; sha256_of=snapshot; reviewed", digest),
+                (str(copy), note + f"; sha256_of={copy}", hashlib.sha256(copy.read_bytes()).hexdigest()),
+                (str(copy), note + "; local_copy_hash=unavailable", hashlib.sha256(copy.read_bytes()).hexdigest()),
+                ("", "", digest),                                   # remote-only, no hash target
+                (str(copy), "", ""),                                # no reference digest
+            ], 1):
+                writer.writerow(dict(artifact_id=f"A-{index:04}", independence_group=f"G{index}", sha256=sha,
+                                     local_path=local, source_url="https://example.invalid/item", access_notes=notes))
+        checked = self.audit("--verify-local-files")
+        self.assertFalse(checked["warnings"] or checked["errors"])
+        self.assertEqual(checked["summary"]["local_files"]["matched"], 4)
+        self.assertEqual(checked["summary"]["local_files"]["skipped"], 2)
+
+    def test_unavailable_snapshot_does_not_fall_back_to_a_matching_copy(self):
+        path = self.case / "scan.bin"
+        path.write_bytes(b"identical bytes")
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        self.append("artifact-register.csv", ARTIFACT.format(id="A-0001", group="G1", claims=""))
+        self.update_row("artifact-register.csv", "A-0001", sha256=digest, source_url_or_path=path.name,
+                        access_notes="source_key=synthetic; snapshot=missing.json; sha256_of=snapshot")
+        checked = self.audit("--verify-local-files")
+        self.assertEqual(checked["summary"]["local_files"]["unavailable"], 1)
+        self.assertIn("missing.json", checked["warnings"][0])
+
+    def test_explicit_copy_hash_target_does_not_fall_back_to_another_file(self):
+        copy = self.case / "different.bin"
+        copy.write_bytes(b"expected bytes")
+        digest = hashlib.sha256(copy.read_bytes()).hexdigest()
+        self.append("artifact-register.csv", ARTIFACT.format(id="A-0001", group="G1", claims=""))
+        self.update_row("artifact-register.csv", "A-0001", sha256=digest, source_url_or_path=copy.name,
+                        access_notes="source_key=synthetic; snapshot=note.json; sha256_of=original.bin")
+        checked = self.audit("--verify-local-files")
+        self.assertEqual(checked["summary"]["local_files"]["unavailable"], 1)
+        self.assertIn("original.bin", checked["warnings"][0])
+        (self.case / "original.bin").write_bytes(b"expected bytes")
+        copy.write_bytes(b"different bytes")
+        self.assertEqual(self.audit("--verify-local-files")["summary"]["local_files"]["matched"], 1)
+
+    def test_checksum_target_keeps_drive_and_colon_paths_local(self):
+        for locator in ("C://scans/page.bin", r"C:\scans\page.bin", "scan:page.bin"):
+            self.assertEqual(checksum_target({"source_url_or_path": locator}), locator)
+
+    def test_registered_snapshot_and_copy_are_verified_against_their_own_bytes(self):
+        copy = self.case / "copy.bin"; copy.write_bytes(b"synthetic copy")
+        payload = {"source": "manual", "source_or_domain": "synthetic", "query": "synthetic", "items": [
+            {"id": "snapshot-only", "source_title": "Synthetic note", "source_url": "https://example.invalid/item"}]}
+        input_path = self.case / "input.json"
+
+        def register():
+            input_path.write_text(json.dumps(payload), encoding="utf-8")
+            subprocess.run([sys.executable, str(SCRIPTS / "register_search.py"), "--case-dir", str(self.case),
+                            "--input", str(input_path), "--research-goal", "synthetic"], check=True, capture_output=True)
+
+        register()
+        path = self.case / "artifact-register.csv"
+        with path.open(newline="") as stream:
+            reader = csv.DictReader(stream); fields = reader.fieldnames; rows = list(reader)
+        fields = ["source_url" if f == "source_url_or_path" else f for f in fields] + ["local_path"]
+        for row in rows:
+            row["source_url"] = row.pop("source_url_or_path"); row["local_path"] = ""
+        with path.open("w", encoding="utf-8", newline="") as stream:
+            writer = csv.DictWriter(stream, fieldnames=fields); writer.writeheader(); writer.writerows(rows)
+        payload["items"] = [{"id": "copy", "source_title": "Synthetic copy", "source_url": "https://example.invalid/item",
+                             "local_path": copy.name}]
+        register()
+        checked = self.audit("--verify-local-files")
+        self.assertEqual(checked["summary"]["local_files"]["matched"], 2)
+        self.assertEqual(checked["errors"], [])
 
     def test_multiple_groups_on_one_artifact_report_the_source_of_the_error(self):
         self.two_artifacts()

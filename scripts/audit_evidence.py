@@ -14,6 +14,16 @@ from collections import Counter
 from pathlib import Path
 from typing import Iterable
 
+if __package__:
+    from .hash_artifact import sha256_file
+    from .research_common import configure_utf8_stdio
+    from .register_search import is_url_locator
+else:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))  # python -I omits the script directory.
+    from hash_artifact import sha256_file
+    from research_common import configure_utf8_stdio
+    from register_search import is_url_locator
+
 REQUIRED_FILES = {
     "artifact-register.csv": {
         "artifact_id",
@@ -150,6 +160,45 @@ def id_prefix(value: str) -> str:
 
 
 REPORT_MARKERS = ("[неразборчиво]", "[предположительно")
+# Шифры вида «ГАРФ ф. R-7021» и адреса вида «…/cga/R-9713/4/65» совпадают с форматом ID,
+# но ссылками на реестры не являются.
+URL_START_RE = re.compile(r"(?:https?://|www\.)", re.IGNORECASE)
+URL_RE = re.compile(URL_START_RE.pattern + r"[^\s<>`\"']+", re.IGNORECASE)
+FOND_BEFORE_RE = re.compile(r"(?<!\w)(?:ф|f|фонд|fond|fonds)\.?\s*(?:№\s*)?$", re.IGNORECASE)
+PATH_BEFORE_RE = re.compile(r"[\w.-]/$")  # сегмент пути без схемы: «spbarchives.ru/cga/R-9713»
+ID_BEFORE_RE = re.compile(r"(?<![\w-])[A-Za-z][\w-]*-\d+/$")  # включая местные префиксы ID
+
+
+def mask_url(match: re.Match) -> str:
+    """Keep balanced URL parentheses but leave IDs after Markdown delimiters visible."""
+    value = match.group()
+    parts, cursor = [], 0
+    while (url := URL_START_RE.search(value, cursor)) is not None:
+        parts.append(value[cursor:url.start()])
+        stack, end = [], len(value)
+        for i in range(url.start(), len(value)):
+            char = value[i]
+            if char in "([":
+                stack.append(char)
+            elif char in ")]":
+                if not stack or stack[-1] != {')': '(', ']': '['}[char]:
+                    end = i
+                    break
+                stack.pop()
+        parts.append(" ")
+        cursor = end
+    parts.append(value[cursor:])
+    return "".join(parts)
+
+
+def is_registry_id(text: str, start: int) -> bool:
+    """Совпадение формата ID в позиции start — ссылка на реестр, а не шифр фонда или часть пути."""
+    before = text[max(0, start - 20):start]
+    if FOND_BEFORE_RE.search(before.replace("`", "").replace("*", "")):
+        return False
+    return not PATH_BEFORE_RE.search(before) or bool(ID_BEFORE_RE.search(before))
+
+
 HEADING_RE = re.compile(r"^#{2,6}\s")
 # Статус и уверенность сразу после ID в тексте: «C-0007 · corroborated, high»,
 # «(C-0007, `hypothesis`, moderate)», «R-0003, single-source (low)».
@@ -316,9 +365,13 @@ def audit_report(
     check_markdown: отключён для видимого HTML-текста; его таблицы проверяются отдельно.
     """
     errors: list[str] = []
+    id_text = URL_RE.sub(mask_url, text)
     for prefix, ids in sorted(known_ids.items()):
         pattern = re.compile(rf"(?<![\w-]){re.escape(prefix)}\d+(?!\w)")
-        for cited in sorted(set(pattern.findall(text)) - ids):
+        cited_ids = {
+            match.group() for match in pattern.finditer(id_text) if is_registry_id(id_text, match.start())
+        }
+        for cited in sorted(cited_ids - ids):
             errors.append(f"{name}: ссылка на {cited}, которого нет в реестрах")
 
     valid = VALID_CLAIM_STATUSES - {""}
@@ -355,12 +408,73 @@ def audit_report(
     return errors, markers
 
 
+def checksum_target(row: dict[str, str]) -> str:
+    """Locate the bytes described by sha256, including older register_search snapshots."""
+    local = row.get("local_path", "")
+    if not local:
+        locator = row.get("source_url_or_path", "")
+        first, separator, second = locator.partition(" ; ")
+        # Some registers keep both locators as "URL ; path" in one column.
+        local = second if separator and is_url_locator(first) else locator
+    if is_url_locator(local):
+        local = ""
+
+    source, has_snapshot, metadata = row.get("access_notes", "").partition("; snapshot=")
+    if source.startswith("source_key=") and has_snapshot:
+        snapshot, marker, target = metadata.partition("; sha256_of=")
+        if not marker:
+            if "; local_copy_hash=unavailable" in metadata:
+                return local
+            # Older register_search always hashed the generated snapshot.
+            return snapshot.partition("; ")[0]
+        if local and (target == local or target.startswith(local + "; ")):
+            return local
+        if target.partition("; ")[0] == "snapshot":
+            return snapshot.partition("; ")[0]
+        # An explicit hash referent must not silently fall back to another copy.
+        return target
+    return local
+
+
+def verify_local_files(case_dir: Path, artifacts: list[dict[str, str]],
+                       errors: list[str], warnings: list[str]) -> dict[str, int]:
+    counts = dict(matched=0, mismatched=0, unavailable=0, skipped=0)
+    for row in artifacts:
+        expected = row.get("sha256", "")
+        target = checksum_target(row)
+        if not expected or not target or is_url_locator(target):
+            counts["skipped"] += 1
+            continue
+        label = f"{row.get('artifact_id') or '<без ID>'} ({target})"
+        if not re.fullmatch(r"[a-fA-F0-9]{64}", expected):
+            warnings.append(f"{label}: некорректный SHA-256 в реестре")
+            counts["skipped"] += 1
+            continue
+        try:
+            path = case_dir / Path(target).expanduser()
+            actual = sha256_file(path) if path.is_file() else None
+        except (OSError, RuntimeError, ValueError):
+            actual = None
+        if actual is None:
+            warnings.append(f"{label}: файл недоступен для проверки SHA-256")
+            counts["unavailable"] += 1
+            continue
+        if actual != expected.lower():
+            errors.append(f"{label}: SHA-256 файла отличается от записанного в реестре")
+            counts["mismatched"] += 1
+        else:
+            counts["matched"] += 1
+    return counts
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Проверяет целостность реестров и минимальные условия кроссподтверждения."
     )
     parser.add_argument("--case-dir", required=True, help="Директория дела")
     parser.add_argument("--json", action="store_true", help="Вывести JSON")
+    parser.add_argument("--verify-local-files", action="store_true",
+                        help="Сверить сохранённые локальные файлы с SHA-256 реестра")
     parser.add_argument(
         "--strict",
         action="store_true",
@@ -411,6 +525,14 @@ def main() -> int:
     artifact_by_id = {row["artifact_id"]: row for row in artifacts if row.get("artifact_id")}
     claim_by_id = {row["claim_id"]: row for row in claims if row.get("claim_id")}
     person_ids = {row["person_id"] for row in persons if row.get("person_id")}
+
+    for row in persons:
+        for artifact_id in split_ids(row.get("source_artifact_ids", "")):
+            if artifact_id not in artifact_by_id:
+                warnings.append(
+                    f"{row.get('person_id') or '<без ID>'}: в source_artifact_ids указан {artifact_id}, "
+                    "которого нет в реестре артефактов этого дела"
+                )
 
     malformed_artifact_groups: dict[str, set[str]] = {}
     for artifact_id, row in artifact_by_id.items():
@@ -588,6 +710,12 @@ def main() -> int:
         warnings.extend(search_errors)
         searched_artifact_ids: set[str] = set()
         for row in search_rows:
+            for person_id in split_ids(row.get("target_person_ids", "")):
+                if person_id not in person_ids:
+                    warnings.append(
+                        f"{row.get('search_id') or '<без ID>'}: в target_person_ids указан {person_id}, "
+                        "которого нет в реестре лиц этого дела"
+                    )
             artifact_ids = split_ids(row.get("artifact_ids", ""))
             searched_artifact_ids.update(artifact_ids)
             for artifact_id in artifact_ids:
@@ -615,6 +743,9 @@ def main() -> int:
     }
     if artifacts_without_search_rows is not None:
         summary["artifacts_without_search_rows"] = artifacts_without_search_rows
+
+    if args.verify_local_files:
+        summary["local_files"] = verify_local_files(case_dir, artifacts, errors, warnings)
 
     result = {
         "case_dir": str(case_dir),
@@ -646,6 +777,10 @@ def main() -> int:
             line = ", ".join(f"{status}={counts[status]}" for status in sorted(counts))
             pending = sum(counts.get(status, 0) for status in open_statuses)
             print(f"- {label}: {line or 'нет'}; без кроссподтверждения: {pending}")
+        if args.verify_local_files:
+            counts = summary["local_files"]
+            print(f"- локальные файлы: совпало={counts['matched']}, расхождений={counts['mismatched']}, "
+                  f"недоступно={counts['unavailable']}, пропущено={counts['skipped']}")
         if markers:
             print("- в отчёте: " + ", ".join(f"[{name}]={count}" for name, count in markers.items()))
         if artifacts_without_search_rows:
@@ -670,8 +805,5 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from research_common import configure_utf8_stdio
-
     configure_utf8_stdio()
     raise SystemExit(main())
