@@ -78,6 +78,21 @@ class Montage(unittest.TestCase):
             self.assertNotIn("strip-0001-0003.jpg", error.getvalue())
             self.assertNotIn("0001.jpg", error.getvalue())
 
+    def test_short_crop_keeps_the_complete_frame_label(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp)
+            Image.new("L", (2000, 1000), 255).save(src / "0121.png")
+            bounds = []
+            for name, box in (("tall", "0,0,1,1"), ("short", "0,0,1,0.024"), ("thinnest", "0,0,1,0.008")):
+                out = src / name
+                with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                    self.assertEqual(main([str(src), "--out", str(out), "--box", box, "--width", "500"]), 0)
+                with Image.open(out / "strip-0121-0121.jpg") as sheet:
+                    label = sheet.crop((0, 0, 70, sheet.height))
+                    bounds.append(label.point(lambda shade: 255 if shade < 128 else 0).getbbox())
+            self.assertIsNotNone(bounds[0])
+            self.assertEqual(bounds[1:], [bounds[0], bounds[0]])
+
     def test_failure_reports_completed_sheets_and_safe_restart(self):
         with tempfile.TemporaryDirectory() as tmp:
             src, out = Path(tmp, "src"), Path(tmp, "out")
