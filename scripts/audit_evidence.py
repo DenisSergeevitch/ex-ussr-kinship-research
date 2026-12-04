@@ -432,6 +432,14 @@ def main() -> int:
     claim_by_id = {row["claim_id"]: row for row in claims if row.get("claim_id")}
     person_ids = {row["person_id"] for row in persons if row.get("person_id")}
 
+    for row in persons:
+        for artifact_id in split_ids(row.get("source_artifact_ids", "")):
+            if artifact_id not in artifact_by_id:
+                warnings.append(
+                    f"{row.get('person_id') or '<без ID>'}: в source_artifact_ids указан {artifact_id}, "
+                    "которого нет в реестре артефактов этого дела"
+                )
+
     malformed_artifact_groups: dict[str, set[str]] = {}
     for artifact_id, row in artifact_by_id.items():
         group = row.get("independence_group", "")
@@ -608,6 +616,12 @@ def main() -> int:
         warnings.extend(search_errors)
         searched_artifact_ids: set[str] = set()
         for row in search_rows:
+            for person_id in split_ids(row.get("target_person_ids", "")):
+                if person_id not in person_ids:
+                    warnings.append(
+                        f"{row.get('search_id') or '<без ID>'}: в target_person_ids указан {person_id}, "
+                        "которого нет в реестре лиц этого дела"
+                    )
             artifact_ids = split_ids(row.get("artifact_ids", ""))
             searched_artifact_ids.update(artifact_ids)
             for artifact_id in artifact_ids:
