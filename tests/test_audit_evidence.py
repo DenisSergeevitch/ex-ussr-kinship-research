@@ -320,6 +320,28 @@ class AuditCase(unittest.TestCase):
         for cited in ("A-0099", "C-0042", "R-0003"):
             self.assertTrue(any(cited in error for error in errors), cited)
 
+    def test_report_archival_fonds_and_urls_are_not_ids(self):
+        # Фонды советского периода (R-…) и пути в адресах архивов совпадают с форматом ID.
+        self.append("final-report.md", "",
+                    "Справка: ГАРФ, ф. R-7021, оп. 148; ЦГА СПб, Ф. R-9713; fond R-1234; фонд № R-55.",
+                    "Опись: https://spbarchives.ru/cga/R-9713/4/65 и spbarchives.ru/cga/R-4321/1.",
+                    "Сканы: www.example.org/A-0500/P-0600.")
+        (self.case / "report.html").write_text(
+            "<html><body><p><a href=\"https://spbarchives.ru/cga/R-9713/4/65\">ЦГА СПб, ф. R-9713</a>, "
+            "spbarchives.ru/cga/R-4321/1</p></body></html>\n", encoding="utf-8")
+        errors = self.audit()["errors"]
+        for fond in ("R-7021", "R-9713", "R-1234", "R-55", "R-4321", "A-0500", "P-0600"):
+            self.assertFalse(any(fond in error for error in errors), (fond, errors))
+
+    def test_report_unknown_ids_next_to_fonds_are_still_errors(self):
+        self.append("final-report.md", "",
+                    "ГАРФ, ф. R-7021 — см. R-0003 и [A-0012/A-0013]; файл R-0004.",
+                    "Шифр (fond R-1) не мешает C-0042.")
+        errors = self.audit()["errors"]
+        for cited in ("R-0003", "R-0004", "A-0012", "A-0013", "C-0042"):
+            self.assertTrue(any(cited in error for error in errors), (cited, errors))
+        self.assertFalse(any("R-7021" in error or "R-1," in error for error in errors), errors)
+
     def test_report_status_must_match_register(self):
         self.two_artifacts()
         self.append("claims-register.csv",
