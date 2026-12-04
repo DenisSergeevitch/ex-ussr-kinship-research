@@ -1,5 +1,9 @@
 # Release history
 
+## 1.64.0 — 2026-12-04
+
+- Track actual coverage by research question for user-supplied links and explicitly requested platforms. Distinguish source applicability, searches and record reading in the existing plan, without requiring a coverage matrix or exhaustive catalogue sweep ([#417](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/417)).
+
 ## 1.63.0 — 2026-12-04
 
 - **Research methods.** Match historical city directories and house registers by address. Add a Philadelphia special-inquiry catalogue route and distinguish testimony from vessel manifests. Trace jurisdiction changes and attached records in parish research, and test whether a military order copied a family field. ([#390](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/390), [#391](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/391), [#400](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/400), [#406](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/406))
