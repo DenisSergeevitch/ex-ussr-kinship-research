@@ -9,6 +9,12 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
+if __package__:
+    from .research_common import atomic_bytes
+else:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from research_common import atomic_bytes
+
 ASSET_FILES = {
     "case-intake.template.yaml": "case-intake.yaml",
     "person-register.csv": "person-register.csv",
@@ -31,12 +37,16 @@ def backup_existing(case_dir: Path, names: list[str]) -> Path:
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     backup_dir = case_dir / f"init-backup-{stamp}"
     suffix = 1
-    while backup_dir.exists():
-        suffix += 1
-        backup_dir = case_dir / f"init-backup-{stamp}-{suffix}"
-    backup_dir.mkdir()
+    while True:
+        try:
+            backup_dir.mkdir(mode=0o700)
+            break
+        except FileExistsError:
+            suffix += 1
+            backup_dir = case_dir / f"init-backup-{stamp}-{suffix}"
     for name in names:
         shutil.copy2(case_dir / name, backup_dir / name)
+        (backup_dir / name).chmod(0o600)
     return backup_dir
 
 
@@ -83,7 +93,21 @@ def main() -> int:
         print(f"Ошибка: {case_dir} существует и не является директорией.", file=sys.stderr)
         return 2
 
-    case_dir.mkdir(parents=True, exist_ok=True)
+    case_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
+    # Reset only regular case files, never write through links into another location.
+    for dest in ASSET_FILES.values():
+        path = case_dir / dest
+        if path.is_symlink() or (path.exists() and not path.is_file()):
+            print(f"Ошибка: небезопасный целевой файл: {path}", file=sys.stderr)
+            return 2
+    photos_dir = case_dir / "photos"
+    photos_readme = photos_dir / "README.md"
+    if photos_dir.exists() and not photos_dir.is_dir():
+        print("Ошибка: photos существует и не является директорией.", file=sys.stderr)
+        return 2
+    if (photos_dir.is_symlink() and not photos_readme.is_file()) or (photos_readme.is_symlink() and not photos_readme.exists()):
+        print("Ошибка: не создавайте README фотографий через символическую ссылку.", file=sys.stderr)
+        return 2
     conflicts = [dest for dest in ASSET_FILES.values() if (case_dir / dest).exists()]
     if conflicts and not args.force:
         print(
@@ -96,17 +120,19 @@ def main() -> int:
         return 2
 
     if conflicts:
-        backup_dir = backup_existing(case_dir, conflicts)
+        try:
+            backup_dir = backup_existing(case_dir, conflicts)
+        except OSError as exc:
+            print(f"Ошибка: резервная копия не завершена; сброс отменён ({exc}).", file=sys.stderr)
+            return 2
         print(f"Прежние версии сохранены: {backup_dir}")
 
     for source_name, dest_name in ASSET_FILES.items():
-        shutil.copyfile(assets_dir / source_name, case_dir / dest_name)
+        atomic_bytes(case_dir / dest_name, (assets_dir / source_name).read_bytes())
 
-    photos_dir = case_dir / "photos"
-    photos_dir.mkdir(exist_ok=True)
-    photos_readme = photos_dir / "README.md"
+    photos_dir.mkdir(mode=0o700, exist_ok=True)
     if not photos_readme.exists() and (assets_dir / PHOTOS_README).is_file():
-        shutil.copyfile(assets_dir / PHOTOS_README, photos_readme)
+        atomic_bytes(photos_readme, (assets_dir / PHOTOS_README).read_bytes())
 
     intake_path = case_dir / "case-intake.yaml"
     text = intake_path.read_text(encoding="utf-8")
@@ -124,7 +150,7 @@ def main() -> int:
             print(f"Ошибка: маркер шаблона не найден: {old}", file=sys.stderr)
             return 3
         text = text.replace(old, new, 1)
-    intake_path.write_text(text, encoding="utf-8")
+    atomic_bytes(intake_path, text.encode("utf-8"))
 
     print(f"Дело создано: {case_dir}")
     for dest_name in ASSET_FILES.values():

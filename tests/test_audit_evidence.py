@@ -15,7 +15,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from scripts.audit_evidence import artifact_groups, has_direct_record, ReportHTMLReader
+from scripts.audit_evidence import artifact_groups, has_direct_record, ReportHTMLReader, audit_report, checksum_target
 
 SCRIPTS = Path(__file__).resolve().parent.parent / "scripts"
 CLI_SCRIPTS = ("audit_evidence.py", "build_pdf.py", "check_gedcom.py", "familysearch.py", "gwar.py",
@@ -372,6 +372,14 @@ class AuditCase(unittest.TestCase):
             self.assertTrue(any(cited in error for error in errors), (cited, errors))
         self.assertFalse(any("R-7021" in error or "R-1," in error for error in errors), errors)
 
+    def test_report_url_markup_does_not_hide_adjacent_registry_ids(self):
+        text = ("[описание](https://example.org/(R-7021))C-9999 и ф. `R-7021`; [ART-0001/ART-9999] "
+                "https://[::1]/R-7021")
+        errors, _ = audit_report(text, {"C-": set(), "R-": set(), "ART-": {"ART-0001"}}, {})
+        self.assertTrue(any("C-9999" in error for error in errors))
+        self.assertTrue(any("ART-9999" in error for error in errors))
+        self.assertFalse(any("R-7021" in error for error in errors))
+
     def test_report_status_must_match_register(self):
         self.two_artifacts()
         self.append("claims-register.csv",
@@ -529,6 +537,51 @@ class AuditCase(unittest.TestCase):
         checked = self.audit("--verify-local-files")
         self.assertEqual(checked["summary"]["local_files"]["unavailable"], 1)
         self.assertIn("missing.json", checked["warnings"][0])
+
+    def test_explicit_copy_hash_target_does_not_fall_back_to_another_file(self):
+        copy = self.case / "different.bin"
+        copy.write_bytes(b"expected bytes")
+        digest = hashlib.sha256(copy.read_bytes()).hexdigest()
+        self.append("artifact-register.csv", ARTIFACT.format(id="A-0001", group="G1", claims=""))
+        self.update_row("artifact-register.csv", "A-0001", sha256=digest, source_url_or_path=copy.name,
+                        access_notes="source_key=synthetic; snapshot=note.json; sha256_of=original.bin")
+        checked = self.audit("--verify-local-files")
+        self.assertEqual(checked["summary"]["local_files"]["unavailable"], 1)
+        self.assertIn("original.bin", checked["warnings"][0])
+        (self.case / "original.bin").write_bytes(b"expected bytes")
+        copy.write_bytes(b"different bytes")
+        self.assertEqual(self.audit("--verify-local-files")["summary"]["local_files"]["matched"], 1)
+
+    def test_checksum_target_keeps_drive_and_colon_paths_local(self):
+        for locator in ("C://scans/page.bin", r"C:\scans\page.bin", "scan:page.bin"):
+            self.assertEqual(checksum_target({"source_url_or_path": locator}), locator)
+
+    def test_registered_snapshot_and_copy_are_verified_against_their_own_bytes(self):
+        copy = self.case / "copy.bin"; copy.write_bytes(b"synthetic copy")
+        payload = {"source": "manual", "source_or_domain": "synthetic", "query": "synthetic", "items": [
+            {"id": "snapshot-only", "source_title": "Synthetic note", "source_url": "https://example.invalid/item"}]}
+        input_path = self.case / "input.json"
+
+        def register():
+            input_path.write_text(json.dumps(payload), encoding="utf-8")
+            subprocess.run([sys.executable, str(SCRIPTS / "register_search.py"), "--case-dir", str(self.case),
+                            "--input", str(input_path), "--research-goal", "synthetic"], check=True, capture_output=True)
+
+        register()
+        path = self.case / "artifact-register.csv"
+        with path.open(newline="") as stream:
+            reader = csv.DictReader(stream); fields = reader.fieldnames; rows = list(reader)
+        fields = ["source_url" if f == "source_url_or_path" else f for f in fields] + ["local_path"]
+        for row in rows:
+            row["source_url"] = row.pop("source_url_or_path"); row["local_path"] = ""
+        with path.open("w", encoding="utf-8", newline="") as stream:
+            writer = csv.DictWriter(stream, fieldnames=fields); writer.writeheader(); writer.writerows(rows)
+        payload["items"] = [{"id": "copy", "source_title": "Synthetic copy", "source_url": "https://example.invalid/item",
+                             "local_path": copy.name}]
+        register()
+        checked = self.audit("--verify-local-files")
+        self.assertEqual(checked["summary"]["local_files"]["matched"], 2)
+        self.assertEqual(checked["errors"], [])
 
     def test_multiple_groups_on_one_artifact_report_the_source_of_the_error(self):
         self.two_artifacts()

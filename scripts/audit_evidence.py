@@ -17,10 +17,12 @@ from typing import Iterable
 if __package__:
     from .hash_artifact import sha256_file
     from .research_common import configure_utf8_stdio
+    from .register_search import is_url_locator
 else:
     sys.path.insert(0, str(Path(__file__).resolve().parent))  # python -I omits the script directory.
     from hash_artifact import sha256_file
     from research_common import configure_utf8_stdio
+    from register_search import is_url_locator
 
 REQUIRED_FILES = {
     "artifact-register.csv": {
@@ -160,16 +162,30 @@ def id_prefix(value: str) -> str:
 REPORT_MARKERS = ("[неразборчиво]", "[предположительно")
 # Шифры вида «ГАРФ ф. R-7021» и адреса вида «…/cga/R-9713/4/65» совпадают с форматом ID,
 # но ссылками на реестры не являются.
-URL_RE = re.compile(r"(?:https?://|www\.)\S+", re.IGNORECASE)
+URL_RE = re.compile(r"(?:https?://|www\.)[^\s<>`\"']+", re.IGNORECASE)
 FOND_BEFORE_RE = re.compile(r"(?<!\w)(?:ф|f|фонд|fond|fonds)\.?\s*(?:№\s*)?$", re.IGNORECASE)
 PATH_BEFORE_RE = re.compile(r"[\w.-]/$")  # сегмент пути без схемы: «spbarchives.ru/cga/R-9713»
-ID_BEFORE_RE = re.compile(r"(?<![\w-])[A-Z]-\d+/$")  # перечень через косую: «A-0012/A-0013»
+ID_BEFORE_RE = re.compile(r"(?<![\w-])[A-Za-z][\w-]*-\d+/$")  # включая местные префиксы ID
+
+
+def mask_url(match: re.Match) -> str:
+    """Keep balanced URL parentheses but leave IDs after Markdown delimiters visible."""
+    value = match.group()
+    stack = []
+    for i, char in enumerate(value):
+        if char in "([":
+            stack.append(char)
+        elif char in ")]":
+            if not stack or stack[-1] != {')': '(', ']': '['}[char]:
+                return " " + value[i:]
+            stack.pop()
+    return " "
 
 
 def is_registry_id(text: str, start: int) -> bool:
     """Совпадение формата ID в позиции start — ссылка на реестр, а не шифр фонда или часть пути."""
     before = text[max(0, start - 20):start]
-    if FOND_BEFORE_RE.search(before):
+    if FOND_BEFORE_RE.search(before.replace("`", "").replace("*", "")):
         return False
     return not PATH_BEFORE_RE.search(before) or bool(ID_BEFORE_RE.search(before))
 
@@ -340,7 +356,7 @@ def audit_report(
     check_markdown: отключён для видимого HTML-текста; его таблицы проверяются отдельно.
     """
     errors: list[str] = []
-    id_text = URL_RE.sub(" ", text)
+    id_text = URL_RE.sub(mask_url, text)
     for prefix, ids in sorted(known_ids.items()):
         pattern = re.compile(rf"(?<![\w-]){re.escape(prefix)}\d+(?!\w)")
         cited_ids = {
@@ -383,9 +399,6 @@ def audit_report(
     return errors, markers
 
 
-URL_LOCATOR = re.compile(r"^[A-Za-z][A-Za-z0-9+.-]*://")
-
-
 def checksum_target(row: dict[str, str]) -> str:
     """Locate the bytes described by sha256, including older register_search snapshots."""
     local = row.get("local_path", "")
@@ -393,8 +406,8 @@ def checksum_target(row: dict[str, str]) -> str:
         locator = row.get("source_url_or_path", "")
         first, separator, second = locator.partition(" ; ")
         # Some registers keep both locators as "URL ; path" in one column.
-        local = second if separator and URL_LOCATOR.match(first) else locator
-    if URL_LOCATOR.match(local):
+        local = second if separator and is_url_locator(first) else locator
+    if is_url_locator(local):
         local = ""
 
     source, has_snapshot, metadata = row.get("access_notes", "").partition("; snapshot=")
@@ -408,8 +421,9 @@ def checksum_target(row: dict[str, str]) -> str:
         if local and (target == local or target.startswith(local + "; ")):
             return local
         if target.partition("; ")[0] == "snapshot":
-            return snapshot
-        return local or target
+            return snapshot.partition("; ")[0]
+        # An explicit hash referent must not silently fall back to another copy.
+        return target
     return local
 
 
@@ -419,7 +433,7 @@ def verify_local_files(case_dir: Path, artifacts: list[dict[str, str]],
     for row in artifacts:
         expected = row.get("sha256", "")
         target = checksum_target(row)
-        if not expected or not target or URL_LOCATOR.match(target):
+        if not expected or not target or is_url_locator(target):
             counts["skipped"] += 1
             continue
         label = f"{row.get('artifact_id') or '<без ID>'} ({target})"
