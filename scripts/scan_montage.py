@@ -108,7 +108,8 @@ def build_sheets(frames, box, half, rotate, width, contrast, per_sheet, out_dir:
             rows = []
             for path in chunk:
                 strip = make_strip(path, box, half, rotate, width, contrast)
-                row = Image.new("L", (label_width + width, strip.size[1] + 4), 255)
+                # Leave room for the default font when the crop is only a few pixels high.
+                row = Image.new("L", (label_width + width, max(20, strip.size[1] + 4)), 255)
                 row.paste(strip, (label_width, 0))
                 ImageDraw.Draw(row).text((4, 4), str(frame_number(path)), fill=0)
                 rows.append(row)
