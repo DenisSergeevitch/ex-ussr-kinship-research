@@ -150,6 +150,22 @@ class LocalEvidenceTests(unittest.TestCase):
         self.assertEqual(result["inputs"], [{"path": str(self.fragment.resolve()),
                                            "sha256": hashlib.sha256(self.fragment.read_bytes()).hexdigest()}])
 
+    def test_registration_keeps_search_and_image_locations_for_one_row(self):
+        search = sample_fragment()
+        image = self.snapshot(rows=search["rows"])
+        image_file = self.directory / "image.json"
+        common.save_json(self.fragment, search)
+        common.save_json(image_file, image)
+        result = fs.browser_import([self.fragment, image_file, image_file], compile_patterns(surnames=["Sidorov"]))
+        self.assertEqual(len(result["hits"]["Sidorov"]), 1)
+        output = self.directory / "analysis.json"
+        common.save_json(output, result)
+        case = self.init_case()
+        self.assertEqual(register_search.register(case, output, "goal")["added_artifacts"], 1)
+        _, rows = register_search.read_register(case / "artifact-register.csv", "artifact_id")
+        self.assertEqual(json.loads(rows[0]["archival_reference"])["locations"],
+                         [{"page_url": page["url"], "image_url": "", "scope": page["scope"]} for page in (search, image)])
+
     def test_invalid_search_configuration_fails_before_analysis(self):
         for config in ({"surnames": []}, {"surnames": {"name": "["}}, {"unknown": True}):
             with self.subTest(config=config), self.assertRaises(common.SourceError):
