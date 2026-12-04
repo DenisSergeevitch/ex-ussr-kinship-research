@@ -26,6 +26,20 @@ def quote_yaml(value: str) -> str:
     return '"' + value.replace("\\", "\\\\").replace('"', '\\"').replace("\n", " ") + '"'
 
 
+def backup_existing(case_dir: Path, names: list[str]) -> Path:
+    """Скопировать файлы дела перед сбросом в новую папку init-backup-<время>/."""
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    backup_dir = case_dir / f"init-backup-{stamp}"
+    suffix = 1
+    while backup_dir.exists():
+        suffix += 1
+        backup_dir = case_dir / f"init-backup-{stamp}-{suffix}"
+    backup_dir.mkdir()
+    for name in names:
+        shutil.copy2(case_dir / name, backup_dir / name)
+    return backup_dir
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Создаёт структуру дела для исследования родственных связей."
@@ -36,7 +50,10 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--force",
         action="store_true",
-        help="Перезаписать только файлы шаблонов; не удаляет иные файлы",
+        help=(
+            "Сбросить дело к пустым шаблонам: перезаписать анкету, реестры, отчёт и план. "
+            "Прежние версии сохраняются в init-backup-<время>/; иные файлы не трогаются"
+        ),
     )
     return parser.parse_args()
 
@@ -72,10 +89,15 @@ def main() -> int:
         print(
             "Ошибка: целевые файлы уже существуют: "
             + ", ".join(conflicts)
-            + ". Продолжайте работу с существующим делом. Для намеренного сброса шаблонов есть --force.",
+            + ". Продолжайте работу с существующим делом. Для намеренного сброса шаблонов есть --force "
+            "(прежние версии сохранятся в init-backup-<время>/).",
             file=sys.stderr,
         )
         return 2
+
+    if conflicts:
+        backup_dir = backup_existing(case_dir, conflicts)
+        print(f"Прежние версии сохранены: {backup_dir}")
 
     for source_name, dest_name in ASSET_FILES.items():
         shutil.copyfile(assets_dir / source_name, case_dir / dest_name)
