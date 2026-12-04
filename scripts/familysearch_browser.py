@@ -71,12 +71,19 @@ def browser_import(files, patterns):
                 raise SourceError("Браузерные строки одной записи различаются; сохраните версии раздельно.")
             continue
         seen[rid] = original
-        people = row.get("people") or [{"name": row["name"]}]
+        people = row.get("people") or []
         if not isinstance(people, list) or any(not isinstance(p, dict) or not isinstance(p.get("name"), str) or not p["name"] for p in people):
             raise SourceError("Некорректный список наблюдённых имён.")
-        persons = {(f"observed-{i}" if row.get("people") else "principal"): {"name": p["name"], "names": [p["name"]], "ark": ark if i == 1 else "",
-                    "principal": i == 1, "indexed_label": p.get("label", "")}
-                   for i, p in enumerate(people, 1)}
+        observed = {f"observed-{i}": p for i, p in enumerate(people, 1)}
+        namesakes = [pid for pid, p in observed.items() if p["name"] == row["name"]]
+        subjects = [pid for pid in namesakes if observed[pid].get("label") == "Primary"
+                    or (len(namesakes) == 1 and not observed[pid].get("label"))]
+        principal = subjects[0] if len(subjects) == 1 else "principal"
+        if principal == "principal":
+            observed = {"principal": {"name": row["name"]}, **observed}
+        persons = {pid: {"name": p["name"], "names": [p["name"]], "ark": ark if pid == principal else "",
+                         "principal": pid == principal, "indexed_label": p.get("label", "")}
+                   for pid, p in observed.items()}
         matches = []
         for layer, label, regex in patterns:
             person_matches = [pid for pid, person in persons.items() if regex.search(person["name"])]

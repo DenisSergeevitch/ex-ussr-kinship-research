@@ -144,6 +144,26 @@ class LocalEvidenceTests(unittest.TestCase):
         self.assertIsNone(text_only["principal"])
         self.assertFalse(result["coverage"]["complete"])
 
+    def test_record_ark_belongs_to_the_row_subject(self):
+        mother = {"name": "Mira Other", "label": "Mother"}
+        child = {"name": "Anna Example", "label": "Primary"}
+        namesake = {"name": child["name"], "label": "Witness"}
+        for people, expected_pid in (([mother], "principal"), ([mother, child], "observed-2"),
+                                     ([namesake], "principal"), ([namesake, child], "observed-2"),
+                                     ([mother, {"name": child["name"]}], "observed-2")):
+            with self.subTest(people=people):
+                row = {"name": child["name"], "url": "https://www.familysearch.org/ark:/61903/1:1:TEST-ROW",
+                       "text": "Baptism", "people": people}
+                common.save_json(self.fragment, self.snapshot(rows=[row]))
+                result = fs.browser_import([self.fragment], compile_patterns(surnames=["Example"]))
+                self.assertEqual([hit["pid"] for hit in result["hits"].get("Example", []) if hit["principal"]],
+                                 [expected_pid])
+                persons = result["candidates"][0]["record"]["persons"]
+                self.assertEqual([pid for pid, person in persons.items() if person["ark"] == "TEST-ROW"], [expected_pid])
+                self.assertEqual([(person["name"], person["indexed_label"]) for pid, person in persons.items()
+                                  if pid.startswith("observed-")], [(p["name"], p.get("label", "")) for p in people])
+                self.assertEqual(len(persons), len(people) + (expected_pid == "principal"))
+
     def test_source_hash_describes_original_file_bytes(self):
         common.save_json(self.fragment, sample_fragment())
         result = fs.browser_import([self.fragment], [])
