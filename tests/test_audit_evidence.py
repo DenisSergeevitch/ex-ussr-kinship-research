@@ -380,6 +380,14 @@ class AuditCase(unittest.TestCase):
         self.assertTrue(any("ART-9999" in error for error in errors))
         self.assertFalse(any("R-7021" in error for error in errors))
 
+    def test_adjacent_markdown_links_mask_each_url_but_keep_visible_ids(self):
+        text = "[one](https://example.org/R-7021)[two](https://example.org/?ref=C-9999)"
+        errors, _ = audit_report(text, {"C-": set(), "R-": set()}, {})
+        self.assertEqual(errors, [])
+        errors, _ = audit_report(text + "[C-8888](https://example.org/?ref=C-7777)", {"C-": set(), "R-": set()}, {})
+        self.assertEqual(len(errors), 1)
+        self.assertIn("C-8888", errors[0])
+
     def test_report_status_must_match_register(self):
         self.two_artifacts()
         self.append("claims-register.csv",

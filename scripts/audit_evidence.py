@@ -162,7 +162,8 @@ def id_prefix(value: str) -> str:
 REPORT_MARKERS = ("[неразборчиво]", "[предположительно")
 # Шифры вида «ГАРФ ф. R-7021» и адреса вида «…/cga/R-9713/4/65» совпадают с форматом ID,
 # но ссылками на реестры не являются.
-URL_RE = re.compile(r"(?:https?://|www\.)[^\s<>`\"']+", re.IGNORECASE)
+URL_START_RE = re.compile(r"(?:https?://|www\.)", re.IGNORECASE)
+URL_RE = re.compile(URL_START_RE.pattern + r"[^\s<>`\"']+", re.IGNORECASE)
 FOND_BEFORE_RE = re.compile(r"(?<!\w)(?:ф|f|фонд|fond|fonds)\.?\s*(?:№\s*)?$", re.IGNORECASE)
 PATH_BEFORE_RE = re.compile(r"[\w.-]/$")  # сегмент пути без схемы: «spbarchives.ru/cga/R-9713»
 ID_BEFORE_RE = re.compile(r"(?<![\w-])[A-Za-z][\w-]*-\d+/$")  # включая местные префиксы ID
@@ -171,15 +172,23 @@ ID_BEFORE_RE = re.compile(r"(?<![\w-])[A-Za-z][\w-]*-\d+/$")  # включая �
 def mask_url(match: re.Match) -> str:
     """Keep balanced URL parentheses but leave IDs after Markdown delimiters visible."""
     value = match.group()
-    stack = []
-    for i, char in enumerate(value):
-        if char in "([":
-            stack.append(char)
-        elif char in ")]":
-            if not stack or stack[-1] != {')': '(', ']': '['}[char]:
-                return " " + value[i:]
-            stack.pop()
-    return " "
+    parts, cursor = [], 0
+    while (url := URL_START_RE.search(value, cursor)) is not None:
+        parts.append(value[cursor:url.start()])
+        stack, end = [], len(value)
+        for i in range(url.start(), len(value)):
+            char = value[i]
+            if char in "([":
+                stack.append(char)
+            elif char in ")]":
+                if not stack or stack[-1] != {')': '(', ']': '['}[char]:
+                    end = i
+                    break
+                stack.pop()
+        parts.append(" ")
+        cursor = end
+    parts.append(value[cursor:])
+    return "".join(parts)
 
 
 def is_registry_id(text: str, start: int) -> bool:
