@@ -283,11 +283,14 @@ def search_page(page: str, lines: list[list[str]], terms: list[Term], max_edits:
 def collect(paths: list[Path]) -> tuple[list[Path], list[str]]:
     files = []
     errors = []
+    empty_dirs = []
     seen = set()
     for path in paths:
         try:
             if path.is_dir():
                 candidates = [p for p in sorted(path.iterdir()) if p.is_file() and p.suffix.lower() in SUFFIXES]
+                if not candidates:
+                    empty_dirs.append(path)
             elif path.is_file() and path.suffix.lower() in SUFFIXES:
                 candidates = [path]
             else:
@@ -300,6 +303,8 @@ def collect(paths: list[Path]) -> tuple[list[Path], list[str]]:
                     seen.add(identity)
         except OSError as exc:
             errors.append(f"{path}: {exc}")
+    if files or errors:
+        errors.extend(f"{path}: в папке нет файлов распознавания (.xml, .json, .txt)" for path in empty_dirs)
     return files, errors
 
 
@@ -365,7 +370,7 @@ def main(argv: list[str] | None = None) -> int:
     if empty:
         print(f"Без распознанного текста ({len(empty)}): {', '.join(empty[:20])}{' …' if len(empty) > 20 else ''}")
     for line in input_errors + failed:
-        print(f"Не прочитан файл: {line}")
+        print(f"Ошибка чтения: {line}")
     for r in hits[: args.top]:
         found = "; ".join(f"{k} [{d}] «{raw}»" for k, (d, raw) in r.terms.items())
         print(f"{r.source_file}\t{len(r.terms)}/{len(terms)}\t{found}")
