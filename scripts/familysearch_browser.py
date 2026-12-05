@@ -67,13 +67,22 @@ def browser_import(files, patterns):
         rid = "browser-observation:" + observed_id if observed_id else ark
         original = {k: row[k] for k in ("name", "text", "url", "image_url", "people", "observed_id") if k in row}
         location = {"page_url": context["url"], "image_url": row.get("image_url", ""), "scope": context["scope"]}
+        comparison = {k: v for k, v in original.items() if not ark or k != "image_url"}
+        image_url = location["image_url"]
         if rid in seen:
-            if seen[rid] != original:
+            previous, known_image = seen[rid]
+            if comparison != previous or (known_image and image_url and image_url != known_image):
                 raise SourceError("Браузерные строки одной записи различаются; сохраните версии раздельно.")
+            if image_url and not known_image:
+                seen[rid] = (comparison, image_url)
+                if rid in candidates:
+                    record = candidates[rid]["record"]
+                    record["raw"]["browser_row"] = original
+                    record["captured_at"] = context["captured_at"]
             if rid in candidates and location not in candidates[rid]["locations"]:
                 candidates[rid]["locations"].append(location)
             continue
-        seen[rid] = original
+        seen[rid] = (comparison, image_url)
         people = row.get("people") or []
         if not isinstance(people, list) or any(not isinstance(p, dict) or not isinstance(p.get("name"), str) or not p["name"] for p in people):
             raise SourceError("Некорректный список наблюдённых имён.")

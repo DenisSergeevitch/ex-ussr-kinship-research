@@ -36,8 +36,8 @@ class LocalEvidenceTests(unittest.TestCase):
                 "captured_at": "2026-10-26T12:00:00Z", "rows": [], **changes}
 
 
-    def init_case(self):
-        case = self.directory / "case"
+    def init_case(self, name="case"):
+        case = self.directory / name
         initialized = subprocess.run([sys.executable, str(SCRIPTS / "init_case.py"), "--case-dir", str(case),
                                       "--research-question", "Проверить запись"], capture_output=True, encoding="utf-8")
         self.assertEqual(initialized.returncode, 0, initialized.stderr)
@@ -172,23 +172,25 @@ class LocalEvidenceTests(unittest.TestCase):
 
     def test_registration_keeps_search_and_image_locations_for_one_row(self):
         search = sample_fragment()
-        image = self.snapshot(rows=search["rows"])
+        image = self.snapshot(rows=[{**search["rows"][0], "image_url": self.image_url}])
         image_file = self.directory / "image.json"
         common.save_json(self.fragment, search)
         common.save_json(image_file, image)
         result = fs.browser_import([self.fragment, image_file, image_file], compile_patterns(surnames=["Sidorov"]))
         self.assertEqual(len(result["hits"]["Sidorov"]), 1)
+        reverse = fs.browser_import([image_file, self.fragment], [])
+        self.assertEqual(len(reverse["candidates"]), 1)
         output = self.directory / "analysis.json"
         common.save_json(output, result)
         case = self.init_case()
         self.assertEqual(register_search.register(case, output, "goal")["added_artifacts"], 1)
         _, rows = register_search.read_register(case / "artifact-register.csv", "artifact_id")
         self.assertEqual(json.loads(rows[0]["archival_reference"])["locations"],
-                         [{"page_url": page["url"], "image_url": "", "scope": page["scope"]} for page in (search, image)])
+                         [{"page_url": page["url"], "image_url": page["rows"][0].get("image_url", ""), "scope": page["scope"]} for page in (search, image)])
 
     def test_later_import_enriches_only_generated_citations_and_is_idempotent(self):
         search = sample_fragment()
-        image = self.snapshot(rows=search["rows"])
+        image = self.snapshot(rows=[{**search["rows"][0], "image_url": self.image_url}])
         image_file = self.directory / "image.json"
         output = self.directory / "analysis.json"
         common.save_json(self.fragment, search)
@@ -207,21 +209,25 @@ class LocalEvidenceTests(unittest.TestCase):
         snapshot = next((case / "sources/familysearch").glob("*.json"))
         source_bytes = snapshot.read_bytes()
 
-        common.save_json(output, fs.browser_import([self.fragment, image_file, image_file], patterns))
+        common.save_json(output, fs.browser_import([image_file], patterns))
         result = register_search.register(case, output, "goal")
         self.assertEqual(result["added_artifacts"], 0)
         _, rows = register_search.read_register(path, "artifact_id")
         self.assertEqual(len(rows), 1)
         self.assertEqual({key: value for key, value in rows[0].items() if key != "archival_reference"}, protected)
         self.assertEqual(json.loads(rows[0]["archival_reference"])["locations"],
-                         [{"page_url": page["url"], "image_url": "", "scope": page["scope"]} for page in (search, image)])
+                         [{"page_url": page["url"], "image_url": page["rows"][0].get("image_url", ""), "scope": page["scope"]} for page in (search, image)])
         self.assertEqual(snapshot.read_bytes(), source_bytes)
         enriched = rows[0]["archival_reference"]
         self.assertEqual(register_search.register(case, output, "goal")["added_artifacts"], 0)
         _, rows = register_search.read_register(path, "artifact_id")
         self.assertEqual(rows[0]["archival_reference"], enriched)
 
-        for manual in ("Manual archival citation", '{"custom": "legacy citation"}',
+        common.save_json(output, fs.browser_import([self.fragment], patterns))
+        annotated = json.loads(enriched)
+        annotated["locations"][0]["annotation"] = "page checked by hand"
+        for manual in (json.dumps(annotated), '{"RID": "TEST-ROW", "locations": [{"image_url": {"note": "keep"}}]}',
+                       "Manual archival citation", '{"custom": "legacy citation"}',
                        '{"RID": "TEST-ROW", "locations": [], "annotation": "keep"}'):
             with self.subTest(reference=manual):
                 rows[0]["archival_reference"] = manual
@@ -239,6 +245,29 @@ class LocalEvidenceTests(unittest.TestCase):
         self.assertEqual(len(versions), 2)
         self.assertEqual(versions[0], rows[0])
         self.assertEqual(snapshot.read_bytes(), source_bytes)
+
+    def test_missing_image_locator_does_not_hide_conflicting_images(self):
+        search = sample_fragment()
+        common.save_json(self.fragment, search)
+        files = []
+        for number in (1, 2):
+            path = self.directory / f"image{number}.json"
+            common.save_json(path, self.snapshot(rows=[{**search["rows"][0], "image_url": self.image_url + str(number)}]))
+            files.append(path)
+        for group in ([self.fragment, *files], [files[0], self.fragment, files[1]]):
+            with self.assertRaises(common.SourceError):
+                fs.browser_import(group, [])
+
+        output = self.directory / "analysis.json"
+        for order, expected in (([0, None, 1], [1, 1, 2]), ([None, 0, 1], [1, 1, 2]),
+                                ([0, 1, None], [1, 2, 3]), ([1, 0, None], [1, 2, 3])):
+            with self.subTest(order=order):
+                case = self.init_case(str(order))
+                for index, artifact in zip(order, expected):
+                    path = self.fragment if index is None else files[index]
+                    common.save_json(output, fs.browser_import([path], []))
+                    self.assertEqual(register_search.register(case, output, "goal")["artifact_ids"],
+                                     [f"A-{artifact:04d}"])
 
     def test_invalid_search_configuration_fails_before_analysis(self):
         for config in ({"surnames": []}, {"surnames": {"name": "["}}, {"unknown": True}):
