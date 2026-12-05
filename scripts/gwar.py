@@ -305,6 +305,21 @@ def parser():
     return root
 
 
+def exit_code(result):
+    """0 — полная выдача; 3 — сохранена неполная выдача; 1 — ошибка без пригодного результата."""
+    if result["coverage"]["complete"]:
+        return 0
+    blocked = result.get("blocked")
+    if blocked:
+        print("Ошибка: " + blocked["message"], file=sys.stderr)
+        if not result.get("hits"):
+            return 1
+    print("Выдача неполная, сохранённое можно использовать и продолжить: "
+          + (result["coverage"].get("reason") or ("сбой источника после сохранённых страниц" if blocked else "см. coverage")),
+          file=sys.stderr)
+    return 3
+
+
 def main(argv=None):
     args = parser().parse_args(argv)
     try:
@@ -318,7 +333,7 @@ def main(argv=None):
             compare = places if args.command == "places" else surnames
             result = compare([(name, read_json(name)) for name in args.input], args.target)
             output_json(result, path)
-            return 0 if result["coverage"]["complete"] else 1
+            return exit_code(result)
         path = outside_skill(args.out)
         if args.command == "page":
             result = pages(source_client(), args.pages)
@@ -336,7 +351,7 @@ def main(argv=None):
             kinds = list(KINDS) if "all" in args.kind else list(dict.fromkeys(args.kind))
             with state_lock(str(path) + ".lock"):
                 result = collect(source_client(), fields, [KINDS[kind] for kind in kinds], args.max_records, path)
-        return 0 if result["coverage"]["complete"] else 1
+        return exit_code(result)
     except (SourceError, OSError, ValueError, TypeError, KeyError) as exc:
         print("Ошибка: " + (str(exc) if isinstance(exc, SourceError) else "Некорректный файл или ошибка локального ввода/вывода."), file=sys.stderr)
         return 1
