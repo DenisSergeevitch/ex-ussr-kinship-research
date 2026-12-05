@@ -8,35 +8,77 @@ import re
 import urllib.parse
 from pathlib import Path
 
+from i18n import tr
 from research_common import SourceError, timestamp
 
+# A FamilySearch ARK path: the id type (1:1 record person, 1:2 record, 2:1 submitted
+# genealogy, 3:1 image, 4:1 tree person) and a suffix such as 6N3W-CSZ6.
+ARK_PATH = re.compile(r"/ark:/61903/(\d+:\d+):([0-9A-Za-z][0-9A-Za-z-]*)")
 
-def fs_url(value, kind=None):
-    parsed = urllib.parse.urlsplit(value or "")
-    if parsed.scheme != "https" or parsed.netloc not in ("www.familysearch.org", "familysearch.org"):
-        raise SourceError("Нужна HTTPS-ссылка FamilySearch без учётных данных в URL.")
-    if kind and not re.fullmatch(r"/ark:/61903/" + re.escape(kind) + r":[^/]+", parsed.path):
-        raise SourceError("Проверьте устойчивую ссылку записи или изображения FamilySearch.")
-    return parsed
+
+def fs_url(value, kind=None, field="url"):
+    try:
+        parsed = urllib.parse.urlsplit(value) if isinstance(value, str) and value else None
+    except ValueError:
+        parsed = None
+    if parsed is None or parsed.scheme != "https" or parsed.netloc not in ("www.familysearch.org", "familysearch.org"):
+        raise SourceError(tr("{field}: an HTTPS FamilySearch link without credentials is required: {url}",
+                             field=field, url=value))
+    if not kind:
+        return parsed
+    match = ARK_PATH.fullmatch(parsed.path)
+    found = match.group(1) if match else ""
+    if found == kind:
+        return parsed
+    if found == "2:1":
+        raise SourceError(tr("{field}: {url} is a submitted genealogy (FamilySearch Genealogies), not an indexed "
+                             "record; keep it as a lead (references/familysearch-indexes.md)", field=field, url=value))
+    if found == "4:1":
+        raise SourceError(tr("{field}: {url} is a Family Tree person, not an indexed record", field=field, url=value))
+    if found == "1:2" and kind == "1:1":
+        raise SourceError(tr("{field}: {url} is a whole record; save the link of the person in it (1:1:…)",
+                             field=field, url=value))
+    if kind == "1:1":
+        raise SourceError(tr("{field}: a FamilySearch record link (1:1:…) is expected: {url}", field=field, url=value))
+    raise SourceError(tr("{field}: a FamilySearch image link (3:1:…) is expected: {url}", field=field, url=value))
+
+
+def load_json(path):
+    """Read a UTF-8 JSON file; problems name the file and the reason."""
+    try:
+        content = Path(path).expanduser().read_bytes()
+    except OSError as exc:
+        raise SourceError(tr("{file}: cannot read the file: {reason}", file=path, reason=exc.strerror or exc)) from exc
+    try:
+        text = content.decode("utf-8-sig")
+    except UnicodeDecodeError as exc:
+        raise SourceError(tr("{file}: not UTF-8 text (byte {position}); save the file as UTF-8",
+                             file=path, position=exc.start)) from exc
+    try:
+        return content, json.loads(text)
+    except json.JSONDecodeError as exc:
+        raise SourceError(tr("{file}: invalid JSON at line {line}, column {column}: {reason}",
+                             file=path, line=exc.lineno, column=exc.colno, reason=exc.msg)) from exc
 
 
 def snapshot_rows(snapshot, pages):
     rows, scope = snapshot.get("rows"), snapshot.get("scope")
     if not isinstance(rows, list) or not isinstance(scope, dict):
-        raise SourceError("Браузерный фрагмент должен содержать url, scope и rows.")
+        raise SourceError(tr("a browser fragment needs url, scope and rows"))
     fs_url(snapshot.get("url"))
     state = snapshot.get("index_state", "indexed" if rows else "unresolved")
     if state not in ("indexed", "not-indexed", "unresolved", "blocked"):
-        raise SourceError("Неизвестное состояние индекса.")
+        raise SourceError(tr("unknown index_state: {state}", state=state))
     if snapshot.get("loading"):
         state = "unresolved"
     evidence = snapshot.get("state_evidence", "")
     if not isinstance(evidence, str):
-        raise SourceError("state_evidence должен содержать наблюдённый текст источника.")
+        raise SourceError(tr("state_evidence must hold the text observed in the source"))
     if state == "not-indexed" and not evidence.strip():
-        raise SourceError("Отсутствие индекса требует явного сообщения источника в state_evidence.")
+        raise SourceError(tr("not-indexed needs the source's explicit message in state_evidence"))
     if (state == "indexed") != bool(rows):
-        raise SourceError("Состояние индекса не соответствует строкам; не сохраняйте незагруженные строки как проверенные.")
+        raise SourceError(tr("index_state does not match the rows; do not save rows that were still loading "
+                             "as checked (use unresolved and empty rows)"))
     context = {"url": snapshot["url"], "scope": scope, "captured_at": snapshot.get("captured_at", ""),
                "index_state": state, "state_evidence": evidence}
     pages.append(context)
@@ -45,38 +87,58 @@ def snapshot_rows(snapshot, pages):
 
 def browser_import(files, patterns):
     candidates, registry, hits, pages, seen = {}, [], {}, [], {}
-    rows, inputs = [], []
+    rows, inputs, problems = [], [], []
     for path in files:
-        path = Path(path).expanduser()
-        content = path.read_bytes()
-        snapshot = json.loads(content.decode("utf-8-sig"))
-        inputs.append({"path": str(path.resolve()), "sha256": hashlib.sha256(content).hexdigest()})
-        if not isinstance(snapshot, dict):
-            raise SourceError("Некорректный браузерный фрагмент.")
-        rows.extend(snapshot_rows(snapshot, pages))
-    for row, context in rows:
-        if not isinstance(row, dict) or not isinstance(row.get("name"), str) or not row["name"].strip() or not isinstance(row.get("text"), str):
-            raise SourceError("В браузерной строке нужны исходные name, text и ссылка.")
-        observed_id = row.get("observed_id")
-        if observed_id is not None and (not isinstance(observed_id, str) or not observed_id.strip()):
-            raise SourceError("Локальный observed_id должен быть непустой строкой.")
-        parsed = fs_url(row.get("url"), "3:1" if observed_id else "1:1")
-        if row.get("image_url"):
-            fs_url(row["image_url"], "3:1")
-        ark = "" if observed_id else parsed.path.split("1:1:")[-1]
-        rid = "browser-observation:" + observed_id if observed_id else ark
-        original = {k: row[k] for k in ("name", "text", "url", "image_url", "people", "observed_id") if k in row}
-        location = {"page_url": context["url"], "image_url": row.get("image_url", ""), "scope": context["scope"]}
-        if rid in seen:
-            if seen[rid] != original:
-                raise SourceError("Браузерные строки одной записи различаются; сохраните версии раздельно.")
-            if rid in candidates and location not in candidates[rid]["locations"]:
-                candidates[rid]["locations"].append(location)
+        try:
+            content, snapshot = load_json(path)
+        except SourceError as exc:
+            problems.append(str(exc))
             continue
-        seen[rid] = original
-        people = row.get("people") or []
-        if not isinstance(people, list) or any(not isinstance(p, dict) or not isinstance(p.get("name"), str) or not p["name"] for p in people):
-            raise SourceError("Некорректный список наблюдённых имён.")
+        try:
+            if not isinstance(snapshot, dict):
+                raise SourceError(tr("a browser fragment must be a JSON object"))
+            found = snapshot_rows(snapshot, pages)
+        except SourceError as exc:
+            problems.append(f"{path}: {exc}")
+            continue
+        inputs.append({"path": str(Path(path).expanduser().resolve()), "sha256": hashlib.sha256(content).hexdigest()})
+        rows.extend((row, context, f"{path}, rows[{index}]") for index, (row, context) in enumerate(found))
+    for row, context, where in rows:
+        try:
+            if not isinstance(row, dict) or not isinstance(row.get("name"), str) or not row["name"].strip() or not isinstance(row.get("text"), str):
+                raise SourceError(tr("a browser row needs the original name, text and link"))
+            observed_id = row.get("observed_id")
+            if observed_id is not None and (not isinstance(observed_id, str) or not observed_id.strip()):
+                raise SourceError(tr("a local observed_id must be a non-empty string"))
+            parsed = fs_url(row.get("url"), "3:1" if observed_id else "1:1")
+            if row.get("image_url"):
+                fs_url(row["image_url"], "3:1", "image_url")
+            ark = "" if observed_id else parsed.path.split("1:1:")[-1]
+            rid = "browser-observation:" + observed_id if observed_id else ark
+            original = {k: row[k] for k in ("name", "text", "url", "image_url", "people", "observed_id") if k in row}
+            location = {"page_url": context["url"], "image_url": row.get("image_url", ""), "scope": context["scope"]}
+            comparison = {k: v for k, v in original.items() if not ark or k != "image_url"}
+            image_url = location["image_url"]
+            if rid in seen:
+                previous, known_image = seen[rid]
+                if comparison != previous or (known_image and image_url and image_url != known_image):
+                    raise SourceError(tr("rows of the same record {rid} differ; save the versions separately", rid=rid))
+                if image_url and not known_image:
+                    seen[rid] = (comparison, image_url)
+                    if rid in candidates:
+                        record = candidates[rid]["record"]
+                        record["raw"]["browser_row"] = original
+                        record["captured_at"] = context["captured_at"]
+                if rid in candidates and location not in candidates[rid]["locations"]:
+                    candidates[rid]["locations"].append(location)
+                continue
+            seen[rid] = (comparison, image_url)
+            people = row.get("people") or []
+            if not isinstance(people, list) or any(not isinstance(p, dict) or not isinstance(p.get("name"), str) or not p["name"] for p in people):
+                raise SourceError(tr("people must be a list of observed names"))
+        except SourceError as exc:
+            problems.append(f"{where}: {exc}")
+            continue
         observed = {f"observed-{i}": p for i, p in enumerate(people, 1)}
         namesakes = [pid for pid, p in observed.items() if p["name"] == row["name"]]
         subjects = [pid for pid in namesakes if observed[pid].get("label") == "Primary"
@@ -105,6 +167,10 @@ def browser_import(files, patterns):
                   "identifier_kind": "local-browser-observation" if observed_id else "record-ark",
                   "captured_at": context["captured_at"], "raw": {"browser_row": original}}
         candidates[rid] = {"rid": rid, "record": record, "locations": [location], "matches": matches}
+    if problems:
+        # Report every problem at once: fixing them one run at a time is slow with many fragments.
+        raise SourceError(tr("problems in the fragments: {count}", count=len(problems))
+                          + "".join("\n- " + problem for problem in problems))
     report = {"complete": False, "scope": "targeted-browser-fragments", "observed_rows": len(seen),
               "matched_rows": len(candidates), "pages": pages, "index_completeness": "not-established",
               "unresolved_pages": [p["url"] for p in pages if p["index_state"] == "unresolved"],
