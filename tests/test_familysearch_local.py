@@ -186,6 +186,60 @@ class LocalEvidenceTests(unittest.TestCase):
         self.assertEqual(json.loads(rows[0]["archival_reference"])["locations"],
                          [{"page_url": page["url"], "image_url": "", "scope": page["scope"]} for page in (search, image)])
 
+    def test_later_import_enriches_only_generated_citations_and_is_idempotent(self):
+        search = sample_fragment()
+        image = self.snapshot(rows=search["rows"])
+        image_file = self.directory / "image.json"
+        output = self.directory / "analysis.json"
+        common.save_json(self.fragment, search)
+        common.save_json(image_file, image)
+        patterns = compile_patterns(surnames=["Sidorov"])
+        common.save_json(output, fs.browser_import([self.fragment], patterns))
+        case = self.init_case()
+        self.assertEqual(register_search.register(case, output, "goal")["added_artifacts"], 1)
+        path = case / "artifact-register.csv"
+        fields, rows = register_search.read_register(path, "artifact_id")
+        self.assertIn("source_url_or_path", fields)  # Existing combined locator stays unchanged.
+        rows[0].update(status="single-source", directness="direct", originality="image-of-original",
+                       independence_group="reviewed-source", provenance_level="reviewed")
+        register_search.save_register(path, fields, rows)
+        protected = {key: value for key, value in rows[0].items() if key != "archival_reference"}
+        snapshot = next((case / "sources/familysearch").glob("*.json"))
+        source_bytes = snapshot.read_bytes()
+
+        common.save_json(output, fs.browser_import([self.fragment, image_file, image_file], patterns))
+        result = register_search.register(case, output, "goal")
+        self.assertEqual(result["added_artifacts"], 0)
+        _, rows = register_search.read_register(path, "artifact_id")
+        self.assertEqual(len(rows), 1)
+        self.assertEqual({key: value for key, value in rows[0].items() if key != "archival_reference"}, protected)
+        self.assertEqual(json.loads(rows[0]["archival_reference"])["locations"],
+                         [{"page_url": page["url"], "image_url": "", "scope": page["scope"]} for page in (search, image)])
+        self.assertEqual(snapshot.read_bytes(), source_bytes)
+        enriched = rows[0]["archival_reference"]
+        self.assertEqual(register_search.register(case, output, "goal")["added_artifacts"], 0)
+        _, rows = register_search.read_register(path, "artifact_id")
+        self.assertEqual(rows[0]["archival_reference"], enriched)
+
+        for manual in ("Manual archival citation", '{"custom": "legacy citation"}',
+                       '{"RID": "TEST-ROW", "locations": [], "annotation": "keep"}'):
+            with self.subTest(reference=manual):
+                rows[0]["archival_reference"] = manual
+                register_search.save_register(path, fields, rows)
+                self.assertEqual(register_search.register(case, output, "goal")["added_artifacts"], 0)
+                _, rows = register_search.read_register(path, "artifact_id")
+                self.assertEqual(rows[0]["archival_reference"], manual)
+                self.assertEqual(snapshot.read_bytes(), source_bytes)
+
+        search["rows"][0]["text"] += " Revised source text."
+        common.save_json(self.fragment, search)
+        common.save_json(output, fs.browser_import([self.fragment], patterns))
+        self.assertEqual(register_search.register(case, output, "goal")["added_artifacts"], 1)
+        _, versions = register_search.read_register(path, "artifact_id")
+        self.assertEqual(len(versions), 2)
+        self.assertEqual(versions[0], rows[0])
+        self.assertEqual(snapshot.read_bytes(), source_bytes)
+
     def test_invalid_search_configuration_fails_before_analysis(self):
         for config in ({"surnames": []}, {"surnames": {"name": "["}}, {"unknown": True}):
             with self.subTest(config=config), self.assertRaises(common.SourceError):
