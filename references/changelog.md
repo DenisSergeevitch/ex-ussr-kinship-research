@@ -1,5 +1,9 @@
 # Release history
 
+## 1.67.0 — 2026-12-05
+
+- Attribute dates in name indexes to the person whose event is labelled. Preserve uncertainty about the list date, place and identity when comparing partly visible entries ([#445](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/445)).
+
 ## 1.66.0 — 2026-12-05
 
 - Qualify archive inventory conflicts, historical civil-register copies and visual coverage across layout changes. Add scoped Bashkortostan source leads. ([#424](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/424), [#432](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/432), [#443](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/443))
