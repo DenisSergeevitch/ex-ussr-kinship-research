@@ -20,6 +20,12 @@ def fs_url(value, kind=None):
     return parsed
 
 
+def is_principal(person):
+    """The record's subject: the page label, or the GedcomX role and flag (`Principal`, `principal: true`)."""
+    label = person.get("label")
+    return person.get("principal") is True or (isinstance(label, str) and label.strip().lower() in ("primary", "principal"))
+
+
 def snapshot_rows(snapshot, pages):
     rows, scope = snapshot.get("rows"), snapshot.get("scope")
     if not isinstance(rows, list) or not isinstance(scope, dict):
@@ -67,19 +73,28 @@ def browser_import(files, patterns):
         rid = "browser-observation:" + observed_id if observed_id else ark
         original = {k: row[k] for k in ("name", "text", "url", "image_url", "people", "observed_id") if k in row}
         location = {"page_url": context["url"], "image_url": row.get("image_url", ""), "scope": context["scope"]}
+        comparison = {k: v for k, v in original.items() if not ark or k != "image_url"}
+        image_url = location["image_url"]
         if rid in seen:
-            if seen[rid] != original:
+            previous, known_image = seen[rid]
+            if comparison != previous or (known_image and image_url and image_url != known_image):
                 raise SourceError("Браузерные строки одной записи различаются; сохраните версии раздельно.")
+            if image_url and not known_image:
+                seen[rid] = (comparison, image_url)
+                if rid in candidates:
+                    record = candidates[rid]["record"]
+                    record["raw"]["browser_row"] = original
+                    record["captured_at"] = context["captured_at"]
             if rid in candidates and location not in candidates[rid]["locations"]:
                 candidates[rid]["locations"].append(location)
             continue
-        seen[rid] = original
+        seen[rid] = (comparison, image_url)
         people = row.get("people") or []
         if not isinstance(people, list) or any(not isinstance(p, dict) or not isinstance(p.get("name"), str) or not p["name"] for p in people):
             raise SourceError("Некорректный список наблюдённых имён.")
         observed = {f"observed-{i}": p for i, p in enumerate(people, 1)}
         namesakes = [pid for pid, p in observed.items() if p["name"] == row["name"]]
-        subjects = [pid for pid in namesakes if observed[pid].get("label") == "Primary"
+        subjects = [pid for pid in namesakes if is_principal(observed[pid])
                     or (len(namesakes) == 1 and not observed[pid].get("label"))]
         principal = subjects[0] if len(subjects) == 1 else "principal"
         if principal == "principal":
