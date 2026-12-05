@@ -80,14 +80,14 @@ class KinshipCharts(unittest.TestCase):
         family, _ = load_family(self.case)
         self.assertEqual(ancestor_slots(family, "P-1", 5), {1: ("P-1", "root")})
         self.assertEqual(self.run_chart("--charts", "pedigree-landscape"), 0)
-        text = (self.case / "charts/pedigree-landscape.svg").read_text()
+        text = (self.case / "charts/pedigree-landscape.svg").read_text(encoding="utf-8")
         self.assertIn("больше двух родителей", text)
         self.assertNotIn("линия отца", text)
 
     def test_cycles_are_omitted_and_visibly_qualified(self):
         self.add_relation(("R-8", "P-1", "parent-of", "P-7", "single-source"))
         self.assertEqual(self.run_chart("--generations", "7", "--charts", "pedigree-landscape"), 0)
-        text = (self.case / "charts/pedigree-landscape.svg").read_text()
+        text = (self.case / "charts/pedigree-landscape.svg").read_text(encoding="utf-8")
         self.assertIn("цикл parent-of", text)
 
     def test_aliases_and_date_qualifications_are_not_silently_resolved(self):
@@ -106,7 +106,7 @@ class KinshipCharts(unittest.TestCase):
         family, _ = load_family(self.case)
         self.assertIn("[гипотеза]", spouse_note(family, "P-1", "ru"))
         path = self.case / "relationship-register.csv"
-        with path.open(newline="") as stream:
+        with path.open(encoding="utf-8", newline="") as stream:
             rows = list(csv.DictReader(stream))
         fields = [*rows[0], "biological_legal_household"]
         for row in rows:
@@ -114,8 +114,8 @@ class KinshipCharts(unittest.TestCase):
         with path.open("w", encoding="utf-8", newline="") as stream:
             writer = csv.DictWriter(stream, fieldnames=fields); writer.writeheader(); writer.writerows(rows)
         self.assertEqual(self.run_chart("--charts", "pedigree-landscape,descendancy"), 0)
-        self.assertIn("parent-of: legal", (self.case / "charts/pedigree-landscape.svg").read_text())
-        self.assertIn("[гипотеза]", (self.case / "charts/descendancy.svg").read_text())
+        self.assertIn("parent-of: legal", (self.case / "charts/pedigree-landscape.svg").read_text(encoding="utf-8"))
+        self.assertIn("[гипотеза]", (self.case / "charts/descendancy.svg").read_text(encoding="utf-8"))
 
     def test_contradictory_duplicate_is_not_promoted_to_strongest_edge(self):
         self.add_relation(("R-8", "P-2", "parent-of", "P-1", "contradicted"))
@@ -125,7 +125,7 @@ class KinshipCharts(unittest.TestCase):
 
     def test_natures_do_not_cross_relationship_kinds_or_drop_alternatives(self):
         path = self.case / "relationship-register.csv"
-        with path.open(newline="") as stream:
+        with path.open(encoding="utf-8", newline="") as stream:
             rows = list(csv.DictReader(stream))
         fields = [*rows[0], "biological_legal_household"]
         for row in rows:
@@ -155,16 +155,16 @@ class KinshipCharts(unittest.TestCase):
 
     def test_all_charts_parse_and_escape_names_and_person_links(self):
         path = self.case / "person-register.csv"
-        text = path.read_text(); text = text.replace("Тестов Пётр Сидорович", "Имя <script> & пример")
+        text = path.read_text(encoding="utf-8"); text = text.replace("Тестов Пётр Сидорович", "Имя <script> & пример")
         path.write_text(text, encoding="utf-8")
         self.assertEqual(self.run_chart("--href-template", "#{person_id}", "--focus", "P-2", "--descendancy-root", "P-7"), 0)
         for name in CHARTS:
-            text = (self.case / f"charts/{name}.svg").read_text()
+            text = (self.case / f"charts/{name}.svg").read_text(encoding="utf-8")
             root = ET.fromstring(text)
             self.assertFalse(list(root.iter("{http://www.w3.org/2000/svg}script")))
             self.assertIn("&lt;script&gt;", text)
             self.assertIn("parent-of", text)
-        self.assertIn('href="#P-2"', (self.case / "charts/pedigree-landscape.svg").read_text())
+        self.assertIn('href="#P-2"', (self.case / "charts/pedigree-landscape.svg").read_text(encoding="utf-8"))
 
     def test_active_links_and_non_person_substitutions_are_rejected(self):
         for href in ("javascript:alert(1)", "data:text/html,test", "#{person_id.__class__}", "#{other}", "https://example.org/\n{person_id}"):
@@ -179,20 +179,25 @@ class KinshipCharts(unittest.TestCase):
         self.assertEqual(self.run_chart("--charts", "fan", "--overwrite"), 0)
 
     def test_symlink_and_skill_checkout_outputs_are_rejected(self):
-        out = self.case / "out"; out.mkdir()
-        target = self.case / "preserve.svg"; target.write_text("preserve")
-        (out / "fan.svg").symlink_to(target)
-        self.assertEqual(self.run_chart("--charts", "fan", "--out", str(out), "--overwrite"), 1)
-        self.assertEqual(target.read_text(), "preserve")
         repo = Path(__file__).resolve().parents[1]
         self.assertEqual(self.run_chart("--charts", "fan", "--out", str(repo / "private-chart")), 1)
         self.assertFalse((repo / "private-chart").exists())
+        out = self.case / "out"; out.mkdir()
+        target = self.case / "preserve.svg"; target.write_text("preserve", encoding="utf-8")
+        try:
+            (out / "fan.svg").symlink_to(target)
+        except (OSError, NotImplementedError) as exc:  # Windows без прав на символические ссылки
+            if os.name != "nt":
+                raise
+            self.skipTest(f"символические ссылки недоступны: {exc}")
+        self.assertEqual(self.run_chart("--charts", "fan", "--out", str(out), "--overwrite"), 1)
+        self.assertEqual(target.read_text(encoding="utf-8"), "preserve")
 
     def test_missing_people_warn_and_duplicate_ids_do_not_merge_identity(self):
         self.add_relation(("R-8", "P-MISSING", "parent-of", "P-1", "single-source"))
         family, _ = load_family(self.case)
         self.assertTrue(any("отсутствующий участник" in w for w in family.warnings))
-        with (self.case / "person-register.csv").open("a", newline="") as stream:
+        with (self.case / "person-register.csv").open("a", encoding="utf-8", newline="") as stream:
             csv.writer(stream).writerow(PEOPLE[0])
         with self.assertRaises(SystemExit):
             load_family(self.case)

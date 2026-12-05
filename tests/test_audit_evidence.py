@@ -577,7 +577,7 @@ class AuditCase(unittest.TestCase):
 
         register()
         path = self.case / "artifact-register.csv"
-        with path.open(newline="") as stream:
+        with path.open(encoding="utf-8", newline="") as stream:
             reader = csv.DictReader(stream); fields = reader.fieldnames; rows = list(reader)
         fields = ["source_url" if f == "source_url_or_path" else f for f in fields] + ["local_path"]
         for row in rows:
