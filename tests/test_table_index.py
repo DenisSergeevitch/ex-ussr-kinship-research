@@ -67,6 +67,42 @@ class TableIndexTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "непустые варианты"):
             table_index.analyze(self.path, None, ["имя"], ["  "], [])
 
+    def test_trailing_empty_csv_cells_are_not_columns(self):
+        self.path.write_text("имя,запись,\nПетров,10,\nИванов,11, \n", encoding="utf-8")
+        r = table_index.analyze(self.path, None, ["имя"], ["петров"], [])
+        self.assertEqual(r["ungrouped_matches"][0]["values"], {"имя": "Петров", "запись": "10"})
+        self.path.write_text("имя,запись\nПетров,10,,\n", encoding="utf-8")
+        r = table_index.analyze(self.path, None, ["имя"], ["петров"], [])
+        self.assertEqual(r["ungrouped_matches"][0]["row"], 2)
+        self.path.write_text("имя,запись,\nПетров,10,лишнее\n", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "строка 2: полей больше"):
+            table_index.analyze(self.path, None, ["имя"], ["петров"], [])
+        self.path.write_text("имя,,запись\nПетров,,10\n", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "непустыми"):
+            table_index.analyze(self.path, None, ["имя"], ["петров"], [])
+
+    @unittest.skipIf(openpyxl is None, "optional openpyxl/defusedxml unavailable")
+    def test_trailing_formatted_empty_xlsx_cells_are_not_columns(self):
+        from openpyxl.styles import Font
+        path = self.path.with_suffix(".xlsx")
+        book = openpyxl.Workbook()
+        sheet = book.active
+        sheet.append(["имя", "запись"])
+        sheet.append(["Петров", "10"])
+        sheet["C1"].font = Font(bold=True)
+        sheet["C2"].font = Font(bold=True)
+        sheet["D2"] = "  "
+        book.save(path)
+        book.close()
+        r = table_index.analyze(path, None, ["имя"], ["петров"], [])
+        self.assertEqual(r["ungrouped_matches"][0]["values"], {"имя": "Петров", "запись": "10"})
+        book = openpyxl.load_workbook(path)
+        book.active["E2"] = "лишнее"
+        book.save(path)
+        book.close()
+        with self.assertRaisesRegex(ValueError, "строка 2: полей больше"):
+            table_index.analyze(path, None, ["имя"], ["петров"], [])
+
     def test_output_never_overwrites_existing_file_or_source(self):
         self.write_csv([["имя"], ["Анна"]])
         original = self.path.read_bytes()

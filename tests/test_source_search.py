@@ -382,8 +382,10 @@ class RegistrationTests(unittest.TestCase):
         self.assertNotIn("source_url_or_path", artifact)
         note = self.rows("artifact-register.csv")[1]
         self.assertEqual(note["source_url"], "")
-        self.assertEqual(Path(note["local_path"]).parent.resolve(), (self.case / "sources" / "manual").resolve())
-        self.assertEqual(note["sha256"], hashlib.sha256(Path(note["local_path"]).read_bytes()).hexdigest())
+        self.assertFalse(Path(note["local_path"]).is_absolute())
+        self.assertEqual(Path(note["local_path"]).parent, Path("sources", "manual"))
+        self.assertEqual(note["sha256"], hashlib.sha256((self.case / note["local_path"]).read_bytes()).hexdigest())
+        self.assertIn(f"snapshot={note['local_path']}; sha256_of={note['local_path']}", note["access_notes"])
         self.assertEqual(self.register_manual(data)["added_artifacts"], 0)
         audit = subprocess.run([sys.executable, str(SCRIPTS / "audit_evidence.py"),
                                 "--case-dir", str(self.case), "--json"], capture_output=True, encoding="utf-8")
@@ -528,6 +530,61 @@ class RegistrationTests(unittest.TestCase):
                 self.register_manual(data, "bad.json")
         self.assertEqual(self.rows("artifact-register.csv"), [])
         self.assertEqual(self.rows("search-log.csv"), [])
+
+    def test_malformed_search_output_fails_without_traceback(self):
+        person = {"name": "Анна", "principal": True}
+        def fs_input(candidate):
+            return {"source": "familysearch", "coverage": {"complete": True}, "candidates": [candidate]}
+        def fs_record(**changes):
+            return fs_input({"rid": "R1", "record": {"persons": {"p1": person}, **changes}})
+        cases = {
+            "top-level array": [{"source": "gwar", "hits": []}],
+            "candidate not object": fs_input("x"),
+            "candidate without rid": fs_input({"record": {"persons": {"p1": person}}}),
+            "rid not text": fs_input({"rid": ["R1"], "record": {"persons": {"p1": person}}}),
+            "person not object": fs_record(persons={"p1": "Анна"}),
+            "persons value list": fs_record(persons={"p1": ["Анна"]}),
+            "ark not text": fs_record(persons={"p1": {**person, "ark": 5}}),
+            "names not list": fs_record(persons={"p1": {**person, "names": "Анна"}}),
+            "browser_url not text": fs_record(browser_url=5),
+            "locations not list": fs_input({"rid": "R1", "record": {"persons": {"p1": person}}, "locations": "x"}),
+            "hit not object": {"source": "gwar", "coverage": {"complete": True}, "hits": ["x"]},
+            "hit without _id": {"source": "gwar", "coverage": {"complete": True}, "hits": [{"_source": {}}]},
+            "gwar captured_at not text": {"source": "gwar", "coverage": {"complete": True}, "captured_at": 5,
+                                          "hits": [{"_id": "1", "_source": {}}]},
+        }
+        for label, data in cases.items():
+            with self.subTest(label):
+                path = self.directory / "bad.json"
+                common.save_json(path, data)
+                proc = subprocess.run([sys.executable, str(SCRIPTS / "register_search.py"), "--case-dir", str(self.case),
+                                       "--input", str(path), "--research-goal", "goal"], capture_output=True, encoding="utf-8")
+                self.assertEqual(proc.returncode, 1)
+                self.assertTrue(proc.stderr.startswith("Ошибка: "), proc.stderr)
+                self.assertNotIn("Traceback", proc.stderr)
+        self.assertEqual(self.rows("artifact-register.csv"), [])
+        self.assertEqual(self.rows("search-log.csv"), [])
+
+    def test_snapshot_locator_is_relative_and_verified_by_audit(self):
+        result = self.result()
+        result["candidates"][0]["record"]["browser_url"] = ""
+        result["candidates"][0]["record"]["persons"] = {"p1": {"name": "Анна Петрова", "principal": True}}
+        path = self.directory / "analysis.json"
+        common.save_json(path, result)
+        register_search.register(self.case, path, "goal")
+        row = self.rows("artifact-register.csv")[0]
+        locator = row["source_url_or_path"]
+        self.assertFalse(Path(locator).is_absolute())
+        self.assertEqual(Path(locator).parent, Path("sources", "familysearch"))
+        self.assertNotIn("\\", locator)  # прямые слеши на любой ОС: дело переносимо
+        self.assertIn(f"snapshot={locator}; sha256_of={locator}", row["access_notes"])
+        audit_cmd = [sys.executable, str(SCRIPTS / "audit_evidence.py"), "--case-dir", str(self.case),
+                     "--json", "--verify-local-files"]
+        audit = subprocess.run(audit_cmd, capture_output=True, encoding="utf-8", cwd=self.directory)
+        self.assertEqual(json.loads(audit.stdout)["summary"]["local_files"]["matched"], 1, audit.stdout)
+        (self.case / locator).write_text("{}\n", encoding="utf-8")
+        audit = subprocess.run(audit_cmd, capture_output=True, encoding="utf-8", cwd=self.directory)
+        self.assertEqual(json.loads(audit.stdout)["summary"]["local_files"]["mismatched"], 1, audit.stdout)
 
     def test_manual_source_changed_snapshot_for_same_id_is_rejected(self):
         self.register_manual(self.manual_input())
