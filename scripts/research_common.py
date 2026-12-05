@@ -159,10 +159,14 @@ class SourceClient:
                     raise SourceError(f"HTTP {exc.code}: источник недоступен.", exc.code) from exc
                 retry_after = (exc.headers.get("Retry-After") or "").strip() if exc.headers else ""
                 if retry_after:
-                    if waited or not retry_after.isdigit() or int(retry_after) > MAX_RETRY_AFTER:
+                    digits = retry_after.lstrip("0") or "0"
+                    delay = MAX_RETRY_AFTER + 1
+                    if digits.isascii() and digits.isdecimal() and len(digits) <= len(str(MAX_RETRY_AFTER)):
+                        delay = int(digits)
+                    if waited or delay > MAX_RETRY_AFTER:
                         raise SourceError("Источник просит повторить запрос позже; состояние сохранено.", exc.code) from exc
                     waited = True
-                    time.sleep(int(retry_after))
+                    time.sleep(delay)
                     continue
             except (urllib.error.URLError, TimeoutError, socket.timeout, OSError, http.client.HTTPException) as exc:
                 if isinstance(exc, ssl.SSLCertVerificationError) or isinstance(getattr(exc, "reason", None), ssl.SSLCertVerificationError):
@@ -190,5 +194,5 @@ class SourceClient:
             raise SourceError("Вместо данных получена веб-страница; проверьте вход или CAPTCHA в браузере.", 403)
         try:
             return json.loads(content)
-        except json.JSONDecodeError as exc:
+        except ValueError as exc:
             raise SourceError("Источник вернул не JSON: возможен вход, CAPTCHA или изменение API.") from exc
