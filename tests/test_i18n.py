@@ -84,8 +84,9 @@ class Cli(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             report = Path(folder) / "report.html"
             report.write_text("<p>Report</p>", encoding="utf-8")
-            env = {k: v for k, v in os.environ.items() if k not in ("KINSHIP_LANG", "LC_ALL", "LC_MESSAGES", "LANG")}
-            env.update(environ)
+            env = dict(environ)
+            if os.name == "nt" and "SystemRoot" in os.environ:
+                env["SystemRoot"] = os.environ["SystemRoot"]
             result = subprocess.run(
                 [sys.executable, "-I", str(SCRIPTS / "build_pdf.py"), "--html", str(report), "--check-only"],
                 capture_output=True, env=env,
