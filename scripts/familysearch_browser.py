@@ -20,6 +20,12 @@ def fs_url(value, kind=None):
     return parsed
 
 
+def is_principal(person):
+    """The record's subject: the page label, or the GedcomX role and flag (`Principal`, `principal: true`)."""
+    label = person.get("label")
+    return person.get("principal") is True or (isinstance(label, str) and label.strip().lower() in ("primary", "principal"))
+
+
 def snapshot_rows(snapshot, pages):
     rows, scope = snapshot.get("rows"), snapshot.get("scope")
     if not isinstance(rows, list) or not isinstance(scope, dict):
@@ -88,7 +94,7 @@ def browser_import(files, patterns):
             raise SourceError("Некорректный список наблюдённых имён.")
         observed = {f"observed-{i}": p for i, p in enumerate(people, 1)}
         namesakes = [pid for pid, p in observed.items() if p["name"] == row["name"]]
-        subjects = [pid for pid in namesakes if observed[pid].get("label") == "Primary"
+        subjects = [pid for pid in namesakes if is_principal(observed[pid])
                     or (len(namesakes) == 1 and not observed[pid].get("label"))]
         principal = subjects[0] if len(subjects) == 1 else "principal"
         if principal == "principal":
