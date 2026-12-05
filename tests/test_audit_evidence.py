@@ -116,6 +116,71 @@ class AuditCase(unittest.TestCase):
             for e in result["errors"]
         ))
 
+    def run_script(self, script: str, *args: str) -> subprocess.CompletedProcess:
+        return subprocess.run([sys.executable, str(SCRIPTS / script), "--case-dir", str(self.case), *args],
+                              capture_output=True, encoding="utf-8")
+
+    def write_bytes_register(self, name: str, body: bytes) -> None:
+        path = self.case / name
+        header = path.read_bytes().splitlines()[0]
+        path.write_bytes(header + b"\n" + body)
+
+    def test_cp1251_register_is_reported_not_crash(self):
+        # Excel на русской Windows сохраняет CSV в cp1251: нужна понятная ошибка, а не трассировка.
+        self.write_bytes_register("person-register.csv", "P-0001,Иванов Иван,,,,,,,,,,,,,,\n".encode("cp1251"))
+        proc = self.run_script("audit_evidence.py", "--json")
+        self.assertNotIn("Traceback", proc.stderr)
+        self.assertEqual(proc.returncode, 1)
+        errors = json.loads(proc.stdout)["errors"]
+        self.assertTrue(any("person-register.csv: не удалось прочитать как UTF-8" in e
+                            and "сохраните файл в кодировке UTF-8" in e for e in errors), errors)
+
+    def test_nul_byte_and_csv_parse_errors_are_reported_not_crash(self):
+        for body in (b"P-0001,a\x00b,,,,,,,,,,,,,,\n", b"P-0001," + b"x" * 200_000 + b",,,,,,,,,,,,,,\n"):
+            with self.subTest(size=len(body)):
+                self.write_bytes_register("person-register.csv", body)
+                proc = self.run_script("audit_evidence.py", "--json")
+                self.assertNotIn("Traceback", proc.stderr)
+                self.assertEqual(proc.returncode, 1)
+                errors = json.loads(proc.stdout)["errors"]
+                self.assertTrue(any(e.startswith("person-register.csv: ошибка разбора CSV") for e in errors), errors)
+
+    def test_utf8_bom_register_is_still_read(self):
+        path = self.case / "person-register.csv"
+        path.write_bytes(b"\xef\xbb\xbf" + path.read_bytes())
+        self.assertEqual(self.audit()["errors"], [])
+
+    def test_kinship_charts_reports_cp1251_register_not_crash(self):
+        self.write_bytes_register("person-register.csv", "P-0001,Иванов Иван,,,,,,,,,,,,,,\n".encode("cp1251"))
+        proc = self.run_script("kinship_charts.py", "--root", "P-0001",
+                               "--out", str(Path(self.tmp.name) / "chart.html"))
+        self.assertNotIn("Traceback", proc.stderr)
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertIn("person-register.csv: не удалось прочитать как UTF-8", proc.stderr)
+
+    def test_id_numbering_gaps_warn(self):
+        # Реальный случай: строки S-0547…S-0568 пропали при сбое пакетной записи, и аудит молчал.
+        self.append("search-log.csv", "S-0546,,,,,,,,not-found,,,,", "S-0569,,,,,,,,not-found,,,,")
+        result = self.audit()
+        self.assertEqual(result["errors"], [])
+        self.assertIn("search-log.csv: в нумерации S- пропущены S-0547–S-0568 (22 ID); "
+                      "проверьте, не потеряны ли строки", result["warnings"])
+
+    def test_id_gap_listing_is_compressed_and_capped(self):
+        self.append("artifact-register.csv",
+                    *(ARTIFACT.format(id=f"A-{n:04d}", group=f"G{n}", claims="") for n in (1, 3, 5, 6, 9, 11, 13, 15)))
+        gaps = [w for w in self.audit()["warnings"] if "в нумерации" in w]
+        self.assertEqual(gaps, ["artifact-register.csv: в нумерации A- пропущены A-0002, A-0004, A-0007–A-0008, "
+                                "A-0010, A-0012, и ещё диапазонов: 1 (7 ID); проверьте, не потеряны ли строки"])
+
+    def test_id_gaps_ignore_start_offset_widths_and_placeholders(self):
+        # Дело может начинаться с A-0010; разная ширина и нечисловые ID — разные серии.
+        self.append("artifact-register.csv",
+                    *(ARTIFACT.format(id=i, group=f"G{n}", claims="")
+                      for n, i in enumerate(("A-0010", "A-0011", "A-12", "A-XXXX", "A-0012"))))
+        self.append("person-register.csv", PERSON.format(id="P-05"))
+        self.assertEqual([w for w in self.audit()["warnings"] if "в нумерации" in w], [])
+
     def test_fresh_case_is_clean(self):
         # Плейсхолдеры шаблона отчёта (A-...., R-0001 при пустых реестрах) не дают ошибок.
         result = self.audit()
