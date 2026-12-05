@@ -150,7 +150,7 @@ class SourceClient:
                     # Sized HTTPResponse.read() does not raise on an early EOF.
                     # Keep the byte cap while refusing a short declared-length body.
                     remaining = getattr(response, "length", None)
-                    if len(raw) <= MAX_RESPONSE_BYTES and remaining:
+                    if len(raw) <= MAX_RESPONSE_BYTES and isinstance(remaining, int) and remaining > 0:
                         raise http.client.IncompleteRead(raw, remaining)
             except urllib.error.HTTPError as exc:
                 if exc.code in (401, 403, 429):
