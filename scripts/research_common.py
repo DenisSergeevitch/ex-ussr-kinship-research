@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import http.client
 import http.cookiejar
 import json
 import os
@@ -18,6 +19,9 @@ import urllib.request
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
+
+MAX_RESPONSE_BYTES = 20 * 1024 * 1024  # larger answers are not search pages; stop instead of filling memory
+MAX_RETRY_AFTER = 30  # seconds; a longer pause requested by the source ends the run with a saved state
 
 
 def configure_utf8_stdio():
@@ -135,33 +139,60 @@ class SourceClient:
         }
         if body is not None:
             headers.update({"Content-Type": "application/json", "Referer": self.referer, "Origin": self.base})
+        waited = False
         for attempt in range(3):
             time.sleep(max(0, self.interval - (time.monotonic() - self.last_request)))
             self.last_request = time.monotonic()
             request = urllib.request.Request(url, data=data, headers=headers)
             try:
                 with self.opener.open(request, timeout=45) as response:
-                    content = response.read().decode("utf-8")
-                if re.search(r'<(?:iframe|div|form)[^>]*(?:smartcaptcha|g-recaptcha|captcha-container)', content, re.IGNORECASE):
-                    raise SourceError("Источник показывает CAPTCHA; проверку проходит пользователь.", 403)
-                if not as_json:
-                    return content
-                if content.lstrip().startswith("<"):
-                    raise SourceError("Вместо данных получена веб-страница; проверьте вход или CAPTCHA в браузере.", 403)
-                try:
-                    return json.loads(content)
-                except json.JSONDecodeError as exc:
-                    raise SourceError("Источник вернул не JSON: возможен вход, CAPTCHA или изменение API.") from exc
+                    raw = response.read(MAX_RESPONSE_BYTES + 1)
+                    # Sized HTTPResponse.read() does not raise on an early EOF.
+                    # Keep the byte cap while refusing a short declared-length body.
+                    remaining = getattr(response, "length", None)
+                    if len(raw) <= MAX_RESPONSE_BYTES and isinstance(remaining, int) and remaining > 0:
+                        raise http.client.IncompleteRead(raw, remaining)
             except urllib.error.HTTPError as exc:
                 if exc.code in (401, 403, 429):
                     raise SourceError(f"HTTP {exc.code}: запросы остановлены; проверьте доступ или лимит.", exc.code) from exc
                 if exc.code not in (500, 502, 503, 504) or attempt == 2:
                     raise SourceError(f"HTTP {exc.code}: источник недоступен.", exc.code) from exc
-                retry_after = exc.headers.get("Retry-After")
+                retry_after = (exc.headers.get("Retry-After") or "").strip() if exc.headers else ""
                 if retry_after:
-                    raise SourceError("Источник просит повторить запрос позже; состояние сохранено.", exc.code) from exc
-            except (urllib.error.URLError, TimeoutError, socket.timeout, OSError) as exc:
+                    digits = retry_after.lstrip("0") or "0"
+                    delay = MAX_RETRY_AFTER + 1
+                    if digits.isascii() and digits.isdecimal() and len(digits) <= len(str(MAX_RETRY_AFTER)):
+                        delay = int(digits)
+                    if waited or delay > MAX_RETRY_AFTER:
+                        raise SourceError("Источник просит повторить запрос позже; состояние сохранено.", exc.code) from exc
+                    waited = True
+                    time.sleep(delay)
+                    continue
+            except (urllib.error.URLError, TimeoutError, socket.timeout, OSError, http.client.HTTPException) as exc:
+                if isinstance(exc, ssl.SSLCertVerificationError) or isinstance(getattr(exc, "reason", None), ssl.SSLCertVerificationError):
+                    raise SourceError("Сертификат TLS источника не прошёл проверку; повтор не поможет, проверка TLS не отключается.") from exc
                 if attempt == 2:
                     raise SourceError("Сетевая ошибка или ошибка TLS; проверьте доступ к источнику.") from exc
+            else:
+                return self._parse(raw, as_json)
             time.sleep(2 ** attempt)
         raise SourceError("Источник недоступен.")
+
+    @staticmethod
+    def _parse(raw, as_json):
+        if len(raw) > MAX_RESPONSE_BYTES:
+            raise SourceError(f"Ответ источника больше {MAX_RESPONSE_BYTES // (1024 * 1024)} МБ; запросы остановлены, проверьте формат API.")
+        try:
+            content = raw.decode("utf-8")
+        except UnicodeDecodeError as exc:
+            raise SourceError("Ответ источника не в UTF-8; проверьте формат API.") from exc
+        if re.search(r'<(?:iframe|div|form)[^>]*(?:smartcaptcha|g-recaptcha|captcha-container)', content, re.IGNORECASE):
+            raise SourceError("Источник показывает CAPTCHA; проверку проходит пользователь.", 403)
+        if not as_json:
+            return content
+        if content.lstrip().startswith("<"):
+            raise SourceError("Вместо данных получена веб-страница; проверьте вход или CAPTCHA в браузере.", 403)
+        try:
+            return json.loads(content)
+        except ValueError as exc:
+            raise SourceError("Источник вернул не JSON: возможен вход, CAPTCHA или изменение API.") from exc

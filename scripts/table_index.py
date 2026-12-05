@@ -17,7 +17,7 @@ import xml.etree.ElementTree as ET
 from collections import defaultdict
 from pathlib import Path
 
-from research_common import SourceError, outside_skill
+from research_common import configure_utf8_stdio, SourceError, outside_skill
 
 # These bound this in-memory helper, not the coverage of an investigation.
 MAX_INPUT_BYTES = 32 * 1024 * 1024
@@ -99,6 +99,14 @@ def check_worksheet_order(payload: bytes, part: str):
 
 def normalize(value: str) -> str:
     return " ".join(unicodedata.normalize("NFKC", value).casefold().split())
+
+
+def drop_trailing_empty(values: list[str]) -> list[str]:
+    # A trailing comma or formatted-but-empty XLSX cells are not columns.
+    end = len(values)
+    while end and not str(values[end - 1]).strip():
+        end -= 1
+    return values[:end]
 
 
 def read_table(path: Path, payload: bytes, sheet: str | None):
@@ -193,7 +201,7 @@ def read_table(path: Path, payload: bytes, sheet: str | None):
 def analyze(path: Path, sheet: str | None, name_columns: list[str], variants: list[str], group_columns: list[str], contains: bool = False):
     payload = read_payload(path)
     header, source_rows, sheet = read_table(path, payload, sheet)
-    header = [name.strip() for name in header]
+    header = [name.strip() for name in drop_trailing_empty(header)]
     if any(not name for name in header) or len(set(header)) != len(header):
         raise ValueError("заголовки должны быть непустыми и уникальными")
     columns = name_columns + group_columns
@@ -207,7 +215,8 @@ def analyze(path: Path, sheet: str | None, name_columns: list[str], variants: li
         raise ValueError("укажите непустые варианты поиска")
     rows = []
     for number, values in source_rows:
-        if not any(str(value).strip() for value in values):
+        values = drop_trailing_empty(values)
+        if not values:
             continue
         if len(values) > len(header):
             raise ValueError(f"строка {number}: полей больше, чем заголовков")
@@ -280,4 +289,5 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
+    configure_utf8_stdio()
     raise SystemExit(main())

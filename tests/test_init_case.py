@@ -22,7 +22,9 @@ ROW = "P-0001,Иван,deceased,,,,,,,,,,,,,"
 class InitCaseTest(unittest.TestCase):
     def setUp(self) -> None:
         self.tmp = tempfile.TemporaryDirectory()
-        self.case = Path(self.tmp.name) / "case"
+        # init_case.py prints resolved paths; on Windows the temporary folder may be a
+        # short 8.3 name (C:\Users\RUNNER~1\...) that resolves to the long one.
+        self.case = Path(self.tmp.name).resolve() / "case"
 
     def tearDown(self) -> None:
         self.tmp.cleanup()
@@ -83,10 +85,10 @@ class InitCaseTest(unittest.TestCase):
         backup = next(self.case.glob("init-backup-*"))
         self.assertEqual(stat.S_IMODE(backup.stat().st_mode), 0o700)
         self.assertEqual(stat.S_IMODE((backup / "person-register.csv").stat().st_mode), 0o600)
-        outside = self.case.parent / "outside.csv"; outside.write_text("preserve")
+        outside = self.case.parent / "outside.csv"; outside.write_text("preserve", encoding="utf-8")
         register = self.case / "person-register.csv"; register.unlink(); register.symlink_to(outside)
         self.assertEqual(self.init("--force").returncode, 2)
-        self.assertEqual(outside.read_text(), "preserve")
+        self.assertEqual(outside.read_text(encoding="utf-8"), "preserve")
         self.assertTrue(register.is_symlink())
 
     def test_backup_failure_prevents_reset(self):
