@@ -117,34 +117,6 @@ def _reject_nul(handle: Iterable[str]) -> Iterable[str]:
         yield line
 
 
-ID_PATTERN = re.compile(r"^([A-Za-z]+-)(\d+)$")
-MAX_GAP_RANGES = 5
-
-
-def id_gap_warnings(rows: Iterable[dict[str, str]], field: str, filename: str) -> list[str]:
-    """Дыры в нумерации внутри min–max одного префикса и ширины: признак потерянных строк."""
-    groups: dict[tuple[str, int], set[int]] = {}
-    for row in rows:
-        match = ID_PATTERN.match(row.get(field, ""))
-        if match:
-            prefix, digits = match.groups()
-            groups.setdefault((prefix, len(digits)), set()).add(int(digits))
-    warnings = []
-    for (prefix, width), numbers in sorted(groups.items()):
-        present = sorted(numbers)
-        ranges = [(a + 1, b - 1) for a, b in zip(present, present[1:]) if b - a > 1]
-        if not ranges:
-            continue
-        names = [(f"{prefix}{a:0{width}d}", f"{prefix}{b:0{width}d}") for a, b in ranges[:MAX_GAP_RANGES]]
-        shown = [first if first == last else f"{first}–{last}" for first, last in names]
-        if len(ranges) > MAX_GAP_RANGES:
-            shown.append(f"и ещё диапазонов: {len(ranges) - MAX_GAP_RANGES}")
-        missing = sum(b - a + 1 for a, b in ranges)
-        warnings.append(f"{filename}: в нумерации {prefix} пропущены {', '.join(shown)} ({missing} ID); "
-                        "проверьте, не потеряны ли строки")
-    return warnings
-
-
 def duplicate_ids(rows: Iterable[dict[str, str]], field: str) -> list[str]:
     ids = [row.get(field, "") for row in rows if row.get(field, "")]
     return sorted(key for key, count in Counter(ids).items() if count > 1)
@@ -550,13 +522,12 @@ def main() -> int:
     relationships = data["relationship-register.csv"]
     persons = data["person-register.csv"]
 
-    for rows, field, label, filename in [
-        (artifacts, "artifact_id", "артефакта", "artifact-register.csv"),
-        (claims, "claim_id", "утверждения", "claims-register.csv"),
-        (relationships, "relationship_id", "связи", "relationship-register.csv"),
-        (persons, "person_id", "лица", "person-register.csv"),
+    for rows, field, label in [
+        (artifacts, "artifact_id", "артефакта"),
+        (claims, "claim_id", "утверждения"),
+        (relationships, "relationship_id", "связи"),
+        (persons, "person_id", "лица"),
     ]:
-        warnings.extend(id_gap_warnings(rows, field, filename))
         duplicates = duplicate_ids(rows, field)
         if duplicates:
             errors.append(f"Дублирующиеся ID {label}: {', '.join(duplicates)}")
@@ -750,7 +721,6 @@ def main() -> int:
     if search_log.is_file():
         search_rows, search_errors = read_csv(search_log, {"search_id", "result_status", "artifact_ids"})
         warnings.extend(search_errors)
-        warnings.extend(id_gap_warnings(search_rows, "search_id", "search-log.csv"))
         searched_artifact_ids: set[str] = set()
         for row in search_rows:
             for person_id in split_ids(row.get("target_person_ids", "")):

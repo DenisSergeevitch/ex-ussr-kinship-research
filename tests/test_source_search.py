@@ -823,6 +823,32 @@ class HttpAndCliTests(unittest.TestCase):
         self.assertIn("МБ", str(result))
         self.assertEqual(big.sizes, [common.MAX_RESPONSE_BYTES + 1])
 
+    def test_truncated_declared_body_is_not_accepted_as_valid_json(self):
+        class Socket:
+            def __init__(self, payload):
+                self.payload = payload
+
+            def makefile(self, mode):
+                return io.BytesIO(self.payload)
+
+        def response(body, length):
+            raw = b"HTTP/1.1 200 OK\r\nContent-Length: " + str(length).encode("ascii") + b"\r\n\r\n" + body
+            result = http.client.HTTPResponse(Socket(raw))
+            result.begin()
+            return result
+
+        client = common.SourceClient(gwar.BASE, interval=0)
+        with patch.object(client.opener, "open", side_effect=lambda *a, **k: response(b"{}", 10)) as opened, \
+                patch.object(common.time, "sleep"):
+            with self.assertRaises(common.SourceError):
+                client.request("/test")
+        self.assertEqual(opened.call_count, 3)
+
+        with patch.object(client.opener, "open", side_effect=[response(b"{}", 10), response(b'{"ok": 1}', 9)]) as opened, \
+                patch.object(common.time, "sleep"):
+            self.assertEqual(client.request("/test"), {"ok": 1})
+        self.assertEqual(opened.call_count, 2)
+
     def test_short_retry_after_waits_once_and_long_or_429_stops(self):
         def busy(seconds, status=503):
             return urllib.error.HTTPError(gwar.BASE, status, "busy", {"Retry-After": seconds}, None)

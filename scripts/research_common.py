@@ -147,6 +147,11 @@ class SourceClient:
             try:
                 with self.opener.open(request, timeout=45) as response:
                     raw = response.read(MAX_RESPONSE_BYTES + 1)
+                    # Sized HTTPResponse.read() does not raise on an early EOF.
+                    # Keep the byte cap while refusing a short declared-length body.
+                    remaining = getattr(response, "length", None)
+                    if len(raw) <= MAX_RESPONSE_BYTES and remaining:
+                        raise http.client.IncompleteRead(raw, remaining)
             except urllib.error.HTTPError as exc:
                 if exc.code in (401, 403, 429):
                     raise SourceError(f"HTTP {exc.code}: запросы остановлены; проверьте доступ или лимит.", exc.code) from exc
