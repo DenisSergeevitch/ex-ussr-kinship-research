@@ -11,6 +11,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from scripts.i18n import LOCALES, language, supported, tr
 
@@ -49,7 +50,7 @@ class Language(unittest.TestCase):
             ({"KINSHIP_LANG": "../ru"}, "en"),
         ]
         for environ, expected in cases:
-            with self.subTest(environ=environ):
+            with self.subTest(environ=environ), patch("scripts.i18n.windows_language", return_value=None):
                 self.assertEqual(language(environ), expected)
 
     def test_locale_name_forms(self):
