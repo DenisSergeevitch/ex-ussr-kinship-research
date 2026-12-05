@@ -108,7 +108,9 @@ class FragmentErrors(unittest.TestCase):
         stderr = self.run_cli(surrogate, deep)
         self.assertIn("problems in the fragments: 2", stderr)
         self.assertIn(f"{surrogate}: JSON text contains an unpaired Unicode surrogate", stderr)
-        self.assertIn(f"{deep}: invalid JSON data", stderr)
+        # Interpreters may reject the depth during decoding or return a non-object.
+        self.assertTrue(any(f"{deep}: {reason}" in stderr for reason in
+                            ("invalid JSON data", "a browser fragment must be a JSON object")), stderr)
 
     def test_messages_follow_the_language(self):
         broken = self.write("broken.json", b"[")
