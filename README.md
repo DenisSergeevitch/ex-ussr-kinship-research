@@ -83,7 +83,7 @@ Only when you explicitly request PDF, the agent can export the same HTML:
 python scripts/build_pdf.py --html ~/kinship-cases/my-case/report.html --out ~/kinship-cases/my-case/report.pdf
 ```
 
-This optional export needs Chrome, Chromium or Edge installed (or `CHROME_PATH`). With `--png-dir` it also renders pages to PNG for review if `pypdfium2` is available. HTML delivery needs no PDF renderer.
+This optional export needs Chrome, Chromium or Edge installed. Set `--chrome` or `CHROME_PATH` only to an executable from a trusted local browser installation. With `--png-dir` it also renders pages to PNG for review if `pypdfium2` is available. HTML delivery needs no PDF renderer.
 
 For PDF export, use static HTML with local or embedded images. The exporter rejects active HTML and network image sources; source links remain clickable. A failed render preserves any existing output PDF.
 

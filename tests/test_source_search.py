@@ -112,11 +112,40 @@ class GwarTests(unittest.TestCase):
         blocked = gwar.collect(FakeClient(denied), {}, [], 3)
         self.assertEqual(blocked["blocked"]["status"], 429)
 
-    def test_scan_locator_and_scoped_certificates(self):
+    def test_scan_locator(self):
         parsed = gwar.parse_scan('<page image="folder/test.jpg"><s id="row" c="1,2,3,4"/></page>')
         self.assertEqual(parsed["zones"][0]["c"], "1,2,3,4")
         self.assertEqual(parsed["image_url"], "https://gwar.mil.ru/cdn/imagesfww/folder/test.jpg")
-        self.assertEqual(gwar.source_client().base, gwar.BASE)
+
+    def test_gwar_adds_ca_only_when_requested(self):
+        with patch.object(gwar.ssl, "create_default_context") as create_context, \
+                patch.object(gwar, "SourceClient") as source_client:
+            context = create_context.return_value
+            gwar.source_client()
+            context.load_verify_locations.assert_not_called()
+            source_client.assert_called_once_with(gwar.BASE, context=context, referer=gwar.BASE + "/heroes/")
+
+            ca_file = Path("local-ca.pem")
+            gwar.source_client(ca_file)
+            context.load_verify_locations.assert_called_once_with(cafile=ca_file)
+
+            context.load_verify_locations.side_effect = OSError("unreadable CA")
+            source_client.reset_mock()
+            with self.assertRaisesRegex(common.SourceError, "файл CA"):
+                gwar.source_client(ca_file)
+            source_client.assert_not_called()
+
+    def test_gwar_cli_passes_explicit_ca_to_network_client(self):
+        def respond(path, body, as_json):
+            return {"hits": {"total": 0, "hits": []}} if as_json else "public page"
+
+        with tempfile.TemporaryDirectory() as tmp:
+            ca_file = Path(tmp) / "local-ca.pem"
+            args = ["search", "--surname", "Условный", "--ca-file", str(ca_file),
+                    "--out", str(Path(tmp) / "gwar.json")]
+            with patch.object(gwar, "source_client", return_value=FakeClient(respond)) as source_client:
+                self.assertEqual(gwar.main(args), 0)
+            source_client.assert_called_once_with(ca_file)
 
     def test_places_group_spellings_by_volost_and_rank_by_target(self):
         def card(number, place, **fields):

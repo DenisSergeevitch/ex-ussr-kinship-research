@@ -168,13 +168,14 @@ def check_html(html_path: Path) -> tuple[list[str], list[str]]:
 
 
 def find_chrome(explicit: str | None) -> str | None:
-    for candidate in (explicit, os.environ.get("CHROME_PATH")):
-        if candidate and Path(candidate).exists():
-            return candidate
+    configured = explicit or os.environ.get("CHROME_PATH")
+    if configured:
+        path = Path(configured).expanduser().absolute()
+        return str(path) if path.is_file() and os.access(path, os.X_OK) else None
     for name in CHROME_NAMES:
         found = shutil.which(name)
         if found:
-            return found
+            return str(Path(found).absolute())
     for path in CHROME_PATHS:
         if Path(path).exists():
             return path

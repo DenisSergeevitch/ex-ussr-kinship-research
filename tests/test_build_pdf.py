@@ -7,8 +7,9 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
-from scripts.build_pdf import inspect_html
+from scripts.build_pdf import find_chrome, inspect_html
 
 SCRIPT = Path(__file__).resolve().parent.parent / "scripts" / "build_pdf.py"
 PROSE = (
@@ -16,6 +17,24 @@ PROSE = (
     "single-source extract, while another account is contradicted. "
     "Archive call number A-1234; citation C-0002; IG-family; artifact_id."
 )
+
+
+class BrowserSelection(unittest.TestCase):
+    def test_configured_executable_returns_an_absolute_path(self):
+        with (
+            patch("scripts.build_pdf.os.access", return_value=True),
+            patch("scripts.build_pdf.Path.is_file", return_value=True),
+        ):
+            self.assertEqual(find_chrome("local-browser"), str(Path("local-browser").absolute()))
+
+    def test_invalid_explicit_path_does_not_fall_back(self):
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch("scripts.build_pdf.shutil.which", return_value="/alternative/browser") as which,
+            patch.dict("os.environ", {"CHROME_PATH": "/configured/browser"}),
+        ):
+            self.assertIsNone(find_chrome(tmp))
+            which.assert_not_called()
 
 
 class PdfPreflight(unittest.TestCase):
