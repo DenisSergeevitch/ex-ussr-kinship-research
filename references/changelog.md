@@ -1,5 +1,11 @@
 # Release history
 
+## 1.65.0 — 2026-12-05
+
+- Attribute the record ARK to the named FamilySearch row subject and preserve separately listed relatives and witnesses ([#420](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/420)).
+- Keep distinct source locations on one FamilySearch candidate and add newly observed locations when registering the same artifact again ([#421](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/421)).
+- Report input folders without recognized text in mixed OCR searches while retaining hits from usable inputs ([#422](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/422)).
+
 ## 1.64.0 — 2026-12-04
 
 - Track actual coverage by research question for user-supplied links and explicitly requested platforms. Distinguish source applicability, searches and record reading in the existing plan, without requiring a coverage matrix or exhaustive catalogue sweep ([#417](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/417)).

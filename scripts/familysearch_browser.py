@@ -44,7 +44,7 @@ def snapshot_rows(snapshot, pages):
 
 
 def browser_import(files, patterns):
-    candidates, registry, hits, pages, seen = [], [], {}, [], {}
+    candidates, registry, hits, pages, seen = {}, [], {}, [], {}
     rows, inputs = [], []
     for path in files:
         path = Path(path).expanduser()
@@ -66,17 +66,27 @@ def browser_import(files, patterns):
         ark = "" if observed_id else parsed.path.split("1:1:")[-1]
         rid = "browser-observation:" + observed_id if observed_id else ark
         original = {k: row[k] for k in ("name", "text", "url", "image_url", "people", "observed_id") if k in row}
+        location = {"page_url": context["url"], "image_url": row.get("image_url", ""), "scope": context["scope"]}
         if rid in seen:
             if seen[rid] != original:
                 raise SourceError("Браузерные строки одной записи различаются; сохраните версии раздельно.")
+            if rid in candidates and location not in candidates[rid]["locations"]:
+                candidates[rid]["locations"].append(location)
             continue
         seen[rid] = original
-        people = row.get("people") or [{"name": row["name"]}]
+        people = row.get("people") or []
         if not isinstance(people, list) or any(not isinstance(p, dict) or not isinstance(p.get("name"), str) or not p["name"] for p in people):
             raise SourceError("Некорректный список наблюдённых имён.")
-        persons = {(f"observed-{i}" if row.get("people") else "principal"): {"name": p["name"], "names": [p["name"]], "ark": ark if i == 1 else "",
-                    "principal": i == 1, "indexed_label": p.get("label", "")}
-                   for i, p in enumerate(people, 1)}
+        observed = {f"observed-{i}": p for i, p in enumerate(people, 1)}
+        namesakes = [pid for pid, p in observed.items() if p["name"] == row["name"]]
+        subjects = [pid for pid in namesakes if observed[pid].get("label") == "Primary"
+                    or (len(namesakes) == 1 and not observed[pid].get("label"))]
+        principal = subjects[0] if len(subjects) == 1 else "principal"
+        if principal == "principal":
+            observed = {"principal": {"name": row["name"]}, **observed}
+        persons = {pid: {"name": p["name"], "names": [p["name"]], "ark": ark if pid == principal else "",
+                         "principal": pid == principal, "indexed_label": p.get("label", "")}
+                   for pid, p in observed.items()}
         matches = []
         for layer, label, regex in patterns:
             person_matches = [pid for pid, person in persons.items() if regex.search(person["name"])]
@@ -94,13 +104,12 @@ def browser_import(files, patterns):
                   "browser_text": row["text"], "browser_url": row["url"],
                   "identifier_kind": "local-browser-observation" if observed_id else "record-ark",
                   "captured_at": context["captured_at"], "raw": {"browser_row": original}}
-        location = {"page_url": context["url"], "image_url": row.get("image_url", ""), "scope": context["scope"]}
-        candidates.append({"rid": rid, "record": record, "locations": [location], "matches": matches})
+        candidates[rid] = {"rid": rid, "record": record, "locations": [location], "matches": matches}
     report = {"complete": False, "scope": "targeted-browser-fragments", "observed_rows": len(seen),
               "matched_rows": len(candidates), "pages": pages, "index_completeness": "not-established",
               "unresolved_pages": [p["url"] for p in pages if p["index_state"] == "unresolved"],
               "not_indexed_pages": [p["url"] for p in pages if p["index_state"] == "not-indexed"],
               "blocked_pages": [p["url"] for p in pages if p["index_state"] == "blocked"]}
     return {"source": "familysearch", "transport": "browser", "analyzed_at": timestamp(), "registry": registry,
-            "hits": hits, "candidates": candidates, "inputs": inputs, "query": [{"layer": layer, "label": label, "pattern": regex.pattern}
+            "hits": hits, "candidates": list(candidates.values()), "inputs": inputs, "query": [{"layer": layer, "label": label, "pattern": regex.pattern}
             for layer, label, regex in patterns], "coverage": report}

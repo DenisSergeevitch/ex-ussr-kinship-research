@@ -218,6 +218,32 @@ def snapshot_key(source, identity, snapshot):
     return fingerprint({"source": source, "id": identity, "snapshot": snapshot})
 
 
+def merge_fs_locations(previous, item):
+    """Enrich only a recognizable generated citation; do not rewrite saved source bytes."""
+    try:
+        reference = json.loads(previous.get("archival_reference", ""))
+        incoming = json.loads(item["archival_reference"])
+    except (ValueError, TypeError):
+        return
+    keys = {"RID", "local_observation_id", "locations"}
+    if not isinstance(reference, dict) or set(reference) - keys:
+        return
+    if any(reference.get(key, "") != incoming[key] for key in ("RID", "local_observation_id")):
+        return
+    old_locations, new_locations = reference.get("locations"), incoming["locations"]
+    if not isinstance(old_locations, list) or not isinstance(new_locations, list):
+        return
+    if any(not isinstance(location, dict) for location in old_locations + new_locations):
+        return
+    merged = list(old_locations)
+    for location in new_locations:
+        if location not in merged:
+            merged.append(location)
+    if merged != old_locations:
+        reference["locations"] = merged
+        previous["archival_reference"] = encode(reference)
+
+
 def register(case, input_path, goal):
     case = outside_skill(case)
     input_bytes = Path(input_path).expanduser().read_bytes()
@@ -254,6 +280,8 @@ def register(case, input_path, goal):
             marker = "source_key=" + key
             previous = existing_keys.get(key) or next((row for row in artifacts if marker in row.get("access_notes", "")), None)
             if previous:
+                if source == "familysearch":
+                    merge_fs_locations(previous, item)
                 artifact_ids.append(previous["artifact_id"])
                 continue
             # Save the actual source payload, not just a surname-match excerpt.
