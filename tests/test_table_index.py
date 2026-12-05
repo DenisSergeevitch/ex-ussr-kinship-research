@@ -2,6 +2,7 @@ import csv
 import hashlib
 import io
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -19,6 +20,16 @@ try:
     import defusedxml
 except ImportError:
     openpyxl = None
+
+
+def make_symlink(test, link, target):
+    # В Windows без прав разработчика символические ссылки недоступны.
+    try:
+        link.symlink_to(target)
+    except (OSError, NotImplementedError) as exc:
+        if os.name != "nt":
+            raise
+        test.skipTest(f"символические ссылки недоступны: {exc}")
 
 
 class TableIndexTests(unittest.TestCase):
@@ -55,7 +66,7 @@ class TableIndexTests(unittest.TestCase):
 
     def test_bad_input_fails_without_partial_output(self):
         self.write_csv([["имя", "имя"], ["А", "Б"]])
-        proc = subprocess.run([sys.executable, table_index.__file__, str(self.path), "--name-column", "имя", "--variant", "А"], capture_output=True, text=True)
+        proc = subprocess.run([sys.executable, table_index.__file__, str(self.path), "--name-column", "имя", "--variant", "А"], capture_output=True, text=True, encoding="utf-8")
         self.assertEqual(proc.returncode, 2)
         self.assertEqual(proc.stdout, "")
         self.assertIn("уникальными", proc.stderr)
@@ -71,7 +82,7 @@ class TableIndexTests(unittest.TestCase):
         self.write_csv([["имя"], ["Анна"]])
         original = self.path.read_bytes()
         cmd = [sys.executable, table_index.__file__, str(self.path), "--name-column", "имя", "--variant", "Анна", "--out"]
-        proc = subprocess.run(cmd + [str(self.path)], capture_output=True, text=True)
+        proc = subprocess.run(cmd + [str(self.path)], capture_output=True, text=True, encoding="utf-8")
         self.assertEqual(proc.returncode, 2)
         self.assertEqual(self.path.read_bytes(), original)
         output = self.path.with_suffix(".json")
@@ -83,11 +94,12 @@ class TableIndexTests(unittest.TestCase):
     def test_private_output_and_existing_symlinks(self):
         output = self.path.with_suffix(".json")
         table_index.write_new_result(output, b'{"ok":true}\n')
-        self.assertEqual(output.stat().st_mode & 0o777, 0o600)
+        if os.name == "posix":  # chmod в Windows меняет только «только чтение»
+            self.assertEqual(output.stat().st_mode & 0o777, 0o600)
         self.assertEqual(list(output.parent.glob(".table-*")), [])
         dangling = output.parent / "dangling.json"
         target = output.parent / "absent.json"
-        dangling.symlink_to(target)
+        make_symlink(self, dangling, target)
         with self.assertRaises(FileExistsError):
             table_index.write_new_result(dangling, b"{}")
         self.assertFalse(target.exists())
@@ -113,12 +125,13 @@ class TableIndexTests(unittest.TestCase):
 
     def test_source_symlink_and_non_regular_file(self):
         self.write_csv([["имя"], ["Анна"]])
+        # Windows не открывает директорию через os.open: PermissionError до проверки fstat.
+        with self.assertRaises(PermissionError if os.name == "nt" else ValueError):
+            table_index.read_payload(self.path.parent)
         link = self.path.parent / "linked.csv"
-        link.symlink_to(self.path)
+        make_symlink(self, link, self.path)
         result = table_index.analyze(link, None, ["имя"], ["Анна"], [])
         self.assertEqual(result["source"]["sha256"], hashlib.sha256(self.path.read_bytes()).hexdigest())
-        with self.assertRaises(ValueError):
-            table_index.read_payload(self.path.parent)
 
     def test_sparse_csv_rows_budget_the_padded_width(self):
         self.write_csv([["имя", "поле", "другое"], ["Анна"], ["Мария"]])
@@ -230,7 +243,7 @@ class TableIndexTests(unittest.TestCase):
                 altered.writestr(item, content)
         path.write_bytes(buffer.getvalue())
         output = path.with_suffix(".json")
-        proc = subprocess.run([sys.executable, table_index.__file__, str(path), "--name-column", "имя", "--variant", "Анна", "--out", str(output)], capture_output=True, text=True)
+        proc = subprocess.run([sys.executable, table_index.__file__, str(path), "--name-column", "имя", "--variant", "Анна", "--out", str(output)], capture_output=True, text=True, encoding="utf-8")
         self.assertEqual(proc.returncode, 2)
         self.assertNotIn("Traceback", proc.stderr)
         self.assertFalse(output.exists())
