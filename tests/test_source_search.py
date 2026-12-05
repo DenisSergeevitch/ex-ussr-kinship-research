@@ -5,6 +5,7 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -191,9 +192,14 @@ class GwarTests(unittest.TestCase):
                     for alias_name in ("symlink.json", "hardlink.json"):
                         alias = Path(tmp) / alias_name
                         if alias_name == "symlink.json":
-                            alias.symlink_to(source)
+                            try:
+                                alias.symlink_to(source)
+                            except (OSError, NotImplementedError):  # Windows без прав на символические ссылки
+                                if os.name != "nt":
+                                    raise
+                                continue
                         else:
-                            alias.hardlink_to(source)
+                            os.link(source, alias)  # Path.hardlink_to — только с Python 3.10
                         self.assertEqual(gwar.main([command, "--input", str(source), "--out", str(alias)]), 1)
                         self.assertTrue(alias.samefile(source))
                     self.assertEqual(source.read_bytes(), original)
@@ -398,7 +404,7 @@ class RegistrationTests(unittest.TestCase):
 
     def test_split_register_classifies_combined_local_path_and_streams_hash(self):
         register = self.case / "artifact-register.csv"
-        register.write_text(register.read_text().replace("source_url_or_path", "source_url,local_path"), encoding="utf-8")
+        register.write_text(register.read_text(encoding="utf-8").replace("source_url_or_path", "source_url,local_path"), encoding="utf-8")
         copy = self.case / "extract.txt"
         content = b"synthetic local source\n" * 100
         copy.write_bytes(content)
@@ -420,7 +426,7 @@ class RegistrationTests(unittest.TestCase):
 
     def test_missing_local_copy_keeps_unknown_hash_without_parent_guess(self):
         register = self.case / "artifact-register.csv"
-        register.write_text(register.read_text().replace("source_url_or_path", "source_url,local_path"), encoding="utf-8")
+        register.write_text(register.read_text(encoding="utf-8").replace("source_url_or_path", "source_url,local_path"), encoding="utf-8")
         (self.case.parent / "missing.txt").write_text("unrelated parent file", encoding="utf-8")
         item = {"id": "missing", "source_title": "Unavailable copy", "source_url": "https://example.org/book",
                 "local_path": "missing.txt"}

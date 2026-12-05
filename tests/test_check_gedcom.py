@@ -234,7 +234,7 @@ class Version551Test(GedcomCase):
     def split_note(tag: str, *cuts: int) -> bytes:
         """A CRLF file whose note is wrapped by byte count at the given offsets."""
         note = "Записано со слов соседей, дом № 5".encode("utf-8")
-        before = gedcom(FAMILY, HEAD_551).removesuffix("0 TRLR\n").replace("\n", "\r\n").encode("utf-8")
+        before = gedcom(FAMILY, HEAD_551)[:-len("0 TRLR\n")].replace("\n", "\r\n").encode("utf-8")
         bounds = [0, *cuts, len(note)]
         pieces = [note[start:end] for start, end in zip(bounds, bounds[1:])]
         wrapped = (b"\r\n1 " + tag.encode() + b" ").join(pieces)
@@ -262,7 +262,7 @@ class Version551Test(GedcomCase):
         self.assertTrue(any("не в UTF-8" in e for e in errors), errors)
 
     def test_unfinished_character_before_conc_keeps_its_offset(self) -> None:
-        raw = gedcom(FAMILY).removesuffix("0 TRLR\n").encode("utf-8") + b"0 @N1@ NOTE abc\xd0\n1 CONC xyz\n0 TRLR\n"
+        raw = gedcom(FAMILY)[:-len("0 TRLR\n")].encode("utf-8") + b"0 @N1@ NOTE abc\xd0\n1 CONC xyz\n0 TRLR\n"
         offset = raw.index(b"abc\xd0") + 3
         errors = self.check("", raw)["errors"]
         self.assertEqual(errors, [f"файл не в UTF-8 (байт {offset}); проверка читает только UTF-8"])

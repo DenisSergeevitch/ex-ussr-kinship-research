@@ -17,7 +17,7 @@ import xml.etree.ElementTree as ET
 from collections import defaultdict
 from pathlib import Path
 
-from research_common import SourceError, outside_skill
+from research_common import configure_utf8_stdio, SourceError, outside_skill
 
 # These bound this in-memory helper, not the coverage of an investigation.
 MAX_INPUT_BYTES = 32 * 1024 * 1024
@@ -280,4 +280,5 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
+    configure_utf8_stdio()
     raise SystemExit(main())
