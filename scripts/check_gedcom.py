@@ -472,6 +472,10 @@ def check_registers(records: list[Node], case_dir: Path, errors: list[str], warn
                 elif not any(r["status"] in ESTABLISHED for r in found):
                     errors.append(f"{record.xref}: {parent} parent-of {person_of[child]} в реестре со статусом "
                                   f"{', '.join(sorted({r['status'] for r in found}))}, ниже single-source")
+                elif any(r["status"] == "contradicted" for r in found):
+                    rows = ", ".join(f"{r['relationship_id'] or 'без ID'} ({r['status']})" for r in found)
+                    warnings.append(f"{record.xref}: {parent} parent-of {person_of[child]}: "
+                                    f"есть установленная и опровергнутая строки. Сверьте записи: {rows}.")
     in_tree = set(person_of.values())
     for r in relations:
         key = (r["person_a_id"], r["person_b_id"])
