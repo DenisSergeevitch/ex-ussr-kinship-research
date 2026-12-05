@@ -27,14 +27,22 @@ class BrowserSelection(unittest.TestCase):
         ):
             self.assertEqual(find_chrome("local-browser"), str(Path("local-browser").absolute()))
 
-    def test_invalid_explicit_path_does_not_fall_back(self):
+    def test_invalid_explicit_path_falls_back_to_environment(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            browser = Path(tmp) / "chrome"
+            browser.touch()
+            browser.chmod(0o755)
+            with patch.dict("os.environ", {"CHROME_PATH": str(browser)}):
+                self.assertEqual(find_chrome(tmp), str(browser.absolute()))
+
+    def test_invalid_environment_path_falls_back_to_discovery(self):
         with (
             tempfile.TemporaryDirectory() as tmp,
             patch("scripts.build_pdf.shutil.which", return_value="/alternative/browser") as which,
-            patch.dict("os.environ", {"CHROME_PATH": "/configured/browser"}),
+            patch.dict("os.environ", {"CHROME_PATH": tmp}),
         ):
-            self.assertIsNone(find_chrome(tmp))
-            which.assert_not_called()
+            self.assertEqual(find_chrome(None), str(Path("/alternative/browser").absolute()))
+            which.assert_called_once()
 
 
 class PdfPreflight(unittest.TestCase):

@@ -21,14 +21,14 @@ BASE = "https://gwar.mil.ru"
 KINDS = {"reports": "chelovek_donesenie", "hospitals": "chelovek_gospital", "awards": "chelovek_nagrazhdenie", "pows": "chelovek_plen"}
 
 
-def source_client(ca_file=None):
+def source_client():
+    # Extra certificates apply only to this client, never to the system trust store.
     context = ssl.create_default_context()
-    if ca_file is not None:
-        # Only this client's verified, same-origin GWAR requests use the extra CA.
-        try:
-            context.load_verify_locations(cafile=Path(ca_file).expanduser())
-        except (OSError, ValueError) as exc:
-            raise SourceError("Не удалось загрузить указанный файл CA для GWAR.") from exc
+    for name in ("russian_trusted_root_ca.pem", "russian_trusted_sub_ca.pem"):
+        path = Path(__file__).resolve().parent / "ca" / name
+        if not path.is_file():
+            raise SourceError("Отсутствует сертификат GWAR из scripts/ca; проверка TLS не отключается.")
+        context.load_verify_locations(cafile=str(path))
     return SourceClient(BASE, context=context, referer=BASE + "/heroes/")
 
 
@@ -302,8 +302,6 @@ def parser():
     page = commands.add_parser("page", help="Найти скан и координаты строк по pages_id")
     page.add_argument("--pages", nargs="+", type=positive, required=True)
     page.add_argument("--out", required=True)
-    for command in (search, volost, page):
-        command.add_argument("--ca-file", type=Path, help="Локальный PEM-файл CA, явно указанный пользователем")
     return root
 
 
@@ -323,7 +321,7 @@ def main(argv=None):
             return 0 if result["coverage"]["complete"] else 1
         path = outside_skill(args.out)
         if args.command == "page":
-            result = pages(source_client(args.ca_file), args.pages)
+            result = pages(source_client(), args.pages)
             output_json(result, path)
         else:
             if args.command == "volost":
@@ -337,7 +335,7 @@ def main(argv=None):
                     raise SourceError("Укажите имя, местность или воинскую часть.")
             kinds = list(KINDS) if "all" in args.kind else list(dict.fromkeys(args.kind))
             with state_lock(str(path) + ".lock"):
-                result = collect(source_client(args.ca_file), fields, [KINDS[kind] for kind in kinds], args.max_records, path)
+                result = collect(source_client(), fields, [KINDS[kind] for kind in kinds], args.max_records, path)
         return 0 if result["coverage"]["complete"] else 1
     except (SourceError, OSError, ValueError, TypeError, KeyError) as exc:
         print("Ошибка: " + (str(exc) if isinstance(exc, SourceError) else "Некорректный файл или ошибка локального ввода/вывода."), file=sys.stderr)
