@@ -196,7 +196,8 @@ class AuditCase(unittest.TestCase):
 
     def test_init_creates_research_state(self):
         text = (self.case / "research-state.md").read_text(encoding="utf-8")
-        self.assertIn("## Очередь проверок", text)
+        template = SCRIPTS.parent / "assets" / "research-state.template.md"
+        self.assertEqual(text, template.read_text(encoding="utf-8"))
 
     def test_partial_report_without_claims_has_no_length_gate(self):
         self.append("final-report.md", *[f"Ограничение поиска {n}: источник недоступен." for n in range(15)])
@@ -530,9 +531,10 @@ class AuditCase(unittest.TestCase):
         self.append("claims-register.csv",
                     CLAIM.format(id="C-0001", artifacts="A-0001", groups="", status="hypothesis"))
         self.append("final-report.md", "Фамилия [неразборчиво], отец [предположительно: Пётр].")
+        self.append("final-report.md", "Surname [illegible], place [tentative: Odessa].")
         summary = self.audit()["summary"]
         self.assertEqual(summary["claims_by_status"], {"hypothesis": 1})
-        self.assertEqual(summary["report_markers"], {"неразборчиво": 1, "предположительно": 1})
+        self.assertEqual(summary["report_markers"], {"неразборчиво": 2, "предположительно": 2})
 
     def test_verify_local_files_detects_changes_and_missing_files_only_on_request(self):
         path = self.case / "scan with spaces.bin"

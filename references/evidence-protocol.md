@@ -1,269 +1,267 @@
-# Протокол доказательств
+# Evidence protocol
 
-Читайте этот файл при оценке источников, разрешении одноимённых лиц, кроссподтверждении и подготовке вывода.
+Read when evaluating sources, distinguishing namesakes, corroborating claims or preparing conclusions.
 
-## Термины
+## Terms
 
-- **Артефакт** — сохранённый объект исследования: документ, страница, скан, запись базы, фотография, письмо, интервью, выписка или поисковый результат.
-- **Утверждение** — одна проверяемая пропозиция, извлечённая из одного или нескольких артефактов.
-- **Доказательная цепочка** — путь от исходного источника до утверждения. Копии и индексы одного оригинала принадлежат одной цепочке.
-- **Независимость** — отсутствие общего исходного документа, общего информанта или явного копирования.
-- **Кандидат на личность** — отдельный `person_id`, который ещё нельзя безопасно слить с другим.
-- **Родственное ребро** — конкретная связь между двумя `person_id` с типом и доказательствами.
+- **Artifact**: a saved research object, such as a document, page, scan, database entry, photograph, letter, interview, extract or search result.
+- **Claim**: one testable proposition drawn from one or more artifacts.
+- **Evidence chain**: the path from an originating source to a claim. Copies and indexes of one original share a chain.
+- **Independence**: no common originating document, shared informant or evident copying.
+- **Identity candidate**: a distinct `person_id` that cannot yet be reliably merged with another.
+- **Relationship edge**: a specific typed link between two `person_id` values, with evidence.
 
-## Базовый принцип
+## Basic principle
 
-Оценивайте не «насколько сайт хороший», а конкретную запись для конкретного утверждения. Один и тот же источник может быть сильным для даты выдачи документа и слабым для даты рождения, сообщённой спустя десятилетия.
+Evaluate a particular record for a particular claim. The same source can strongly establish a document’s issue date yet weakly support a birth date reported decades later.
 
-## Оценка артефакта
+## Assessing an artifact
 
-### 1. Происхождение
+### 1. Provenance
 
-Зафиксируйте доступные сведения; неизвестное отметьте явно и уточняйте по ходу поиска:
+Record what is available. Mark unknowns and refine them during research:
 
-- учреждение или владельца оригинала;
-- фонд, опись, дело, лист/кадр, номер акта;
-- устойчивый идентификатор записи;
-- путь от оригинала до доступной копии;
-- дату доступа и контрольную сумму, если локальная копия сохранена.
+- Institution or owner of the original.
+- Fonds, inventory, file, folio/frame and act number.
+- Stable record identifier.
+- Transmission from original to accessible copy.
+- Access date and checksum for a saved local copy.
 
-Если нумерация различается, отдельно указывайте архивный лист и оборот, печатную страницу, страницу PDF, кадр просмотрщика и имя файла. Сопоставление между ними должно опираться на проверку: файл `2515.jpg` сам по себе не устанавливает лист 2515. Для части разворота укажите сторону или область; начало другой книги на правой половине не меняет принадлежность левой.
+When numbering differs, distinguish archival folio and verso, printed page, PDF page, viewer frame and filename. Verify mappings: `2515.jpg` alone does not establish folio 2515. For part of an opening specify side or region. A new book beginning on the right does not change the attribution of the left.
 
-Несколько кадров могут быть разными фотографиями одного листа. Сохраняйте происхождение каждого полученного файла, но не прибавляйте повторно снятые акты к охвату исследования. Разные хеши означают разные байты, а не разные исторические записи; одинаковость записи устанавливайте по её содержанию и адресу. При сомнении оставьте предполагаемый повтор неразрешённым.
+Several frames may photograph one folio. Preserve each file’s provenance without counting rephotographed acts twice. Different hashes indicate different bytes. Identify the record by contents and locator. Leave suspected duplicates unresolved when uncertain.
 
-Неизвестное происхождение резко снижает пригодность артефакта, даже если изображение выглядит убедительно.
+Unknown provenance sharply limits evidential value, even for a convincing image.
 
-### 2. Оригинальность
+### 2. Originality
 
-Используйте категории:
+Use these categories:
 
-- `original` — физический оригинал;
-- `image-of-original` — скан/фотография оригинала;
-- `official-extract` — официальная выписка;
-- `index` — индекс или карточка;
-- `transcription` — расшифровка;
-- `derivative` — пересказ, дерево, статья, форум;
-- `unknown` — происхождение не установлено.
+- `original`: physical original.
+- `image-of-original`: scan or photograph of the original.
+- `official-extract`: official extract.
+- `index`: index or card.
+- `transcription`: transcribed text.
+- `derivative`: retelling, tree, article or forum.
+- `unknown`: provenance unestablished.
 
-Индекс помогает найти оригинал, но не заменяет его, если изображение доступно.
+An index locates an original. Inspect the image when available.
 
-**Материалы с семейных страниц.** Оценивайте каждый отдельно. Рассказ и даты на странице — семейное свидетельство, информант — автор страницы (родственник). Скан документа на той же странице — `image-of-original` с происхождением «семейный архив, опубликовано на <сайт>», его доказательная сила определяется самим документом. Если страница лишь пересказывает документ, который у вас уже есть, назначьте им общий `independence_group`.
+**Family pages.** Assess each item separately. A page’s narrative and dates are family testimony, with the relative who authored the page as informant. A document scan on the same page is an `image-of-original` with provenance such as “family archive, published on <site>”. Assess the document itself. If the page merely retells a document you have, assign the same `independence_group`.
 
-### 3. Современность событию и информант
+### 3. Contemporaneity and informant
 
-Запишите, когда создана запись и кто сообщил сведения. Смертная запись может быть первичной для даты смерти, но вторичной для места рождения. Автобиография может быть прямой для самоидентификации, но мотивированной и неточной.
+Record when the entry was made and who supplied the information. A death entry can be primary for death date but secondary for birthplace. An autobiography may directly attest self-identification yet reflect motive and error.
 
-**Количество и порядок в семейных сообщениях.** Сохраняйте точные слова информанта и различайте общее число детей, порядковый номер ребёнка и полноту воспоминания. Сообщение «всего пятеро» не означает «пятый ребёнок»; «помню троих» не устанавливает, сколько детей всего было или выжило. Если родственника не помнят, из этого одного нельзя вывести, что он умер раньше. Уточнение информанта сохраняйте вместе с прежним сообщением и пересматривайте зависящие выводы; противоречия не устраняйте догадкой.
+**Counts and birth order in family testimony.** Preserve exact words. Separate total children, birth order and completeness of recall. “Five in all” does not mean “the fifth child”; “I remember three” establishes neither total births nor survivors. Failure to remember someone alone cannot establish that they died earlier. Keep clarifications with the earlier account and revisit dependent conclusions without guessing away conflicts.
 
-### 4. Прямота
+### 4. Directness
 
-- `direct` — запись прямо называет проверяемую связь или событие;
-- `indirect` — связь выводится из совокупности признаков;
-- `negative` — ожидаемая запись отсутствует при доказанном полном покрытии;
-- `lead-only` — материал только задаёт направление поиска.
+- `direct`: explicitly names the tested relationship or event.
+- `indirect`: inferred from combined features.
+- `negative`: an expected record is absent under demonstrated complete coverage.
+- `lead-only`: suggests a search direction only.
 
-### 5. Читаемость
+### 5. Legibility
 
-Используйте `clear`, `partial`, `poor`, `unreadable`. Не превращайте сомнительное чтение в точное имя. Сохраняйте фрагмент, страницу и альтернативные расшифровки.
+Use `clear`, `partial`, `poor` or `unreadable`. Preserve the fragment, page and alternative transcriptions. Never turn a doubtful reading into an exact name.
 
-Если для вывода или отчёта полезна вырезка, проверьте, что она показывает именно нужную запись и существенный для чтения контекст — например, заголовок графы или соседнюю строку. При необходимости отметьте область на рабочей копии, не закрывая штрихи; исходник и привязку сохраняйте по `field-lessons.md`, раздел 1, «Размер файла и условия просмотра» и «Адресное прочтение человеком». Поисковый сниппет может соединять строки разных записей: существенное чтение сверяйте с доступной страницей, а недоступность оригинала сохраняйте как ограничение проверки. Вырезка и исходник не образуют независимых подтверждений.
+For a crop in a conclusion/report verify it depicts the required entry with significant context, e.g. column heading or adjacent row. Mark a working copy without obscuring strokes. Preserve original and mapping under `field-lessons.md` §1 on file size/viewing conditions and targeted human reading. Search snippets may combine rows across entries. Verify material readings against the accessible page, or record the unavailable original as a limitation. Crop and original share one chain.
 
-### 6. Независимость
+### 6. Independence
 
-Проверяйте зависимость, когда используете несколько записей как независимые подтверждения одного утверждения. Начинайте с доступного содержания и происхождения документов: откуда взяты сведения, кто их сообщил, есть ли перенос из прежней записи. Общий приход, архив или писарь сами по себе не устанавливают зависимость; разные учреждения или бланки не гарантируют независимость. Если происхождение остаётся неясным, зафиксируйте это и продолжайте исследование, не заявляя дополнительную независимую цепочку только потому, что копирование не обнаружено. Дополнительный поиск происхождения сведений нужен, когда он способен изменить существенный вывод; не превращайте его в обязательный аудит каждого документа.
+When using several records to corroborate a claim, check their contents and provenance: who reported the detail, where it came from and whether it was copied. The same parish, archive or scribe alone does not establish dependence. Different institutions or forms do not guarantee independence. If provenance is unclear, record uncertainty and continue. Failure to detect copying does not establish another independent chain. Investigate origins further where they could affect a material conclusion, without requiring a provenance audit of every document.
 
-Например, брачная запись может заимствовать дату рождения из приложенной метрики и одновременно сообщать о состоявшемся браке. Заимствованная дата не становится вторым подтверждением рождения; происхождение сведений о браке рассматривается отдельно. Смешанный документ не нужно целиком объявлять независимым или целиком обесценивать. Не считайте совпадение дат рождения и крещения самоочевидным: сначала установите, о каком событии говорит каждая графа.
+A marriage record may copy a birth date from an attached parish extract while independently documenting the marriage. The copied date adds no independent support for the birth. Assess the marriage separately without treating the entire document as independent or worthless. Check which event each field records before equating birth and baptism dates.
 
-**Ссылки военного приказа на список.** Если приказ ссылается на «список вх. № …», проверьте, отсылает ли номер к этому списку: он может стоять в шапке «Приложение к № …» или в отметке о поступлении. Сопоставьте орган и дату списка, если они указаны, а также строку человека и нужную графу. Учитывайте, что порядковый номер строки при переносе мог измениться. Сохраните локаторы обоих документов и контекст номера, а не только вырезку строки. Совпавший номер сам по себе не устанавливает, что это тот же список: номера могут повторяться в разных сериях. Даже установленная ссылка на список не означает, что из него перенесли именно семейные сведения. Если установлено, что приказ перенёс семейную графу из списка, для неё это одна цепочка независимо от шифров и мест хранения. При этом приказ может быть первичным свидетельством собственного распоряжения. Если номер или список не читается либо недоступен, не объявляйте ни копирование, ни вторую независимую опору доказанными; для родства ищите отдельно составленную запись с нужной семейной графой.
+**Military order referring to a list.** If the order cites “список вх. № …”, check the number against the list’s “Приложение к № …” heading or receipt stamp. Compare originating authority and date where given, person’s row and relevant column. Row numbers can change in copying. Keep both locators and context for the number beyond a row crop. Numbers can repeat in separate series. Even a verified citation does not prove that the family detail came from the list. If the order demonstrably copied that field, it shares one chain regardless of archival codes or custodians. The order can still be primary for its own directive. If number or list is unreadable or inaccessible, assert neither copying nor independent support. Seek a separately compiled record with the relationship field.
 
-В действующих CSV у артефакта одна `independence_group`. Сводку, объединяющую разные исходные линии, разнесите по артефактам со ссылкой на каждую запись. Копии одной записи сохраняют общую группу. `audit_evidence.py` считает разные метки у связанных артефактов, не проверяя происхождение каждого сведения. Для смешанного случая объясните зависимость в `rationale` и сохраните консервативный статус, если дополнительная цепочка не обоснована. Несколько групп могут подтверждать разные части составного утверждения, не образуя двух полных независимых цепочек. При `single-source` и нескольких группах скрипт предупреждает, если `rationale` пустое или содержит только пробелы. Непустое объяснение снимает это предупреждение, но скрипт не проверяет его содержание: обоснованность статуса и независимость оценивает исследователь. Не повышайте статус ради прохождения проверки и не создавайте фиктивные артефакты или группы. Успешный аудит не доказывает историческую независимость.
+Existing CSVs give each artifact one `independence_group`. Split a compilation spanning several original lines into artifacts citing each entry. Copies of one entry share a group. `audit_evidence.py` counts distinct labels of linked artifacts without verifying each detail’s origin. For mixed cases explain dependence in `rationale` and keep a conservative status where another chain is unjustified. Multiple groups may support different parts of a compound claim without providing two complete independent chains. For `single-source` with multiple groups, the script warns on an empty or whitespace-only `rationale`. Nonempty text suppresses that warning without validating the reasoning. The researcher judges status and independence. Never inflate status or invent artifacts/groups to pass. Audit success does not prove historical independence.
 
-Назначайте `independence_group` по исходной линии, например:
+Assign `independence_group` by originating chain, for example:
 
-- `RGIA-F1343-D56-L12` — оригинальное дело и все его копии;
-- `FAMILY-ORAL-P0003` — рассказы, восходящие к одному информанту;
-- `OBD-CARD-12345` — карточка и её зеркала;
-- `PARISH-BOOK-1902-ACT17` — метрическая запись, её индекс и семейное дерево, скопировавшее индекс.
+- `RGIA-F1343-D56-L12`: original file and all its copies.
+- `FAMILY-ORAL-P0003`: accounts tracing back to one informant.
+- `OBD-CARD-12345`: card and mirrors.
+- `PARISH-BOOK-1902-ACT17`: parish entry, its index and a family tree copying the index.
 
-Два URL не означают две независимые цепочки.
+Two URLs do not establish two independent chains.
 
-Несколько чтений одного изображения людьми, моделями или OCR остаются одной документальной цепочкой. Проверка чтения может уточнить транскрипцию, но не создаёт новый `independence_group` и сама по себе не повышает статус до `corroborated`. В пояснении к спорному чтению отмечайте использованные подсказки и дополнительный контекст; повторение ответа в том же чате не является независимой проверкой. Практический порядок — `field-lessons.md`, раздел 1, «Проверка визуального чтения».
+Human, model and OCR readings of the same image remain one documentary chain. A reading check can improve transcription without creating a new `independence_group` or itself raising status to `corroborated`. For a disputed reading record prompts and extra context used. Repetition in the same chat is not independent verification. See `field-lessons.md` §1 on checking visual readings.
 
-При сравнении `independence_group` регистр и крайние пробелы не различают группы;
-пустые значения не образуют доказательную цепочку. Исходное написание сохраняйте.
+Compare `independence_group` ignoring case and outer spaces. Empty values form no chain. Preserve original spelling.
 
-`scripts/register_search.py` переносит найденные индексы и карточки как `directness: lead-only`, `originality: index`. До чтения оригинала и проверки происхождения он оставляет `independence_group` пустым: предупреждение аудита означает незавершённую оценку, а не основание автоматически объявить карточки независимыми. Перед использованием в утверждениях назначить группу исходного документа; его индекс, скан, зеркало и повторная выгрузка относятся к той же цепочке. Служебный `source_key` предотвращает повторный импорт снимка записи и не является группой независимости. ID лица внутри индекса не является `person_id` дела. Для других источников необязательный режим `manual` того же скрипта сохраняет описанную исследователем наводку в частном деле; он не обращается к сайту и не проверяет наблюдение. По умолчанию тип и оригинальность остаются `unknown`, а статус — `lead-only`, пока исследователь не оценит материал. Можно также вести реестры обычными средствами агента.
+`scripts/register_search.py` imports indexes/cards as `directness: lead-only`, `originality: index`. Before the original is read and provenance checked it leaves `independence_group` empty. An audit warning means assessment is pending. Before using the material in a claim assign the underlying document’s group. Index, scan, mirror and repeat export share it. The internal `source_key` prevents duplicate snapshot import. It is not an independence group. A person ID inside an index is distinct from a case `person_id`. The same script’s optional `manual` mode saves researcher-described leads from other sources in the private case without contacting the site or verifying observations. Type and originality default to `unknown`, status to `lead-only` pending assessment. Ordinary agent tools can also maintain the registers.
 
-
-Для `manual` передайте JSON с названием ресурса или издания (`source_or_domain`), описанием поиска (`query`) и списком увиденных находок (`items`). `id` может быть локальной меткой записи, а не идентификатором сайта; неизвестные архивные шифры, даты и другие поля можно пропустить. Например, `manual.json`:
+For `manual`, provide JSON with resource/publication name (`source_or_domain`), search description (`query`) and observed findings (`items`). An `id` may be a local row label. Omit unknown reference codes, dates and fields. Example `manual.json`:
 
 ```json
 {
   "source": "manual",
-  "source_or_domain": "Условный адрес-календарь",
-  "query": "Просмотр страницы 12 по исследовательскому вопросу",
-  "items": [{"id": "page-12-row-3", "source_title": "Условный адрес-календарь, с. 12", "snapshot": {"line": "Условная строка источника"}}]
+  "source_or_domain": "Example address directory",
+  "query": "Reviewed page 12 for the research question",
+  "items": [{"id": "page-12-row-3", "source_title": "Example address directory, p. 12", "snapshot": {"line": "Example source row"}}]
 }
 ```
 
-В элементе `manual` можно передать `source_url` и `local_path` раздельно или прежнее `source_url_or_path`. Скрипт использует колонки существующего реестра; локальный путь из общей колонки не становится URL. Относительные пути копий считаются от корня дела; другой корень задавайте явно абсолютным путём, без поиска одноимённого файла в родительских папках. Если реестр указывает локальную копию, `sha256` относится к её байтам и вычисляется поточно; при недоступной копии хеш остаётся пустым с оговоркой, а снимок заметки сохраняется отдельно. Для URL без колонки локальной копии хеш по-прежнему относится к сохранённому снимку; объект хеширования указан в `access_notes`. Необязательные `independence_group`, `source_type`, `legibility` и `person_ids` сохраняют оценку исследователя, но сами по себе не устанавливают происхождение или личность; новые лица и утверждения не создаются, `originality` остаётся `unknown`, статус и `directness` — `lead-only`.
+A `manual` item accepts separate `source_url` and `local_path`, or legacy `source_url_or_path`. The script uses existing register columns. Local paths in the shared column remain local. Relative copy paths resolve from case root. Supply another root explicitly as an absolute path, without searching parent directories for namesakes. For a registered local copy, `sha256` hashes its bytes by streaming. If unavailable, the hash remains empty with a qualification, and the note snapshot is saved separately. For a URL without a local-copy column the hash still covers the saved snapshot. `access_notes` identifies the hashed object. Optional `independence_group`, `source_type`, `legibility` and `person_ids` preserve researcher assessment without establishing provenance or identity. No people or claims are created. `originality` remains `unknown`, status and `directness` remain `lead-only`.
 
-Запишите его командой `python scripts/register_search.py --case-dir <дело> --input manual.json --research-goal "<вопрос>"`. Отсутствующее покрытие даёт `partial`; если проверенный объём известен, его можно описать в `coverage` с `complete: true` или `false` и пояснением границ. Это не заявление о полноте всего ресурса. Пустой `items` с неизвестным покрытием не означает, что запись отсутствует.
+Register it with `python scripts/register_search.py --case-dir <case> --input manual.json --research-goal "<question>"`. Missing coverage yields `partial`. Describe known scope in `coverage` with `complete: true` or `false` and its boundaries. This does not claim coverage of the entire resource. Empty `items` with unknown coverage cannot establish a missing record.
 
-При необходимости повторно проверить сохранённые файлы можно использовать `python scripts/audit_evidence.py --case-dir <дело> --verify-local-files`. Команда сверяет байты файла с записанной контрольной суммой. Расхождение даёт ошибку, недоступная копия — предупреждение. В JSON итоги находятся в `summary.local_files`. Строки с одной внешней ссылкой без пути к снимку и строки без хеша пропускаются. Для результатов `register_search.py` учитывается, к чему относится хеш: к копии или JSON-снимку выдачи. Относительные пути считаются от корня дела; явно записанный объект хеширования не подменяется другой доступной копией. Результат относится к проверенным байтам, а не к полноте или происхождению документа.
+Optionally recheck saved files with `python scripts/audit_evidence.py --case-dir <case> --verify-local-files`. It compares bytes against the recorded checksum. Mismatch is an error, unavailable copy a warning. JSON totals are in `summary.local_files`. Rows with only external links and no snapshot path, or with no hash, are skipped. For `register_search.py` output the check distinguishes copy hashes from JSON snapshot hashes. Relative paths resolve from case root. Another available copy cannot stand in for an explicitly recorded hash target. Results concern tested bytes only. They do not establish completeness or provenance.
 
-## Статусы утверждений
+## Claim statuses
 
 ### `hypothesis`
 
-Есть исследовательское предположение, но нет пригодного доказательства.
+A research conjecture with no usable evidence yet.
 
 ### `single-source`
 
-Есть одна доказательная цепочка. Она может быть сильной и прямой, но ещё не кроссподтверждена.
+One evidence chain. It may be strong and direct, but lacks independent corroboration.
 
 ### `corroborated`
 
-Требования:
+Requires:
 
-1. минимум две независимые цепочки;
-2. обе действительно относятся к тому же человеку/событию;
-3. нет неразрешённого существенного противоречия;
-4. в `rationale` объяснено, почему источники независимы.
+1. At least two independent chains.
+2. Both genuinely concern the same person/event.
+3. No unresolved material contradiction.
+4. `rationale` explains their independence.
 
 ### `strongly-corroborated`
 
-Дополнительно к `corroborated`:
+Also requires:
 
-- есть хотя бы одна прямая запись с установленным происхождением;
-- совокупность охватывает ключевые идентификаторы, а не повторяет одно имя;
-- альтернативные кандидаты проверены и разумно исключены.
+- At least one direct record of established provenance.
+- Coverage of key identifiers beyond repetition of a name.
+- Alternative candidates checked and reasonably excluded.
 
 ### `contradicted`
 
-Сильное свидетельство несовместимо с утверждением. Не удаляйте поддерживающие материалы; опишите, почему противоречащее свидетельство весомее или почему вопрос остаётся спорным.
+Strong evidence conflicts with the claim. Preserve supporting material and explain why contrary evidence outweighs it or why the issue remains disputed.
 
 ### `unresolved`
 
-Данных недостаточно, источники зависимы или конфликт нельзя разрешить.
+Insufficient data, dependent sources or an unresolved conflict.
 
-Статус описывает результат проверки, а не разрешение продолжать работу. Сохраняйте полезные находки и промежуточные выводы с `single-source` или `unresolved`, пока ищете различающие сведения и исследуете другие ветви.
+Status describes the result of verification. Keep useful `single-source` or `unresolved` findings and interim conclusions while seeking distinguishing evidence and exploring other branches.
 
-## Поле confidence
+## The `confidence` field
 
-Используйте только качественные значения `low`, `moderate` или `high` и всегда объясняйте их в `rationale`. `confidence` не заменяет статус и не является вероятностью. Не используйте проценты и не повышайте уверенность только из-за количества зависимых копий. Аудит предупреждает о непустых значениях вне шкалы.
+Use qualitative `low`, `moderate` or `high` and always explain in `rationale`. Confidence is neither status nor a probability. Avoid percentages and increases based on dependent copies. Audit warns on nonempty values outside that scale.
 
-## Разрешение личности
+## Identity resolution
 
-Не объединяйте записи по одному признаку. Сопоставьте матрицу:
+Never merge records on one feature. Compare:
 
-| Признак | Значение |
+| Feature | What to compare |
 |---|---|
-| Имя и варианты | Исходные и нормализованные формы |
-| Дата/возраст | Точный, приблизительный, вычисленный |
-| Место | Населённый пункт и историческая юрисдикция |
-| Родители | Имена, отчества, статусы |
-| Супруг/дети | Имена и последовательность событий |
-| Занятие/сословие | Стабильность или изменение |
-| Адрес/хозяйство | Дом, улица, двор, соседи |
-| Военная служба | Часть, звание, место призыва |
-| Свидетели/восприемники | Повторяющийся социальный кластер |
-| Подпись/почерк | Только как дополнительный признак |
+| Name and variants | Original and normalized forms |
+| Date/age | Exact, approximate or calculated |
+| Place | Settlement and historical jurisdiction |
+| Parents | Names, patronymics, statuses |
+| Spouse/children | Names and event sequence |
+| Occupation/estate | Continuity or change |
+| Address/household | House, street, homestead, neighbors |
+| Military service | Unit, rank, induction place |
+| Witnesses/godparents | Recurring social cluster |
+| Signature/handwriting | Supplementary only |
 
-Если два человека остаются возможными, сохраните оба `person_id` и проверяйте кандидатов параллельно по различающим записям, не ожидая окончательного выбора для продолжения остальных поисков.
+If two people remain plausible, keep both `person_id` values and test candidates in parallel using distinguishing records. Continue other searches meanwhile.
 
-Если ранняя смерть может различить тёзок, начните с доступных записей о смертях за год рождения и следующий год. Учитывайте отдельные книги, отделы и фактический охват. Сопоставьте запись с кандидатом по родителям, возрасту, месту и другим различающим признакам. Подтверждённая смерть до установленного более позднего события исключает этого кандидата, а личность остальных ещё требует проверки. При поиске следующих рождений учитывайте возможность повторного имени в семье. Совпадение семейной даты оценивайте вместе с другими свидетельствами, учитывая календарь и возможные именины (`ex-ussr-locale-guide.md`, раздел 5). Возраст и примерный год рождения помогают выбирать диапазон поиска. Если исключение пока опирается лишь на семейную память, сохраните это основание и неопределённость в деле.
+If early death could distinguish namesakes, start with available death entries in the birth year and following year. Account for separate books, sections and actual coverage. Match the entry by parents, age, place and other distinctions. Verified death before an established later event excludes that candidate and leaves others to be checked. Look for reuse of a child’s name in subsequent births. Assess a family date alongside other evidence, calendar and possible name days (`ex-ussr-locale-guide.md` §5). Age and approximate birth year guide the search range. If exclusion rests solely on family memory, preserve that basis and uncertainty in the case.
 
-Принадлежность записи конкретному человеку и доказанность родственного ребра — отдельные выводы со своими источниками. Установленная личность не делает все её связи `corroborated`; прямое указание родства в документе не снимает вопрос об одноимённом человеке. Отчество помогает выдвинуть кандидата в отцы, но само по себе отцовство не доказывает. Сохраняйте `single-source` или `unresolved`, пока соответствующее ребро не получило достаточной поддержки по общим правилам статусов.
+Attributing a record to a person and proving a relationship edge are separate conclusions with their own sources. Established identity does not make all edges `corroborated`. A document explicitly naming kinship does not resolve namesakes. A patronymic suggests a candidate father without proving paternity. Keep `single-source` or `unresolved` until the edge meets the appropriate evidence criteria.
 
-## Проверка типов родства
+## Testing relationship types
 
-### Родитель — ребёнок
+### Parent and child
 
-Сильная база: запись рождения/крещения/усыновления или акт гражданского состояния, прямо называющий обе стороны. Для кроссподтверждения ищите независимую запись: брак, домовую книгу, перепись, военную анкету, наследственное дело, смерть или иной семейный документ.
+A birth, baptism, adoption or civil entry naming both is strong evidence. For corroboration seek an independent marriage, house register, census, military questionnaire, probate file, death or other family record.
 
-### Супруги
+### Spouses
 
-Сильная база: запись брака. Дополняйте рождениями детей, хозяйственными списками, адресами и смертью. Совместное проживание само по себе не доказывает брак.
+A marriage entry is strong evidence. Supplement with children’s births, household lists, addresses and death entries. Cohabitation alone does not prove marriage.
 
-### Братья/сёстры
+### Siblings
 
-Подтверждайте общих родителей для каждого человека. Одинаковая фамилия, двор или отчество недостаточны.
+Establish shared parentage for each person. A common surname, household or patronymic is insufficient.
 
-### Дед/бабушка — внук/внучка
+### Grandparent and grandchild
 
-Не выводите одним прыжком. Докажите два отдельных ребра родитель–ребёнок и покажите каждое в отчёте.
+Establish and show each of the two parent–child edges separately.
 
-### Приёмная, опекунская, сводная и хозяйственная связь
+### Adoptive, guardianship, step and household relationships
 
-Сохраняйте точную категорию источника. Не переименовывайте юридическую или хозяйственную связь в биологическую.
+Preserve the source’s exact category. Never recast legal or household relationships as biological.
 
-### ДНК
+### DNA
 
-Используйте только данные, предоставленные и разрешённые пользователем. ДНК-совпадение — независимый класс свидетельства, но само по себе обычно не устанавливает точный путь родства. Не загружайте данные в сторонние базы без отдельного согласия.
+Use only data supplied and authorized by the user. DNA matching is a distinct class of evidence but usually cannot alone establish an exact kinship path. External database uploads require separate consent.
 
-**Группы независимости.** Применяйте раздел «Независимость» к конкретному утверждению. Повторная выгрузка того же теста или показ того же совпадения на другой платформе не создаёт независимого подтверждения. Не объединяйте все результаты одного тестируемого в одну группу: разные совпадения и сегменты оценивайте по происхождению и пути наследования. Совпадения с родственником и его потомками могут зависеть от одного унаследованного сегмента; сам факт нескольких совпадений ещё не подтверждает общий сегмент или конкретного предка. Дерево совпавшего тоже не становится независимым автоматически: проверьте, не пересказывает ли оно уже учтённый документ или другое дерево. Метка вроде `DNA-P0001-M0001` связывает копии конкретного наблюдения; связанные сегменты и ограничения группировки объясните в `rationale` по существующему правилу для смешанных артефактов.
+**Independence groups.** Apply “Independence” to each claim. Repeat exports of one test or the same match on another platform do not corroborate independently. Conversely, do not place all results of one tested person in a single group. Assess matches and segments by origin and inheritance path. Matches to a relative and descendants may derive from one inherited segment. Multiple matches alone confirm neither a shared segment nor a particular ancestor. Check whether a match’s tree repeats an existing document or another tree before treating it as independent. A label such as `DNA-P0001-M0001` groups copies of a particular observation. Explain related segments and grouping limits in `rationale` under the mixed-artifact rule.
 
-**Наблюдение и вывод.** Сохраните доступные идентификаторы теста и совпадения, сервис, дату, версию анализа, если она известна, и показанные метрики: общие cM, самый длинный сегмент, число и координаты сегментов. Неизвестное оставьте неизвестным. Наблюдение «сервис сообщает такое совпадение и столько cM» может иметь статус `single-source`; оно не устанавливает точный путь родства. Предложенный по чужому дереву путь оставьте гипотезой, пока он не обоснован. Статус каждого утверждения и родственного ребра определяйте по разделу «Статусы утверждений»: ДНК и документ должны поддерживать именно проверяемую связь с оценкой независимости и противоречий; совпадения имени или двух классов источников недостаточно для `corroborated`.
+**Observation and inference.** Save available test/match IDs, service, date, known analysis version and reported metrics: total shared cM, longest segment, segment count and coordinates. Leave unknowns open. “The service reports this match and cM amount” can be `single-source` without establishing an exact kinship path. A path proposed from another’s tree remains hypothetical until substantiated. Apply “Claim statuses” to each claim and edge. DNA and document must support the specific tested relationship after examining independence and conflicts. A matching name or two source classes alone do not reach `corroborated`.
 
-**Сужение общего предка.** Сопоставляйте полезные для вопроса линии совпавшего, места и периоды, отмечая пробелы и происхождение его дерева. Общая местность и фамилия — наводки, а не доказанная линия или место происхождения пользователя. Тесты родителей и установленных родственников могут помочь определить сторону наследования. Одних общих совпадений, их географии или фамилии недостаточно для отнесения дальнего совпадения к отцовской или материнской стороне; сопоставляйте их с проверенными родственными линиями, тестами родителей и доступными сегментами ([пояснение FamilyTreeDNA](https://blog.familytreedna.com/interpreting-family-finder-matches/)). Отсутствие совпадения у родного брата или сестры само по себе не устанавливает сторону и не опровергает предполагаемое дальнее родство: сиблинги наследуют разные участки ДНК ([пояснение Ancestry](https://help.ancestry.com/hc/en-us/articles/53933347951507-Should-Other-Family-Members-Test-with-AncestryDNA)). Отсутствие общего X-сегмента само по себе тоже не устанавливает сторону. Необоснованную связь фамилии совпавшего с конкретной линией пользователя оставьте `hypothesis`. Общие совпадения помогают выбрать кандидатов, но не заменяют сравнение доступных сегментов и проверку родословных; пересечение координат само по себе тоже не доказывает один путь наследования ([пояснение FamilyTreeDNA](https://blog.familytreedna.com/family-finder-matrix-update/)). Y- и мтДНК относятся только к прямой отцовской и прямой материнской линиям; общая гаплогруппа сама по себе не называет недавнего общего предка.
+**Narrowing the common ancestor.** Compare relevant branches, places and periods of the match, recording tree gaps and provenance. Shared locality/surname are leads without establishing a line or the user’s place of origin. Tests of parents and established relatives can identify the inheritance side. Shared matches, geography or surname alone cannot assign a distant match to a parent’s side. Compare verified lines, parents’ tests and available segments ([FamilyTreeDNA explanation](https://blog.familytreedna.com/interpreting-family-finder-matches/)). A full sibling’s nonmatch alone neither establishes a side nor excludes distant kinship. Siblings inherit different segments ([Ancestry explanation](https://help.ancestry.com/hc/en-us/articles/53933347951507-Should-Other-Family-Members-Test-with-AncestryDNA)). Absence of a shared X segment alone also does not assign a side. An unsupported association between a match’s surname and a particular line remains `hypothesis`. Shared matches help select candidates. Compare segments and verify genealogies. Overlapping coordinates alone do not prove one inheritance path ([FamilyTreeDNA explanation](https://blog.familytreedna.com/family-finder-matrix-update/)). Y-DNA and mtDNA concern only direct paternal and maternal lines respectively. A shared haplogroup alone cannot identify a recent common ancestor.
 
-**Оценки этнического состава** зависят от референсных выборок и версии метода; они не устанавливают конкретного предка ([описание метода FamilyTreeDNA](https://blog.familytreedna.com/recent-and-ancient-origin-results/)). Много коротких совпадений может отражать далёкое общее происхождение, эндогамию или случайное сходство; их количество само по себе не доказывает причину и не исключает близкое родство. Рассматривайте общие cM, длины сегментов, качество доступных данных и возможные множественные пути совместно, без универсального порога или автоматического повышения статуса ([методика сопоставления FamilyTreeDNA](https://blog.familytreedna.com/wp-content/uploads/2021/08/Family_Finder_Matching_WhitePaper.pdf), разделы Relationship Estimation и Summary and Limitations).
+**Ethnicity estimates** depend on reference populations and method version and cannot establish a particular ancestor ([FamilyTreeDNA method](https://blog.familytreedna.com/recent-and-ancient-origin-results/)). Many short matches may reflect distant ancestry, endogamy or chance. Their number alone proves no cause and does not exclude close kinship. Consider shared cM, segment lengths, data quality and multiple inheritance paths together. Avoid universal thresholds or automatic status upgrades ([FamilyTreeDNA matching methodology](https://blog.familytreedna.com/wp-content/uploads/2021/08/Family_Finder_Matching_WhitePaper.pdf), Relationship Estimation and Summary and Limitations).
 
-**Работа в кабинетах ДНК-сервисов.** Используйте доступ в пределах задачи и прав подключения, не изменяя чужие записи. Обычные действия в выбранном пользователем собственном дереве или заметках выполняйте в уже разрешённом объёме. Для живых совпавших сохраняйте в частном деле только нужные для проверки сведения, по возможности под внутренними идентификаторами; не копируйте посторонние профили. Действуют `privacy-and-safety.md`, разделы 2, 4–6. Покупки и изменение настроек аккаунта выполняйте только в уже разрешённом пользователем объёме. Запрос человеку о доступе к закрытому дереву или членстве — внешнее сообщение по `correspondence.md`; доступ к аккаунту сам по себе не разрешает переписку.
+**Working in DNA-service accounts.** Work within task and connection permissions without changing other people’s records. Make routine edits in the user-selected own tree or notes within existing authorization. For living matches keep only data needed for verification in the private case, preferably under internal IDs. Avoid copying unrelated profiles. Apply `privacy-and-safety.md` §§2, 4–6. Purchases and account settings require corresponding authorization. Asking someone for access to a closed tree or membership is external correspondence under `correspondence.md`. Account access alone does not authorize contact.
 
-**Условия доступа в кабинетах ДНК-сервисов.** Для автоматизированной работы учитывайте условия выбранного сервиса и уже имеющееся разрешение на конкретный способ. Например, [условия GEDmatch](https://www.gedmatch.com/terms-of-service-november-22-2024/), прочитанные 13.11.2026, запрещают обход страниц для сбора данных и допускают прекращение доступа за нарушение. Автор [#258](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/258) сообщил об отключении аккаунта после автоматизированного чтения. При запрете или неясности условий оставьте этот способ недоступным и продолжайте работу с уже разрешёнными материалами. При необходимости пользователь может передать относящиеся к вопросу сведения, полученные штатным способом. При отказе не переключайтесь на другой аккаунт. Ограничение и точку продолжения запишите по `browser-and-captcha.md`, раздел 8. Обращение в поддержку — по `correspondence.md`.
+**DNA account access terms.** For automation respect service terms and existing permission for the specific method. For example, [GEDmatch terms](https://www.gedmatch.com/terms-of-service-november-22-2024/), read 13 November 2026, prohibit crawling pages to collect data and permit access termination for violations. The author of [#258](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/258) reported account deactivation after automated reading. If prohibited or terms are unclear, leave that method unavailable and continue with authorized material. If needed the user can supply relevant information obtained normally. Never switch accounts after refusal. Log restriction and resumption point under `browser-and-captcha.md` §8. For support contact see `correspondence.md`.
 
-**Приём сырых данных теста.** Прежде чем предложить передачу файла в конкретный сервис, проверьте текущую справку нужной функции и применимость к лаборатории и формату исходного теста. [Справка MyHeritage](https://www.myheritage.com/help/en/articles/12852724-why-can-t-i-upload-my-dna-data-file), прочитанная 30.11.2026, сообщает, что новые загрузки ДНК-данных других компаний не поддерживаются. При этом [справка о совпадениях](https://www.myheritage.com/help/en/articles/12851902-how-do-i-get-dna-matches) упоминает и собственные тесты, и данные, загруженные ранее: запрет новой загрузки не означает исчезновения уже имеющихся совпадений. Работа конкретного аккаунта этой проверкой не установлена. Неподдерживаемую передачу отметьте как ограничение маршрута и продолжайте полезный анализ уже разрешённых материалов; новый тест не является обязательным следующим шагом. Передачу данных выполняйте только в пределах явного разрешения на эти данные и выбранный сервис, учитывая уже данное согласие и `privacy-and-safety.md`, разделы 4 и 6. Регистрация и настройка стороннего аккаунта остаются за пользователем.
+**Acceptance of raw test data.** Before suggesting a transfer to a specific service check current guidance for the feature and compatibility with the testing laboratory and format. [MyHeritage help](https://www.myheritage.com/help/en/articles/12852724-why-can-t-i-upload-my-dna-data-file), read 30 November 2026, stated that new uploads from other testing companies were unsupported. Its [matches help](https://www.myheritage.com/help/en/articles/12851902-how-do-i-get-dna-matches) mentions both its own tests and earlier uploads. A ban on new uploads does not erase existing matches. This check did not establish any account’s state. Record an unsupported transfer as a route limitation. Continue analyzing authorized material without making a new test mandatory. Transfer only within explicit consent for these data and the selected service, reusing existing consent under `privacy-and-safety.md` §§4 and 6. Third-party registration and setup belong to the user.
 
-**Фильтры списка совпадений.** Автор [#235](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/235) сообщил 11.11.2026, что в просмотренном кабинете Genotek сочетание тегов сужало список, а после смены фильтра «Общие родственники» список обновлялся с задержкой. Перед выводом о пустой выдаче сверьте активные теги и выбранное совпадение в заголовке фильтра. Если список ещё обновляется или выбранный фильтр неясен, сохраните состояние как непроверенное. Автор [#301](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/301) сообщил 20.11.2026, что в просмотренном кабинете ввод применялся после Enter как тег, который мог совпасть с названием места. При оценке результата различайте совпадение по фамилии и по месту. Автор также наблюдал подгрузку лиц дерева при прокрутке и отсутствие сужения списка после ввода во внутреннем поиске. Фактическое применение условий и просмотренный объём проверяйте по `search-result-validation.md`; доступ и действия в кабинете — по разделу «Работа в кабинетах ДНК-сервисов».
+**Match list filters.** On 11 November 2026 the author of [#235](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/235) reported that combined Genotek tags narrowed the list and the “Общие родственники” filter updated after a delay. Before concluding zero results verify active tags and selected match in the filter heading. Mark an updating list or unclear filter unverified. On 20 November 2026 the author of [#301](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/301) reported that pressing Enter applied input as a tag that could match a place. Distinguish matches on surname from matches on place. The contributor also saw tree people load on scroll and internal search input fail to narrow the list. Verify filters and coverage under `search-result-validation.md` and account actions under “Working in DNA-service accounts”.
 
-**Поля «возможный общий предок» в карточке совпадения.** По наблюдению автора [#128](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/128) от 30.10.2026, в просмотренных карточках Genotek списки возможных фамилий и мест повторяли сведения из дерева совпавшего; у больших деревьев список был широким. Это наблюдение не устанавливает алгоритм сервиса. Проверьте происхождение конкретного поля: пересказ дерева учитывайте как `user-tree`, `derivative`; при неизвестном происхождении сохраните неопределённость. Название поля и совпадение фамилии или места сами по себе не устанавливают общего предка либо принадлежность всех найденных совпадений к одной ветви. Используйте их как наводки по разделу «Сужение общего предка»; правила доступа и действий в аккаунте — в разделе «Работа в кабинетах ДНК-сервисов» и `browser-and-captcha.md`.
+**“Possible common ancestor” fields.** On 30 October 2026 the author of [#128](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/128) observed Genotek cards repeating surnames and places from the match’s tree, with extensive lists for large trees. This observation does not establish the algorithm. Check each field’s provenance. Classify tree-derived restatements as `user-tree`, `derivative`, or preserve uncertainty if origins are unknown. Neither field label nor matching surname/place proves a common ancestor or that all matches belong to one branch. Use as leads under “Narrowing the common ancestor”. For access/actions see “Working in DNA-service accounts” and `browser-and-captcha.md`.
 
-**Описание артефактов.** В `source_type` можно использовать `dna-match-list` (список совпадений), `dna-analysis` (анализ теста), `dna-admixture` (оценка состава), `user-tree` (дерево другого пользователя). Оригинальность задавайте по реальному происхождению: аналитический пересказ или пользовательское дерево — `derivative`; первичное наблюдение сохраняйте отдельно от пересказа. `directness` относится к утверждению: показанное измерение может быть прямым для факта измерения и косвенным для пути родства. Скан документа внутри дерева оценивайте по существующему правилу «Материалы с семейных страниц».
+**Describing artifacts.** `source_type` can include `dna-match-list` (list of matches), `dna-analysis` (test analysis), `dna-admixture` (composition estimate) or `user-tree` (another user’s tree). Assign originality by actual provenance. Analytical retellings and user trees are `derivative`. Preserve the original observation separately. `directness` is claim-specific. A displayed measurement may be direct for the measurement and indirect for a relationship path. Assess scans inside trees under “Family pages”.
 
-## Работа с конфликтами
+## Handling conflicts
 
-1. Выпишите конфликт как отдельное утверждение.
-2. Проверьте, не относятся ли записи к разным людям.
-3. Сравните время создания, информанта, происхождение и прямоту.
-4. Проверьте календарь, округление возраста, ошибки индекса и смену топонима.
-5. Ищите независимую запись с признаком, который различает гипотезы.
-6. Не усредняйте даты и не выбирайте «более красивую» версию.
+1. Record the conflict as a separate claim.
+2. Check whether the entries may concern different people.
+3. Compare creation date, informant, provenance and directness.
+4. Check calendar, rounded age, indexing errors and place-name changes.
+5. Seek an independent record with a feature that distinguishes hypotheses.
+6. Never average dates or choose the more appealing version.
 
-При исправлении чтения сохраните прежний и новый варианты, адрес строки/кадра и основание замены. Отдельно переоцените зависевшие от него личности, связи, события и подготовленные экспорты; исправленное имя не должно возвращаться из старого отчёта как новый человек. Полезные адресные повторы поиска — по `search-result-validation.md`, проверка изображения — по `field-lessons.md`, раздел 1.
+When correcting a reading preserve the old and new readings, row/frame locator and basis. Separately reassess dependent identities, relationships, events and prepared exports. Prevent a corrected name from returning from an old report as another person. For targeted repeat searches see `search-result-validation.md`; for image checks see `field-lessons.md` §1.
 
-Различайте чтение записи, её принадлежность человеку, родственное ребро и отдельное биографическое событие. Например, позднее упоминание сына с тем же именем ещё не устанавливает, что ранее найденный младенец выжил: возможны разные дети и повторные имена.
+Distinguish reading the entry, identifying a person, establishing an edge and establishing a biographical event. A later son with the same name does not establish that an earlier infant survived. These could be different children given a reused name.
 
-## Отрицательные результаты
+## Negative findings
 
-Отрицательный поиск становится доказательным только при ясном ожидании и полном покрытии: известен фонд, период, территория, сохранность и способ поиска. В остальных случаях записывайте: «в просмотренном объёме не найдено», перечисляя объём и ограничения.
+A negative search becomes evidence only with a clear expectation and complete coverage: known fonds, period, territory, survival and search method. Otherwise state “not found within the scope examined” and specify coverage and limits.
 
-Если вывод зависит от отбора среди одноимённых, сохраните существенных кандидатов или ссылки на них в действующих материалах дела. Для рассмотренного кандидата укажите запись и наблюдаемый признак, который отличает его от искомого, например отца, двор или возраст. Недостающий признак оставьте неизвестным. Довод об одном подходящем кандидате ограничьте фактически проверенными сериями и годами. Пересмотрите его, если появятся различающие сведения или подходящий кандидат.
+If a conclusion depends on selecting among namesakes, retain material candidates or links in existing case files. For an assessed candidate give the record and observed distinguishing feature such as father, household or age. Leave missing features unknown. Bound a sole-candidate argument to series and years actually checked. Revisit when distinguishing information or another plausible candidate emerges.
 
-Фактический охват, включая непросмотренные разделы, пропуски и различие скачивания, обзора и чтения, учитывайте по `research-coordination.md`, раздел «Длительное чтение сканов», и `search-result-validation.md`. Неверный диапазон или приход требует ограничить либо отозвать зависевший от него отрицательный вывод.
+Track actual coverage, unread sections and gaps, and distinguish downloads, overviews and close reading under “Extended scan reading” in `research-coordination.md` and `search-result-validation.md`. Narrow or retract a negative conclusion based on the wrong range or parish.
 
-Различайте дефект изображения и дефект производного текста. Нуль OCR, HTR или черновой расшифровки при плохой читаемости оставляет визуальную проверку этого участка открытой. Если это влияет на вывод, укажите ограничение в существующем журнале и выберите полезную адресную проверку по `metric-books-scans.md`. Когда при просмотре образа существенное поле остаётся нечитаемым, ограничьте вывод тем, что различимо на образе.
+Distinguish image defects from derivative-text defects. Zero OCR, HTR or draft transcription hits with poor legibility leave visual checking open. If material, record the limit in the existing log and choose a targeted check under `metric-books-scans.md`. When a significant field remains illegible on the image, limit conclusions to discernible marks.
 
-## Связанное дерево для читателя
+## Connected tree for the reader
 
-Если пользователь просит показывать только связанную семью, отделите исследовательских кандидатов от дерева, связанного с исходными людьми. Документально установленные внутренние связи другой семьи не доказывают мост к семье пользователя. Не достраивайте промежуточные поколения ради связности. При исследовательском отчёте гипотезы можно показывать отдельно с явной квалификацией.
+When the user requests only connected family, separate research candidates from the tree linked to the starting people. Documented internal links of another family do not establish its bridge to the user’s family. Never invent intervening generations for connectivity. In a research report present hypotheses separately with qualifications.
 
-Правило включения следует задаче: оно может допускать документальные или явно атрибутированные семейные связи. Семейное сообщение сохраняет происхождение и доказательную силу; отсутствие документа само по себе не удаляет такую принятую связь и не делает её документальной. Для GEDCOM применяются отдельные правила экспорта в `gedcom.md`.
+The task determines inclusion, which may permit documentary links or explicitly attributed family testimony. Preserve a family account’s provenance and evidential weight. Absence of a document alone neither removes an accepted link nor makes it documentary. For GEDCOM apply the separate export rules in `gedcom.md`.
 
-Рассчитывайте подпись относительно выбранного читателя по обеим цепочкам родитель–ребёнок до общего предка и числу переходов в каждой. Возраст и положение на странице схемы не определяют родство. Для людей одного поколения общий предок в четырёх переходах от каждого даёт русское «четвероюродные брат или сестра» и английское `third cousins`. Например, если женщина — двоюродная сестра бабушки читателя, её внук связан с читателем через общего предка в четырёх переходах с каждой стороны. Для разных поколений предпочтите явную цепочку вроде «двоюродная сестра бабушки», если бытовая подпись неоднозначна. При обнаружении ошибки проверьте затронутые расчёты, сохраняя доказательную силу каждого исходного ребра отдельно. [Таблица расчёта родства FamilySearch](https://www.familysearch.org/en/blog/cousin-chart).
+Calculate each relationship from the selected reader’s perspective using both parent–child paths to the common ancestor and the count of steps on each. Age and chart position do not determine kinship. For people in the same generation, four steps from each to the common ancestor give Russian “четвероюродные брат или сестра” and English `third cousins`. For example, the grandson of the reader’s grandmother’s first cousin and the reader are each four steps from the common ancestor. For different generations prefer a clear path such as “grandmother’s first cousin” when a colloquial label is ambiguous. If a calculation is wrong, check affected labels while keeping each underlying edge’s evidential status separate. [FamilySearch cousin chart](https://www.familysearch.org/en/blog/cousin-chart).
 
-Нового родственника, удовлетворяющего правилу включения, оформите как карточку и связь с основаниями после проверки дублей; не оставляйте его только в комментарии к другому человеку. У показанных ссылок должны быть целевые карточки. Если пользователь выбрал ленту находок, добавляйте туда сохранённое изменение по устойчивым ID и отличайте исправление от нового подтверждения; повторная сборка не делает прежнюю находку новой.
+After checking duplicates give a new relative satisfying inclusion rules a card and an evidence-linked relationship. A comment on another person alone is insufficient. Every displayed link should have a target card. If the user selected a findings feed, add the saved change by stable IDs and distinguish correction from new confirmation. Rebuilding does not make an old finding new.
 
-## Минимальная матрица вывода
+## Minimum conclusion matrix
 
-Для каждого существенного вывода укажите:
+For each material conclusion include:
 
-- текст утверждения;
-- статус;
-- поддерживающие `artifact_id`;
-- независимые группы;
-- противоречащие артефакты;
-- объяснение идентификации;
-- альтернативы;
-- следующий шаг, способный изменить вывод.
+- Claim text.
+- Status.
+- Supporting `artifact_id` values.
+- Independent groups.
+- Contrary artifacts.
+- Identification reasoning.
+- Alternatives.
+- Next step capable of changing the conclusion.

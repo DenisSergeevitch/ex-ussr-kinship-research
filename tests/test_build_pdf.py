@@ -24,7 +24,8 @@ class PdfPreflight(unittest.TestCase):
         self.assertEqual((problems, missing), ([], []))
 
     def test_unfilled_placeholders_are_rejected(self):
-        for source in ("<p><Name></p>", "<p><ФИО></p>", "<p>&lt;" + "x" * 400 + "&gt;</p>"):
+        for source in ("<p><Name></p>", "<p><ФИО></p>", "<p>&lt;" + "x" * 400 + "&gt;</p>",
+                       "<title>&lt;Report title&gt;</title>"):
             with self.subTest(source=source[:30]):
                 problems, _ = inspect_html(source, Path("report.html"))
                 self.assertTrue(problems)

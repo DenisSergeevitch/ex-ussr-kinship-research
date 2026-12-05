@@ -1,56 +1,56 @@
-# Бессарабия, Молдова, Приднестровье и румынский слой
+# Bessarabia, Moldova, Transnistria and Romanian records
 
-Читайте этот файл, когда семья связана с Бессарабией, Молдовой, МАССР, приднестровскими уездами Подольской и Херсонской губерний. Таблицы задают маршруты поиска, а не гарантируют сохранность или доступ. Пометка «проверить» обозначает неподтверждённую для конкретного места деталь: уточняйте её по описи или записи, продолжая другие полезные проверки.
+Use for families from Bessarabia, Moldova, the Moldavian ASSR and districts along the Dniester in Podolia and Kherson governorates. Tables suggest routes. Verify survival and access locally. “Check” marks a detail unconfirmed for a particular place: consult an inventory or record while continuing other useful work.
 
-## 1. Юрисдикции по периодам
+## 1. Jurisdiction by period
 
-| Период | Территория | Власть и деление | Что меняется для поиска |
+| Period | Territory | Authority and divisions | Research implications |
 |---|---|---|---|
-| 1812–1873 | Бессарабская область | Российская империя; уезды (в ранних документах — цинуты), волости, приходы | Православные метрики Кишинёвской духовной консистории; ревизские сказки |
-| 1856–1878 | Юг Бессарабии (Кагул, Измаил, Болград) | Молдавское княжество, затем Румыния | Отдельная юрисдикция внутри «бессарабского» периода; язык и учреждение проверять по книге |
-| 1873–1917 | Бессарабская губерния | Российская империя; уезды: Аккерманский, Бельцкий, Бендерский, Измаильский, Кишинёвский, Оргеевский, Сорокский, Хотинский | Для православных книг обычно русские бланки; конфессию, календарь и состав дела проверять отдельно |
-| 1918–1940, 1941–1944 | Бессарабия | Королевство Румыния; жудец, пласа, коммуна | Румынские бланки латиницей, гражданская регистрация; календарь — раздел 3 |
-| 1924–1940 | МАССР (левый берег Днестра) | Автономия в составе УССР на территории бывших Балтского уезда Подольской губернии и Тираспольского и Ананьевского уездов Херсонской губернии (состав по сёлам проверять) | Советские ЗАГС; кириллица и латиница в разные годы (раздел 3); столица — Балта, с 1929 года Тирасполь |
-| 1940–1941, 1944–1991 | МССР и УССР | В 1940 году северная часть Хотинского уезда отошла к УССР (Черновицкая область), Аккерманский и Измаильский уезды — к УССР (Измаильская область, с 1954 года в составе Одесской); западная часть МАССР вошла в МССР | Архив-преемник зависит от района, а не от слова «Бессарабия» |
-| 1941–1944 | Транснистрия | Румынская оккупационная администрация между Днестром и Бугом (части Подолья и Херсонщины) | Румынские документы на территории, которая до и после — УССР |
+| 1812–1873 | Bessarabian oblast | Russian Empire. Uezds (early records: ținut), volosts and parishes | Orthodox registers of the Chișinău ecclesiastical consistory and revision lists |
+| 1856–1878 | Southern Bessarabia (Cahul, Izmail, Bolgrad) | Principality of Moldavia, then Romania | Separate jurisdiction during the Bessarabian period. Verify language and creator in the book. |
+| 1873–1917 | Bessarabia Governorate | Russian Empire. Akkerman, Bălți, Bender, Izmail, Chișinău, Orhei, Soroca and Khotyn uezds | Orthodox books usually had Russian forms. Check denomination, calendar and file contents. |
+| 1918–1940, 1941–1944 | Bessarabia | Kingdom of Romania. Județ, plasă, commune | Romanian Latin-script forms and civil registration. For calendars see section 3. |
+| 1924–1940 | Moldavian ASSR (left bank of the Dniester) | Autonomous within the Ukrainian SSR. Former Balta uezd of Podolia Governorate and Tiraspol and Ananiv uezds of Kherson Governorate. Verify village boundaries. | Soviet civil registration and changes of script (section 3). Capital Balta, then Tiraspol from 1929. |
+| 1940–1941, 1944–1991 | Moldavian and Ukrainian SSRs | In 1940 northern Khotyn uezd went to the Ukrainian SSR's Chernivtsi Oblast. Akkerman and Izmail uezds went to its Izmail Oblast, incorporated into Odesa Oblast in 1954. The western Moldavian ASSR joined the Moldavian SSR. | Identify the successor archive by district. “Bessarabia” alone is insufficient. |
+| 1941–1944 | Transnistria | Romanian occupation administration between the Dniester and Bug (parts of Podolia and Kherson) | Romanian records on territory belonging to the Ukrainian SSR before and after the occupation |
 
-Для каждого события записывайте юрисдикцию на дату события (`SKILL.md`, шаг 4). Одно село может встречаться в документах под русским, румынским и советским названием; деревню без своей церкви ищите через установленный приход, который мог находиться в другом селе.
+Record jurisdiction at the event date (step 4 of `SKILL.md`). One village may have Russian, Romanian and Soviet names. Trace a village without a church to its established parish, possibly in another settlement.
 
-## 2. Приднестровская зона
+## 2. Along the Dniester
 
-При установленной миграции или семейных связях рассматривайте оба берега Днестра. Таблица перечисляет направления проверки, а не точные границы соседства для каждого периода:
+When migration or family ties are established, consider both banks. These are search directions, not precise adjoining boundaries for every period.
 
-| Бессарабский уезд | Уезды для проверки за Днестром | Архивы-кандидаты |
+| Bessarabian uezd | Districts to check across the Dniester | Candidate archives |
 |---|---|---|
-| Хотинский | Каменецкий, Ушицкий, Могилёвский уезды Подольской губернии | Для Хотинского уезда — ANA и областной архив Черновцов (проверить); для Подолья — архивы Хмельницкой и Винницкой областей |
-| Сорокский | Ямпольский, Ольгопольский уезды Подольской губернии | ANA; архив Винницкой области |
-| Оргеевский, Бендерский | Балтский уезд Подольской губернии; Тираспольский и Ананьевский уезды Херсонской губернии | ANA; для Херсонской губернии — Государственный архив Одесской области |
-| Аккерманский, Измаильский | Юг Херсонской губернии | ANA; Измаильский архив (ныне в системе одесского архива — проверить) |
+| Khotyn | Kamianets, Ushytsia and Mohyliv uezds, Podolia Governorate | For Khotyn, ANA and Chernivtsi Oblast archive (check). For Podolia, Khmelnytskyi and Vinnytsia oblast archives. |
+| Soroca | Yampil and Olhopil uezds of Podolia | ANA and Vinnytsia Oblast archive |
+| Orhei, Bender | Balta uezd of Podolia, Tiraspol and Ananiv uezds of Kherson | ANA and, for Kherson Governorate, the State Archive of Odesa Oblast |
+| Akkerman, Izmail | Southern Kherson Governorate | ANA and Izmail archive (verify current affiliation with Odesa archive) |
 
-Для Тираспольского уезда ANA публикует ф. 211, оп. 23 «Tiraspol». Это не полное покрытие уезда и не доказательство принадлежности всех перечисленных приходов одной епархии. Проверяйте историческую епархию и учреждение-создателя конкретной книги; для приходов Херсонской епархии рассматривайте также Государственный архив Одесской области и фактического держателя книги. Пустая опись одного архива не исключает село или запись.
+ANA publishes ф. 211, оп. 23 “Tiraspol”. It neither covers all Tiraspol uezd nor establishes that every listed parish belonged to one diocese. Verify the historical diocese and record creator for the particular book. For Kherson diocese parishes also consider the State Archive of Odesa Oblast and the book's actual holder. An empty inventory in one archive cannot exclude a village or entry.
 
-Каменец-Подольская область (1937–1954) переименована в Хмельницкую в 1954 году. Поздние издания (Книги памяти, базы) часто пишут послевоенное название вместо указанного в документе 1940-х годов.
+Kamianets-Podilskyi Oblast (1937–1954) became Khmelnytskyi Oblast in 1954. Later memorial books and databases often use the postwar name where a 1940s document used the earlier one.
 
-При наличии украинского архивного шифра Duck Inspector (`seed-sources.md`) может помочь найти онлайн-копию; применимость определяйте по текущему покрытию конкретного фонда, а не только по названию губернии.
+With a Ukrainian archival reference, Duck Inspector (`seed-sources.md`) may locate an online copy. Check current coverage of the specific fonds.
 
-## 3. Язык, письмо и календарь
+## 3. Language, script and calendar
 
-- **Имперский период:** в православных книгах часто русский язык и дореформенная орфография; в ф. 211 есть и другие конфессии, языки и формы записи. Определяйте язык по самому документу.
-- **Румынская администрация 1918–1940 и 1941–1944 годов:** ожидайте румынский язык и латиницу, проверяя конкретную книгу; формулы родства — `field-lessons.md`, раздел 2.
-- **МАССР и МССР:** учитывайте смену письменности. В МАССР в 1932–1938 годах использовали латиницу, затем вернули кириллицу; в МССР переход на латиницу — 1989 год. Язык учреждения и письмо конкретной записи устанавливайте отдельно.
-- **Календарь:** не определяйте его только по власти или языку. Проверяйте конфессию, заголовок книги, двойные даты и соседние записи; гражданская и церковная практика могли различаться. Сохраняйте дату как написано, при неясности — календарь `unknown`; пересчёт и конфликт дат — по `ex-ussr-locale-guide.md`, раздел 5, и `habsburg-galicia-bukovina.md`, раздел 3.
+- **Imperial period.** Orthodox books often use Russian and pre-reform orthography. Fonds 211 includes other denominations, languages and forms. Identify the language in the document.
+- **Romanian administration, 1918–1940 and 1941–1944.** Expect Romanian in Latin script but verify each book. For kinship formulas see section 2 of `field-lessons.md`.
+- **Moldavian ASSR and Moldavian SSR.** The ASSR used Latin script in 1932–1938 and then returned to Cyrillic. The SSR switched to Latin script in 1989. Establish institutional language and actual script separately.
+- **Calendar.** Check denomination, headings, dual dates and neighboring entries. Rule and language alone cannot establish calendar, and civil and church practice could differ. Preserve written dates and use `unknown` when needed. For conversion and conflicts see section 5 of `ex-ussr-locale-guide.md` and section 3 of `habsburg-galicia-bukovina.md`.
 
-Ориентиры для вариантов запросов, а не правила исправления исходного текста: ă — «э» (у писарей также «а», «е»), â/î — «ы» (также «и»), ș — «ш», ț — «ц», ce/ci — «че/чи», ge/gi — «дже/джи», che/chi — «ке/ки», ghe/ghi — «ге/ги», j — «ж», -ui — «-уй». Русские писари добавляли окончания -ев/-ов, смешивали глухие и звонкие (д/т) и записывали название на слух.
+Generate query variants without correcting originals: ă → э (scribes also used а, е), â/î → ы (also и), ș → ш, ț → ц, ce/ci → че/чи, ge/gi → дже/джи, che/chi → ке/ки, ghe/ghi → ге/ги, j → ж, -ui → -уй. Russian scribes added -ев/-ов, confused voiced and unvoiced consonants (д/т) and wrote names phonetically.
 
-## 4. Имена: варианты для запросов
+## 4. Name variants for queries
 
-Это гипотезы для генерации запросов, а не доказательство тождества:
+Use as hypotheses. They cannot establish identity.
 
-| Русская форма | Румынские и бытовые формы |
+| Russian form | Romanian and familiar forms |
 |---|---|
 | Иван | Ion, Ioan |
 | Георгий | Gheorghe, Ghiorghe, Gheorghi |
-| Григорий | Grigore, Grigorie (это другое имя, чем Gheorghe; возможную ошибку писаря проверять отдельно) |
+| Григорий | Grigore, Grigorie. Distinct from Gheorghe. Test a possible scribal error separately. |
 | Василий | Vasile |
 | Дмитрий | Dumitru, Mitru |
 | Константин | Constantin, Costache, Costea |
@@ -62,93 +62,93 @@
 | Евфимий | Eftimie |
 | Параскева | Paraschiva |
 
-Форму «Иван Петров» проверяйте и как возможное краткое отчество, и как фамилию; различение по контексту — `field-lessons.md`, раздел 2. В запросах используйте обоснованные полные и краткие формы, не назначая отца по одному окончанию.
+In “Иван Петров”, test whether Петров is a short patronymic or a surname. Interpret in context under section 2 of `field-lessons.md`. Query justified short and full forms. An ending alone cannot identify the father.
 
-Писарь мог записать вторую фамилию или прозвище («Х, он же Y»). Сохраните обе формы как написано и проверяйте вторую фамилию в других годах той же книги; это наводка, а не доказательство, что все носители второй фамилии — одна семья.
+Scribes may give a second surname or nickname (“Х, он же Y”). Preserve both forms and look for the second surname in other years of the same book. Its other bearers are leads, not necessarily one family.
 
-## 5. Где хранится
+## 5. Custodians
 
-| Что искать | Где |
+| Record | Where to look |
 |---|---|
-| Метрики Бессарабии 1811–1923 годов | Национальное агентство архивов Молдовы (ANA, `arhiva.gov.md`), ф. 211 «Registrele parohiilor din Basarabia». Описи разделены по уездам — раздел 6; крайние даты отдельных книг могут выходить за основной диапазон. Описи опубликованы на сайте ANA |
-| Сканы метрик | FamilySearch, коллекция «Moldova, Church Books, 1811–1936»: просмотр образов по локалям и годам. Шифр и состав тома сопоставляйте с описью ANA и титулом; индекс и доступ к изображениям проверяйте по книге (`familysearch-indexes.md`) |
-| Ревизские сказки, сословные дела | ANA, фонд Бессарабской казённой палаты (ф. 134); списки населения — также в коллекции FamilySearch «Moldova, Poll Tax Census (Revision Lists) and Census Lists, 1796–1917», подписанных шифром вида `134-2-690` |
-| Справка по метрике | Маршрут ANA для справок о рождении, браке и смерти 1820–1924 годов — `seed-sources.md`; наличие услуги не означает публичного именного поиска или сканов |
-| Межвоенные румынские документы | ANA; часть фондов — в Arhivele Naționale ale României (принадлежность фонда проверять по описи) |
-| Хотинский уезд после 1940 года | Государственный архив Черновицкой области (проверить); ANA — оп. 19 и 34 ф. 211 |
-| Подолье, Херсонщина, МАССР | Областные архивы Украины; шифры и онлайн-копии — через Duck Inspector |
+| Bessarabian parish registers, 1811–1923 | Moldova's National Agency of Archives (ANA, `arhiva.gov.md`), ф. 211 “Registrele parohiilor din Basarabia”. Published inventories by uezd (section 6). Individual books may extend beyond the main range. |
+| Register scans | FamilySearch “Moldova, Church Books, 1811–1936”. Browse by place and year. Compare reference and volume contents with ANA's inventory and the title page. Check index and image access by volume (`familysearch-indexes.md`). |
+| Revision lists and estate records | ANA, Bessarabian Treasury Chamber (ф. 134). Also FamilySearch “Moldova, Poll Tax Census (Revision Lists) and Census Lists, 1796–1917”, with references such as `134-2-690`. |
+| Certificate from a parish register | ANA's route for certificates of birth, marriage or death, 1820–1924, in `seed-sources.md`. Availability of the service does not establish a public name search or scans. |
+| Interwar Romanian records | ANA and some fonds in Arhivele Naționale ale României. Verify the fonds in its inventory. |
+| Khotyn district after 1940 | State Archive of Chernivtsi Oblast (check). ANA inventories 19 and 34 of fonds 211. |
+| Podolia, Kherson and the Moldavian ASSR | Ukrainian oblast archives. Use Duck Inspector for references and online copies. |
 
-Автор [#384](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/384) сообщил 30.11.2026, что в FamilySearch Images записи одного бессарабского места по разным историческим юрисдикциям показывали разные группы образов, а книга включала записи периода, предшествующего юрисдикции в её поисковой метке. Конкретные группы и образы независимо не проверены. Если это существенно для вопроса, сопоставьте релевантные варианты места с фактическими датами и составом нужной книги по `field-lessons.md`, раздел 1, и `familysearch-indexes.md`. Метка места сама по себе не устанавливает даты, язык или орган составления записи; перебор всех вариантов не требуется.
+On 30.11.2026 the [#384 contributor](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/384) reported that FamilySearch Images returned different image groups for one Bessarabian place under different historical jurisdictions, and a book contained entries predating its search label's jurisdiction. These groups and images were not independently checked. When material, compare relevant place variants with the actual years and contents under section 1 of `field-lessons.md` and `familysearch-indexes.md`. A place label alone cannot establish dates, language or creator. Select relevant variants without sweeping every form.
 
-## 6. Как устроены метрические дела ф. 211
+## 6. Parish register files in fonds 211
 
-Ниже — навигация по опубликованной таблице ANA (проверено 27.10.2026). Даты обозначают диапазон раздела, а не наличие каждого года и прихода. Содержание и датировку конкретного PDF и дела проверяйте отдельно: например, заголовок обновлённой описи 1 указывает 1811–1922, хотя таблица сайта делит её на 1811–1910 и 1911–1923.
+The ANA table checked on 27.10.2026 gives ranges for sections. Individual years and parishes may be missing. Verify the actual PDF and file. For example, the updated inventory 1 heading gives 1811–1922 while the website divides it into 1811–1910 and 1911–1923.
 
-| Опись | Уезд | Годы |
+| Inventory | District or town | Years |
 |---|---|---|
-| 1 | Бельцкий | 1811–1910; 1911–1923 |
-| 2 | Бендерский | 1811–1910; 1911–1923 |
-| 3 | Кишинёвский | 1812–1910; 1911–1923 |
-| 4, 17 | Кагульский | 1828–1852; 1833–1856 |
-| 5 | Оргеевский | 1812–1910; 1911–1923 |
-| 6 | Сорокский | 1818–1910; 1911–1923 |
-| 11 | г. Кишинёв | 1820–1910; 1911–1923 |
-| 12 | Яссы | 1840–1892 |
-| 13 | г. Оргеев | 1829–1899 |
-| 14 | Бендерский | 1847–1894 |
-| 15 | Сорокский | 1869–1879 |
-| 16 | г. Бельцы | 1827–1874 |
-| 18, 22 | Аккерманский | 1860–1911, 1911–1923; 1856–1899 |
-| 19, 34 | Хотинский | 1829–1910; 1911–1923 |
-| 20 | Измаильский | 1871–1900; 1911–1923 |
-| 23 | Тираспольский | 1879–1910; 1911–1923 |
-| 24 | Кобадин, жудец Констанца, Румыния | 1920–1935 |
+| 1 | Bălți (Бельцкий) | 1811–1910; 1911–1923 |
+| 2 | Bender (Бендерский) | 1811–1910; 1911–1923 |
+| 3 | Chișinău (Кишинёвский) | 1812–1910; 1911–1923 |
+| 4, 17 | Cahul (Кагульский) | 1828–1852; 1833–1856 |
+| 5 | Orhei (Оргеевский) | 1812–1910; 1911–1923 |
+| 6 | Soroca (Сорокский) | 1818–1910; 1911–1923 |
+| 11 | Chișinău city (г. Кишинёв) | 1820–1910; 1911–1923 |
+| 12 | Iași (Яссы) | 1840–1892 |
+| 13 | Orhei town (г. Оргеев) | 1829–1899 |
+| 14 | Bender (Бендерский) | 1847–1894 |
+| 15 | Soroca (Сорокский) | 1869–1879 |
+| 16 | Bălți town (г. Бельцы) | 1827–1874 |
+| 18, 22 | Akkerman (Аккерманский) | 1860–1911, 1911–1923; 1856–1899 |
+| 19, 34 | Khotyn (Хотинский) | 1829–1910; 1911–1923 |
+| 20 | Izmail (Измаильский) | 1871–1900; 1911–1923 |
+| 23 | Tiraspol (Тираспольский) | 1879–1910; 1911–1923 |
+| 24 | Cobadin (Кобадин), Constanța județ, Romania | 1920–1935 |
 
-Как читать дело:
+Reading a file:
 
-1. **Установите состав дела по описи.** Один том может объединять несколько приходов за год, но это не универсальное устройство: в описи 23 за 1911 год есть отдельные дела по населённым пунктам. Используйте заголовок, даты и перечень приходов/листов конкретного дела; не выводите их только из уезда и года.
-2. **Сначала найдите раздел прихода.** Номер кадра FamilySearch не равен номеру листа. Откройте кадр с титулом нужной книги («Метрическая книга … церкви села … округа … уезда на … год») и отметьте соответствие «кадр — лист». Не читайте записи соседнего прихода как записи нужного.
-3. **Определите сохранившиеся части:** рождения/крещения, браки, смерти/погребения. При наличии годовой ведомости сопоставляйте с ней прочитанное, различая акты, людей и страницы (`field-lessons.md`, раздел 1). Отсутствующая часть или ведомость не обесценивает доступные записи.
-4. **Приписные деревни** ищите в книге установленного прихода, который мог включать несколько сёл. Место жительства в записи различает жителей села и деревни; ищите деревню через опись и титул книги её прихода.
-5. **Покрытие проверяйте по году.** Сопоставьте доступные годы и части книги с описью ANA. Пробел в FamilySearch не означает утрату книги: проверьте наличие у держателя и при необходимости подготовьте запрос по существующим правилам обращения в архив.
+1. **Establish its contents from the inventory.** Some volumes combine several parishes for one year, while inventory 23 for 1911 has distinct files for individual settlements. Use file title, dates and listed parishes/folios. District and year alone are insufficient.
+2. **Locate the parish section first.** A FamilySearch frame differs from an archival folio. Open the frame with the book's title (“Метрическая книга … церкви села … округа … уезда на … год”) and record the frame-to-folio correspondence. Respect neighboring parish boundaries.
+3. **Identify surviving sections** for birth/baptism, marriage and death/burial. Compare readings to annual returns where available, distinguishing acts, people and pages (section 1 of `field-lessons.md`). Missing returns or sections leave surviving entries usable.
+4. **Affiliated villages.** One parish may serve several villages. Use the inventory and parish book title to locate the village, and the residence field to distinguish settlements.
+5. **Verify coverage by year.** Compare available years and sections with the ANA inventory. A FamilySearch gap cannot establish loss. Check the custodian and prepare an archive inquiry if needed under existing correspondence rules.
 
-## 7. Основания и пределы проверки
+## 7. Sources and verification limits
 
-- [ANA: описи ф. 211](https://arhiva.gov.md/inventarele-fondului-211-registrele-parohiilor-din-basarabia/) — 27.10.2026 проверены таблица, описание фонда и выборочно PDF описей 1 и 23: это не проверка всех дел или полноты покрытия. Фонд включает разные конфессии и языки; описание сайта допускает отдельные более поздние записи.
-- [ANA, список фондов](https://doc.arhiva.gov.md/LF_1new.htm) — ф. 134 указан как «Camera de stat a Guberniei Basarabiei»; проверять нужную опись и дело отдельно.
-- [ANA: услуги](https://arhiva.gov.md/servicii/) — 27.10.2026 подтверждён маршрут справок за 1820–1924 годы через указанную архивом государственную систему; конечная форма в веб-инструменте не загрузилась. Предложенная страница EVO отдала несогласованный шаблон другого сервиса и не используется как подтверждение условий.
-- FamilySearch: [Church Books](https://www.familysearch.org/en/search/collection/1943763) и [Poll Tax Census](https://www.familysearch.org/en/search/collection/1985804) — 27.10.2026 публичные описания обеих коллекций доступны без входа. Автор PR сообщил о выборочной сверке шифров двух уездов в авторизованном браузере; это не проверка всех томов. Доступ к изображениям и наличие индекса устанавливать по книге, не обобщать отдельный HTTP 403 на весь сервис.
-- [Исследование о распознавании исторических алфавитов, Akademos, 2014, с. 64](https://ibn.idsi.md/sites/default/files/imag_file/Digitizarea%20recunoasterea%20si%20conservarea%20patrimoniului%20cultural_istoric.pdf) — смена письменности МАССР в 1932–1938 годах. Не определяет письмо отдельного документа.
-- Таблица юрисдикций — историческая навигация, а не подтверждение нынешнего хранения. Состав епархии, подчинение конкретного села, язык книги и архив-преемник уточнять по справочникам периода, описям и самим записям.
+- [ANA inventories of fonds 211](https://arhiva.gov.md/inventarele-fondului-211-registrele-parohiilor-din-basarabia/). On 27.10.2026 the table, fonds description and selected inventory 1 and 23 PDFs were checked. Other files and overall completeness were not verified. The fonds includes several denominations and languages and its description allows occasional later entries.
+- [ANA fonds list](https://doc.arhiva.gov.md/LF_1new.htm). Fonds 134 appears as “Camera de stat a Guberniei Basarabiei”. Check the relevant inventory and file.
+- [ANA services](https://arhiva.gov.md/servicii/). On 27.10.2026 the route for 1820–1924 certificates via the government system named by the archive was confirmed, but the final form did not load. The proposed EVO page displayed a mismatched template for another service and cannot confirm the terms.
+- FamilySearch [Church Books](https://www.familysearch.org/en/search/collection/1943763) and [Poll Tax Census](https://www.familysearch.org/en/search/collection/1985804). Both public descriptions were accessible without login on 27.10.2026. A contributor reported checking selected references for two districts in an authenticated browser. Verify image access and indexes by book. A single HTTP 403 cannot describe the entire service.
+- [Akademos study of historical scripts, 2014, p. 64](https://ibn.idsi.md/sites/default/files/imag_file/Digitizarea%20recunoasterea%20si%20conservarea%20patrimoniului%20cultural_istoric.pdf). Describes the Moldavian ASSR's script changes in 1932–1938. Verify each document's script separately.
+- The jurisdiction table guides historical searches. Establish actual diocese, village affiliation, language and successor archive from period directories, inventories and entries.
 
-## 8. Нотариальные описи Кишинёва и Бессарабии
+## 8. Notarial inventories for Chișinău and Bessarabia
 
-Ищите по месту и времени удостоверения акта. Для частной конторы полезно установить имя нотариуса. Крайние даты ниже приведены по перечням ANA. Год, контору и вид документа проверяйте по конкретной описи.
+Search by place and date of notarization. For private offices identify the notary if possible. The ranges below come from ANA's lists. Verify the year, office and document type in the specific inventory.
 
-| Фонд ANA | Что искать и как открыть |
+| ANA fonds | Records and navigation |
 |---|---|
-| **36, старший нотариус Кишинёвского окружного суда, 1870–1917** | [Описи 1–13](https://arhiva.gov.md/fondul-nr-36-notarul-superior-al-judecatoriei-districtului-chisinau-al-guberniei-basarabia-1870-1917/), опись 5 в двух частях. В [путеводителе ANA](https://doc.arhiva.gov.md/Indrum_1.htm) описаны сделки с недвижимостью, дарение, залог, доверенности и алфавитный указатель дел. Крайние даты в путеводителе (1870–1911) и перечне фонда различаются. |
-| **1437, частные нотариальные конторы Бессарабии, 1869–1940** | [Описи](https://arhiva.gov.md/fondul-1437-birourile-notariale-private-din-basarabia-1869-1940/) и [путеводитель по местам и нотариусам](https://doc.arhiva.gov.md/Indrum_1.htm). Среди типов документов — завещания и удостоверенные копии. Выбирайте по годам сохранившихся дел, которые могут отличаться от лет работы нотариуса. Например, [оп. 57, ч. 1](https://doc.arhiva.gov.md/inventare/Fondul%201437/F.%201437%20Inv.%2057%20Pt.%201.pdf) относится к кишинёвской конторе Епуре за 1919–1939 годы. |
-| **Р-2266, Кишинёвская государственная нотариальная контора № 1, 1944–1967** | [Описи 1–8](https://arhiva.gov.md/fondul-r-2266-biroul-notarial-nr-1-din-or-chisinau-1944-1967/), опись 8 в двух частях. Автор [#168](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/168) сообщил, что в [оп. 8, ч. 1](https://doc.arhiva.gov.md/inventare/Fondul%20R-2266/F.%20R-2266%20Inv.%208%20Pt.%201.pdf) есть алфавиты к реестрам, реестры и книги учёта наследственных заявлений и свидетельств. Содержание этой части независимо не подтверждено. Нужный вид книги и год уточняйте по описи. |
-| **Р-3014, Кишинёвская государственная нотариальная контора № 2, 1954–1970** | [Перечень фондов ANA](https://arhiva.gov.md/inventarele-fondurilor-agentiei-nationale-a-arhivelor-dgan-pt-ii/) и [оп. 1](https://doc.arhiva.gov.md/inventare/Fondul%20R-3014/F.%20R-3014%20Inv.%201.pdf). Если контора неизвестна и периоды пересекаются, рассмотрите подходящие книги обеих контор. В извлечённом тексте описи есть ошибки распознавания. Заголовки сверяйте по образу. Годовой охват наследственных дел не установлен. |
+| **36. Senior notary of the Chișinău District Court, 1870–1917** | [Inventories 1–13](https://arhiva.gov.md/fondul-nr-36-notarul-superior-al-judecatoriei-districtului-chisinau-al-guberniei-basarabia-1870-1917/), inventory 5 in two parts. The [ANA guide](https://doc.arhiva.gov.md/Indrum_1.htm) lists real-estate transactions, gifts, pledges, powers of attorney and an alphabetical file index. Its dates (1870–1911) differ from the fonds listing. |
+| **1437. Private notarial offices of Bessarabia, 1869–1940** | [Inventories](https://arhiva.gov.md/fondul-1437-birourile-notariale-private-din-basarabia-1869-1940/) and [guide by place and notary](https://doc.arhiva.gov.md/Indrum_1.htm). Includes wills and certified copies. Choose by years of surviving files, which may differ from the notary's tenure. [Inventory 57, part 1](https://doc.arhiva.gov.md/inventare/Fondul%201437/F.%201437%20Inv.%2057%20Pt.%201.pdf) covers Epure's Chișinău office for 1919–1939. |
+| **Р-2266. Chișinău State Notarial Office No. 1, 1944–1967** | [Inventories 1–8](https://arhiva.gov.md/fondul-r-2266-biroul-notarial-nr-1-din-or-chisinau-1944-1967/), inventory 8 in two parts. The [#168 contributor](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/168) reported alphabetical indexes to registers, registers and books logging inheritance applications and certificates in [inventory 8, part 1](https://doc.arhiva.gov.md/inventare/Fondul%20R-2266/F.%20R-2266%20Inv.%208%20Pt.%201.pdf). Contents were not independently verified. Check book type and year in the inventory. |
+| **Р-3014. Chișinău State Notarial Office No. 2, 1954–1970** | [ANA fonds list](https://arhiva.gov.md/inventarele-fondurilor-agentiei-nationale-a-arhivelor-dgan-pt-ii/) and [inventory 1](https://doc.arhiva.gov.md/inventare/Fondul%20R-3014/F.%20R-3014%20Inv.%201.pdf). If the office is unknown and periods overlap, consider both offices' relevant books. The inventory's extracted text has OCR errors. Verify headings on images. Annual coverage of inheritance files is unknown. |
 
-Для наследственного акта можно начать с алфавита или книги учёта за подходящий год. Найденные там дату и номер акта сопоставьте с реестром и описью. Например, в условной описи старый индекс «7/14» повторяется у двух единиц хранения. До сверки с реестром сохраните обе наводки. После сверки указывайте актуальный архивный шифр и сохраняйте старый индекс отдельно по `search-result-validation.md`, раздел «Каталожное описание и перемещение документов». Имена и связи наследников проверяйте по самому акту.
+For an inheritance act, start with an alphabetical index or registration book for the year. Match its date and act number to the register and inventory. In a hypothetical inventory the old index “7/14” belongs to two units. Keep both leads pending register verification. Cite the current archival reference afterward and retain the old index separately under the catalogue and transfers section of `search-result-validation.md`. Verify heirs' names and ties in the act itself.
 
-07.11.2026 прочитаны официальные описания четырёх фондов и выборочно извлечённый текст описей ф. 1437 и Р-3014. ANA предупреждает о пропагандной лексике в описях советского периода. Используйте заголовки для поиска единиц хранения, а изложенные там сведения проверяйте по актам и другим источникам. Доступ к отдельному акту и условия получения копии уточняйте по [порядку работы ANA](https://arhiva.gov.md/sala-de-studiu/) и `correspondence.md`.
+On 07.11.2026 the official descriptions of all four fonds and selected extracted inventory text for 1437 and Р-3014 were read. ANA warns of Soviet-era propaganda language in inventories. Use headings to locate records and verify claims against acts and other sources. Check access and copy terms using [ANA reading-room procedures](https://arhiva.gov.md/sala-de-studiu/) and `correspondence.md`.
 
-## 9. Бессарабская и молдавская пресса в Arcanum
+## 9. Bessarabian and Moldovan newspapers in Arcanum
 
-[Arcanum Newspapers](https://adt.arcanum.com/ro/discover/) — полнотекстовый поиск по оцифрованной периодике. Диапазоны ниже относятся к цифровым коллекциям по сведениям учреждений. Проверяйте наличие конкретного выпуска и доступ к его полосам. 07.11.2026 прочитаны сообщения ANA и справочники Библиотеки Конгресса. Главная страница Arcanum ответила 403 веб-инструменту. Доступ к отдельным выпускам и полнота подшивок остаются непроверенными.
+[Arcanum Newspapers](https://adt.arcanum.com/ro/discover/) offers full-text search of digitized periodicals. Ranges below describe digital collections according to institutions. Verify each issue and access to its pages. ANA notices and Library of Congress guides were read on 07.11.2026. Arcanum returned HTTP 403 to the web tool. Individual issue access and run completeness were unverified.
 
-| Издание | Опубликованный охват | Основание |
+| Publication | Reported coverage | Source |
 |---|---|---|
-| «Бессарабские губернские ведомости» | 1874–1917. У Библиотеки Конгресса есть также более ранние выпуски на микрофильме под областным названием. Различайте официальную и неофициальную части. | [ANA](https://arhiva.gov.md/450-mii-pagini-de-ziare-pentru-perioada-1874-2010-in-acces-online/), [Библиотека Конгресса](https://guides.loc.gov/moldovan-collection-at-the-library-of-congress/russian-newspapers-microfilm) |
-| «Друг» (Кишинёв) | 1907–1914 в Arcanum. Микрофильм за отдельные даты 1906–1907 указан отдельно. | [Библиотека Конгресса](https://guides.loc.gov/moldovan-collection-at-the-library-of-congress/russian-newspapers-microfilm) |
-| Cuvânt Moldovenesc | 1914–1944 по сообщению ANA. Серию, дату и номер устанавливайте по самому выпуску. | [ANA](https://arhiva.gov.md/450-mii-pagini-de-ziare-pentru-perioada-1874-2010-in-acces-online/) |
-| «Советская Молдавия» | 1953–1991. ANA подтверждает доступ к цифровой коллекции в своём читальном зале. | [ANA](https://arhiva.gov.md/ziarul-sovetskaia-moldavia-accesibil-in-format-digital-in-sala-de-studiu-a-ana/), [Библиотека Конгресса](https://guides.loc.gov/moldovan-collection-at-the-library-of-congress/russian-newspapers-microfilm) |
-| Moldova Socialistă | 1967–1989 в Arcanum. Газета партийных и государственных органов МССР, выходила на румынском языке кириллицей. | [Библиотека Конгресса](https://guides.loc.gov/moldovan-collection-at-the-library-of-congress/romanian-newspapers-microfilm) |
-| «Молодёжь Молдавии» | 1990–1991 в Arcanum. Более ранние выпуски в справочнике указаны отдельно на микрофильме. | [Библиотека Конгресса](https://guides.loc.gov/moldovan-collection-at-the-library-of-congress/russian-newspapers-microfilm) |
-| Cultura / Literatura și Arta | Выпуски с 1977 года по сообщению ANA. | [ANA](https://arhiva.gov.md/450-mii-pagini-de-ziare-pentru-perioada-1874-2010-in-acces-online/) |
-| Moldova Suverană и «Независимая Молдова» | 1990–2010 и 1994–2010 соответственно по сообщению ANA. | [ANA](https://arhiva.gov.md/450-mii-pagini-de-ziare-pentru-perioada-1874-2010-in-acces-online/) |
+| «Бессарабские губернские ведомости» | 1874–1917. The Library of Congress also has earlier microfilm issues under the oblast-period title. Distinguish official and unofficial sections. | [ANA](https://arhiva.gov.md/450-mii-pagini-de-ziare-pentru-perioada-1874-2010-in-acces-online/), [Library of Congress](https://guides.loc.gov/moldovan-collection-at-the-library-of-congress/russian-newspapers-microfilm) |
+| «Друг» (Chișinău) | 1907–1914 in Arcanum. Microfilm for selected dates in 1906–1907 is listed separately. | [Library of Congress](https://guides.loc.gov/moldovan-collection-at-the-library-of-congress/russian-newspapers-microfilm) |
+| Cuvânt Moldovenesc | 1914–1944 according to ANA. Verify series, date and number in the issue. | [ANA](https://arhiva.gov.md/450-mii-pagini-de-ziare-pentru-perioada-1874-2010-in-acces-online/) |
+| «Советская Молдавия» | 1953–1991. ANA confirms access to the digital collection in its reading room. | [ANA](https://arhiva.gov.md/ziarul-sovetskaia-moldavia-accesibil-in-format-digital-in-sala-de-studiu-a-ana/), [Library of Congress](https://guides.loc.gov/moldovan-collection-at-the-library-of-congress/russian-newspapers-microfilm) |
+| Moldova Socialistă | 1967–1989 in Arcanum. Newspaper of Moldavian SSR party and state authorities, in Romanian Cyrillic. | [Library of Congress](https://guides.loc.gov/moldovan-collection-at-the-library-of-congress/romanian-newspapers-microfilm) |
+| «Молодёжь Молдавии» | 1990–1991 in Arcanum. The guide lists earlier microfilm issues separately. | [Library of Congress](https://guides.loc.gov/moldovan-collection-at-the-library-of-congress/russian-newspapers-microfilm) |
+| Cultura / Literatura și Arta | Issues from 1977 according to ANA. | [ANA](https://arhiva.gov.md/450-mii-pagini-de-ziare-pentru-perioada-1874-2010-in-acces-online/) |
+| Moldova Suverană and «Независимая Молдова» | 1990–2010 and 1994–2010 respectively according to ANA. | [ANA](https://arhiva.gov.md/450-mii-pagini-de-ziare-pentru-perioada-1874-2010-in-acces-online/) |
 
-ANA сообщает о бесплатном доступе к коллекции Arcanum в читальном зале в Кишинёве (ул. Георге Асаки, 67B). Условия просмотра из другой среды проверяйте отдельно. Для именного поиска пробуйте исторические варианты имени и топонима (разделы 3–4) вместе с названием учреждения или профессией. Совпадение в OCR сверяйте по полосе, колонке и подписи к снимку. Происхождение сообщения, в том числе в официальной или партийной прессе, оценивайте по `evidence-protocol.md`. Ссылку на выпуск и фактический охват сохраняйте по `search-result-validation.md`.
+ANA reports free Arcanum access in its Chișinău reading room (ул. Георге Асаки, 67B). Check terms for access elsewhere. Search historical person and place variants (sections 3–4) alongside an institution or occupation. Verify an OCR hit against the page, column and photo caption. Evaluate the report's provenance, including in official or party publications, under `evidence-protocol.md`. Save issue link and actual coverage under `search-result-validation.md`.

@@ -1,224 +1,224 @@
-# Локальный справочник: бывший СССР, СССР и Российская империя
+# Locality guide for the former USSR, the Soviet Union and the Russian Empire
 
-Читайте этот файл при работе с историческими границами, многоязычными именами, сменой письменности, календарями и архивной юрисдикцией.
+Use for historical boundaries, multilingual names, changes of script, calendars and archival jurisdiction.
 
-## 1. Юрисдикция на дату события
+## 1. Jurisdiction at the event date
 
-Современная страна не определяет место хранения старой записи. Для каждого события зафиксируйте:
+Present-day borders do not determine custody of an old record. For each event, record:
 
-1. дату или известный диапазон события;
-2. историческое государство;
-3. административную цепочку на эту дату;
-4. конфессиональную или гражданскую регистрирующую институцию;
-5. современную территорию и вероятный архив-преемник.
+1. Date or known range.
+2. Historical state.
+3. Administrative hierarchy on that date.
+4. Religious or civil registration authority.
+5. Present-day territory and likely successor archive.
 
-Ищите варианты уровней: губерния, область, край, уезд, округ, волость, район, сельсовет, приход, благочиние, воеводство, повет, уездный/городской ЗАГС. Если названного района нет на современной карте, проверьте справочник на дату записи: район мог быть переименован или упразднён. Современное отсутствие не устанавливает ошибку писаря; возможное искажение сохраняйте как гипотезу.
+Check administrative levels such as губерния, область, край, уезд, округ, волость, район, сельсовет, приход (parish), благочиние (deanery), воеводство, повет and district or municipal ЗАГС. If a district is missing on a modern map, check a directory for the record date. It may have been renamed or abolished. Current absence cannot establish scribal error. Keep possible corruption of the name as a hypothesis.
 
-Если место, период или приход пока неоднозначны, стройте несколько обоснованных маршрутов по каталогам и соседним населённым пунктам. Уточняйте юрисдикцию найденными записями, не откладывая весь поиск до заполнения этой цепочки.
+If place, period or parish is ambiguous, pursue several justified catalog routes and neighboring localities. Refine the jurisdiction as records emerge without waiting for a complete hierarchy.
 
-Не путайте одноимённые сёла. Используйте соседние населённые пункты, приход, реку, железнодорожную станцию, уезд и координаты как совокупность различающих признаков. Соседние селения могут носить одно второе название с пометой «тож». В таком случае сверяйте доступные сведения о численности, составе населения и возникновении поселений. Сословие сравнивайте по тому, как оно указано в документах нужного периода.
+Disambiguate homonymous villages by neighboring places, parish, river, railway station, district and coordinates together. Neighboring settlements may share a second name marked «тож» (“also”). Compare available population counts, composition and settlement origins. Compare social estate as recorded in documents of the relevant period.
 
-### Место и приход на дату события
+### Place and parish at the event date
 
-При противоречии между семейным местом рождения и документами проверьте время возникновения и прежние названия поселения по историческим спискам населённых мест, справочникам административного деления и местным публикациям с понятным происхождением. Поздняя дата официального основания может относиться к переименованию или новому статусу; отсутствие названия в одном перечне не доказывает, что поселения не было. Различайте утверждения «родился» и «жил».
+If a family birthplace conflicts with documents, check when the settlement arose and its earlier names in historical settlement lists, administrative directories and local publications of known provenance. A late official foundation date might reflect renaming or a new status. Absence from one list cannot exclude a settlement. Distinguish birthplace from residence.
 
-Подбирайте соседние приходы по историческим картам и каталогам нужной конфессии. Современные координаты и радиус, например 20–30 км, помогают выбрать кандидатов, но не определяют исторический приход и не ограничивают поиск. Проверяйте соседний уезд и другие архивы: пустой индекс одного архива не закрывает книги другого.
+Select nearby parishes from historical maps and catalogs of the relevant denomination. Modern coordinates or a radius such as 20–30 km can suggest candidates. They cannot establish the historical parish or bound the search. Check adjacent districts and other archives. An empty index at one archive cannot exclude books elsewhere.
 
-[GeoNames](https://www.geonames.org/about.html) хранит координаты и варианты названий, использует несколько источников, включая NGA, и допускает правки сообщества. Это географическая наводка класса C: происхождение записи и существование места в нужный год проверяйте по историческому источнику. Для трудночитаемых мест в военных документах можно выбрать подходящие записи того же военкомата и сравнить их написания с историческим перечнем; выгружать всех призванных не требуется.
+[GeoNames](https://www.geonames.org/about.html) provides coordinates and name variants, draws on multiple sources including NGA, and accepts community edits. Treat it as a class C geographic lead. Verify entry provenance and the place's existence in the target year from historical sources. For illegible places in military records, compare a relevant sample of records from the same recruitment office with a historical list. There is no need to download all conscripts.
 
-### Сверка места по Wikidata
+### Checking places with Wikidata
 
-При необходимости используйте [Wikidata](https://www.wikidata.org/wiki/Wikidata:Data_access) как ещё одну географическую наводку. Ищите полезные варианты названия и сравнивайте карточки по типу объекта, координатам, соседним местам и юрисдикции с учётом даты. Для точечного поиска и получения карточек доступны `wbsearchentities` и `wbgetentities` в [Wikibase API](https://www.mediawiki.org/wiki/Wikibase/API); подходит и обычный поиск. При перенаправлении сохраните ссылку на конечную карточку, а если старый QID важен для воспроизводимости, укажите и его.
+Use [Wikidata](https://www.wikidata.org/wiki/Wikidata:Data_access) as another geographic lead where useful. Search plausible forms and compare object type, coordinates, neighbors and jurisdiction at the relevant date. Use ordinary search or `wbsearchentities` and `wbgetentities` in the [Wikibase API](https://www.mediawiki.org/wiki/Wikibase/API) for targeted lookups. For redirects, keep the final link and the old QID if needed for reproducibility.
 
-В существующем журнале поиска сохраните полезный QID со ссылкой, исходное написание и признаки, которые различают варианты. При существенном расхождении оставьте соответствие открытым, а сбой доступа учитывайте по `search-result-validation.md`. Историческую юрисдикцию и приход на дату события определяйте по датированным источникам из предыдущего раздела. Проверяйте происхождение сведений в карточке, чтобы не считать пересказ той же карты или справочника независимым подтверждением.
+Record the useful QID and link, original spelling and distinguishing features in the existing search log. Leave a material discrepancy unresolved and handle access failures under `search-result-validation.md`. Establish historical jurisdiction and parish from dated sources in the previous section. Trace the Wikidata claim's source before counting it as independent of the same map or directory.
 
-### Искажённое или неопознанное название места
+### Distorted or unidentified place names
 
-Если названия из документа нет в справочниках, на картах и в описях, не подбирайте похожее село по одному созвучию. Расшифровывайте его по нескольким записям:
+When a name is missing from directories, maps and inventories, sounding similar is insufficient to identify a village. Compare several records:
 
-1. **Сохраните строку как написано** и откройте изображение документа. Отличите ошибку писаря от ошибки позднего индекса или OCR. Пометка «так в оригинале» меняет дальнейший поиск: писарь мог записать название на слух, а индекс — неверно прочитать почерк.
-2. **Сравните подходящие записи той же единицы.** Выберите доступные карточки, списки или метрики с той же губернией и уездом, а если указана — с той же волостью: например, однофамильцев или сослуживцев. Запишите полезные написания мест и ссылки на записи; собирать всю выдачу по волости не требуется. Для карточек GWAR это делает `scripts/gwar.py places` (`ww1-search.md`, «Сравнить написания местности»).
-3. **Сравните с перечнем мест этой единицы.** Опись метрических книг (приходы и приписные деревни), список населённых мест губернии, волостной перечень, историческая карта. Кандидат должен существовать в нужной единице на дату документа.
-4. **Объясните расхождение конкретными приёмами писаря:** запись на слух (глухие и звонкие, пропуск или вставка гласных), путаница похожих рукописных букв (т/п/н, и/н, ш/щ, сокращение с точкой), перевод основы на русский лад (румынская или польская форма имени святого в названии → русская), смена суффикса (-овка/-евка/-ицы/-ены/-ешты/-ауцы), отпавшая приставка (Слобода-, Ново-, Старо-), сокращение. Объясните, какие изменения поддерживают выбранного кандидата; не придумывайте цепочку замен ради созвучного названия.
-5. **Ищите сходящиеся написания.** Сильный признак — несколько независимо записанных форм одной волости, которые различаются по-разному, но сходятся к одному названию из перечня. Одна форма, похожая на несколько сёл, — слабый признак: запишите всех кандидатов.
-6. **Оцените независимость по `evidence-protocol.md`.** Несколько карточек из одного списка могут повторять одно чтение, даже если относятся к разным людям. Само число людей или URL не устанавливает независимость.
-7. **Проверьте кандидата документом.** Отождествление остаётся гипотезой, пока человек или семья не найдены в источнике кандидата: метрике его прихода, ревизской сказке, посемейном списке. Отрицательный результат по одному кандидату не переносите на остальных.
+1. **Keep the string as written** and inspect the image. Distinguish an original phonetic spelling or scribal error (“так в оригинале”) from a later indexer's misreading or OCR error. These call for different searches.
+2. **Compare relevant records from the same unit.** Select available cards, lists or parish records from the same governorate and district, and the same volost when known, e.g. namesakes or fellow service members. Log useful spellings with record links. There is no need to collect all results for the volost. For GWAR cards use `scripts/gwar.py places` (see `ww1-search.md`, comparing place spellings).
+3. **Compare with a place list for the unit.** Use parish book inventories listing affiliated villages, governorate settlement lists, volost directories and historical maps. A candidate must have existed in that unit on the document date.
+4. **Explain the discrepancy with specific scribal mechanisms.** Consider phonetic spelling (voicing, missing or added vowels), visually similar handwriting (т/п/н, и/н, ш/щ, dotted abbreviations), Russification (a Romanian or Polish saint's name in a place name), changed suffixes (-овка/-евка/-ицы/-ены/-ешты/-ауцы), dropped prefixes (Слобода-, Ново-, Старо-) or abbreviation. Show which changes support the candidate. Avoid invented substitutions to fit a similar name.
+5. **Look for convergent spellings.** Several independently recorded variants from one volost that differ in different ways but point to one listed place are strong evidence. One form that resembles several villages is weak. Keep all candidates.
+6. **Assess independence under `evidence-protocol.md`.** Cards derived from one list may repeat one reading even for different people. Person or URL counts cannot establish independence.
+7. **Verify the candidate in a record.** The place identification remains hypothetical until the person or family is found in the candidate's parish register, revision list or family list. Limit a negative result to that candidate.
 
-В реестрах храните написание из документа (`as_written`) и отдельно — интерпретацию с обоснованием и статусом. Таблицу вариантов и проверенных кандидатов ведите в журнале поиска. Условный пример: в карточке записано «Новоберезицы», такого места нет в справочниках. Карточки других людей той же волости дают «Новобережка», «Новоберезка» и «Ново-Березовка». Они сходятся к деревне «Новоберёзовка» из описи приходов уезда. Кандидат проверяется по метрикам её прихода, а созвучное село другой волости остаётся в списке альтернатив.
+Keep the documentary spelling (`as_written`) and the interpretation with rationale and status separately in the registers. Track variants and checked candidates in the search log. Illustrative example: a card reads «Новоберезицы», absent from directories. Other cards from the same volost give «Новобережка», «Новоберезка» and «Ново-Березовка», converging on «Новоберёзовка» in the district's parish inventory. Check its parish registers and retain the similar village in another volost as an alternative.
 
-## 2. Географический охват
+## 2. Geographic scope
 
-Под «ex-USSR» понимайте все бывшие союзные республики и территории, которые в исследуемый период могли относиться к Российской империи, СССР, соседним государствам или оккупационным администрациям:
+“Ex-USSR” covers all former union republics and territories that at the relevant time could have belonged to the Russian Empire, USSR, neighboring states or occupation administrations:
 
-- Россия;
-- Украина;
-- Беларусь;
-- Молдова;
-- Эстония, Латвия, Литва;
-- Грузия, Армения, Азербайджан;
-- Казахстан, Кыргызстан, Таджикистан, Туркменистан, Узбекистан.
+- Russia;
+- Ukraine;
+- Belarus;
+- Moldova;
+- Estonia, Latvia and Lithuania;
+- Georgia, Armenia and Azerbaijan;
+- Kazakhstan, Kyrgyzstan, Tajikistan, Turkmenistan and Uzbekistan.
 
-При пограничных семьях дополнительно проверяйте Польшу, Финляндию, Румынию, Германию/Пруссию, Австро-Венгрию, Османскую империю и иные исторические юрисдикции, но не расширяйте поиск без фактической связи. Для дел, связанных с Галицией или Буковиной, читать `references/habsburg-galicia-bukovina.md`. Для Бессарабии, Молдовы, МАССР и приднестровских уездов Подольской и Херсонской губерний читать `references/bessarabia-moldova.md`. Для чеченских семей и выселения 1944 года (переименованные сёла, имена, спецпоселение) читать `references/chechnya-deportation.md`.
+For border families, consider Poland, Finland, Romania, Germany/Prussia, Austria-Hungary, the Ottoman Empire and other historical jurisdictions when there is a factual connection. For Galicia and Bukovina see `references/habsburg-galicia-bukovina.md`. For Bessarabia, Moldova, the Moldavian ASSR and Transnistrian districts of Podolia and Kherson governorates see `references/bessarabia-moldova.md`. For Chechen families and the 1944 deportation, including renamed villages, names and special settlements, see `references/chechnya-deportation.md`.
 
-## 3. Имена: сохранять оригинал, варианты строить отдельно
+## 3. Preserve original names and derive variants separately
 
-Для каждой формы имени храните:
+For each name form keep:
 
-- `as_written` — точная строка источника;
-- `normalized` — исследовательская форма;
-- язык и письменность;
-- правило или причина варианта;
-- степень уверенности.
+- `as_written`, the exact source string;
+- `normalized`, the research form;
+- language and script;
+- the rule or reason for the variant;
+- confidence.
 
-### Типовые источники вариативности
+### Common sources of variants
 
-- дореформенная русская орфография и конечный твёрдый знак;
-- русская, украинская, белорусская и польская формы одного христианского имени;
-- немецкая, идиш/еврейская, армянская, грузинская, румынская, балтийская или тюркская форма;
-- русификация или обратная локализация имени;
-- патроним в полной, краткой, разговорной или отсутствующей форме;
-- гендерное окончание фамилии; обоснованно проверяйте и варианты «-ских» / «-ский/-ская», о которых сообщил автор [#92](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/92) 30.10.2026. Совпадение основы не устанавливает тождество людей или направление переселения;
-- двойная фамилия, девичья фамилия, фамилия по отчиму/мужу;
-- чередование фамилий в разных актах без пометки «он же». При признаках такого чередования выбирайте полезные для искомого события формы: фамилия в брачной записи и записях детей может различаться. Сохраняйте каждое написание с источником; полный перебор всех форм для каждого события не обязателен. Для поиска пары могут помочь известные формы фамилии матери или жены и сведения о её родителях, но девичья фамилия тоже может варьироваться. Тождество проверяйте по совокупности различающих признаков (`evidence-protocol.md`, раздел «Разрешение личности»); общая фамилия у жителей селения, совпадение двора или восприемников сами по себе не устанавливают одну семью. Применение в Geneteka — `source-strategy.md`, раздел «Geneteka»;
-- бытовое имя, уменьшительная форма, псевдоним;
-- ошибки писаря, OCR и позднего индекса;
-- переход между арабской, латинской и кириллической письменностью в отдельных республиках;
-- для записей без устойчивой фамилии проверить, не попало ли имя отца в графу фамилии индекса и не использована ли форма «Имя Имя-отца» или «Имя-отца-оглу». Такой маршрут может быть полезен, например, при исследовании крымскотатарских документов; наличие этой формы устанавливать по записи, а не по предполагаемой этничности. Позднейшую фамилию и разные передачи имени связывать только как гипотезы;
-- Если предполагаемое отчество противоречит установленному имени отца, а прочие сведения связывают запись с семьёй, проверьте, могла ли форма быть родовым прозванием, связанным с именем или прозвищем предка. Для этой версии сопоставьте формы в записях об отце, деде и других членах семьи. Сохраните написание в `as_written` и держите кандидатов раздельно. Одно совпадение с именем деда служит наводкой. Проверьте различающие признаки двора и брака и другие объяснения по `evidence-protocol.md`, раздел «Разрешение личности».
-- При сопоставлении ревизий XIX века с переписью 1920 года по башкирским селениям Уфимской и Оренбургской губерний участник использовал основу поздней фамилии как вариант личного имени для раннего поиска. Сопоставляйте кандидатов по составу двора, датам и месту, сохраняя происхождение фамилии как гипотезу до проверки. Одинаковое написание может обозначать фамилию, отчество или название селения. Устанавливайте роль слова по графе и контексту записи. [Наблюдение автора #162](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/162).
-- разные системы латинской транслитерации.
+- Pre-reform Russian spelling and final hard signs.
+- Russian, Ukrainian, Belarusian and Polish forms of a Christian name.
+- German, Yiddish/Hebrew, Armenian, Georgian, Romanian, Baltic or Turkic forms.
+- Russification or restoring a local-language form.
+- Full, abbreviated, colloquial or omitted patronymic.
+- Gendered surname endings. Where justified try «-ских» / «-ский/-ская», reported by the author of [#92](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/92) on 30.10.2026. A shared stem cannot establish identity or migration direction.
+- Double surnames, birth surnames, or surnames from a stepfather or husband.
+- Alternating surnames across acts without «он же» (also known as). If indicated, try surnames appropriate to the target event. A marriage and the children's records may use different forms. Keep each with its source. Select useful variants for each event rather than exhausting the set. A mother or wife's known surnames and her parents' details can help find a couple. Her birth surname may also vary. Resolve identity from multiple distinguishing features (`evidence-protocol.md`, identity resolution). A common village surname, shared household number or baptismal sponsors alone cannot establish one family. For Geneteka see `source-strategy.md`, Geneteka section.
+- Household names, diminutives and pseudonyms.
+- Scribal, OCR and later indexing errors.
+- Changes between Arabic, Latin and Cyrillic scripts in certain republics.
+- Without a stable surname, check if an index placed the father's name in the surname field or used «Имя Имя-отца» or «Имя-отца-оглу». This may help with Crimean Tatar records. Establish the form from the entry, without assuming ethnicity. Link a later surname or different renditions of a name only as hypotheses.
+- If an apparent patronymic conflicts with the father's established name but other evidence links the record to the family, consider a hereditary byname derived from an ancestor's name or nickname. Compare the father, grandfather and other relatives' records. Preserve `as_written` and separate candidates. Agreement with the grandfather's name alone is a lead. Check distinguishing household and marriage details and other explanations under `evidence-protocol.md`, identity resolution.
+- When comparing nineteenth-century revisions with the 1920 census for Bashkir settlements in Ufa and Orenburg governorates, a contributor used the stem of a later surname as a given-name search variant in earlier records. Compare household composition, dates and place. Keep the surname derivation hypothetical until verified. The same spelling may be a surname, patronymic or settlement. Use column and context to establish its role. [Contributor's observation in #162](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/162).
+- Different Latin transliteration systems.
 
-При расхождении имени в записи о рождении или крещении с поздними документами сохраните каждую форму и её источник. Автор [#304](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/304) сообщил о таком расхождении в отдельном деле. Проверьте обоснованные документами или языковым контекстом варианты, в том числе отдельный компонент составного имени, если он мог использоваться самостоятельно. Предполагаемый перевод имени или вариант отчества используйте для выбора поисковой версии. Тождество записей проверяйте по дате, месту, родителям и другим родственникам, сохраняя тёзок, ошибку чтения или писаря и перемену имени как возможные объяснения по `evidence-protocol.md`. Имя само по себе не устанавливает этничность или конфессию человека.
+If a birth or baptism name conflicts with later records, preserve each form and its source. The author of [#304](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/304) reported such a discrepancy in one case. Check variants supported by documents or linguistic context, including a component of a compound name where it might have been used independently. A proposed name translation or patronymic selects a search hypothesis. Verify identity against dates, places, parents and other relatives. Keep namesakes, misreading, scribal error and name change as alternatives under `evidence-protocol.md`. A name alone cannot establish ethnicity or denomination.
 
-При обоснованной версии о разных формах имени родителя учитывайте также возможные отчества детей от каждой формы. Выбирайте полезные сочетания для конкретного запроса и сохраняйте исходные написания; полный перебор не обязателен. Связь форм имени и производного отчества остаётся поисковой гипотезой до проверки личности по документам. Для еврейских имён можно использовать [JewishGen Given Names Data Bases](https://www.jewishgen.org/databases/givennames/) как справочник региональных вариантов. Его вводное описание и [таблица проработки](https://www.jewishgen.org/databases/givennames/status.htm), прочитанные 23.11.2026, описывают неодинаковое региональное наполнение; таблица датирована 2003 годом и не устанавливает нынешней полноты. Словарное соответствие само по себе не подтверждает связь людей.
+When evidence suggests alternate forms of a parent's name, try the children's patronymics that might derive from each. Select combinations useful for this search and preserve original spellings. The link remains hypothetical pending documentary identity checks. For regional variants of Jewish names consult [JewishGen Given Names Data Bases](https://www.jewishgen.org/databases/givennames/). Its introduction and [coverage table](https://www.jewishgen.org/databases/givennames/status.htm), read on 23.11.2026, describe uneven regional development. The table dates to 2003. It cannot establish current completeness. A dictionary equivalence alone cannot establish a relationship.
 
-### Регистронезависимость, транслит и гибридные написания
+### Case, transliteration and mixed scripts
 
-При локальном сравнении сохраняйте исходное написание, а поисковые ключи стройте отдельно с учётом возможностей используемого инструмента.
+Keep original spelling for local comparisons. Build search keys separately for the tool's actual capabilities.
 
-- **Регистр.** В стандартной SQLite встроенный `lower()` преобразует только ASCII, а `LIKE` по умолчанию различает регистр символов вне ASCII. Для кириллицы используйте доступное средство сравнения с поддержкой Unicode. Например, Python `str.casefold()` можно применить к обеим сравниваемым строкам. Поисковый ключ служит сопоставлению вариантов, а исходная запись сохраняет своё написание. [SQLite `lower()`](https://sqlite.org/lang_corefunc.html#lower), [SQLite `LIKE`](https://sqlite.org/lang_expr.html#like), [Python `casefold()`](https://docs.python.org/3/library/stdtypes.html#str.casefold).
-- **Транслитерация и порядок слов.** По известным написаниям и устройству поиска выбирайте полезные варианты, например Evgeniy/Evgeny или Dmitriy/Dmitry. Порядки `First Last` и `Last First` проверяйте, когда порядок слов влияет на поиск по выбранному полю. Общая матрица вариантов — раздел 4.
-- **Смешение письменностей.** При разборе имён и псевдонимов выбирайте шаблон с поддержкой букв используемых языков, диакритики и встречающихся в записи пробелов, дефисов и апострофов. Учитывайте, что режим ASCII ограничивает Unicode-сопоставление. Похожие кириллические и латинские символы проверяйте по исходной строке, сохраняя варианты отдельно. [Правила Unicode-сопоставления Python](https://docs.python.org/3/library/re.html#regular-expression-syntax).
+- **Case.** Standard SQLite's built-in `lower()` handles only ASCII, and `LIKE` is case-sensitive outside ASCII by default. For Cyrillic, use Unicode-aware comparison such as Python `str.casefold()` on both strings. Keep the original record spelling alongside the key. [SQLite `lower()`](https://sqlite.org/lang_corefunc.html#lower), [SQLite `LIKE`](https://sqlite.org/lang_expr.html#like), [Python `casefold()`](https://docs.python.org/3/library/stdtypes.html#str.casefold).
+- **Transliteration and word order.** Use known spellings and search behavior to choose forms, e.g. Evgeniy/Evgeny or Dmitriy/Dmitry. Try `First Last` and `Last First` when word order affects the field. See section 4.
+- **Mixed scripts.** When parsing names or pseudonyms, use a pattern supporting the relevant letters, diacritics, spaces, hyphens and apostrophes. ASCII mode restricts Unicode matching. Check lookalike Cyrillic and Latin characters against the original and retain distinct variants. [Python Unicode matching rules](https://docs.python.org/3/library/re.html#regular-expression-syntax).
 
-### Справочник имён
+### Given-name dictionaries
 
-Для русских личных имён рассмотрите Н. А. Петровского, «Словарь русских личных имён»: [описание издания и указателей издателем](https://slovari.ru/default.aspx?p=312&s=0). Проверяйте конкретную статью и пометы формы, сохраняя издание или ссылку; справочник помогает выбрать варианты поиска, но не заменяет запись. Исторически связанные формы могут употребляться как самостоятельные имена: не меняйте написание и отчество источника и не объединяйте людей только по словарной связи. Для других языков и традиций используйте подходящие им справочники.
+For Russian given names consider N. A. Petrovsky's «Словарь русских личных имён» ([publisher's description and indexes](https://slovari.ru/default.aspx?p=312&s=0)). Check the individual entry and labels for each form. Cite the edition or link. Use it to find search variants and verify against records. Historically related names can function as independent given names. Preserve source names and patronymics, and avoid merging people on dictionary relationships alone. Use dictionaries appropriate to other languages and traditions.
 
-## 4. Практическая матрица запросов
+## 4. Practical query matrix
 
-Для ключевого человека выбирайте подходящие комбинации из списка по известным данным и устройству поиска. Не требуется проверять каждую комбинацию в каждой базе:
+For a key person choose useful combinations based on known details and how the search works:
 
-1. фамилия + имя + отчество полностью;
-2. фамилия + инициалы;
-3. имя без отчества;
-4. девичья/предыдущая фамилия;
-5. мужское/женское фамильное окончание, если применимо;
-6. дореформенная и современная форма;
-7. кириллица и несколько обоснованных латинских транслитераций;
-8. местноязычная форма;
-9. диапазон года с учётом приблизительного возраста, округления и покрытия коллекции;
-10. имя + супруг/родитель/ребёнок;
-11. имя + старый и новый топоним;
-12. имя + профессия, сословие, воинская часть, место призыва или эвакуации.
+1. Full surname, given name and patronymic.
+2. Surname and initials.
+3. Given name without patronymic.
+4. Birth or previous surname.
+5. Masculine or feminine surname ending, if applicable.
+6. Pre-reform and modern spelling.
+7. Cyrillic and justified Latin transliterations.
+8. Local-language form.
+9. Year range reflecting estimated age, rounding and collection coverage.
+10. Name plus spouse, parent or child.
+11. Name plus old and new place names.
+12. Name plus occupation, social estate, military unit, conscription or evacuation place.
 
-Записывайте фактически использованные варианты в `search-log.csv`, а не только итоговые удачные запросы.
+Log variants actually used, including unsuccessful searches, in `search-log.csv`. The matrix need not be exhausted in each database.
 
-Если индекс показывает число результатов, сравнение существенных вариантов при одинаковых фильтрах может подсказать дополнительную проверку. Счётчик зависит от покрытия коллекций, дублей, OCR и режима поиска, а не только от распространённости фамилии. Частая форма или её региональный кластер не получают приоритет автоматически: выбирайте вариант по месту, времени и другим признакам семьи. Не выводите исходную фамилию, происхождение или родство из числа строк. Если сравнение повлияло на план, сохраните базу, фильтры и дату в `search-log.csv`.
+Comparing significant variants' result counts with identical filters can suggest a further check. Counts depend on collection coverage, duplicates, OCR and search mode as well as surname frequency. Prioritize a form or regional cluster using the family's place, time and other evidence. Counts cannot establish an original surname, origin or kinship. If the comparison influenced the plan, log the database, filters and date in `search-log.csv`.
 
-### Базы с точным совпадением полей
+### Databases with exact field matching
 
-Формы имени выбирайте по разделу 3, `SKILL.md` (шаг 4) и «Ловушкам имён» в `field-lessons.md`, раздел 2. Если база (ОБД «Мемориал», GWAR, книги памяти) ищет только по точному совпадению полей, дополнительно:
+Choose name forms under section 3, `SKILL.md` step 4 and `field-lessons.md` section 2 on name traps. For exact-match searches (ОБД «Мемориал», GWAR, books of memory):
 
-1. **Проверяйте полезные сочетания форм, а не только каждую часть отдельно.** В режиме, где все заполненные поля должны совпасть, отдельные замены могут пропустить запись с несколькими вариантами. Выбирайте сочетания по языку, периоду и уже найденным документам, расширяя их при необходимости. Например, Георгиевич, Егорович и Юрьевич могут быть поисковыми гипотезами об имени отца, но не доказывают, что это один человек или взаимозаменяемые официальные имена. Полный перебор всех сочетаний не требуется.
-2. **Ведите имена, которые путали, отдельной гипотезой.** Помечайте их в журнале: находка по такому имени требует проверки, что речь о том же человеке.
-3. **Если фамилия могла исказиться до неузнаваемости,** ищите по имени и отчеству без фамилии в нужном году или месте. Выдачу фильтруйте локально по году, месту и сходству фамилии.
+1. **Try useful combinations.** Changing one field at a time may miss records with several variant fields when all filled fields must match. Select combinations by language, period and known documents, extending them where useful. For example, Георгиевич, Егорович and Юрьевич can be hypotheses about the father's name. They do not prove identity or interchangeable legal names. An exhaustive cross-product is unnecessary.
+2. **Track commonly confused names as separate hypotheses.** Mark these in the log and verify that each hit identifies the same person.
+3. **If a surname may be unrecognizable**, search given name and patronymic without surname in the relevant year or place. Filter results locally by year, place and surname similarity.
 
-## 5. Даты и календари
+## 5. Dates and calendars
 
-- Храните дату как написано и отдельное нормализованное поле.
-- Указывайте календарь: `Julian`, `Gregorian`, `unknown` или иной.
-- Не конвертируйте молча и не исправляйте день рождения по современному календарю без пояснения.
-- Учитывайте, что разные учреждения и территории могли использовать разные календари в переходные периоды. Для Галиции и Буковины не выводите календарь метрики только из принадлежности к Австрии: проверяйте конфессию, период и практику конкретной книги; 12–13-дневное расхождение — гипотеза для проверки, а не готовое объяснение (`habsburg-galicia-bukovina.md`, раздел 3).
-- Разница юлианского и григорианского календарей по юлианским датам: 11 дней с 29 февраля 1700 по 28 февраля 1800 года, 12 дней с 29 февраля 1800 по 28 февраля 1900 года, 13 дней с 29 февраля 1900 по 28 февраля 2100 года ([правила календарей](https://aa.usno.navy.mil/faq/calendars), USNO). По [декрету о введении западноевропейского календаря](https://projects.rusarchives.ru/statehood/08-34-dekret-kalendar-1918.shtml), в России в гражданском обиходе после 31 января 1918 года следовало 14 февраля. Если поздний документ, реестр или надпись расходится с метрикой ровно на число дней своего периода, это повод проверить пересчёт стиля; такая разница сама по себе не доказывает тождество записей. Обе даты хранить с указанием календаря.
-- Для России переходного периода проверяйте стиль по заголовку книги, указанию календаря и событиям с независимой датировкой. Церковные и гражданские книги могли продолжаться параллельно. Совпадение имени со святцами даёт слабый ориентир и требует отдельной сверки календаря записи.
-- Если после пересчёта остался один день разницы, проверьте, применён ли сдвиг для нужного периода и относятся ли обе записи к одному событию. Храните даты рождения, крещения и позднего празднования отдельно.
-- При расхождении поздней даты рождения с метрикой проверьте, совпадает ли она с датой крещения или внесения записи. Если календари источников установлены, сравните даты после пересчёта и посмотрите связанные записи о рождении, в том числе за предшествующие дни. Такая проверка может дать кандидата. Храните все исходные даты и названия полей, а тождество проверяйте по семье, месту и другим различающим сведениям.
-- Семейная дата может относиться к именинам. Если такая версия согласуется с именем, календарём прихода и семейной практикой, проверьте соответствующий день памяти святого и доступные записи о рождении рядом с ним, в том числе за несколько предшествующих дней. Учитывайте календарь и год самого празднования отдельно от календаря метрики. Объяснение расхождения остаётся гипотезой, которую сверяют по родителям, восприемникам и другим записям.
-- Возраст в переписи, военной карточке или смерти может быть округлён. Отмечайте вычисленную дату рождения как диапазон, а не точную дату.
+- Preserve the date as written and a separate normalized field.
+- Identify the calendar as `Julian`, `Gregorian`, `unknown` or another specified calendar.
+- Explain conversions and any use of a modern-calendar birthday.
+- During transitions, institutions and territories could use different calendars. For Galicia and Bukovina, Austrian jurisdiction alone cannot identify a register's calendar. Check denomination, period and the specific book's practice. Treat a 12–13-day difference as a hypothesis (`habsburg-galicia-bukovina.md`, section 3).
+- In Julian dates, the Gregorian offset is 11 days from 29 February 1700 through 28 February 1800, 12 days from 29 February 1800 through 28 February 1900, and 13 days from 29 February 1900 through 28 February 2100 ([USNO calendar rules](https://aa.usno.navy.mil/faq/calendars)). Under the [decree introducing the Western European calendar](https://projects.rusarchives.ru/statehood/08-34-dekret-kalendar-1918.shtml), 14 February followed 31 January 1918 in Russian civil use. If a later record, register or inscription differs from a parish entry by precisely the period's offset, check calendar conversion. The offset alone does not establish identity. Keep both dates with calendars.
+- For transitional Russia, check book headings, calendar labels and independently dated events. Church and civil registers may have continued in parallel. A name matching the saints' calendar is a weak clue. Verify the record's calendar separately.
+- If one day of discrepancy remains after conversion, verify the period's offset and whether both records concern the same event. Keep birth, baptism and later celebration dates separate.
+- Compare a later birth date against baptism and registration dates in the parish book. If the source calendars are established, compare converted dates and nearby birth entries, including preceding days. This may yield a candidate. Keep all original dates and field names, then test identity by family, place and other distinguishing details.
+- A family date may be a name day. If consistent with the name, parish calendar and family practice, check the saint's feast and nearby birth entries, including the preceding days. Distinguish the celebration's year and calendar from the register's calendar. Verify this explanation against parents, baptismal sponsors and other records.
+- Census, military card or death ages may be rounded. Record a derived birth date as a range.
 
-## 6. Типы записей по периодам
+## 6. Record types by period
 
-### Российская империя и соседние юрисдикции
+### Russian Empire and neighboring jurisdictions
 
-- метрические книги и гражданские акты;
-- Предбрачные опросы и приложения к брачным актам ищите по названиям серий из `field-lessons.md`, раздел 1 («Брачные обыски и предбрачные опросы»).
-- исповедные ведомости;
-- ревизские сказки, дополнительные сказки и исправления к ним;
-- уставные грамоты, выкупные дела и связанные поземельные документы;
-- посемейные и подворные списки;
-- переписи;
-- рекрутские и воинские документы;
-- призывные книги и формуляры Австро-Венгрии (Musterungslisten, Grundbuchblätter) для галицийских и буковинских уроженцев;
-- поземельные кадастры (Йосифинская метрика 1785–1789, Францисканская 1819–1820; поздние кадастровые серии отдельно);
-- дворянские, купеческие, мещанские и сословные дела;
-- адрес-календари, памятные книжки, списки служащих;
-- учебные, судебные, нотариальные и наследственные дела;
-- переселенческие и эмиграционные документы;
-- периодика, некрологи, объявления.
+- Parish registers and civil acts.
+- Premarital inquiries and marriage-act attachments. Use series names in `field-lessons.md`, section 1 on marriage investigations and premarital inquiries.
+- Confession lists.
+- Revision lists (ревизские сказки), supplements and corrections.
+- Emancipation charters (уставные грамоты), redemption files and related land records.
+- Family and household lists.
+- Censuses.
+- Recruitment and military records.
+- Austro-Hungarian conscription lists and service records (Musterungslisten, Grundbuchblätter) for people born in Galicia or Bukovina.
+- Land cadastres (Josephine 1785–1789, Franciscan 1819–1820, and later cadastral series separately).
+- Nobility, merchant, townspeople and other estate files.
+- Address calendars, provincial reference books (памятные книжки) and staff lists.
+- Education, court, notarial and inheritance files.
+- Resettlement and emigration records.
+- Periodicals, obituaries and notices.
 
-### СССР
+### USSR
 
-- акты ЗАГС и повторные свидетельства;
-- домовые и похозяйственные книги;
-- паспортизация и учёт населения;
-- кадровые анкеты и личные дела;
-- воинский учёт, награды, потери, плен, демобилизация;
-- материнские награды с 1944 года и связанные анкеты как маршрут к сведениям о детях; условия и пределы вывода — `field-lessons.md`, раздел 9;
-- эвакуация, спецпоселение, депортация, фильтрация;
-- дела репрессированных и реабилитации;
-- партийные/комсомольские материалы;
-- переписи и списки избирателей;
-- списки членов религиозных общин и регистрационные дела общин;
-- кладбищенские книги и книги памяти;
-- адресные справочники и местная пресса, включая объявления о возбуждении дел о разводе. Публикацию в местной газете предусматривала ст. 24 [указа от 8 июля 1944 года](https://sun.tsu.ru/mminfo/2020/000462771/1944/1944_037.pdf). Требование исключил [указ от 10 декабря 1965 года № 4238-VI](https://meganorm.ru/mega_doc/dop1/75/ukaz_prezidiuma_vs_sssr_ot_08_07_1944_red_ot_07_05_1986_ob/0/ukaz_prezidiuma_vs_sssr_ot_10_12_1965_N_4238-VI_o_nekotorom.html), п. 3. Наличие объявлений определяйте по конкретным выпускам. Маршрут проверки — `source-strategy.md`, раздел «Записи ЗАГС после 1918 года».
+- ЗАГС civil acts and duplicate certificates.
+- House registers and rural household books.
+- Passport issuance and population registration.
+- Personnel questionnaires and files.
+- Military registration, awards, casualties, captivity and demobilization.
+- Maternal awards from 1944 and related questionnaires as leads to children. See `field-lessons.md`, section 9, for conditions and limits.
+- Evacuation, special settlement, deportation and filtration.
+- Repression and rehabilitation files.
+- Communist Party and Komsomol records.
+- Censuses and voter lists.
+- Membership lists and registration files of religious communities.
+- Cemetery registers and books of memory.
+- Address directories and local newspapers, including notices opening divorce proceedings. Article 24 of the [8 July 1944 decree](https://sun.tsu.ru/mminfo/2020/000462771/1944/1944_037.pdf) provided for local newspaper publication. Paragraph 3 of the [10 December 1965 decree No. 4238-VI](https://meganorm.ru/mega_doc/dop1/75/ukaz_prezidiuma_vs_sssr_ot_08_07_1944_red_ot_07_05_1986_ob/0/ukaz_prezidiuma_vs_sssr_ot_10_12_1965_N_4238-VI_o_nekotorom.html) removed this requirement. Check individual issues for notices. See `source-strategy.md`, civil registration after 1918.
 
-### Постсоветский период
+### Post-Soviet period
 
-Правила доступа к актам и архивным делам меняются по стране и сроку давности. Не предполагайте доступность. Проверяйте актуальные требования официального органа во время исследования и фиксируйте, какие документы о родстве могут потребоваться.
+Access to civil acts and archive files depends on country and elapsed time. Check current official requirements during research and record any proof of kinship that may be needed.
 
-## 7. Конфессия и община
+## 7. Denomination and community
 
-До появления гражданской регистрации запись могла зависеть от прихода или общины: православной, католической, лютеранской, реформатской, иудейской, мусульманской, армяно-апостольской и др. Используйте конфессию только как архивный признак и только со ссылкой на источник; не выводите современную религиозную или этническую идентичность человека из старой записи.
+Before civil registration, the relevant registrar might be Orthodox, Catholic, Lutheran, Reformed, Jewish, Muslim, Armenian Apostolic or another parish/community. Use denomination as a sourced archival clue. An old entry does not establish a person's present religious or ethnic identity.
 
-Где искать записи по конфессии (охват и хранителя проверяйте по описям):
+Check inventory coverage and custody by denomination:
 
-- **Старообрядцы и единоверцы.** В Российской империи по правилам 1874 года книги регистрации браков, рождений и смертей старообрядцев вела полиция ([сборник законов, §§ 21–25](https://azbyka.ru/otechnik/sekty/sbornik-zakonov/)). Ищите их в фондах полиции и губернских правлений, например в [описях уездных полицейских управлений Тульской губернии](https://guides.rusarchives.ru/funds/128/uezdnye-policeyskie-upravleniya). Метрики единоверческих приходов проверяйте также в [коллекциях приходских книг](https://guides.rusarchives.ru/node/77489).
-- **Мусульмане Оренбургского магометанского духовного собрания.** Документы Собрания описаны в [путеводителе Национального архива Республики Башкортостан](https://guides.rusarchives.ru/funds/94/orenburgskoe-magometanskoe-duhovnoe-sobranie-1788-1917-gg), ф. И-295. Ищите метрики по мечети, населённому пункту и периоду в подходящих описях. Перед чтением установите язык и письменность.
-- **Акты гражданского состояния Царства Польского** (с 1826 года): свидетели составления акта (`świadkowie`) — не то же, что восприемники (`rodzice chrzestni`), хотя одни и те же люди могли выступать в обеих ролях ([Государственный архив в Калише](https://www.kalisz.ap.gov.pl/wystawy-on-line/nadaje-ci-imie)). Не записывайте свидетеля восприемником без прямого указания в тексте.
-- **Западные губернии.** Изменение церковного ведомства помогает выбрать описи. О решениях Полоцкого собора 1839 года и их неодновременном исполнении сообщает [Православная энциклопедия](https://www.pravenc.ru/text/2581048.html), которая отдельно оговаривает Холмскую епархию в Царстве Польском. [Положения от 17 апреля 1905 года по старому стилю](https://docs.historyrussia.org/ru/nodes/529556-vysochayshe-utverzhdennye-17-aprelya-1905-g-polozheniya-komiteta-ministrov-ob-ukreplenii-nachal-veroterpimosti-2) важны для поиска возможных позднейших переходов. Для конкретного селения сопоставьте книги разных ведомств по времени, описям и картам приходов. События 1839 и 1905 годов дают ориентиры для поиска и сами по себе не устанавливают конфессию человека. Записи о присоединении — в `field-lessons.md`, раздел 2.
+- **Old Believers and Edinovertsy.** Under the Russian Empire's 1874 rules, police kept Old Believers' marriage, birth and death registers ([collection of laws, §§ 21–25](https://azbyka.ru/otechnik/sekty/sbornik-zakonov/)). Look in police and provincial government fonds, e.g. [Tula Governorate district police inventories](https://guides.rusarchives.ru/funds/128/uezdnye-policeyskie-upravleniya). Also check [parish register collections](https://guides.rusarchives.ru/node/77489) for Edinoverie parishes.
+- **Muslims of the Orenburg Mohammedan Spiritual Assembly.** The [National Archive of the Republic of Bashkortostan guide](https://guides.rusarchives.ru/funds/94/orenburgskoe-magometanskoe-duhovnoe-sobranie-1788-1917-gg) describes assembly documents, fond И-295. Search relevant inventories by mosque, settlement and period. Identify language and script before reading.
+- **Kingdom of Poland civil acts** from 1826. Witnesses to the act (`świadkowie`) and baptismal sponsors (`rodzice chrzestni`) have distinct roles, although the same person could serve in both ([State Archive in Kalisz](https://www.kalisz.ap.gov.pl/wystawy-on-line/nadaje-ci-imie)). Designate witnesses as sponsors only where the text says so.
+- **Western governorates.** Changes in ecclesiastical jurisdiction guide inventory choice. The [Orthodox Encyclopedia](https://www.pravenc.ru/text/2581048.html) describes the 1839 Council of Polotsk and uneven implementation, with a specific qualification for the Chełm diocese in the Kingdom of Poland. The [17 April 1905 Old Style provisions](https://docs.historyrussia.org/ru/nodes/529556-vysochayshe-utverzhdennye-17-aprelya-1905-g-polozheniya-komiteta-ministrov-ob-ukreplenii-nachal-veroterpimosti-2) guide searches for later changes of affiliation. Compare different authorities' books for a specific village using dates, inventories and parish maps. The 1839 and 1905 events are leads. Verify an individual's denomination separately. For reception into a church see `field-lessons.md`, section 2.
 
-## 8. Особые миграционные сценарии
+## 8. Migration scenarios
 
-Проверяйте цепочку мест, а не отдельную точку:
+Trace the sequence of places for:
 
-- переселение внутри империи;
-- столыпинские и более ранние переселения;
-- беженцы Первой мировой войны;
-- революция и гражданская война;
-- коллективизация, раскулачивание и спецпоселение;
-- депортации народов;
-- эвакуация 1941–1945 годов;
-- военный плен и принудительный труд;
-- послевоенная репатриация;
-- трудовая миграция и распределение;
-- позднесоветская и постсоветская эмиграция.
+- moves within the empire;
+- Stolypin-era and earlier resettlement;
+- First World War refugees;
+- revolution and civil war;
+- collectivization, dekulakization and special settlement;
+- deportation of peoples;
+- evacuations in 1941–1945;
+- military captivity and forced labor;
+- postwar repatriation;
+- labor migration and assigned employment;
+- late Soviet and post-Soviet emigration.
 
-Для перемещения проверяйте точки отправления и прибытия; транзитные пункты добавляйте, когда на них указывают документы или конкретная гипотеза.
+Check departure and arrival points, adding transit stops when a document or a specific hypothesis supports them.
 
-## 9. Архивная ссылка
+## 9. Archival citation
 
-Для архивного документа по возможности сохраняйте:
+Where possible, record:
 
-`Архив, фонд, опись, дело, лист/оборот или кадр, заголовок дела, крайние даты, номер акта, URL каталога, дата доступа.`
+`Archive, fond, inventory, file, folio/verso or frame, file title, inclusive dates, act number, catalog URL, access date.`
 
-Без этой цепочки скриншот или пересказ трудно проверить повторно.
+These details make a screenshot or retelling independently traceable.

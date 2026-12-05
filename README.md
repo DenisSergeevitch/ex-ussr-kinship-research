@@ -8,7 +8,7 @@ Languages: [English](README.md) / [Русский](README.ru.md) / [Белару
 
 Coverage includes all 15 former Soviet republics: Russia, Ukraine, Belarus, Moldova, Estonia, Latvia, Lithuania, Georgia, Armenia, Azerbaijan, Kazakhstan, Kyrgyzstan, Tajikistan, Turkmenistan and Uzbekistan. Archives are chosen by the event's historical jurisdiction and current record custodian; a regional example does not replace local research.
 
-The skill's instructions are written in Russian, but **the agent talks to you in your language**: English, Ukrainian, Russian, Polish, German and so on. It quotes sources in their original spelling with a translation, and builds search queries in the languages of the records.
+The skill uses English instructions to save tokens. **The agent replies and writes reports in your language**, including English, Ukrainian, Russian, Polish and German. It quotes sources in their original spelling with a translation, and builds search queries in the languages of the records.
 
 ---
 

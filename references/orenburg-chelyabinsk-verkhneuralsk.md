@@ -1,93 +1,93 @@
-# Челябинский и Верхнеуральский уезды Оренбургской губернии
+# Chelyabinsk and Verkhneuralsk districts of Orenburg Governorate
 
-Читайте этот файл, когда семья связана со степной и лесостепной частью Южного Урала: Челябинский и Верхнеуральский уезды Оренбургской губернии, казаки Оренбургского казачьего войска (ОКВ), приписанные к войску крестьяне, солдаты и однодворцы, курские переселенцы 1830-х годов. Период — от списков первопоселенцев крепостей 1739–1740 годов до 1917 года.
+Use for families in the steppe and forest-steppe of the Southern Urals: Chelyabinsk and Verkhneuralsk districts, the Orenburg Cossack Host (ОКВ), peasants, soldiers and odnodvortsy assigned to it, and Kursk settlers of the 1830s. The route covers the 1739–1740 lists of first fortress settlers through 1917.
 
-Автор [PR #144](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/144), Саша Захаров, сообщил, что владеет сайтом «Три сосны» и его MCP (разделы 3–4). Это раскрытая связь с предлагаемым источником. 03.11.2026 независимо прочитаны введение и выходные данные справочника Вишневского, публичное описание сайта и MCP, ответы `tools/list` и `list_sources`; точность исторических индексов и каждый скан этой проверкой не установлены.
+Sasha Zakharov, author of [PR #144](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/144), disclosed ownership of «Три сосны» (Three Pines) and its MCP server (sections 3–4). An independent check on 03.11.2026 read Vishnevsky's introduction and imprint, the public site and MCP descriptions and the `tools/list` and `list_sources` responses. It did not establish the accuracy of the historical indexes or verify each scan.
 
-## 1. Войсковая и гражданская юрисдикции
+## 1. Host and civil jurisdictions
 
-Для казачьих документов важны станица, посёлок и войсковое деление; для гражданских — губерния, уезд и волость. Если сословие или подчинённость семьи не установлены либо изменились, сопоставьте подходящие войсковой и гражданский маршруты. Проверка обеих систем для каждого поиска не обязательна.
+For Cossacks, establish stanitsa, settlement and Host division. For civil records, establish governorate, uezd and volost. Compare both routes if estate or jurisdiction is unknown or changed. Choose the route appropriate to each search.
 
-Введение справочника Вишневского (с. 7–10) описывает изменения после Положения об ОКВ 1840 года, причисление территорий и сословий, переселения на Новую линию. Более поздняя фамилия или новый посёлок могли отсутствовать в ранней ревизии; это не опровергает поздний документ. Для поиска перехода полезны посемейные списки, приказы о перечислении и метрики соответствующего прихода.
+Vishnevsky's introduction (pp. 7–10) describes the 1840 Host regulations, incorporation of territories and estates, and resettlement to the New Line. A later surname or new settlement may be missing from an early revision without contradicting a later record. Trace transfers through family lists, reassignment orders and the relevant parish registers.
 
-Юрисдикцию устанавливайте на дату события по `SKILL.md`, шаг 4. Различие раннего справочника и позднего документа сначала сохраняйте как расхождение: оно само по себе не доказывает смены подчинённости или ошибки писаря. Одноимённые деревню и казачий посёлок различайте по административному контексту и типу документа.
+Determine jurisdiction at the event date (step 4 of `SKILL.md`). Preserve discrepancies between an early directory and a later record without assuming a jurisdictional change or scribal error. Distinguish a village from a Cossack settlement of the same name by administration and record type.
 
-## 2. Справочник фамилий В. В. Вишневского
+## 2. V. V. Vishnevsky's surname directory
 
-**Издание.** Вишневский В. В. Справочник фамилий Оренбургского казачьего войска, а также причисленных к нему территорий и сословий. 1816–1850 гг. — М.: Издательские решения (Ridero), 2021. — 262 с. — ISBN 978-5-0055-2632-8. Полный PDF издания (264 с., с текстовым слоем) выложен на сайте Объединённого государственного архива Челябинской области: [archive74.ru](https://archive74.ru/sites/default/files/68930150.pdf) — выходные данные и введение прочитаны 03.11.2026. Автор PR также указал [копию на academia.edu](https://www.academia.edu/51074428/), которую его автоматический запрос не открыл; независимо она не проверена. Это копии одного издания. В ответе `list_sources` MCP «Трёх сосен» 03.11.2026 справочник не перечислен.
+**Edition.** Вишневский В. В. *Справочник фамилий Оренбургского казачьего войска, а также причисленных к нему территорий и сословий. 1816–1850 гг.* Moscow, Издательские решения (Ridero), 2021, 262 pp., ISBN 978-5-0055-2632-8. The Chelyabinsk regional archive published the [complete 264-page PDF with text layer](https://archive74.ru/sites/default/files/68930150.pdf). Imprint and introduction were read on 03.11.2026. The contributor also identified an [academia.edu copy](https://www.academia.edu/51074428/). Their automated request failed and it was not independently checked. Both are copies of one edition. The Three Pines `list_sources` response of 03.11.2026 did not list the directory.
 
-**Что внутри.** Списки фамилий, сгруппированные по населённым пунктам, где они выявлены, с кантонной и станично-волостной принадлежностью и архивными шифрами в сносках; географический и фамильный указатели. Основной массив — ревизские сказки 8-й ревизии (1834) из ГАОО, НА РБ и ЦГА Самарской области; по отдельным территориям и сословиям — 7-я (1816) и 9-я (1850) ревизии. Охват 8-й ревизии по казакам ОКВ — Белебеевский, Верхнеуральский, Оренбургский, Стерлитамакский, Троицкий, Челябинский, Уфимский уезды Оренбургской губернии и Самарский уезд Симбирской губернии. Кроме казаков — крестьяне и солдаты присоединённых к ОКВ волостей, солдаты и однодворцы линейных пунктов, отставные солдаты и их дети ряда уездов.
+**Contents.** Surnames grouped by settlement with canton and stanitsa/volost, archival references in footnotes, and geographical and surname indexes. The core is the eighth revision (1834) from ГАОО, НА РБ and the Central State Archive of Samara Oblast. The seventh (1816) and ninth (1850) cover selected territories and estates. For Host Cossacks the eighth revision covers Belebeevsky, Verkhneuralsky, Orenburgsky, Sterlitamaksky, Troitsky, Chelyabinsky and Ufimsky districts of Orenburg Governorate, and Samarsky district of Simbirsk Governorate. Other groups include peasants and soldiers of incorporated volosts, soldiers and odnodvortsy at frontier-line posts, and retired soldiers and their children in several districts.
 
-**Как использовать.**
+**Using the directory**
 
-- Это производный указатель фамилий (класс B), а не персон: он даёт населённый пункт и шифр дела для дальнейшего чтения. На с. 7 автор прямо указывает, что включены фамилии независимо от отчисления, причисления или смерти носителя. Упоминание не доказывает, что человек был жив или жил в пункте именно в год ревизии; дату и статус устанавливайте по исходной записи. Отсутствие фамилии не опровергает поздний документ и не устанавливает полноту охвата.
-- На с. 7 указано, что 9-я и 10-я ревизии по ОКВ не проводились; материалы 1850 года в книге относятся к отдельным территориям и сословиям. Не переносите этот год на все казачьи списки.
-- На с. 9 фамилии описаны как записанные в современной орфографии, с сохранением различающихся вариантов чтения; это не буквальная передача исходного написания. Выбирайте полезные варианты по шагу 4 `SKILL.md` и сверяйте источник.
-- Текст официального PDF доступен веб-инструменту. Автор PR сообщил, что `pypdf` извлёк его текст, а в другой копии Ridero кириллица извлекалась как U+FFFD; это наблюдение о конкретных файлах. Непригодный текстовый слой не даёт отрицательного результата — `search-result-validation.md`.
-- Происхождение, зависимость указателя от ревизии и разрешение личности оценивать по `evidence-protocol.md`; копии издания не образуют новых независимых подтверждений.
+- This class B derivative surname index gives a settlement and file reference for further reading. On p. 7 the author includes surnames regardless of transfer out, transfer in or death. An entry cannot establish that an individual was alive or present in the revision year. Check date and status in the original. A surname miss neither refutes a later document nor establishes completeness.
+- Page 7 says that the ninth and tenth revisions were not conducted for the Host. The book's 1850 material covers particular territories and estates. Avoid extending that year to every Cossack list.
+- Page 9 describes modernized spelling with alternative readings retained. For the original spelling, check the source. Select variants under step 4 of `SKILL.md`.
+- The official PDF text was readable by the web tool. The contributor reported successful `pypdf` extraction there, but Cyrillic became U+FFFD in another Ridero copy. These observations apply to those files. An unusable text layer cannot yield a valid search miss (`search-result-validation.md`).
+- Assess provenance, dependence on the revision and identity under `evidence-protocol.md`. Copies of the directory cannot corroborate each other.
 
-## 3. Сайт «Три сосны» (3pines.science)
+## 3. Three Pines (3pines.science)
 
-Частный тематический проект со ссылками на документы, класс B. Публичная [страница указателей](https://3pines.science/okv) описывает поиск и переход к сканам. Фокус — Челябинский и Верхнеуральский уезды Оренбургской губернии, 1740–1917; наличие ссылки не подтверждает доступность и читаемость каждого образа.
+A private specialist project linking to records, class B. Its [public index page](https://3pines.science/okv) describes searches and scan links. Coverage focuses on Chelyabinsk and Verkhneuralsk districts in 1740–1917. Check access and legibility for each image.
 
-### 3.1. Базы и документы на 03.11.2026
+### 3.1. Databases and records on 03.11.2026
 
-Ниже сведения, заявленные владельцем в ответе `list_sources`, независимо полученном 03.11.2026. Числа — размер индекса на эту дату, не полнота исторических документов; качество индексации независимо не оценено.
+The owner's `list_sources` description was independently retrieved on 03.11.2026. The counts measure the index then. Historical completeness and indexing accuracy were not independently assessed.
 
-| База, адрес | Документ | Шифр | Записей | Индексация |
-|---|---|---|---|---|
-| Приказы ОКВ, [/okv](https://3pines.science/okv) | Печатные приказы по Оренбургскому казачьему войску, 1903–1906 (2012 приказов) | — | 15 869 | А. Захаров; разбор сканов с помощью ИИ |
-| Жители Еткульской и Еманжелинской станиц, [/zhiteli/](https://3pines.science/zhiteli/) | Списки первопоселенцев Челябинской, Чебаркульской, Миасской и Еткульской крепостей, 1739–1740 | РГАДА, ф. 248, оп. 3, д. 144 | 2 483 | Собрано скриптом из опубликованной расшифровки В. В. Поздеева; по сканам не сверялось |
-| то же | Исповедная роспись прихода Богоявленской церкви Еткульской крепости, 1794 | ОГАОО, ф. 173, оп. 11, д. 198 | 2 576 | А. Захаров; ИИ по сканам, сверка с текстовым слоем Яндекс Архива, спорное решено по сканам |
-| то же | Ревизская сказка 1816 (7-я ревизия), казаки Еткульской станицы | НА РБ, ф. И-138, оп. 2, д. 305 | 2 743 | А. Захаров |
-| то же | Ревизская сказка 1834 (8-я ревизия), казаки Еткульской станицы | НА РБ, ф. И-138, оп. 2, д. 499 | 3 750 | А. Захаров; ИИ по сканам, выборочная сверка |
-| то же | Посемейный список Оренбургского казачьего полка № 11 — Еманжелинская станица, 1865 | ОГАЧО, ф. И-10, оп. 1, д. 137 | 3 106 | А. Захаров; ИИ по сканам, выборочная сверка |
-| Однодворцы, [/odnodvortsy/](https://3pines.science/odnodvortsy/) | Ревизская сказка 1834 — курские переселенцы (однодворцы) Челябинского уезда | НА РБ, ф. И-138, оп. 2, д. 501 | 3 002 | [Dashnak09](https://dashnak09.github.io/rs-1834/); перенесена без изменения чтений |
-| Жители Кременкульской станицы, [/kremenkul/](https://3pines.science/kremenkul/) | Посемейный список Оренбургского казачьего полка № 8 — Кременкульская станица, 1853–1854 | ОГАЧО, ф. И-31, оп. 1, д. 4 | 3 055 | Г. А. Кузнецов; перенесена без изменения чтений |
+| Database and address | Record | Archival reference | Entries | Indexing |
+|---|---|---|---:|---|
+| Host orders, [/okv](https://3pines.science/okv) | Printed orders, 1903–1906 (2012 orders) | — | 15 869 | A. Zakharov, AI-assisted scan reading |
+| Residents of Etkul and Yemanzhelinsk stanitsas, [/zhiteli/](https://3pines.science/zhiteli/) | First settlers of Chelyabinsk, Chebarkul, Miass and Etkul fortresses, 1739–1740 | РГАДА, ф. 248, оп. 3, д. 144 | 2 483 | Scripted extraction of V. V. Pozdeev’s (В. В. Поздеев) published transcription without scan checks |
+| Same | 1794 confession list, Epiphany Church parish of Etkul fortress | ОГАОО, ф. 173, оп. 11, д. 198 | 2 576 | A. Zakharov, AI-assisted scan reading compared with Yandex Archive text layer, disputed readings resolved against scans |
+| Same | Seventh revision, 1816, Cossacks of Etkul stanitsa | НА РБ, ф. И-138, оп. 2, д. 305 | 2 743 | A. Zakharov |
+| Same | Eighth revision, 1834, Cossacks of Etkul stanitsa | НА РБ, ф. И-138, оп. 2, д. 499 | 3 750 | A. Zakharov, AI-assisted scan reading, spot checks |
+| Same | Family list of Orenburg Cossack Regiment No. 11, Yemanzhelinsk stanitsa, 1865 | ОГАЧО, ф. И-10, оп. 1, д. 137 | 3 106 | A. Zakharov, AI-assisted scan reading, spot checks |
+| Odnodvortsy, [/odnodvortsy/](https://3pines.science/odnodvortsy/) | Eighth revision, 1834, Kursk settlers (odnodvortsy) in Chelyabinsk district | НА РБ, ф. И-138, оп. 2, д. 501 | 3 002 | [Dashnak09](https://dashnak09.github.io/rs-1834/), readings imported unchanged |
+| Residents of Kremenkul stanitsa, [/kremenkul/](https://3pines.science/kremenkul/) | Family list of Orenburg Cossack Regiment No. 8, Kremenkul stanitsa, 1853–1854 | ОГАЧО, ф. И-31, оп. 1, д. 4 | 3 055 | G. A. Kuznetsov (Г. А. Кузнецов), readings imported unchanged |
 
-Текущий заявленный состав уточняйте по странице документов выбранной базы или через уже доступный MCP. [Страница документов Еткульской базы](https://3pines.science/zhiteli/dokumenty/), прочитанная 03.11.2026, отдельно отмечает непроиндексированные кадры 0127–0151 ревизии 1834 года. Это номера цифровых кадров, не архивных листов; отсутствие в индексе не покрывает этот участок.
+Check current claimed coverage on the selected database's documents page or through an already available MCP. The [Etkul documents page](https://3pines.science/zhiteli/dokumenty/), read on 03.11.2026, explicitly lists unindexed frames 0127–0151 of the 1834 revision. These are digital frames rather than archival folios. Index misses do not cover them.
 
-### 3.2. Поиск на сайте
+### 3.2. Site search
 
-Шаблоны адресов сообщил автор PR; публичная навигация прочитана 03.11.2026, все сочетания параметров отдельно не проверялись:
+The contributor supplied these URL patterns. Public navigation was read on 03.11.2026. Parameter combinations were not individually verified.
 
-- общий поиск по базам и публикациям: `https://3pines.science/poisk?q=<фамилия [имя [отчество]]>`;
-- приказы ОКВ: `https://3pines.science/okv/poisk?fam=<фамилия>&name=<имя>&otch=<отчество>`; `similar=1` — плавающее написание фамилий и старая орфография;
-- базы жителей: `https://3pines.science/<zhiteli|odnodvortsy|kremenkul>/poisk?fam=…&name=…&otch=…`, тот же `similar=1`;
-- указатели фамилий `/okv/familii/`, `/<база>/familii/`; семьи `/<база>/semi/`;
-- населённые пункты из приказов 1903–1906 с отделом и станицей **на дату приказа**: [/okv/mesta/](https://3pines.science/okv/mesta/). Полезно для раздела 1.
+- All databases and publications: `https://3pines.science/poisk?q=<фамилия [имя [отчество]]>`.
+- Host orders: `https://3pines.science/okv/poisk?fam=<фамилия>&name=<имя>&otch=<отчество>`. Use `similar=1` for variable surname spelling and historical orthography.
+- Resident databases: `https://3pines.science/<zhiteli|odnodvortsy|kremenkul>/poisk?fam=…&name=…&otch=…`, also supporting `similar=1`.
+- Surname indexes: `/okv/familii/`, `/<база>/familii/`. Families: `/<база>/semi/`.
+- [Places in 1903–1906 orders](https://3pines.science/okv/mesta/) give the division and stanitsa **at the date of the order**, useful for section 1.
 
-Пустая внешняя веб-выдача не заменяет поиск по сайту (`SKILL.md`, шаг 6, п. 8).
+An external web search miss does not replace internal search (step 6, point 8 of `SKILL.md`).
 
-### 3.3. Особенности происхождения и нумерации
+### 3.3. Provenance and numbering
 
-По описанию владельца в `list_sources`, у ревизий 1816 и 1834 годов и базы однодворцев номер в индексе обозначает файл скана, а не архивный лист. У росписи 1794 года лист указан в дополнительных сведениях, у Кременкуля файл на единицу больше страницы дела. Эти соответствия нужно сверить по нужному образу; правила локаторов — `evidence-protocol.md`, «Происхождение».
+According to the owner's `list_sources`, the 1816 and 1834 revisions and odnodvortsy database use scan **file numbers** in the index. The 1794 confession list gives the folio under additional details. For Kremenkul the file number is one higher than the file's page number. Check these mappings on the actual image under the provenance guidance in `evidence-protocol.md`.
 
-Сохраняйте названного автора индекса: для части документов это Поздеев, Dashnak09 или Кузнецов. Для первопоселенцев 1740 года владелец сообщает перенос публикации Поздеева без сверки сканов; часть других индексов сделана ИИ с выборочной сверкой. Их точность и независимость не установлены одним ответом сервера: применяйте `evidence-protocol.md`.
+Credit the named indexer, who for some records is Pozdeev, Dashnak09 or Kuznetsov. For the 1740 settlers the owner reports importing Pozdeev's publication without checking scans. Some other indexes were AI-produced and spot-checked. A server response alone establishes neither accuracy nor independence. Apply `evidence-protocol.md`.
 
-«Возможные упоминания» с процентом сходства — алгоритмические кандидаты на тождество, а не родственные связи. Сохраните предложенное сопоставление и отдельных кандидатов до проверки документов; не создавайте родственное ребро из процента сходства. Общий порядок — `evidence-protocol.md`, «Разрешение личности».
+“Возможные упоминания” (possible mentions) with similarity percentages are algorithmic identity candidates. Preserve the suggested match and separate candidates pending documentary verification. No similarity percentage establishes a relationship edge. See identity resolution in `evidence-protocol.md`.
 
-## 4. Необязательный маршрут через уже доступный MCP
+## 4. Optional route through an available MCP
 
-Если подключение уже доступно и подходит вопросу, можно использовать `https://3pines.science/mcp` вместо веб-поиска по той же базе. Подключать сервер ради каждого регионального поиска не требуется; установка и настройка MCP находятся вне области навыка. [Описание владельца](https://3pines.science/mcp-info), прочитанное 03.11.2026, заявляет Streamable HTTP без регистрации и ключей. Запросы `tools/list` и `list_sources` в эту дату сработали без авторизации и не потребовали передачи частных материалов.
+If already connected and relevant, `https://3pines.science/mcp` can search the same database as the website. Installation and MCP setup are outside scope. The [owner's description](https://3pines.science/mcp-info), read on 03.11.2026, advertised Streamable HTTP without accounts or keys. On that date `tools/list` and `list_sources` worked without authentication or private case material.
 
-Независимо прочитанная схема инструментов:
+The independently read tool schema described:
 
-- `list_sources()` — описание документов, шифров, годов, размера и авторов индексации; полезен, когда нужно уточнить охват выбранного источника.
-- `search_people(query, base?, birth_year?)` — поиск по ФИО от пяти букв, с базами `okv`, `zhiteli`, `odnodvortsy`, `kremenkul`; `birth_year` задаёт окно ±3 года. Схема описывает краткий список по одному слову и полную запись с семьёй максимум для пяти человек за вызов. Поиск по месту этой схемой не предусмотрен; используйте подходящую форму сайта.
+- `list_sources()` — document descriptions, archival references, years, index size and indexers. Use to check the selected source's coverage.
+- `search_people(query, base?, birth_year?)` — search names with at least five letters in `okv`, `zhiteli`, `odnodvortsy` or `kremenkul`. `birth_year` specifies a ±3-year window. The schema describes a short list for one word and full records including family for up to five people per call. For place searches use the appropriate website form.
 
-Ответ остаётся индексом с URL записи и автором индексации, а не проверкой оригинала. По описанию сайта годы рождения могут вычисляться из возраста: отмечайте расчёт, не выдавая его за записанную дату. Варианты запросов выбирайте по пользе для задачи (`SKILL.md`, шаги 4–6), а происхождение и доказательную силу учитывайте по `evidence-protocol.md` в существующих реестрах.
+The response is an index with record URL and indexer. Verify the original. The site says birth years may be calculated from age. Label calculated years. Select query variants for their value (steps 4–6 of `SKILL.md`) and record provenance and evidentiary weight in the existing registers under `evidence-protocol.md`.
 
-Владелец сообщает об ограничении частоты запросов; точные лимиты независимо не проверены. При отказе по лимиту применять `browser-and-captcha.md`, раздел 7, продолжая доступные маршруты; массовая выгрузка через этот маршрут не предусмотрена.
+The owner reports rate limits. Exact limits were not independently established. If rate-limited, follow section 7 of `browser-and-captcha.md` and continue available routes. This route does not provide for bulk export.
 
-## 5. Маршруты к хранителям
+## 5. Finding custodians
 
-Справочные адреса и шифры предложены автором PR; актуального хранителя и состав нужного дела проверяйте по описи. Они описывают коллекции, не подтверждают запись о конкретной семье.
+The contributor suggested the addresses and references below. They describe collections. Verify current custodian, file contents and any entry for the family against the inventory and record.
 
-| Что искать | Где |
+| Record | Where to look |
 |---|---|
-| Ревизии 1816 и 1834 по казакам ОКВ; материалы 1850 по отдельным причисленным территориям и сословиям | НА РБ (Уфа), ф. И-138; ОГАОО (Оренбург) и другие хранители — шифр выбранного дела по сноскам справочника Вишневского и актуальной описи |
-| Посемейные списки полков ОКВ, документы станиц и волостей Челябинского уезда | ОГАЧО (Челябинск), АИС архива (`seed-sources.md`) |
-| Исповедная роспись Еткульской крепости 1794 | ГАОО (Оренбург), ф. 173, оп. 11, д. 198; индекс «Трёх сосен» |
-| Списки первопоселенцев крепостей 1739–1740 | РГАДА, ф. 248, оп. 3, д. 144; опубликованная расшифровка В. В. Поздеева |
-| Печатные приказы по ОКВ | Индекс «Трёх сосен» за 1903–1906 с постраничными сканами; другие годы на сайте пока не разобраны |
+| Host Cossack revisions of 1816 and 1834, and 1850 material on selected incorporated territories and estates | НА РБ (Ufa), ф. И-138. For ОГАОО (Orenburg) and other custodians, obtain the specific reference from Vishnevsky's footnotes and current inventory. |
+| Host regiment family lists, stanitsa and volost records of Chelyabinsk district | ОГАЧО (Chelyabinsk), archive AIS in `seed-sources.md` |
+| Etkul fortress confession list, 1794 | ГАОО (Orenburg), ф. 173, оп. 11, д. 198, and Three Pines index |
+| First fortress settlers, 1739–1740 | РГАДА, ф. 248, оп. 3, д. 144, and V. V. Pozdeev's published transcription |
+| Printed Host orders | Three Pines index, 1903–1906, with page scans. The site had not yet indexed other years. |

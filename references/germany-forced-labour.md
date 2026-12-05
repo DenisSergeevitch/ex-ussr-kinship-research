@@ -1,48 +1,48 @@
-# Угнанные в Германию: Arolsen Archives и немецкие книги ЗАГС
+# Forced removal to Germany: Arolsen Archives and civil registers
 
-Читайте при поиске человека, угнанного из СССР в Германию во время Второй мировой войны, узника лагеря или перемещённого лица после войны. Примеры персональных данных вымышлены. Наблюдения автора [#69](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/69) описывают отдельные поиски; интерфейс, доступ и покрытие проверяйте для выбранного материала.
+Use for people taken from the USSR to Germany in WWII, camp prisoners and postwar displaced persons. Personal examples are fictional. The [#69 contributor](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/69) describes individual searches. Verify the interface, access and coverage for the material you need.
 
-## 1. Имена, указатели и даты
+## 1. Names, indexes and dates
 
-- В отдельных карточках и указателях автор PR наблюдал перестановку имени и фамилии, усечение и передачу на слух. Например, Анну Сидоренко можно искать как `Sidorenko, Anna`, а при признаках перестановки проверить `Anna, Sidor`. Если такой способ записи подтверждён, полезна буква имени в указателе; это не универсальное устройство немецких списков.
-- Выбирайте обоснованные формы имени, фамилии и девичьей фамилии по `ex-ussr-locale-guide.md`, разделам 3–4. Немецкие окончания `-ow`/`-owa`, варианты `tsch`/`sch` и формы вроде `Anna`/`Anja` — поисковые гипотезы, а не доказанные эквиваленты. Таблица всех возможных форм и полный перебор не требуются.
-- Искажённое место сопоставляйте с датами, родственниками и обстоятельствами записи: транспортом, лагерем, работодателем. Одного созвучия или соседства в списке недостаточно; маршрут расшифровки — `ex-ussr-locale-guide.md`, раздел 1.
-- Порядок даты в интерфейсе и документе может различаться. `03/04/1925` означает 4 марта только при установленном формате MM/DD/YYYY; иначе сохраните неоднозначность до проверки локали и скана. Храните исходное написание и отдельно обоснованное чтение.
-- Фактически проверенные формы и буквы указателя фиксируйте в `search-log.csv`: это описание покрытия, а не закрытие всех вариантов поиска.
+- The contributor found swapped given names and surnames, truncation and phonetic spellings in some cards and indexes. For Анна Сидоренко try `Sidorenko, Anna`, and, where reversal is plausible, `Anna, Sidor`. When the practice is documented, look under the given-name initial as well. German lists vary.
+- Select plausible given, family and maiden names under sections 3–4 of `ex-ussr-locale-guide.md`. Endings `-ow`/`-owa`, `tsch`/`sch` and forms such as `Anna`/`Anja` are search hypotheses. An exhaustive table or sweep is unnecessary.
+- Check a distorted place-name against dates, relatives and circumstances such as transport, camp and employer. Similar sounds or adjacent list entries alone are insufficient. See section 1 of `ex-ussr-locale-guide.md`.
+- Date order may differ between interface and record. Read `03/04/1925` as March 4 only when MM/DD/YYYY is established. Otherwise keep the ambiguity until checking the locale and scan. Save the original form separately from the supported reading.
+- Log the forms and index letters actually checked in `search-log.csv` as the limits of coverage.
 
 ## 2. Arolsen Archives
 
-[Онлайн-коллекции](https://collections.arolsen-archives.org/en/search) содержат регистрационные карточки, лагерные и трудовые документы, именные и послевоенные списки. Используйте доступные инструменты; пустая HTML-оболочка сама по себе не подтверждает ни загрузку выдачи, ни отсутствие записей.
+The [online collections](https://collections.arolsen-archives.org/en/search) contain registration cards, camp and labor records, name lists and postwar lists. Use available tools. An empty HTML shell neither establishes that results loaded nor that records are absent.
 
-- При неоднозначной пустой выдаче проверьте фактическую загрузку по `search-result-validation.md`. Контрольный запрос полезен при признаках сбоя, но не обязателен перед каждым отрицательным результатом. Причину пустой выдачи не приписывайте перегрузке без проверки.
-- По наблюдениям автора PR, сочетание имени с фамилией или её корнем помогало находить переставленные формы; очень широкий запрос мог не дать полезной выдачи. Проверяйте текущее поведение полей и выбирайте сужение по известным сведениям.
-- У человека могут быть несколько документов и копии списков с разными пометами. Сохраняйте полезные документы и различия в них по существующим реестрам; копии не становятся независимыми подтверждениями (`evidence-protocol.md`).
-- [Полная база шире онлайн-коллекций](https://arolsen-archives.org/en/archive/research/). Для недостающих документов есть [официальная форма запроса](https://arolsen-archives.org/en/archive/inquiry/). На 28.10.2026 служба описывает услуги как бесплатные с редкими заранее согласуемыми исключениями; срок и условия конкретного запроса уточняйте на сайте, не обещайте быстрый ответ. Подготовка и отправка по поручению пользователя — по `correspondence.md`; ожидание ответа не блокирует другие проверки.
+- For an ambiguous empty result, verify loading under `search-result-validation.md`. Use a control query when malfunction is suspected. Avoid attributing an empty result to overload without evidence.
+- The contributor found that pairing a given name with a surname or its stem helped find reversed forms. Overly broad queries sometimes returned little of use. Check current field behavior and narrow based on known details.
+- One person may have multiple records and copies of lists bearing different annotations. Save useful versions and their differences in the existing registers. Copies remain dependent (`evidence-protocol.md`).
+- The [full archive extends beyond the online collections](https://arolsen-archives.org/en/archive/research/). Use the [official inquiry form](https://arolsen-archives.org/en/archive/inquiry/) for missing records. On 28.10.2026 the service described its work as free with rare exceptions agreed in advance. Verify current conditions and timing for the particular request. Use `correspondence.md` for preparation and authorized sending, and continue elsewhere while waiting.
 
-## 3. Немецкие книги ЗАГС (Personenstandsregister)
+## 3. German civil registers (Personenstandsregister)
 
-- Ищите Standesamt по месту события, затем нынешнего хранителя нужного тома: муниципальный или земельный архив. Передача, сохранность и доступ зависят от места, года и конкретной книги; отсутствие онлайн-копии не означает утрату.
-- Запись о смерти может дать дату, место, причину смерти, место рождения и сведения о родителях. Не предполагайте обязательную регистрацию, полноту полей или точность сообщённых сведений; оцените сам документ и информанта.
-- Для Гессена начинайте с [официальной страницы Personenstandsunterlagen](https://landesarchiv.hessen.de/personenstandsunterlagen) и [инструкции архива](https://landesarchiv.hessen.de/ueber-uns/personenstandsarchiv-hessen/recherche-digitalisierte-personenstandsnebenregister): каталог [Arcinsys Hessen](https://arcinsys.hessen.de) ведёт к цифровым вторым экземплярам в LAGIS. Отсутствие миниатюры может означать отсутствие оцифровки или разрешения на онлайн-публикацию; охват устанавливайте для выбранного тома. На 28.10.2026 официальные описания прочитаны; прямой переход в новый модуль `lagis.hessen.de` дал HTTP 500, просмотр образов не подтверждён. Каталоги других земель проверяйте по их официальным сайтам.
-- В подходящем томе найдите алфавитный указатель и его охват. Открывайте записи по номерам; букву имени проверяйте при признаках перестановки. Неполный указатель или его отсутствие могут потребовать целевого чтения записей, но не обязательного обхода всех страниц.
-- По наблюдениям автора PR, встречаются отдельные тома для погибших при авианалётах (`Fliegerangriff`) и специальные книги учреждений. Если основной ряд не покрывает нужное событие, проверьте описание соответствующих серий; наличие таких томов не гарантируется.
-- Отрицательный результат ограничивайте городом, периодом, томом и фактически просмотренной частью по `evidence-protocol.md`.
+- Identify the Standesamt for the event location and the current custodian of the volume, such as a municipal or state archive. Transfers, survival and access vary by place, year and volume. A missing digital copy does not establish loss.
+- A death entry may give date, place and cause of death, birthplace and parents. Inspect the document and informant. Registration, field completeness and accuracy are not assured.
+- In Hesse start with the [official Personenstandsunterlagen page](https://landesarchiv.hessen.de/personenstandsunterlagen) and [archive guide](https://landesarchiv.hessen.de/ueber-uns/personenstandsarchiv-hessen/recherche-digitalisierte-personenstandsnebenregister). [Arcinsys Hessen](https://arcinsys.hessen.de) links to digitized duplicate registers in LAGIS. A missing thumbnail may indicate lack of digitization or permission for online publication. Establish the volume's coverage. Official descriptions were read on 28.10.2026. A direct visit to the new `lagis.hessen.de` module returned HTTP 500 and image access was unconfirmed. Consult other states' own archive websites.
+- Find the relevant volume's alphabetical index and its coverage. Open numbered entries. Check the given-name initial when reversal is plausible. Missing or partial indexes can justify targeted reading without requiring every page.
+- The contributor observed separate volumes for air-raid deaths (`Fliegerangriff`) and special institutional registers. If the main series excludes the event, check descriptions of related series. Their existence varies.
+- Bound negative findings to the city, period, volume and portion checked under `evidence-protocol.md`.
 
-## 4. Местные немецкие источники
+## 4. Local German sources
 
-По месту работы, содержания или смерти выбирайте подходящие материалы:
+Choose by place of work, detention or death:
 
-- Stadtarchiv и архив земли: списки иностранных рабочих по предприятиям, послевоенные учётные списки, больничные документы и тематические описи по принудительному труду. Поздняя переписка о компенсациях может содержать частные данные; применяйте существующие правила доступа и приватности.
-- Мемориал бывшего лагеря или учреждения: транспортные и приёмные списки, справочные материалы.
-- Архив работодателя или организации-преемника: наличие фонда, хранителя, условия поиска и возможную стоимость уточняйте, не предполагая сохранность.
-- Местная историческая публикация или инициатива: наводки и архивные шифры, которые затем проверяются по документам; захоронения — по существующему маршруту в `source-strategy.md` и каталогу `seed-sources.md`.
+- Stadtarchiv and state archive: foreign-worker lists by employer, postwar registration lists, hospital records and forced-labor finding aids. Later compensation correspondence may contain private data. Apply access and privacy rules.
+- Memorial of the former camp or institution: transport and admission lists and reference material.
+- Employer or successor organization: establish whether a fonds survives, its custodian, search conditions and possible fees.
+- Local historical publications or initiatives: follow leads and archival references back to records. For burials use `source-strategy.md` and `seed-sources.md`.
 
-Порядок переписки, выбор канала и язык обращения — по `correspondence.md`. Не обещайте срок ответа или бесплатность без условий конкретного учреждения.
+Choose the correspondence channel and language under `correspondence.md`. Verify institutional terms before stating timing or cost.
 
-## 5. Документы по месту угона и проверка тождества
+## 5. Records at the place of removal and identity checks
 
-- Списки угнанных и вернувшихся ищите в материалах ЧГК в ГАРФ и региональных архивах по месту угона; конкретный состав и доступ проверяйте по описи.
-- Рассмотрите также фонды оккупационной администрации, включая ф. 3206 ЦДАВО и фонды районных или городских управ областных архивов (`seed-sources.md`). В них участник находил поимённые списки выехавших и отправленных в Германию. Назначение списка, характер выезда и территорию охвата проверяйте по документу и его контексту. Отрицательный результат ограничивайте фактически проверенной частью населения.
-- Фильтрационные дела репатриантов — по существующему разделу «Плен, угон, остарбайтеры, фильтрация» в `source-strategy.md`; право доступа и требования хранителя не заменяйте общим обещанием выдачи.
-- Немецкий документ и советский список могут поддерживать проверку тождества, но страна хранения не определяет независимость: выясняйте происхождение конкретных сведений по `evidence-protocol.md`.
-- Различайте кандидатов по совокупности дат, мест, родственников и обстоятельств, сохраняя противоречия. Перестановка имени и фамилии — поисковая гипотеза; число совпавших полей не заменяет канонический порядок разрешения личности. Исключённые записи сохраняйте с причиной, чтобы не повторять проверку без новых оснований.
+- Look for lists of those taken and those who returned among Extraordinary State Commission (ЧГК) materials at ГАРФ and the regional archive of the place of removal. Check inventories for contents and access.
+- Consider occupation authorities' fonds, including ф. 3206 ЦДАВО and district or municipal administrations in regional archives (`seed-sources.md`). A contributor found name lists of people who departed or were sent to Germany. Use the document and context to establish why the list was made, circumstances of departure and area covered. Bound negative results to the population actually checked.
+- For repatriates' filtration files see the captivity, forced removal, Ostarbeiter and filtration section of `source-strategy.md`. Check access rights and custodian requirements for the actual file.
+- A German record and a Soviet list can help test identity. Country of custody alone cannot establish independence. Trace the particular information under `evidence-protocol.md`.
+- Distinguish candidates through dates, places, relatives and circumstances, keeping contradictions visible. Reversed names are a search hypothesis. Counting matching fields cannot replace identity resolution. Keep rejected entries with reasons so you can avoid repeating checks without new grounds.

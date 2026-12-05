@@ -99,14 +99,14 @@ class VisibleText(html.parser.HTMLParser):
                     self.problems.append(tr("unsafe link scheme: {link}", link=value))
                 elif (not target.scheme or target.scheme == "file") and target.netloc not in {"", "localhost"}:
                     self.problems.append(tr("network file links are not allowed: {link}", link=value))
-        if tag in ("style", "script", "title"):
+        if tag in ("style", "script"):
             self.skip += 1
         if tag == "img":
             src = dict(attrs).get("src") or ""
             self.images.append(src)
 
     def handle_endtag(self, tag: str) -> None:
-        if tag in ("style", "script", "title") and self.skip:
+        if tag in ("style", "script") and self.skip:
             self.skip -= 1
 
     def handle_data(self, data: str) -> None:

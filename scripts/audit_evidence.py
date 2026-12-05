@@ -172,7 +172,11 @@ def id_prefix(value: str) -> str:
     return value.rstrip("0123456789")
 
 
-REPORT_MARKERS = ("[неразборчиво]", "[предположительно")
+# Keep the existing summary keys for older case files and consumers.
+REPORT_MARKERS = {
+    "неразборчиво": ("[неразборчиво]", "[illegible]"),
+    "предположительно": ("[предположительно", "[tentative:"),
+}
 # Шифры вида «ГАРФ ф. R-7021» и адреса вида «…/cga/R-9713/4/65» совпадают с форматом ID,
 # но ссылками на реестры не являются.
 URL_START_RE = re.compile(r"(?:https?://|www\.)", re.IGNORECASE)
@@ -417,7 +421,7 @@ def audit_report(
                     f"{name}:{number}: {section_id} — в отчёте {match.group(1)}, в реестре {statuses[section_id] or 'пусто'}"
                 )
 
-    markers = {marker.strip("[]"): text.count(marker) for marker in REPORT_MARKERS}
+    markers = {label: sum(text.count(form) for form in forms) for label, forms in REPORT_MARKERS.items()}
     return errors, markers
 
 

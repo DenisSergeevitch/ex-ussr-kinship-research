@@ -1,27 +1,28 @@
 <!doctype html>
 <!--
-  Самостоятельный HTML-отчёт: редакционная вёрстка и семейное древо в шапке (SKILL.md, шаг 12).
-  Скопировать в <дело>/report.html и заполнить на языке пользователя; заменить lang="ru" на язык отчёта.
-  Удалить неподходящие блоки, пустые поля, неиспользуемые ссылки и изображения. Не требовать сведения
-  ради компоновки: один известный человек или неполная схема допустимы. Число поколений не задано.
-  Каждая связь в древе имеет собственную текстовую метку надёжности и ссылку на её основания ниже;
-  метка относится к связи, а не автоматически ко всем сведениям о человеке. Не выводить брак из
-  общей родительской связи и не назначать супруга вторым родителем без соответствующих сведений.
-  Метки и неопределённость согласовать с реестрами и основным текстом; копии не независимы.
-  Системные шрифты и локальные резервные семейства поддерживают разные алфавиты без загрузок.
-  Сохранять исходное написание имён, диакритику и знаки; для смешанных направлений использовать bdi
-  и подходящий lang/dir. Проверить текст нужных делу языков, читаемость, ссылки и локальные изображения.
-  Сохранять пояснения меток в печати. Фотографии и сканы брать из копий, оригиналы не изменять.
-  HTML — готовый результат по умолчанию. PDF экспортировать из него только по явному запросу:
-    python scripts/build_pdf.py --html <дело>/report.html --out <дело>/report.pdf
-  Классы меток: ok — corroborated или документальный single-source; fam — семейные сведения;
-  maybe — hypothesis; no — unresolved или contradicted. Различия пояснять текстом, не только цветом.
+  Copy to <case>/report.html (SKILL.md, step 12). Fill every angle-bracketed slot in the
+  requested output language, or the user's language. Slots cover the title, headings,
+  navigation, evidence labels, explanations, image descriptions and accessible names.
+  Set html lang to the report's BCP 47 tag (e.g. uk, fr-CA, he) and dir to ltr or rtl.
+  Preserve original names, scripts, diacritics and quotations. Use bdi and local lang/dir
+  for mixed-language text. Keep IDs, fragment targets and CSS classes stable.
+  Omit inapplicable blocks, empty fields, unused links and images. A single person or an
+  incomplete tree is valid. Adapt generation count to the evidence. Give each link its own
+  text confidence label and a link to the evidence below. Its status applies to the
+  relationship. Shared parenthood alone does not establish marriage, or marriage parentage.
+  Match labels and qualifications to the registers and prose. Copies are dependent evidence.
+  Use local system font fallbacks. Check legibility in the relevant languages, links and
+  local images. Keep label explanations in print. Work with copies of photos and scans.
+  Deliver standalone HTML by default. Export PDF only when explicitly requested:
+    python scripts/build_pdf.py --html <case>/report.html --out <case>/report.pdf
+  Label classes: ok for corroborated or documentary single-source, fam for family testimony,
+  maybe for hypothesis, no for unresolved or contradicted. Explain distinctions in words.
 -->
-<html lang="ru">
+<html lang="&lt;report language tag&gt;" dir="&lt;ltr or rtl&gt;">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title><ФИО> — <Краткое описание исследования></title>
+<title>&lt;Full name and short description of the research&gt;</title>
 <style>
 @page { size:A4; margin:16mm 17mm; }
 :root {
@@ -46,7 +47,7 @@ a:focus-visible,summary:focus-visible,.table-wrap:focus-visible { outline:3px so
 .eyebrow { margin:0 0 10px; grid-column:1; font:600 .75rem/1.5 var(--sans); letter-spacing:.16em; text-transform:none; color:var(--accent); }
 h1 { overflow-wrap:anywhere; grid-column:1; font:400 clamp(3rem,7vw,5.75rem)/1.03 var(--serif); letter-spacing:normal; margin:0 0 16px; text-wrap:balance; }
 .subtitle { grid-column:1; font:1.125rem/1.55 var(--serif); max-width:42ch; color:var(--muted); margin:0 0 24px; }
-.report-meta { grid-column:2; grid-row:2/4; margin:6px 0 0; display:grid; gap:16px; padding-left:24px; border-left:1px solid var(--line); font:.8125rem/1.7 var(--sans); }
+.report-meta { grid-column:2; grid-row:2/4; margin:6px 0 0; display:grid; gap:16px; padding-inline-start:24px; border-inline-start:1px solid var(--line); font:.8125rem/1.7 var(--sans); }
 .report-meta dt { font:600 .75rem/1.5 var(--sans); text-transform:none; letter-spacing:.06em; color:var(--muted); margin:0 0 3px; }
 .report-meta dd { margin:0; }
 .demo-note { grid-column:1/-1; padding:12px 0; border-top:1px solid var(--line); border-bottom:1px solid var(--line); font:.75rem/1.65 var(--sans); color:var(--muted); }
@@ -66,10 +67,10 @@ a.person-card:hover { background:var(--accent-soft); }
 .person-card.subject .person-role { color:var(--accent); }
 .person-card.subject .person-status { grid-column:1/-1; font-weight:400; color:var(--muted); }
 .spouse-group { position:relative; }
-.spouse-group::before { content:""; position:absolute; top:50%; left:calc(50% - var(--tree-gap)/2); width:var(--tree-gap); height:4px; border-top:1px solid var(--accent); border-bottom:1px solid var(--accent); }
+.spouse-group::before { content:""; position:absolute; top:50%; inset-inline-start:calc(50% - var(--tree-gap)/2); width:var(--tree-gap); height:4px; border-top:1px solid var(--accent); border-bottom:1px solid var(--accent); }
 .tree-connectors { position:relative; width:100%; height:24px; color:var(--accent); }
-.tree-connectors::before { content:""; position:absolute; top:0; bottom:0; left:calc(25% - var(--tree-gap)/4); border-left:1px solid currentColor; }
-.mother-branch { position:absolute; top:0; left:calc(25% - var(--tree-gap)/4); width:calc(50% + var(--tree-gap)/2); height:10px; border-right:1px solid currentColor; border-bottom:1px solid currentColor; }
+.tree-connectors::before { content:""; position:absolute; top:0; bottom:0; inset-inline-start:calc(25% - var(--tree-gap)/4); border-inline-start:1px solid currentColor; }
+.mother-branch { position:absolute; top:0; inset-inline-start:calc(25% - var(--tree-gap)/4); width:calc(50% + var(--tree-gap)/2); height:10px; border-inline-end:1px solid currentColor; border-bottom:1px solid currentColor; }
 .child-row .person-card { grid-column:1; }
 .tree-caption { font:.75rem/1.65 var(--sans); color:var(--muted); margin-top:14px; }
 .tree-caption span { display:block; margin-top:4px; }
@@ -84,7 +85,7 @@ p,li,td { overflow-wrap:break-word; }
 main>p { max-width:72ch; }
 .lead { padding:22px 24px 24px; background:var(--soft); border-top:3px solid var(--accent); border-bottom:1px solid var(--line); margin-bottom:24px; }
 .lead h2 { margin:0 0 14px; padding:0; border:0; color:var(--accent); font:600 .75rem/1.5 var(--sans); text-transform:none; letter-spacing:.12em; }
-.lead ul { margin:0; padding-left:18px; }
+.lead ul { margin:0; padding-inline-start:18px; }
 .lead li { margin-bottom:12px; }
 .lead li:last-child { margin-bottom:0; }
 .tag { display:inline-block; max-width:100%; padding:2px 7px; margin:2px 0; border-radius:2px; font:600 .75rem/1.5 var(--sans); white-space:nowrap; }
@@ -98,27 +99,27 @@ main>p { max-width:72ch; }
 .legend .tag { display:table; margin-bottom:4px; }
 .table-wrap { max-width:100%; overflow-x:auto; margin:16px 0 20px; }
 table { width:100%; border-collapse:collapse; font:.875rem/1.65 var(--sans); }
-th,td { text-align:start; vertical-align:top; border-bottom:1px solid var(--line); padding:12px 16px 12px 0; }
+th,td { text-align:start; vertical-align:top; border-bottom:1px solid var(--line); padding:12px 0; padding-inline-end:16px; }
 th { color:var(--muted); font:600 .75rem/1.5 var(--sans); text-transform:none; letter-spacing:.04em; border-bottom:1px solid var(--ink); }
-th:last-child,td:last-child { padding-right:0; }
+th:last-child,td:last-child { padding-inline-end:0; }
 td.d { width:18%; min-width:90px; }
 td.t { width:17%; }
 tr { break-inside:avoid; }
 tr:target { background:var(--accent-soft); }
-blockquote { margin:28px 0; padding:2px 0 2px 20px; border-left:2px solid var(--accent); color:var(--accent); font:italic 1.375rem/1.5 var(--serif); }
-ol,ul { margin:0 0 22px; padding-left:22px; }
+blockquote { margin:28px 0; padding:2px 0; padding-inline-start:20px; border-inline-start:2px solid var(--accent); color:var(--accent); font:italic 1.375rem/1.5 var(--serif); }
+ol,ul { margin:0 0 22px; padding-inline-start:22px; }
 li { margin-bottom:10px; }
 .small { color:var(--muted); font:.8125rem/1.65 var(--sans); }
-.src li { color:var(--muted); font:.8125rem/1.75 var(--sans); margin-bottom:18px; padding-left:4px; }
+.src li { color:var(--muted); font:.8125rem/1.75 var(--sans); margin-bottom:18px; padding-inline-start:4px; }
 .src li b { color:var(--ink); }
 :target { scroll-margin-top:24px; }
 .report-footer { display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; padding:20px 52px; border-top:1px solid var(--ink); color:var(--muted); font:.75rem/1.5 var(--sans); }
-.skip-link { position:absolute; top:8px; left:8px; padding:12px 16px; z-index:10; background:var(--paper); transform:translateY(-200%); font:1rem/1.5 var(--sans); }
+.skip-link { position:absolute; top:8px; inset-inline-start:8px; padding:12px 16px; z-index:10; background:var(--paper); transform:translateY(-200%); font:1rem/1.5 var(--sans); }
 .skip-link:focus { transform:translateY(0); }
 @media(max-width:959px) {
  .report-shell { margin:16px; }
  .report-header { padding:32px; }
- .report-topline,.report-footer { padding-left:32px; padding-right:32px; }
+ .report-topline,.report-footer { padding-inline-start:32px; padding-inline-end:32px; }
  .report-nav { margin-left:32px; margin-right:32px; }
  .report-intro { gap:0 24px; }
  .person-card { display:flex; flex-direction:column; gap:4px; }
@@ -150,7 +151,7 @@ li { margin-bottom:10px; }
  .legend { grid-template-columns:1fr; }
  h2 { margin-top:36px; }
  table { min-width:560px; }
- th,td { padding-right:12px; }
+ th,td { padding-inline-end:12px; }
  .report-footer { padding:20px; }
 }
 @media(prefers-reduced-motion:reduce) { *,*::before,*::after { transition:none !important; scroll-behavior:auto !important; } }
@@ -182,8 +183,8 @@ li { margin-bottom:10px; }
 bdi { unicode-bidi:isolate; }
 html :lang(ar), html :lang(he), html :lang(yi), html :lang(ka), html :lang(hy) { letter-spacing:normal; }
 .report-note { grid-column:1/-1; color:var(--muted); font:.8125rem/1.65 var(--sans); }
-.tree-connectors.uncertain::before { border-left-style:dashed; }
-.mother-branch.uncertain { border-right-style:dashed; border-bottom-style:dashed; }
+.tree-connectors.uncertain::before { border-inline-start-style:dashed; }
+.mother-branch.uncertain { border-inline-end-style:dashed; border-bottom-style:dashed; }
 .spouse-group.uncertain::before { border-top-style:dashed; border-bottom-style:dashed; }
 .photos { display:flex; flex-wrap:wrap; gap:16px; align-items:flex-start; }
 .photos figure { margin:0; }
@@ -198,246 +199,246 @@ figcaption { font:.8125rem/1.65 var(--sans); color:var(--muted); margin-top:8px;
 </head>
 <body>
 
-<a class="skip-link" href="#report-content">К тексту отчёта</a>
+<a class="skip-link" href="#report-content">&lt;Skip to report&gt;</a>
 <div class="report-shell">
-<div class="report-topline"><span>Семейная история · Исследование</span><span>Составлено <дата></span></div>
+<div class="report-topline"><span>&lt;Family history · Research&gt;</span><span>&lt;Date compiled&gt;</span></div>
 <header class="report-header" id="top">
   <div class="report-intro">
-    <p class="eyebrow">Семейная история по документам</p>
-    <h1><bdi dir="auto"><Фамилия Имя Отчество></bdi></h1>
-    <p class="subtitle"><Исследовательский вопрос или краткое описание истории></p>
+    <p class="eyebrow">&lt;Family history in records&gt;</p>
+    <h1><bdi dir="auto">&lt;Full name as recorded, including patronymic if applicable&gt;</bdi></h1>
+    <p class="subtitle">&lt;Research question or a short description of the story&gt;</p>
     <dl class="report-meta">
-      <div><dt>Период исследования</dt><dd><Известные даты или период; неизвестное не выдумывать></dd></div>
-      <div><dt>Основания</dt><dd><Основные источники обычными словами></dd></div>
+      <div><dt>&lt;Research period&gt;</dt><dd>&lt;Known dates or period. Mark unknowns.&gt;</dd></div>
+      <div><dt>&lt;Evidence&gt;</dt><dd>&lt;Main sources in plain language&gt;</dd></div>
     </dl>
-    <p class="report-note"><Главное ограничение или оговорка, если нужны; иначе удалить абзац></p>
+    <p class="report-note">&lt;State a material limitation or caveat, or omit this paragraph.&gt;</p>
   </div>
-  <!-- СЕМЕЙНОЕ ДРЕВО: пример компоновки, не обязательный набор родственников.
-       Оставить основной узел и известные делу связи. При удалении узла удалить его соединитель,
-       соответствующую строку доказательств и лишние ссылки. Без супругов убрать spouse-group.
-       Общие дети не доказывают брак родителей; брак основного человека не доказывает родительство супруга.
-       Если известен один родитель, поставить его узел в первый столбец и удалить mother-branch,
-       оставив только вертикальный tree-connectors.
-       Гипотезы подписать прямо; соединитель можно пометить uncertain (пунктир).
-       Для более широкой семьи адаптировать строки и линии, сохраняя текстовое описание.
-       Если известен только один человек, оставить один узел без линий; это не задерживает отчёт. -->
+  <!-- Sample layout. Keep the subject and relationships known in this case. When removing
+       a node, remove its connector, corresponding evidence row and unused links. Remove
+       spouse-group if there is no spouse. Shared children alone cannot establish marriage,
+       nor marriage the spouse's parenthood. Put a sole known parent in the first column
+       and remove mother-branch, leaving the vertical tree-connectors. Label hypotheses
+       explicitly and optionally use uncertain for dashed lines. Adapt rows and connectors
+       for larger families and keep the text description in sync. For one person, use one
+       node without connectors and proceed with the report. -->
   <figure class="family-tree" aria-labelledby="tree-title" aria-describedby="tree-description">
-    <div class="tree-heading"><h2 id="tree-title">Семейное древо</h2><span><Краткое описание показанного фрагмента></span></div>
+    <div class="tree-heading"><h2 id="tree-title">&lt;Family tree&gt;</h2><span>&lt;Which part of the tree is shown&gt;</span></div>
     <div class="tree-row">
       <a class="person-card" href="#relationship-parent-1">
-        <span class="person-role"><Роль родителя 1 относительно основного человека></span>
-        <bdi class="person-name" dir="auto"><Имя родителя 1></bdi>
-        <span class="person-years"><Известные годы и оговорки></span>
-        <span class="person-status"><Надёжность этой связи></span>
+        <span class="person-role">&lt;First parent's relationship to the subject&gt;</span>
+        <bdi class="person-name" dir="auto">&lt;First parent's name&gt;</bdi>
+        <span class="person-years">&lt;Known years and qualifications&gt;</span>
+        <span class="person-status">&lt;Confidence in this relationship&gt;</span>
       </a>
       <a class="person-card" href="#relationship-parent-2">
-        <span class="person-role"><Роль родителя 2 относительно основного человека></span>
-        <bdi class="person-name" dir="auto"><Имя родителя 2></bdi>
-        <span class="person-years"><Известные годы и оговорки></span>
-        <span class="person-status"><Надёжность этой связи></span>
+        <span class="person-role">&lt;Second parent's relationship to the subject&gt;</span>
+        <bdi class="person-name" dir="auto">&lt;Second parent's name&gt;</bdi>
+        <span class="person-years">&lt;Known years and qualifications&gt;</span>
+        <span class="person-status">&lt;Confidence in this relationship&gt;</span>
       </a>
     </div>
     <div class="tree-connectors" aria-hidden="true"><span class="mother-branch"></span></div>
     <div class="tree-row spouse-group">
       <div class="person-card subject">
-        <span class="person-role">Основной человек</span>
-        <bdi class="person-name" dir="auto"><Имя основного человека></bdi>
-        <span class="person-years"><Известные годы и оговорки></span>
+        <span class="person-role">&lt;Subject of this research&gt;</span>
+        <bdi class="person-name" dir="auto">&lt;Subject's name&gt;</bdi>
+        <span class="person-years">&lt;Known years and qualifications&gt;</span>
       </div>
       <a class="person-card" href="#relationship-spouse">
-        <span class="person-role"><Супруг / супруга основного человека></span>
-        <bdi class="person-name" dir="auto"><Имя супруга или супруги></bdi>
-        <span class="person-years"><Известные годы и оговорки></span>
-        <span class="person-status"><Надёжность брачной связи></span>
+        <span class="person-role">&lt;Spouse of the subject&gt;</span>
+        <bdi class="person-name" dir="auto">&lt;Spouse's name&gt;</bdi>
+        <span class="person-years">&lt;Known years and qualifications&gt;</span>
+        <span class="person-status">&lt;Confidence in the marriage&gt;</span>
       </a>
     </div>
     <div class="tree-connectors" aria-hidden="true"></div>
     <div class="tree-row child-row">
       <a class="person-card" href="#relationship-child">
-        <span class="person-role"><Ребёнок основного человека></span>
-        <bdi class="person-name" dir="auto"><Имя ребёнка></bdi>
-        <span class="person-years"><Известные годы и оговорки></span>
-        <span class="person-status"><Надёжность этой связи></span>
+        <span class="person-role">&lt;Child of the subject&gt;</span>
+        <bdi class="person-name" dir="auto">&lt;Child's name&gt;</bdi>
+        <span class="person-years">&lt;Known years and qualifications&gt;</span>
+        <span class="person-status">&lt;Confidence in this relationship&gt;</span>
       </a>
     </div>
-    <figcaption class="tree-caption" id="tree-description">Сверху — родители, ниже — основной человек и его потомки. Двойная линия обозначает брак. Выберите родственника, чтобы перейти к основаниям связи.<span><Пояснить существенную неопределённость, отсутствие второй родительской связи и другие ограничения схемы></span></figcaption>
+    <figcaption class="tree-caption" id="tree-description">&lt;Describe the layout: parents above the subject and descendants, double line for marriage. Select a relative to see the evidence.&gt;<span>&lt;Explain uncertainties, missing parent links and other limits of this tree.&gt;</span></figcaption>
   </figure>
 </header>
-<nav class="report-nav" aria-label="Разделы отчёта"><a href="#findings">Главное</a><a href="#family-connections">Родственные связи</a><a href="#chronology">Хронология</a><a href="#sources">Источники</a></nav>
+<nav class="report-nav" aria-label="&lt;Report sections&gt;"><a href="#findings">&lt;Key findings&gt;</a><a href="#family-connections">&lt;Family relationships&gt;</a><a href="#chronology">&lt;Timeline&gt;</a><a href="#sources">&lt;Sources&gt;</a></nav>
 <main id="report-content">
-<!-- ГЛАВНОЕ: ответы на вопросы пользователя, главные находки и то, что пока не подтвердилось. -->
+<!-- Answer the user's questions. Include major findings and what remains unconfirmed. -->
 <div class="lead" id="findings">
-  <h2>Главное</h2>
+  <h2>&lt;Key findings&gt;</h2>
   <ul>
-    <li><b><Короткий вывод.></b> <Пояснение в 1–2 предложения.> <span class="tag ok">подтверждено</span></li>
-    <li><b><…></b> <…> <span class="tag maybe">вероятно</span></li>
-    <li><b><Что пока не установлено.></b> <…> <span class="tag no">не установлено</span></li>
+    <li><b>&lt;Short conclusion.&gt;</b> &lt;Explain in one or two sentences.&gt; <span class="tag ok">&lt;Corroborated&gt;</span></li>
+    <li><b>&lt;Finding.&gt;</b> &lt;Explanation.&gt; <span class="tag maybe">&lt;Possible&gt;</span></li>
+    <li><b>&lt;What remains unknown.&gt;</b> &lt;Explanation.&gt; <span class="tag no">&lt;Unresolved&gt;</span></li>
   </ul>
 </div>
 
-<!-- КТО ОН / ОНА: рождение (место по документу и его принадлежность на дату события), сословие или социальное
-     положение, конфессия (если важна для поиска), образование, занятия, брак, дата смерти, черты характера
-     из семейных воспоминаний. Живые родственники — только имя и степень родства. -->
-
 <aside class="evidence-guide" aria-labelledby="evidence-guide-title">
-  <h3 id="evidence-guide-title">Как читать метки надёжности</h3>
+  <h3 id="evidence-guide-title">&lt;Reading the evidence labels&gt;</h3>
   <div class="legend">
-    <div><span class="tag ok">подтверждено</span> — независимые доказательные цепочки</div>
-    <div><span class="tag ok">по документу</span> — один документ; single-source</div>
-    <div><span class="tag fam">по сведениям семьи</span> — семейное воспоминание с записанным происхождением</div>
-    <div><span class="tag maybe">вероятно</span> — гипотеза, требующая проверки</div>
-    <div><span class="tag no">не установлено</span> — сведений пока недостаточно</div>
-    <div><span class="tag no">есть противоречия</span> — источники расходятся; конфликт описан в отчёте</div>
+    <div><span class="tag ok">&lt;Corroborated&gt;</span> &lt;Independent evidence chains support this finding.&gt;</div>
+    <div><span class="tag ok">&lt;Documented&gt;</span> &lt;A single document supports this finding.&gt;</div>
+    <div><span class="tag fam">&lt;Family account&gt;</span> &lt;A family recollection with recorded provenance.&gt;</div>
+    <div><span class="tag maybe">&lt;Possible&gt;</span> &lt;A hypothesis still to be tested.&gt;</div>
+    <div><span class="tag no">&lt;Unresolved&gt;</span> &lt;The available evidence is insufficient.&gt;</div>
+    <div><span class="tag no">&lt;Conflicting evidence&gt;</span> &lt;The sources disagree. See the conflict described in the report.&gt;</div>
   </div>
 </aside>
 
-<h2>Кто <он / она></h2>
-<p><…> <span class="tag ok">подтверждено</span></p>
+<!-- Include birthplace as recorded and jurisdiction at the event date, estate or social
+     position, faith if relevant to the search, education, occupations, marriage, death
+     date and personal qualities recalled by the family. For living relatives give only
+     their name and relationship. -->
+<h2>&lt;About the person&gt;</h2>
+<p>&lt;Biographical summary.&gt; <span class="tag ok">&lt;Corroborated&gt;</span></p>
 
-<h3>Семья</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Таблица отчёта; при необходимости прокручивается"><table>
-  <thead><tr><th scope="col">Кем приходится</th><th scope="col">Имя</th><th scope="col">Годы</th><th scope="col">Откуда известно</th></tr></thead>
+<h3>&lt;Family&gt;</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="&lt;Family table, scroll if needed&gt;"><table>
+  <thead><tr><th scope="col">&lt;Relationship&gt;</th><th scope="col">&lt;Name&gt;</th><th scope="col">&lt;Years&gt;</th><th scope="col">&lt;How we know&gt;</th></tr></thead>
   <tbody>
-    <tr><td><отец / мать / супруг(а) / ребёнок / восприемник></td><td><…></td><td><…></td><td><документ обычными словами> <span class="tag ok">по документу</span></td></tr>
+    <tr><td>&lt;Father, mother, spouse, child or baptismal sponsor&gt;</td><td>&lt;Name&gt;</td><td>&lt;Years&gt;</td><td>&lt;Record in plain language&gt; <span class="tag ok">&lt;Documented&gt;</span></td></tr>
   </tbody>
 </table></div>
-<p class="small"><Оговорки: стиль календаря, варианты написания имени и фамилии, девичья и брачные фамилии.></p>
+<p class="small">&lt;Calendar style, given-name and surname variants, birth and married surnames.&gt;</p>
 
-<!-- КАК МЫ СВЯЗАНЫ (обязательно, если исследовался вопрос родства): цепочка от пользователя или известного
-     предка к исследуемому лицу, по одному звену родитель–ребёнок в строке, у каждого звена своя метка.
-     Ниже — почему документы относятся к одному и тому же человеку (даты, место, родители, номер двора). -->
-<h2 id="family-connections">Как мы связаны</h2>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Таблица отчёта; при необходимости прокручивается"><table>
-  <thead><tr><th scope="col">Связь</th><th scope="col">Чем подтверждается</th><th scope="col">Надёжность</th></tr></thead>
+<!-- Required for a kinship question. Trace the chain from the user or a known ancestor to
+     the subject, one parent–child link per row with its own status. Explain why records
+     identify the same person (dates, place, parents, household number). -->
+<h2 id="family-connections">&lt;How we are related&gt;</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="&lt;Relationship evidence table, scroll if needed&gt;"><table>
+  <thead><tr><th scope="col">&lt;Relationship&gt;</th><th scope="col">&lt;Supporting evidence&gt;</th><th scope="col">&lt;Confidence&gt;</th></tr></thead>
   <tbody>
-    <tr id="relationship-parent-1"><td><Родитель 1 → основной человек></td><td><Документы и оговорки> <a href="#source-1">[1]</a></td><td class="t"><span class="tag ok"><Метка надёжности></span></td></tr>
-    <tr id="relationship-parent-2"><td><Родитель 2 → основной человек></td><td><Документы и оговорки></td><td class="t"><span class="tag ok"><Метка надёжности></span></td></tr>
-    <tr id="relationship-spouse"><td><Основной человек ↔ супруг / супруга></td><td><Документ о браке и оговорки></td><td class="t"><span class="tag ok"><Метка надёжности></span></td></tr>
-    <tr id="relationship-child"><td><Основной человек → ребёнок></td><td><Документы и оговорки></td><td class="t"><span class="tag ok"><Метка надёжности></span></td></tr>
+    <tr id="relationship-parent-1"><td>&lt;First parent → subject&gt;</td><td>&lt;Records and caveats&gt; <a href="#source-1">[1]</a></td><td class="t"><span class="tag ok">&lt;Confidence label&gt;</span></td></tr>
+    <tr id="relationship-parent-2"><td>&lt;Second parent → subject&gt;</td><td>&lt;Records and caveats&gt;</td><td class="t"><span class="tag ok">&lt;Confidence label&gt;</span></td></tr>
+    <tr id="relationship-spouse"><td>&lt;Subject ↔ spouse&gt;</td><td>&lt;Marriage record and caveats&gt;</td><td class="t"><span class="tag ok">&lt;Confidence label&gt;</span></td></tr>
+    <tr id="relationship-child"><td>&lt;Subject → child&gt;</td><td>&lt;Records and caveats&gt;</td><td class="t"><span class="tag ok">&lt;Confidence label&gt;</span></td></tr>
   </tbody>
 </table></div>
-<p><Почему это один и тот же человек в разных документах; какие однофамильцы исключены и как.></p>
+<p>&lt;Why the records refer to one person. Which namesakes were excluded and how.&gt;</p>
 
-<!-- ХРОНОЛОГИЯ: одна строка — один период или событие. Даты обычными словами («март – авг. 1919»). -->
-<h2 id="chronology">Хронология</h2>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Таблица отчёта; при необходимости прокручивается"><table>
-  <thead><tr><th scope="col">Когда</th><th scope="col">Что и где</th><th scope="col">Надёжность</th></tr></thead>
+<!-- One event or period per row. Use ordinary dates, e.g. March–August 1919. -->
+<h2 id="chronology">&lt;Timeline&gt;</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="&lt;Timeline table, scroll if needed&gt;"><table>
+  <thead><tr><th scope="col">&lt;When&gt;</th><th scope="col">&lt;What happened and where&gt;</th><th scope="col">&lt;Confidence&gt;</th></tr></thead>
   <tbody>
-    <tr><td class="d"><период></td><td><событие, место></td><td class="t"><span class="tag ok">по документу</span></td></tr>
-  </tbody>
-</table></div>
-
-<!-- НЕОБЯЗАТЕЛЬНО — МЕСТА: если названия и административная принадлежность менялись. -->
-<h2>Места</h2>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Таблица отчёта; при необходимости прокручивается"><table>
-  <thead><tr><th scope="col">Как в документе</th><th scope="col">Принадлежность на дату события</th><th scope="col">Сейчас</th></tr></thead>
-  <tbody>
-    <tr><td><…></td><td><губерния, уезд, волость, приход></td><td><…></td></tr>
+    <tr><td class="d">&lt;Period&gt;</td><td>&lt;Event and place&gt;</td><td class="t"><span class="tag ok">&lt;Documented&gt;</span></td></tr>
   </tbody>
 </table></div>
 
-<!-- ДОКУМЕНТЫ О ЧЕЛОВЕКЕ: главные найденные документы — метрики, акты ЗАГС, ревизии, справки, анкеты, дела. -->
-<h2>Документы о человеке</h2>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Таблица отчёта; при необходимости прокручивается"><table>
-  <thead><tr><th scope="col">Документ</th><th scope="col">Когда и кем составлен</th><th scope="col">Что из него следует</th><th scope="col">Где хранится</th></tr></thead>
+<!-- Optional if place names or jurisdictions changed. -->
+<h2>&lt;Places&gt;</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="&lt;Places table, scroll if needed&gt;"><table>
+  <thead><tr><th scope="col">&lt;As recorded&gt;</th><th scope="col">&lt;Jurisdiction at the event date&gt;</th><th scope="col">&lt;Today&gt;</th></tr></thead>
   <tbody>
-    <tr><td><…></td><td><…></td><td><…></td><td><архив, шифр или «семейный архив»></td></tr>
+    <tr><td>&lt;Historical place name&gt;</td><td>&lt;Governorate, district, volost or parish&gt;</td><td>&lt;Modern place&gt;</td></tr>
   </tbody>
 </table></div>
 
-<!-- НЕОБЯЗАТЕЛЬНО — ВОЕННАЯ СЛУЖБА: если человек служил. Ключевой эпизод с цитатой из первичного документа,
-     таблица решений по инстанциям (например, путь наградного листа), таблица наград с пометкой «за что». -->
-<h2>Военная служба</h2>
-<p><…></p>
-<blockquote>«<Цитата из документа>»</blockquote>
-<h3><Ключевой эпизод или подраздел></h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Таблица отчёта; при необходимости прокручивается"><table>
-  <thead><tr><th scope="col"><Кто></th><th scope="col">Дата</th><th scope="col"><Решение></th></tr></thead>
+<!-- Key records found, e.g. parish registers, civil acts, revision lists, certificates,
+     questionnaires and case files. -->
+<h2>&lt;Records about the person&gt;</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="&lt;Records table, scroll if needed&gt;"><table>
+  <thead><tr><th scope="col">&lt;Document&gt;</th><th scope="col">&lt;When and by whom&gt;</th><th scope="col">&lt;What it establishes&gt;</th><th scope="col">&lt;Where held&gt;</th></tr></thead>
   <tbody>
-    <tr><td><…></td><td class="d"><…></td><td><…></td></tr>
-  </tbody>
-</table></div>
-<h3>Награды</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Таблица отчёта; при необходимости прокручивается"><table>
-  <thead><tr><th scope="col">Награда</th><th scope="col">Когда и каким документом</th><th scope="col">За что</th><th scope="col">В <семейном документе></th></tr></thead>
-  <tbody>
-    <tr><td><…></td><td><…></td><td><…></td><td><…></td></tr>
+    <tr><td>&lt;Record&gt;</td><td>&lt;Date and creator&gt;</td><td>&lt;Finding&gt;</td><td>&lt;Archive and call number or family archive&gt;</td></tr>
   </tbody>
 </table></div>
 
-<!-- НЕОБЯЗАТЕЛЬНО — РЕПРЕССИЯ И РЕАБИЛИТАЦИЯ: нейтрально, только то, что нужно для ответа, со ссылкой на документ.
-     Обвинение пересказывать только по делу; списки и справки не доказывают конкретных деяний. -->
-<h2>Репрессия и реабилитация</h2>
-<p><…></p>
+<!-- Optional for military service. Cite a primary record for the key episode. Trace
+     decisions by successive authorities (e.g. an award nomination). Explain each award. -->
+<h2>&lt;Military service&gt;</h2>
+<p>&lt;Account.&gt;</p>
+<blockquote>&lt;Quotation from the record&gt;</blockquote>
+<h3>&lt;Key episode or unit&gt;</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="&lt;Military decisions table, scroll if needed&gt;"><table>
+  <thead><tr><th scope="col">&lt;Authority&gt;</th><th scope="col">&lt;Date&gt;</th><th scope="col">&lt;Decision&gt;</th></tr></thead>
+  <tbody>
+    <tr><td>&lt;Who decided&gt;</td><td class="d">&lt;Date&gt;</td><td>&lt;Decision&gt;</td></tr>
+  </tbody>
+</table></div>
+<h3>&lt;Awards&gt;</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="&lt;Awards table, scroll if needed&gt;"><table>
+  <thead><tr><th scope="col">&lt;Award&gt;</th><th scope="col">&lt;Date and record&gt;</th><th scope="col">&lt;Reason&gt;</th><th scope="col">&lt;In the family document&gt;</th></tr></thead>
+  <tbody>
+    <tr><td>&lt;Award&gt;</td><td>&lt;Date and record&gt;</td><td>&lt;Reason&gt;</td><td>&lt;Family document entry&gt;</td></tr>
+  </tbody>
+</table></div>
 
-<!-- НЕОБЯЗАТЕЛЬНО — ПЕРЕСЕЛЕНИЕ И ЭМИГРАЦИЯ: переезды, эвакуация, выезд за границу, возвращение. -->
-<h2>Переселение и эмиграция</h2>
-<p><…></p>
+<!-- Optional. Give a neutral, cited account limited to the question. Attribute
+     allegations to the case file. Lists and certificates alone do not prove specific acts. -->
+<h2>&lt;Repression and rehabilitation&gt;</h2>
+<p>&lt;Account.&gt;</p>
 
-<!-- НЕОБЯЗАТЕЛЬНО — ТЕМАТИЧЕСКИЕ РАЗДЕЛЫ: по одному на каждый вопрос пользователя, на который нужен развёрнутый
-     ответ (семейное предание, место жительства, судьба брата). В конце абзаца — метка надёжности. -->
-<h2><Тема вопроса пользователя></h2>
-<p><b><Подтема.></b> <…> <span class="tag maybe">вероятно</span></p>
+<!-- Optional. Include moves, evacuation, emigration and return where relevant. -->
+<h2>&lt;Resettlement and emigration&gt;</h2>
+<p>&lt;Account.&gt;</p>
 
-<!-- НЕОБЯЗАТЕЛЬНО — ФОТОГРАФИИ: расположение подобрать под число и пропорции снимков. Подпись: что на снимке,
-     датировка и её основание, расхождения подписи с документами. Разрыв перед сканом (.docfig.pb) — по необходимости. -->
-<h2>Фотографии</h2>
+<!-- Optional. Give each question needing a detailed answer its own section (e.g. family
+     tradition, residence, a brother's fate). End the paragraph with a confidence label. -->
+<h2>&lt;Topic from the user's question&gt;</h2>
+<p><b>&lt;Subtopic.&gt;</b> &lt;Account.&gt; <span class="tag maybe">&lt;Possible&gt;</span></p>
+
+<!-- Optional. Adapt layout to the number and proportions of images. Describe the subject,
+     date, basis for dating and discrepancies between captions and records. Add a page
+     break before a scan (.docfig.pb) only if useful. -->
+<h2>&lt;Photographs&gt;</h2>
 <div class="photos">
   <figure style="width:24%">
-    <img src="<portrait.jpg>" alt="">
-    <figcaption><…></figcaption>
+    <img src="&lt;portrait.jpg&gt;" alt="&lt;Portrait description&gt;">
+    <figcaption>&lt;Caption.&gt;</figcaption>
   </figure>
   <figure style="width:54%">
-    <img src="<group.jpg>" alt="">
-    <figcaption><…></figcaption>
+    <img src="&lt;group.jpg&gt;" alt="&lt;Group photograph description&gt;">
+    <figcaption>&lt;Caption.&gt;</figcaption>
   </figure>
   <figure style="width:18%">
-    <img src="<document-photo.jpg>" alt="">
-    <figcaption><…></figcaption>
+    <img src="&lt;document-photo.jpg&gt;" alt="&lt;Document photograph description&gt;">
+    <figcaption>&lt;Caption.&gt;</figcaption>
   </figure>
 </div>
-<p class="small"><Общее происхождение снимков, например «Все фотографии — из семейного архива».></p>
+<p class="small">&lt;Shared provenance, e.g. all photographs come from the family archive.&gt;</p>
 
 <figure class="docfig pb">
-  <img src="<document-scan.jpg>" alt="">
-  <figcaption><Название документа, дата, кем заверен, где хранится.></figcaption>
+  <img src="&lt;document-scan.jpg&gt;" alt="&lt;Scan description&gt;">
+  <figcaption>&lt;Document title, date, certifying authority and repository.&gt;</figcaption>
 </figure>
 
-<!-- НЕСТЫКОВКИ: каждая — жирный заголовок, обе версии, что могло бы различить. -->
-<h2>Нестыковки в документах</h2>
+<!-- For each discrepancy give a bold heading, both versions and what would distinguish them. -->
+<h2>&lt;Discrepancies in the records&gt;</h2>
 <ul>
-  <li><b><Тема.></b> <Версия 1 — источник; версия 2 — источник. Что нужно, чтобы различить.></li>
+  <li><b>&lt;Topic.&gt;</b> &lt;First version and source, second version and source. How to distinguish them.&gt;</li>
 </ul>
 
-<!-- ГДЕ ИСКАЛИ И НЕ НАШЛИ: охват поиска и почему пустой результат не доказывает отсутствие. -->
-<h2>Где искали и не нашли</h2>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Таблица отчёта; при необходимости прокручивается"><table>
-  <thead><tr><th scope="col">Где</th><th scope="col">Что искали</th><th scope="col">Почему это ещё не ответ</th></tr></thead>
+<!-- Describe search coverage and why an empty result leaves the question open. -->
+<h2>&lt;Searches without results&gt;</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="&lt;Unsuccessful searches table, scroll if needed&gt;"><table>
+  <thead><tr><th scope="col">&lt;Where&gt;</th><th scope="col">&lt;What we searched for&gt;</th><th scope="col">&lt;Why the result is inconclusive&gt;</th></tr></thead>
   <tbody>
-    <tr><td><база, архив, сайт></td><td><…></td><td><неполное покрытие, недоступно, другое написание></td></tr>
+    <tr><td>&lt;Database, archive or website&gt;</td><td>&lt;Search target&gt;</td><td>&lt;Incomplete coverage, access limits or different spellings&gt;</td></tr>
   </tbody>
 </table></div>
 
-<!-- ЧТО ДАЛЬШЕ: доступные проверки сначала выполнить самому. Оставить только нерешённые шаги и необходимые
-     действия пользователя; удалить пустые группы. Для архивного запроса — название, вопрос и известный шифр. -->
-<h2>Что можно сделать дальше</h2>
-<h3>В семье</h3>
-<ul><li><…></li></ul>
-<h3>Оставшиеся проверки</h3>
-<ul><li><…></li></ul>
-<h3>Запросить в архивах</h3>
-<ul><li><b><Архив>:</b> <что запросить, шифр.></li></ul>
+<!-- Do available checks first. Keep unresolved checks and necessary user actions.
+     Drop empty groups. Give the archive name, question and any known call number. -->
+<h2>&lt;Next steps&gt;</h2>
+<h3>&lt;Within the family&gt;</h3>
+<ul><li>&lt;Action&gt;</li></ul>
+<h3>&lt;Outstanding checks&gt;</h3>
+<ul><li>&lt;Check&gt;</li></ul>
+<h3>&lt;Archive requests&gt;</h3>
+<ul><li><b>&lt;Archive&gt;</b> &lt;What to request and call number.&gt;</li></ul>
 
-<!-- ИСТОЧНИКИ: человекочитаемые библиографические ссылки с архивными шифрами и короткими ссылками на сайт. -->
-<h2 id="sources">Источники</h2>
+<!-- Give readable citations, archive call numbers and short website links. -->
+<h2 id="sources">&lt;Sources&gt;</h2>
 <ol class="src">
-  <li id="source-1"><Документ, дата. Архив, фонд, опись, дело.> <a href="<URL>"><домен></a></li>
+  <li id="source-1">&lt;Document, date, archive, fond, inventory and file.&gt; <a href="&lt;URL&gt;">&lt;Domain&gt;</a></li>
 </ol>
-<p class="small"><Какие выводы могут измениться и от каких находок. Что не собиралось о живых людях.></p>
-
+<p class="small">&lt;Which findings could change, and with what evidence? Which living-person details were left uncollected?&gt;</p>
 
 </main>
-<footer class="report-footer"><span><Название дела или краткая подпись></span><a href="#top">К началу ↑</a></footer>
+<footer class="report-footer"><span>&lt;Case name or short credit&gt;</span><a href="#top">&lt;Back to top ↑&gt;</a></footer>
 </div>
 </body>
 </html>

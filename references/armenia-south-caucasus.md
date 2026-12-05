@@ -1,67 +1,67 @@
-# Армения и Южный Кавказ: имена, конфессии, архивы
+# Armenia and the South Caucasus: names, communities and archives
 
-Используйте для армянских семейных линий и поиска по историческим Эриванской, Елизаветпольской, Тифлисской и Бакинской губерниям. Основной методический источник — цикл Нины Галишниковой на Familio.Media, опубликованный в 2024 году. Это вторичное руководство, его архивные маршруты проверяйте по описям хранителей.
+Use for Armenian family lines and the historical Erivan, Elizavetpol, Tiflis and Baku governorates. The main methodological source is Nina Galishnikova's 2024 Familio.Media series. Check this secondary guide's archival leads against the custodians' inventories.
 
-## 1. Юрисдикция на дату события
+## 1. Jurisdiction at the event date
 
-Устанавливайте место, приход и административное подчинение по документам периода и `ex-ussr-locale-guide.md`, разделы 1–2. Для переходного периода после 1917 года сначала уточните действовавшую администрацию и учреждение, составившее запись. Нынешняя страна и позднейшая союзная республика могут отличаться от юрисдикции события и места хранения документа.
+Establish the place, parish and administration from contemporary documents and sections 1–2 of `ex-ussr-locale-guide.md`. For the transition after 1917, first identify the administration in power and the institution that made the record. The present country and later Soviet republic may differ from both the event jurisdiction and the record's current location.
 
-Для общины за пределами Южного Кавказа ищите её собственные учреждения. Галишникова рассматривает также Москву, Астрахань, Нахичевань-на-Дону и другие центры диаспоры. Географические списки служат выбору маршрута по вопросу, а не обязательному обходу архивов.
+For communities beyond the South Caucasus, trace their own institutions. Galishnikova also covers Moscow, Astrakhan, Nakhichevan-on-Don and other diaspora centers. Choose locations relevant to the question.
 
-## 2. Имена и варианты поиска
+## 2. Name variants
 
-В первой статье Галишникова описывает сопоставления армяноязычных и русскоязычных документов московской общины XVIII — начала XX века. Среди приведённых вариантов — Ованес и Иван, Акоб и Яков, Арутюн и Артемий, Мкртыч и Никита. Они помогают составить поисковую гипотезу. Тождество людей устанавливайте по совокупности признаков по `evidence-protocol.md`.
+Galishnikova's first article compares Armenian- and Russian-language records of Moscow's Armenian community from the 18th to early 20th centuries. Examples include Ованес/Иван, Акоб/Яков, Арутюн/Артемий and Мкртыч/Никита. Use these as search hypotheses. Establish identity using multiple characteristics under `evidence-protocol.md`.
 
-Сохраняйте исходное написание и отдельно учитывайте варианты фамильных окончаний, в том числе `-ян` и `-янц`, раздельную запись и дефис. Конкретный вариант подтверждайте по материалам нужной общины. Порядок построения матрицы и работы с OCR — `ex-ussr-locale-guide.md`, разделы 3–4.
+Keep the original spelling, and track surname endings including `-ян` and `-янц`, separate words and hyphenation. Verify particular variants from the relevant community's records. For variant matrices and OCR see sections 3–4 of `ex-ussr-locale-guide.md`.
 
-Необычную замену имени, встретившуюся в одной семье, сохраняйте как наблюдение об этой семье. Она не задаёт универсального соответствия для других носителей имени.
+Attribute an unusual name substitution observed in one family to that family alone.
 
-## 3. Конфессия и книги общины
+## 3. Denominations and community registers
 
-Галишникова различает армяно-апостольские, католические и протестантские общины. Для выбранного человека определите по источнику приход или общину, язык книги и хранителя оригинала либо копии. Одно армянское имя не устанавливает конфессию.
+Galishnikova distinguishes Armenian Apostolic, Catholic and Protestant communities. For the individual, establish parish/community, register language and custodian of the original or copy from a source. An Armenian name alone cannot identify denomination.
 
-Метрические книги и исповедные ведомости рассматривайте как разные виды записей. Наличие поимённого состава, возрастов, родственных обозначений и сохранность периода проверяйте по конкретной книге. Общие правила выбора конфессии — `ex-ussr-locale-guide.md`, раздел 7.
+Distinguish parish registers from confession lists. Verify the actual volume's names, ages, relationship descriptions and surviving years. See section 7 of `ex-ussr-locale-guide.md` for identifying denominations.
 
-## 4. Учёт населения и образование
+## 4. Population records and education
 
-В третьей статье приведены маршруты через ревизии Астраханского края, местные переписи, камеральные описания и посемейные списки Закавказья. Списки 1886 года относятся к определённой региональной программе учёта. Для нужного селения устанавливайте состав и сохранность отдельно, не перенося эту дату на все посемейные списки империи.
+Part three points to Astrakhan regional revision lists, local censuses, fiscal surveys (cameral descriptions) and Transcaucasian family lists. The 1886 lists belong to a particular regional enumeration. Establish coverage and survival for each village. Family lists elsewhere in the empire need their own dates.
 
-Для налоговых списков рассмотрите коллекцию FamilySearch «Armenia, Tax Lists, 1817–1917» в `seed-sources.md`, раздел «Кавказ и Центральная Азия». Выбирайте книгу по нужному месту и периоду; проверка коллекции и доступных образов — по `familysearch-indexes.md`.
+For taxation, consider the FamilySearch collection “Armenia, Tax Lists, 1817–1917” in the Caucasus and Central Asia section of `seed-sources.md`. Select a volume by place and period and check the collection and available images under `familysearch-indexes.md`.
 
-Для исторического названия селения, участка или уезда и описанного состава населения рассмотрите «Кавказский календарь» в `seed-sources.md`, раздел «Кавказ и Центральная Азия». Год на обложке, год издания и дата сведений могут различаться: например, карточка тома на 1905 год указывает издание 1904 года. Дату таблицы и смысл граф уточняйте по разделу и примечаниям, сохраняя неизвестное.
+For historical village, subdistrict or district names and reported population characteristics, see “Кавказский календарь” in the same catalogue section. Cover year, publication year and observation date can differ. The volume for 1905 was catalogued as published in 1904. Use section notes to interpret dates and columns and retain unknowns.
 
-Автор [#316](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/316) сообщил 21–23.11.2026, что в [томе на 1856 год](https://www.prlib.ru/item/417284), отдел III, прочитал по образам таблицы деревень одного участка с русским и местным написанием названий, обозначениями населения, религии и языка общения. В просмотренных таблицах не было чисел дворов и душ. По OCR он нашёл похожие таблицы в томе на 1855 год. Для 1905 года автор прочитал в OCR ограничение алфавитного списка: населённые места свыше 1000 жителей и места пребывания учреждений; в томах на 1905, 1906 и 1911 годы он отметил списки учреждений, должностных лиц и указатели лиц. Эти содержательные наблюдения независимо не перепроверены.
+On 21–23.11.2026 the [#316 contributor](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/316) reported reading village tables for one subdistrict in section III of the [1856 volume](https://www.prlib.ru/item/417284) from images. They gave Russian and local place-names and descriptions of population, religion and language of communication. The tables examined lacked counts of households or souls. OCR suggested similar tables in the 1855 volume. In the 1905 OCR the alphabetical list was restricted to settlements above 1000 inhabitants and seats of institutions. The contributor noted institutions, officeholders and personal indexes in the 1905, 1906 and 1911 volumes. These content observations were not independently verified.
 
-Выбирайте том и нужный раздел по вопросу и доступному оглавлению. Неудачный поиск по OCR остальных томов выборки не устанавливает отсутствия таких таблиц: автор не сверял их оглавления. Тома на 1893–1904, 1907–1910 и 1913–1916 годы им не проверены; полнота сетевых коллекций остаётся открытой. Существенную строку сверяйте по образу по `search-result-validation.md`. Групповая характеристика жителей не устанавливает язык или конфессию конкретной семьи. Персональные упоминания должностных лиц используйте для адресной проверки человека по `evidence-protocol.md`.
+Choose volumes and sections by question and available contents. Unsuccessful OCR searches elsewhere in the sample cannot rule out tables because the contributor did not check those contents pages. The 1893–1904, 1907–1910 and 1913–1916 volumes were unexamined. Online collection completeness is unknown. Check material rows against images under `search-result-validation.md`. Population descriptions cannot establish an individual family's language or religion. Test named officeholders individually under `evidence-protocol.md`.
 
-Для исторической географии Арцаха рассмотрите армяноязычную книгу Макара Бархударянца «Արցախ» (Баку, 1895, 461 с.). Название, год и библиотеки-хранители видны в индексированной карточке объединённого каталога библиотек Армении. Текст издания в этой проверке не читался. Для поиска селения сверяйте написание и описание по доступному экземпляру. Запись в цифровой библиотеке arar.sci.am описывает рецензию 1896 года. [Карточка издания](https://armunicat.nla.am/cgi-bin/koha/opac-detail.pl?biblionumber=421498) · [Рецензия](https://arar.sci.am/dlibra/docmetadata?id=75948&showContent=true) · [Обсуждение источника](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/issues/314).
+For the historical geography of Artsakh consider Makar Barkhudaryants's Armenian-language «Արցախ» (Baku, 1895, 461 pages). The indexed Armenian union catalogue entry identifies title, year and holding libraries. The text was not read in this check. Verify a village's spelling and description in an accessible copy. The arar.sci.am entry describes an **1896 review**. [Catalogue](https://armunicat.nla.am/cgi-bin/koha/opac-detail.pl?biblionumber=421498) · [Review](https://arar.sci.am/dlibra/docmetadata?id=75948&showContent=true) · [Source discussion](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/issues/314).
 
-Для адресов и занятий в Баку и Закавказье выбирайте справочник по месту и указанному в заглавии периоду. Библиотечные карточки устанавливают издание. Состав рубрик, страницы и охват уточняйте по доступному экземпляру.
+For addresses and occupations in Baku and Transcaucasia, choose directories by location and the period named in the title. Catalogue records establish editions. Verify sections, pages and coverage in an accessible copy.
 
-- «Весь Баку: городская справочная и адресная книга на 1927 год». РГБ описывает первое издание с датировкой [1927], ГПИБ указывает [1926] при том же годе в заглавии. Связь между изданиями или отдельными указателями сверяйте по титулу, составу и происхождению конкретных копий. [РГБ](https://search.rsl.ru/ru/record/01008993286) · [ГПИБ](https://elib.shpl.ru/ru/nodes/33696-ves-baku-gorodskaya-spravochnaya-i-adresnaya-kniga-na-1927-god-baku-1926).
-- «Весь Азербайджан: адресная и справочная книга на 1924 год», составитель С. Е. Альтшулер. В каталогах указан год выпуска [1925]. [ГПИБ](https://elib.shpl.ru/ru/nodes/22127-ves-azerbaydzhan-adresnaya-i-spravochnaya-kniga-na-1924-god-baku-1925) · [Президентская библиотека](https://www.prlib.ru/item/720665).
-- «Весь Кавказ. 1-й год издания: промышленность, торговля и сельское хозяйство Северного Кавказа и Закавказья», М. С. Шапсович, Баку, [1914]. Для поиска записи используйте заглавие и имя составителя. Совпадение имени в любом из этих справочников даёт кандидата для дальнейшей проверки. [Запись в перечне ГПИБ](https://elib.shpl.ru/ru/indexes/values/48422?page=2&per_page=200&view=list).
+- «Весь Баку: городская справочная и адресная книга на 1927 год». The Russian State Library dates the first edition [1927], while the State Public Historical Library gives [1926] for the same title year. Compare title pages, contents and copy provenance before relating editions or separate indexes. [RSL](https://search.rsl.ru/ru/record/01008993286) · [Historical Library](https://elib.shpl.ru/ru/nodes/33696-ves-baku-gorodskaya-spravochnaya-i-adresnaya-kniga-na-1927-god-baku-1926).
+- «Весь Азербайджан: адресная и справочная книга на 1924 год», compiled by С. Е. Альтшулер. Catalogues give publication year [1925]. [Historical Library](https://elib.shpl.ru/ru/nodes/22127-ves-azerbaydzhan-adresnaya-i-spravochnaya-kniga-na-1924-god-baku-1925) · [Presidential Library](https://www.prlib.ru/item/720665).
+- «Весь Кавказ. 1-й год издания: промышленность, торговля и сельское хозяйство Северного Кавказа и Закавказья», М. С. Шапсович, Baku, [1914]. Search by title and compiler. A name match in any of these directories is a candidate for verification. [Historical Library listing](https://elib.shpl.ru/ru/indexes/values/48422?page=2&per_page=200&view=list).
 
-Четвёртая статья предлагает поиск по учебным заведениям и переписке образовательных учреждений. Если известна школа, училище или институт, ищите фонд самого учреждения и надзирающего органа, списки учащихся и доступные личные дела. Состав документов и архив-получатель могут различаться по периоду.
+Part four suggests schools and correspondence between educational institutions. For a known school, college or institute, look for its fonds and its supervisory body's records, student lists and accessible personal files. Contents and receiving archive may vary by period.
 
-Другие типы записей, перепись 1897 года и советские документы выбирайте по `ex-ussr-locale-guide.md`, раздел 6, и каталогу `seed-sources.md`.
+For other record types, the 1897 census and Soviet documents, see section 6 of `ex-ussr-locale-guide.md` and the catalogue in `seed-sources.md`.
 
-## 5. Выбор архива
+## 5. Choosing the archive
 
-Для Национального архива Армении, Национального архива Грузии, архивной системы Азербайджана, РГИА и региональных архивов используйте соответствующие записи `seed-sources.md`. Выбирайте хранителя по месту и фондообразователю. Архивы общины в другом городе и центральных учреждений могут дать отдельный маршрут.
+Use `seed-sources.md` for the National Archives of Armenia and Georgia, Azerbaijan's archival system, РГИА and regional archives. Select the custodian by place and record creator. Institutions of the community in another city or central bodies may offer separate routes.
 
-Текущие каталоги, наличие образов и условия заказа уточняйте по нужному делу. Подготовка и разрешённая отправка запросов — по `correspondence.md`.
+Check the specific file's current catalogue, image availability and ordering terms. Follow `correspondence.md` for drafting and authorized sending.
 
-## 6. Шуша / Шуши: библиография надгробных надписей
+## 6. Shusha / Shushi: gravestone bibliography
 
-Сведения о книге Грачика Арутюняна «Шуши: нововыявленные исторические надписи» (Степанакерт, 2008) найдены в каталоге Hishatakaran. В сетевом предисловии автор описывает выборочный отбор надписей армянских, русских, смешанных и персидских кладбищ города. Точный состав издания и охват села Шош независимо не установлены.
+Hishatakaran lists Hrachik Harutyunyan's «Шуши: нововыявленные исторические надписи» (Stepanakert, 2008). In an online preface he describes selectively including inscriptions from the city's Armenian, Russian, mixed and Persian cemeteries. The exact contents and coverage of Shosh village have not been independently established.
 
-В том же предисловии содержатся этнически исключающие утверждения о принадлежности культурного наследия и односторонние трактовки конфликтов. Этот нарратив помещён в Q-карантин. Библиографическую ссылку можно использовать для поиска самого издания и фотографий нужных надписей. Проверенные репродукции и конкретные чтения оценивайте отдельно по `photo-search.md` и `evidence-protocol.md`. Новая проверка одной надписи не подтверждает остальные исторические утверждения книги.
+The preface also makes ethnically exclusionary claims about cultural heritage and gives one-sided accounts of conflicts. Treat that narrative as Q (quarantine). Use the bibliography to locate the book or images of particular inscriptions. Evaluate verified reproductions and readings separately under `photo-search.md` and `evidence-protocol.md`. Checking one inscription does not validate the book's other historical claims.
 
-Подробная запись и границы проверки — `seed-sources.md`, раздел «Кавказ и Центральная Азия».
+See the Caucasus and Central Asia section of `seed-sources.md` for the detailed entry and verification limits.
 
-## Источники и проверка 07.11.2026
+## Sources and checks on 07.11.2026
 
-- Нина Галишникова. [Первая часть](https://familio.media/about-genealogy/kak-iskat-armyan-pervaya-chast/) от 16.02.2024, [вторая часть](https://familio.media/about-genealogy/o-veroispovedanii-armyan-i-poiske-czerkovnyh-dokumentov/) от 28.03.2024, [третья часть](https://familio.media/about-genealogy/kak-iskat-armyan-tretya-chast/) от 19.04.2024 и [четвёртая часть](https://familio.media/about-genealogy/kak-iskat-armyan-chetvertaya-chast/) от 29.05.2024. Прочитаны относящиеся к руководству фрагменты. Приведённые в статьях частные случаи не перенесены в примеры этого руководства.
-- [Каталожная запись Hishatakaran](https://www.hishatakaran.org/en/library/38) подтверждает библиографическую наводку на книгу Арутюняна 2008 года.
-- [Сетевое предисловие на nashasreda.ru](https://nashasreda.ru/shushi-novovyyavlennye-istoricheskie-nadpisi/) прочитано для оценки происхождения и ограничений. Оригинальные надписи и все части издания независимо не просмотрены.
+- Nina Galishnikova, [part one](https://familio.media/about-genealogy/kak-iskat-armyan-pervaya-chast/), 16.02.2024, [part two](https://familio.media/about-genealogy/o-veroispovedanii-armyan-i-poiske-czerkovnyh-dokumentov/), 28.03.2024, [part three](https://familio.media/about-genealogy/kak-iskat-armyan-tretya-chast/), 19.04.2024, and [part four](https://familio.media/about-genealogy/kak-iskat-armyan-chetvertaya-chast/), 29.05.2024. The portions relevant to this guide were read. Private cases in the articles were excluded from its examples.
+- The [Hishatakaran entry](https://www.hishatakaran.org/en/library/38) confirms the bibliographic lead to Harutyunyan's 2008 book.
+- The [online preface](https://nashasreda.ru/shushi-novovyyavlennye-istoricheskie-nadpisi/) was read to assess provenance and limits. Neither the original inscriptions nor all parts of the book were independently examined.

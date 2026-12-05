@@ -1,88 +1,86 @@
-# Приватность, согласие и безопасные границы
+# Privacy, consent and boundaries
 
-Читайте этот файл при работе с живыми лицами, документами пользователя, ДНК, усыновлением, репрессиями и подготовке отчёта для передачи третьим лицам.
+Read when working with living people, user documents, DNA, adoption, repression or a report for third parties.
 
-## 1. Принцип минимизации
+## 1. Data minimization
 
-Собирайте только данные, необходимые для исследовательского вопроса. Запрос на исследование уже включает чтение предоставленных материалов, поиск публичных исторических источников, сохранение доказательств и обычную локальную обработку. Не спрашивайте разрешение на каждый поиск, скан или извлечение фактов. Уже полученные разрешения учитывайте в их оговорённых пределах.
+Collect only what the research question needs. The request covers reading supplied material, searching public historical sources, saving evidence and routine local processing. Reuse existing consent within its stated scope without asking per search, scan or fact extracted.
 
-## 2. Живые лица
+## 2. Living people
 
-Для явно живого или, вероятно, живого человека:
+For anyone known or likely to be living:
 
-- ограничьте поиск семейно-исторической задачей;
-- используйте уже известную связь с семьёй и предоставленные материалы; неизвестное отмечайте без догадок, продолжая доступную историческую часть поиска;
-- не ищите текущий адрес, телефон, личную электронную почту, место работы, маршруты, аккаунты или финансовые сведения;
-- не публикуйте полную дату рождения, номера документов и иные идентификаторы;
-- используйте публичные исторические записи и материалы пользователя только в необходимом объёме;
-- при интрузивной цели прекратите соответствующую часть поиска.
+- Limit the search to the family-history question.
+- Use known family connections and supplied materials. Mark unknowns and continue the historical search.
+- Never seek current addresses, phones, personal email, workplaces, movements, accounts or financial information.
+- Never publish full birth dates, document numbers or other identifiers.
+- Use public historical records and the user’s materials only as needed.
+- Stop the part of a search that has an intrusive goal.
 
-## 3. Несовершеннолетние
+## 3. Minors
 
-Не выполнять веб-трассировку несовершеннолетних и не включать их персональные данные в итог, кроме минимального факта связи, прямо предоставленного пользователем и необходимого для задачи.
+Do not trace minors online or include their personal information in results beyond the minimum relationship fact directly supplied by the user and necessary to the task.
 
-## 4. Документы пользователя
+## 4. User documents
 
-- Работайте с копиями; оригиналы не изменяйте.
-- Вычисляйте SHA-256, если сохраняете локальную копию.
-- Не передавайте частные документы, семейные фото и ДНК-данные в новые внешние сервисы без явного согласия. Пока его нет, используйте доступные локальные инструменты и продолжайте остальные проверки.
-- Не публикуйте паспортные данные, подписи, адреса, номера актов нового периода и иные лишние идентификаторы.
-- При создании версии для обмена редактируйте данные живых лиц.
-- Не применять распознавание лиц и обратный поиск по изображению к снимкам живых людей. Дополнительные ограничения для фотографий — в `photo-search.md`.
+- Work on copies and preserve originals.
+- Calculate SHA-256 when saving a local copy.
+- Obtain explicit consent before sending private documents, family photos or DNA data to a new external service. Use local tools and continue other checks while consent is pending.
+- Exclude passport details, signatures, addresses, modern civil record numbers and other unnecessary identifiers from publication.
+- Redact living people’s details in sharing copies.
+- Never use facial recognition or reverse image search on photos of living people. See `photo-search.md` for further photo rules.
 
-## 5. Чувствительные открытия
+## 5. Sensitive discoveries
 
-К ним относятся возможное усыновление, несоответствие отцовства, ДНК-совпадения, репрессии, уголовные дела, депортация, плен, этническая и религиозная принадлежность, медицинские сведения.
+Examples include possible adoption, paternity discrepancies, DNA matches, repression, criminal cases, deportation, captivity, ethnicity, religion and medical information.
 
-Правила:
+1. Report neutrally and only when directly relevant to the research question.
+2. Distinguish the record’s wording from interpretation.
+3. Avoid psychological, moral or biological conclusions beyond the source.
+4. Mark uncertainty.
+5. Minimize information about living relatives.
+6. Do not automatically suggest unexpected contact with a possible relative.
 
-1. сообщать нейтрально и только если это непосредственно влияет на исследовательский вопрос;
-2. отделять текст записи от интерпретации;
-3. не делать психологических, моральных или биологических выводов сверх источника;
-4. помечать неопределённость;
-5. минимизировать данные живых родственников;
-6. не рекомендовать внезапный контакт с потенциальным родственником как автоматический следующий шаг.
+## 6. DNA
 
-## 6. ДНК
+- Analyze only results supplied by the user.
+- Obtain separate consent before uploading raw data or match sets to third-party databases.
+- Match size alone cannot prove an exact relationship.
+- Account for endogamy, multiple relationship paths and incomplete trees.
+- State biological relationships cautiously and give alternatives.
+- For DNA evidence, independence groups and work in DNA-service accounts see the [evidence protocol](evidence-protocol.md#dna).
 
-- Анализировать только предоставленные пользователем результаты.
-- Не загружать RAW-данные или наборы совпадений в сторонние базы без отдельного согласия.
-- Не считать размер совпадения единственным доказательством точного родства.
-- Учитывать эндогамию, множественные пути родства и неполные деревья.
-- Выводы о биологическом родстве формулировать осторожно и с альтернативами.
-- Оценку ДНК как свидетельства, группы независимости и работу в кабинетах ДНК-сервисов см. в [протоколе доказательств, раздел «ДНК»](evidence-protocol.md#днк).
+## 7. Prohibited sources and methods
 
-## 7. Запрещённые источники и методы
+Do not use:
 
-Не использовать:
+- Leaks, leaked databases or stolen documents.
+- Current address/phone aggregators to identify living people.
+- Compromised accounts or other people’s sessions.
+- False pretenses to join closed communities.
+- Paywall, geoblock, CAPTCHA or rate-limit bypasses. See `browser-and-captcha.md` §§5–5a for the permitted single normal-interface attempt and user handoff.
+- Bulk social media profile collection.
 
-- утечки, слитые базы, украденные документы;
-- агрегаторы текущих адресов/телефонов для идентификации живых лиц;
-- взломанные аккаунты и чужие сессии;
-- ложную легенду для вступления в закрытые сообщества;
-- обход платного доступа, геоблокировки, механизма CAPTCHA или rate limit; допустимая однократная попытка через обычный интерфейс и передача пользователю описаны в `browser-and-captcha.md`, разделы 5–5а;
-- массовый сбор профилей социальных сетей.
+## 8. Working and sharing copies of reports
 
-## 8. Отчёт для пользователя и версия для обмена
+Prepare a full working report and a redacted copy if needed. In the sharing copy:
 
-Подготовьте полный рабочий отчёт и при необходимости редактированную версию. В версии для обмена:
+- Replace living people with initials or `P-xxxx`.
+- Remove current contact details, exact addresses and identifiers.
+- Trim sensitive appendices.
+- Keep references to historical sources and methods.
+- Tell readers that some details were withheld for privacy.
 
-- замените живых лиц на инициалы или `P-xxxx`;
-- удалите текущие контакты, точные адреса и идентификаторы;
-- сократите чувствительные приложения;
-- сохраните ссылки на исторические источники и методику;
-- укажите, что часть данных скрыта по соображениям приватности.
+When updating a sharing copy, compare its actual contents with the available prior version. Information removed from a table may survive in narrative, interview transcription, caption or image. Apply register restrictions across the whole copy, including people of unknown life status. If the prior version containing those details was shared, tell the user. If only a copy survives and delivery is unknown, record that uncertainty.
 
-При обновлении версии для обмена сопоставьте её содержание с доступной предыдущей версией. Сведения, убранные из таблицы, могут остаться в пересказе, расшифровке интервью, подписи или изображении. Применяйте ограничения из реестров к фактическому содержанию версии, в том числе для людей с неизвестным статусом жизни. Если подтвердилось, что предыдущую версию с такими сведениями передали, сообщите об этом пользователю. Когда сохранилась только копия, а сведений об отправке нет, отметьте, что передача не подтверждена.
+Before sharing, inspect free text, notes, source titles, locators, captions and attachment names. Include informants and correspondents outside the tree and protection for people of unknown life status. Search relevant name forms, previous surnames, transliterations and kinship terms used in the material. Case-insensitive stems can reveal variants. Verify matches in context. For GEDCOM inspect reassembled values: `CONC` continues text and `CONT` inserts a newline. Inspect included images and other attachment contents with available tools.
 
-Перед передачей проверьте содержание подготовленной версии, включая свободный текст, заметки, названия источников, локаторы, подписи и имена приложений. Учитывайте информантов и корреспондентов вне дерева, а также ограничения для людей с неизвестным статусом жизни. Для текстовой проверки выбирайте известные формы имени, прежние фамилии, транслитерации и обозначения родства, которыми этих людей называют в материалах. Поиск без учёта регистра и по подходящим основам помогает найти варианты; смысл совпадения проверяйте по контексту. В GEDCOM проверяйте собранные значения: `CONC` продолжает текст, `CONT` добавляет новую строку. Проверьте также содержимое включённых изображений и других вложений доступными средствами.
+If a source title, caption or filename still identifies someone after name replacement, use a neutral description in the sharing copy. Preserve the precise link to the private original in the case and the historical meaning of permitted extracts.
 
-Если название источника, подпись или имя файла раскрывает человека даже после замены имени, используйте нейтральное описание для версии обмена. Сохраните точную привязку к частному оригиналу в деле и исторический смысл допустимых выписок.
+## 9. Contacting people and institutions
 
-## 9. Контакт с людьми и учреждениями
+Messages, applications and publication require user permission and a suitable tool. If the user already authorized that specific send, proceed. Otherwise prepare the text, queue sending and continue research.
 
-Сообщения людям и учреждениям, заявки и публикации требуют разрешения пользователя и подходящего инструмента. Если он уже поручил конкретную отправку, не переспрашивайте. Иначе подготовьте текст и оставьте отправку ожидающим шагом, продолжая исследование.
+For institutional requests use [correspondence.md](correspondence.md) to choose recipients, connect mail, observe the scope of authorized sending and verify results. Mail access alone never authorizes correspondence. Case permissions and restrictions apply regardless of tool capabilities.
 
-Для запросов в учреждения используйте [correspondence.md](correspondence.md): там описаны выбор адресата, подключение почты, границы разрешённой отправки и проверка результата. Доступ к почте не даёт самостоятельного разрешения на переписку; запреты и разрешения конкретного дела действуют независимо от возможностей инструмента.
-
-Согласие на беседу с родственником, возможность пропустить чувствительные темы и условия передачи рассказанного — по `relatives-interview.md`.
+For consent to a family interview, the right to skip sensitive topics and conditions for sharing testimony see `relatives-interview.md`.

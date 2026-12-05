@@ -1,66 +1,66 @@
-# Поиск фотографий человека
+# Finding a person’s photograph
 
-Читайте этот файл в шаге 6а. Поиск фото идёт в основном проходе вместе с документами: это пункт чек-листа покрытия, а не отдельная задача после отчёта.
+Read at step 6a. Look for photographs alongside documents in the main research pass and include them in coverage.
 
-## 1. Где искать
+## 1. Where to look
 
-Начните с материалов семьи; надёжность каждого снимка и подписи оценивайте отдельно (`evidence-protocol.md`).
+Start with family materials. Assess each photograph and inscription separately (`evidence-protocol.md`).
 
-1. **Документы и альбомы пользователя.** Фото бывают в паспортах, удостоверениях, пропусках, членских, профсоюзных и трудовых книжках, студенческих билетах, военных билетах. Изучите снимки и надписи на оборотах в уже предоставленных материалах; вырезайте копии, сохраняя оригиналы. Недостающие обороты отметьте, продолжая поиск.
-2. **Страницы и деревья, которые вела семья.** FamilySearch, Geni, MyHeritage; мемориальные базы по типу дела: «Бессмертный полк» и «Дорога памяти» (участники войны), «Бессмертный барак» и «Последний адрес» (репрессированные), листы свидетельских показаний Yad Vashem (жертвы Холокоста). Искать поиском самих сайтов (`source-strategy.md`, раздел 12).
-2а. **Учётные карточки в «Памяти народа».** Автор [#91](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/91) сообщил 30.10.2026, что у записей учётно-послужной картотеки и военкоматов встречались фотографии при закрытом скане карточки. Проверить доступное изображение и связь с конкретной записью; сохранить URL и вид записи. Надпись «Документ находится в: ЦАМО» — маршрут к держателю, без гарантии наличия более качественного снимка или его выдачи; условия запроса — по `correspondence.md`.
-3. **Коллективные снимки.** Сайты и музеи школ, техникумов, предприятий, колхозов, церковных и еврейских общин; выпускные и производственные групповые фото; юбилейные сборники; Yizkor-книги местечек.
-4. **Надгробия.** На памятниках XX века часто есть фотомедальон. Кладбищенские базы и проекты фотографирования кладбищ. На фото из открытых отчётов ритуальных агентств о похоронах родственников в кадр попадают соседние памятники (`field-lessons.md`, раздел 5).
-5. **Местная пресса и некрологи.** Районные газеты, заводские многотиражки, сайты архивов с фотоколлекциями.
-6. **Дела, где могут быть фотографии.** Паспортные дела, заявления на выезд и натурализацию, личные дела работников, студенческие дела. Наличие фото зависит от страны, периода, вида дела и сохранности. В следственном деле репрессированного могут быть снимки анфас и в профиль, но это не гарантировано. Если это относится к задаче, проверяйте доступные описи и сканы; о находках сообщайте деликатно. Для недоступного дела подготовьте архивный запрос.
-7. **Архивные фотофонды.** Проверяйте каталоги и цифровые коллекции; для снимка без доступной копии подготовьте запрос по найденному шифру.
-8. **Аукционы и барахолки.** Когда это помогает вопросу, ищите публичные лоты с историческими фотографиями, открытками и документами по фамилии, месту и фотоателье. Подпись на самом предмете и описание продавца проверяйте раздельно. Для существенной находки сохраните URL, номер лота, дату просмотра и доступный по правилам площадки фрагмент. Описание и водяной знак помогают отыскать исходную публикацию пересланного снимка. Переписка, ставки и покупка возможны в пределах отдельного поручения пользователя. Примеры площадок — в `seed-sources.md`.
+1. **User documents and albums.** Passports, identity cards, passes, membership, union and employment books, student and military IDs may include photographs. Inspect images and inscriptions on supplied backs. Crop copies, preserve originals and flag missing backs while continuing.
+2. **Family-run pages and trees.** Search FamilySearch, Geni, MyHeritage and relevant memorial sites using their own search (`source-strategy.md` §12). Examples include «Бессмертный полк» and «Дорога памяти» for wartime participants, «Бессмертный барак» and «Последний адрес» for victims of repression, and Yad Vashem Pages of Testimony for Holocaust victims.
+   **Память народа registration cards (2a).** On 30 October 2026 the author of [#91](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/91) reported photos on some personnel and military commissariat index entries despite restricted card scans. Verify the image and its association with the entry. Save URL and record type. “Документ находится в: ЦАМО” identifies a custodian without guaranteeing a better print or access to it. See `correspondence.md` for requests.
+3. **Group portraits.** Check school, technical college, enterprise, collective farm, church and Jewish community websites and museums, class and workplace photos, anniversary volumes and local Yizkor books.
+4. **Gravestones.** Twentieth-century monuments often include portrait medallions. Check cemetery databases and photography projects. Public funeral-agency reports about relatives’ funerals sometimes capture neighboring monuments (`field-lessons.md` §5).
+5. **Local newspapers and obituaries.** Check district and factory papers and archive websites with photographic collections.
+6. **Files that may contain photos.** Passport files, emigration and naturalization applications, employee and student files. Coverage depends on country, period, file type and survival. Investigation files of repression victims sometimes contain front/profile photos. Check relevant inventories and scans and report sensitively. Prepare an archive request for inaccessible files.
+7. **Archival photograph collections.** Search catalogs and digital collections. Use the reference code to request an unavailable image.
+8. **Auctions and flea markets.** Where relevant, search public historical photo, postcard and document lots by surname, place or studio. Assess the item’s inscription separately from the seller’s description. Save significant URLs, lot numbers, viewing dates and excerpts permitted by platform rules. Descriptions and watermarks may identify the original posting of a forwarded image. Messaging, bidding and buying each require a separate user instruction. See `seed-sources.md` for examples.
 
-## 2. Опознание
+## 2. Identification
 
-- Опознание обосновывать **подписью и происхождением** снимка: подпись автора страницы, надпись на обороте, подпись в книге или архивной описи. Сверять их с документами; подпись сама по себе может быть ошибочной.
-- **Не применять распознавание лиц** и обратный поиск по изображению к фотографиям живых людей. Сравнение «похож / не похож» не является доказательством.
-- **Опознание родственником** («это он») сохранять как устное свидетельство: кто, когда и на каком основании опознал человека — личное знакомство, подпись или сравнение семейных снимков. Оценивать происхождение и зависимость по `evidence-protocol.md`, раздел 6; отдельный рассказ или исполнитель не создаёт независимую цепочку автоматически. Сходство само по себе не устанавливает личность или родство; связь снимка с записью и связь человека с семьёй оценивать по доступным свидетельствам, сохраняя неопределённость.
-- На групповом снимке сохранять указанную позицию человека: ряд и направление счёта, а также источник подписи или опознания («по подписи семьи — второй слева в первом ряду»). Неясную позицию оставлять неустановленной. Надпись на обороте выписывать отдельно от позднего рассказа о снимке.
-- При позднем опознании или исправлении чтения связать уточнение со снимком и источником, сохранив прежнюю версию. Зависевшие от неё личности, родственные связи и готовые результаты переоценивать по `evidence-protocol.md`, раздел «Работа с конфликтами».
-- Если подпись расходится с документами (место, год), сохранить обе версии и пометить расхождение. Пример: на обороте «Киев, 1930», а по документам семья переехала в Киев в 1934 году.
+- Base identification on **inscription and provenance**, such as a page author’s caption, writing on the reverse, book caption or archive inventory. Cross-check documents. Captions can be wrong.
+- Never use facial recognition or reverse image search on photos of living people. Resemblance alone is not proof.
+- Preserve a relative’s identification as oral testimony: who identified the person, when, and whether from personal acquaintance, an inscription or comparison of family photos. Assess provenance and dependence under `evidence-protocol.md` §6. Another narrator or researcher does not automatically supply an independent chain. Assess the image-to-record and person-to-family links separately, preserving uncertainty.
+- For group portraits, record stated row, counting direction and source of identification, e.g. “family caption: second from left in front row”. Leave uncertain positions unresolved. Transcribe the reverse separately from subsequent testimony.
+- Link a later identification or corrected reading to the photo and source, preserving the previous version. Reassess dependent identities, relationships and outputs under “Handling conflicts” in `evidence-protocol.md`.
+- Preserve conflicting captions and documents, e.g. a reverse labeled “Kyiv, 1930” versus a documented move to Kyiv in 1934.
 
-## 3. Датировка
+## 3. Dating
 
-Датировку записывать как гипотезу с основанием.
+Record the proposed date as a hypothesis with its basis.
 
-### Общие признаки
+### General clues
 
-- **Фотоателье.** Штамп или тиснение ателье на паспарту и обороте: название города и владельца можно сверить со справочниками и адрес-календарями, где указаны годы работы ателье.
-- **Формат и оформление.** Материал основы, паспарту и края сравнивать с датированными образцами соответствующей страны; один признак не задаёт жёсткую дату.
-- **Одежда, причёски, интерьер** — только как грубый ориентир, с осторожностью.
-- **Фото из документа.** Если подтверждено, что снимок вклеен при выдаче, он сделан не позднее этой даты; дата выдачи не равна дате съёмки. Позднюю замену фото или копию проверять отдельно.
-- **Дата файла из переписки.** Дата в имени файла или сообщении сама по себе не устанавливает время съёмки: она может относиться к сообщению, пересылке, экспорту или созданию цифровой копии. По наблюдению автора [#193](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/193) от 08.11.2026, в его экспорте Telegram старые семейные фото и письма имели даты пересылки 2020-х годов. Значение даты выяснять по доступным полям экспорта и происхождению файла; если оно неизвестно, так и указать. Установленную дату сообщения или копии хранить отдельно от датировки снимка по подписи, содержанию и происхождению. Сохранять исходный файл, его имя и относящийся к нему фрагмент сообщения, без посторонней переписки.
+- **Studio.** Compare embossed or stamped city and owner on mounts and backs against directories and address calendars giving studio operating dates.
+- **Format and finish.** Compare support, mount and edges with dated examples from that country. One clue rarely fixes a date.
+- **Clothing, hairstyles and interiors** offer rough indications only.
+- **Document photos.** If affixed at issue, the photograph was taken by that date. The issue date is not the exposure date. Check for later replacements and copies.
+- **Dates on files from correspondence.** A filename or message date may mark sending, forwarding, export or creation of a digital copy. On 8 November 2026 the author of [#193](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/193) reported 2020s forwarding dates on old family photos and letters in a Telegram export. Establish the date’s meaning from available export fields and provenance or mark it unknown. Separate message/copy dates from image dating based on inscription, contents and provenance. Preserve original file, filename and relevant message excerpt without unrelated correspondence.
 
-### Военная форма (если человек служил)
+### Military uniforms (if the subject served)
 
-- **Погоны образца 1943 года** в РККА введены в январе 1943 года ([история реформы, Военно-исторический музей артиллерии](https://museum-artillery.ru/ru/temporal/exhibitions-archive/pogonyi.html)). Нижняя граница «не раньше 1943» применима только к подтверждённому снимку военнослужащего РККА в форме своего времени; она не относится к императорской или иностранной форме, костюмам и реконструкциям.
-- **Петлицы с «кубарями» и «шпалами»** характерны для формы РККА до реформы 1943 года; переход на новые знаки различия не был мгновенным, поэтому по одному этому признаку точную дату не устанавливать.
-- Звание на погонах (число звёзд и просветов) можно сверить с датами присвоения званий из документов.
-- Форма Российской императорской армии: род войск и чин по погонам и обшлагам — по справочникам униформы.
+- **1943-pattern Red Army shoulder boards** were introduced in January 1943 ([Military Historical Museum of Artillery](https://museum-artillery.ru/ru/temporal/exhibitions-archive/pogonyi.html)). A lower bound of 1943 applies only to a verified contemporary Red Army uniform, excluding imperial and foreign uniforms, costumes and reenactments.
+- **Collar tabs with «кубари» and «шпалы»** are characteristic of pre-reform Red Army uniforms. Transition was gradual, so they cannot establish an exact date alone.
+- Compare rank on shoulder boards (stars and stripes) against documented promotion dates.
+- For Imperial Russian Army uniforms, identify branch and rank from shoulder boards and cuffs using uniform references.
 
-## 4. Скачивание и хранение
+## 4. Download and storage
 
-- Сохранять релевантные исторические фото и фрагменты в рамках исследования, если это допускает источник. Отдельное разрешение на каждый файл не требуется.
-- Брать максимальное доступное разрешение через просмотрщик или ссылку на оригинал; искусственное увеличение не добавляет деталей.
-- Складывать в `photos/` дела под понятными именами с описанием снимка или периода.
-- Рядом — `README.md` по шаблону `assets/photos-readme.template.md`: файл, что на снимке, датировка и её основание, источник (URL или документ), размер, примечания о подписи и расхождениях.
-- При получении оборота или пересъёмки сопоставить файл с уже учтённым снимком. Подтверждённую связь сохранить в имеющихся материалах дела, различая по доступным сведениям физический отпечаток, сторону и цифровую версию; исходники не перезаписывать. При сомнении оставить сопоставление гипотезой, продолжая работу с доступными материалами.
-- Каждый снимок — отдельный артефакт в `artifact-register.csv`: `source_type: photograph`, SHA-256; `originality` выбирать по установленному происхождению (`evidence-protocol.md`), а не автоматически считать любой файл образом оригинала.
-- Сканы документов, найденные вместе с фото (выписки, справки, удостоверения), тоже можно положить в `photos/`, но в README прямо пометить: «не фото, а документ».
+- Save relevant historical photographs and excerpts when the source permits. The research request covers routine individual files.
+- Use the highest resolution available through the viewer or original link. Artificial enlargement adds no detail.
+- Save in the case’s `photos/` with descriptive names for the subject or period.
+- Maintain an adjacent `README.md` from `assets/photos-readme.template.md`: file, contents, dating and basis, source URL or document, size, caption notes and discrepancies.
+- Compare a newly supplied reverse or rephotograph with the registered image. Record verified links in existing case files, distinguishing physical print, side and digital version when known. Preserve originals. Leave uncertain matches hypothetical and continue.
+- Register each photo separately in `artifact-register.csv` with `source_type: photograph` and SHA-256. Set `originality` according to established provenance under `evidence-protocol.md`. A digital file may represent a derivative.
+- Scans found with photos (extracts, certificates, IDs) may also go in `photos/`. Explicitly label them as documents in the README.
 
-## 5. Приватность
+## 5. Privacy
 
-- Дополнительные фото живых людей собирать и включать в отчёт только в необходимом для задачи объёме и с разрешения пользователя. Предоставленные семейные материалы обрабатывать локально без повторного вопроса.
-- Не загружать семейные фото в сторонние сервисы (улучшение качества, раскрашивание, распознавание) без явного разрешения пользователя.
-- Проверять права на снимок и условия источника: автор страницы не обязательно правообладатель, а доступность в интернете не означает разрешения на воспроизведение или публикацию, в том числе в семейном отчёте.
+- Collect additional photos of living people and include them in reports only as needed and with the user’s permission. Process supplied family materials locally without asking again.
+- Obtain explicit permission before uploading family photos for external enhancement, colorization or recognition.
+- Check rights and source terms. The page author may not own copyright and online availability does not grant reproduction or publication rights, even in a family report.
 
-## 6. Если ничего не нашлось
+## 6. When no photo is found
 
-- Фото могло не сохраниться или оставаться недоступным. Итог `not-found` означает «не найдено в проверенных источниках», а не «фотографии никогда не существовало»; после исчерпания подходящих источников закрыть этот пункт и продолжить остальные ветви исследования.
-- Записать проверенные источники. Недостающие семейные материалы оставить в общем списке вопросов, не повторяя запросы и не ожидая ответа для продолжения.
+- A photograph may have disappeared or remain inaccessible. `not-found` means missing from the sources checked. Close this item after exhausting relevant sources and continue other branches.
+- Log sources checked. Add missing family materials to the shared questions list without repeated requests or waiting to continue.

@@ -1,91 +1,98 @@
-# Первая мировая: поиск документов и сбор по местности
+# World War I: finding records by person and locality
 
-Читайте при поиске в «Памяти героев Великой войны 1914–1918» (GWAR). Помощник `scripts/gwar.py` ищет донесения, госпитальные и наградные записи; карточки использовать для выхода на документ и различения кандидатов по указанной местности, части и событию. Протокол доказательств и реестры остаются общими для дела.
+Use for «Память героев Великой войны 1914–1918» (GWAR). `scripts/gwar.py` searches reports, hospital and award records. Follow cards to the documents and distinguish candidates by the recorded locality, unit and event. Use the case's existing evidence protocol and registers.
 
-## Выбрать запрос
+## Choose a query
 
-Начать с различающих признаков человека. Если фамилия искажена или нужно проверить семейный круг, выполнить ограниченный поиск по исторической местности с учётом правил источника. Учитывать омонимы волостей и писарские ошибки: серверный фильтр не гарантирует правильную принадлежность всех результатов.
-
-```bash
-python scripts/gwar.py search --surname "Иванов" --given "Пётр" --gubernia "Название губернии" --out <дело>/sources/gwar-person.json
-python scripts/gwar.py search --birth-place "Название села" --gubernia "Название губернии" --out <дело>/sources/gwar-village.json
-python scripts/gwar.py volost --volost "Название волости" --gubernia "Название губернии" --max-records 5000 --out <дело>/sources/gwar-volost.json
-```
-
-Команды — из папки навыка; иначе использовать абсолютный путь к скрипту. `<дело>` хранится вне навыка. Нужен Python 3, стандартная библиотека; аккаунт не требуется, но доступность проверять по ответу сайта. Отсутствие доступа не означает отсутствия человека.
-
-`search` принимает также `--patronymic`, `--event-place`, `--regiment`. `--event-place` относится к месту события. `--birth-place` передаёт `birth_place` (населённый пункт), `--gubernia` — `birth_place_gubernia`, а `volost --volost` — отдельный `birth_place_volost`. Названия API-полей не устанавливают смысл исторической записи: в публичной форме `/heroes/`, проверенной 26.10.2026, эти три поля находятся в группе «Место жительства / место призыва на военную службу». Место рождения устанавливать по самому документу.
-
-По умолчанию проверяются все четыре вида карточек. `--kind reports hospitals awards pows` выбирает нужные; `pows` — картотека военнопленных (`chelovek_plen`: лагерь, место пленения); можно указать один. Режим `volost` задаёт волость и губернию из указанной группы формы, а не населённый пункт или место службы. Подборка не является полной переписью военнослужащих, жителей или семей: один человек может иметь несколько карточек, а многие не представлены вовсе.
-
-Чтобы продолжить сохранённый до добавления `pows` поиск, укажите прежний набор `--kind reports hospitals awards`; для расширенного набора используйте новый файл контрольной точки. Изменение набора карточек меняет запрос, старый файл сохраняется.
-
-Если фамильный поиск мало различает кандидатов или имя отца могло попасть в поле фамилии, рассмотрите ограниченный поиск по исторической волости и губернии, затем отберите подходящие варианты имени и имени отца (`ex-ussr-locale-guide.md`, раздел 3). Проверяйте полезные варианты написания волости по найденным записям, сохраняя фактическое покрытие и ID карточек. Полная выгрузка волости и перебор всех форм не требуются.
-
-## Покрытие и продолжение
-
-`--out` обязателен и одновременно служит контрольной точкой. Файл содержит исходные `hits`, запрос, виды записей, точный счётчик источника, позицию следующей страницы и `coverage`. По умолчанию лимит — 1000 карточек; выбирать объём по вопросу. Если общий счётчик больше лимита, выдача помечается неполной (код выхода 3). Коды выхода `gwar.py`: 0 — выдача полная; 3 — сохранена неполная выдача (лимит, сбой на следующих страницах или неполная входная выдача у `places`/`surnames`), её можно использовать и продолжить; 1 — ошибка без пригодного результата (например, сбой сети или TLS до первой карточки), причина выводится в stderr; 2 — неверные аргументы. Повторить команду с тем же файлом и при необходимости увеличить `--max-records`. Изменение запроса или видов карточек требует другого файла. Результаты сохраняются после каждой страницы и при ошибке; два процесса не могут писать в один файл.
-
-Последовательные страницы содержат не более 1000 записей, с паузами. Повторная/пустая страница до общего счётчика не считается полной выдачей. При изменении счётчика или содержимого карточки проверить выдачу заново в другом файле. При `401`, `403`, `429`, CAPTCHA или блокировке сохранить состояние и прекратить запросы. На `500`, `502`, `503` и `504` скрипт делает не более трёх попыток; `Retry-After` до 30 секунд выдерживается один раз, более долгий — останавливает запросы. Ошибка проверки сертификата TLS не повторяется; не обходить защиту и не переносить этот способ на порталы Второй мировой.
-
-## Сравнить написания местности
-
-Если название села в карточке не опознаётся, сравните его с написаниями в других сохранённых выдачах (по фамилии, по волости, по соседним сёлам). Команда работает только с локальными файлами и к сайту не обращается:
+Start with distinguishing personal features. If the surname is distorted or the family circle needs checking, search a bounded historical locality within source rules. Volosts can share names and scribes made mistakes. Server-side filters cannot establish that every result belongs to the intended place.
 
 ```bash
-python scripts/gwar.py places --input <дело>/sources/gwar-person.json <дело>/sources/gwar-volost.json --target "Название как в карточке" --out <дело>/sources/gwar-places.json
+python scripts/gwar.py search --surname "Иванов" --given "Пётр" --gubernia "Название губернии" --out <case>/sources/gwar-person.json
+python scripts/gwar.py search --birth-place "Название села" --gubernia "Название губернии" --out <case>/sources/gwar-village.json
+python scripts/gwar.py volost --volost "Название волости" --gubernia "Название губернии" --max-records 5000 --out <case>/sources/gwar-volost.json
 ```
 
-Карточки группируются по губернии, уезду и волости. Для каждого написания указаны число карточек, их ID и полные ключи (`_index|_type|_id`), различающие одноимённые ID в разных типах записей. Конфликтующие версии одной карточки требуют сравнения исходных файлов; исходная выдача не заменяется выходным файлом. С `--target` написания ранжируются по сходству с неопознанным названием (буквы и согласный остов). Сходство только упорядочивает проверку: оно не устанавливает тождество мест. Строки разбираются по запятым, и тип пункта («с.», «д.», «селение») при сравнении отбрасывается. Если формат поля другой, сверяйте с исходной карточкой. Неполная входная выдача даёт код выхода 3 и `coverage.complete: false`. Метод расшифровки и проверки кандидата — `ex-ussr-locale-guide.md`, раздел 1, «Искажённое или неопознанное название места».
+Run from the skill folder or use the script's absolute path. Store the case outside the skill. Python 3 and the standard library suffice. No account is required, but check actual access in the response. Inaccessibility cannot establish a person's absence.
 
-## Сравнить написания фамилии
+`search` also accepts `--patronymic`, `--event-place` (where the event occurred) and `--regiment`. `--birth-place` maps to `birth_place` (settlement), `--gubernia` to `birth_place_gubernia`, and `volost --volost` to the separate `birth_place_volost`. On the public `/heroes/` form checked on 26.10.2026 these three fields were grouped under “Место жительства / место призыва на военную службу” (residence / place of enlistment). Establish birthplace from the document itself.
 
-При спорном написании фамилии можно сгруппировать уже сохранённые результаты по местности. Команда читает локальные результаты `search` и `volost`.
+All four card types are searched by default. Choose one or more with `--kind reports hospitals awards pows`. The POW index is `pows` (`chelovek_plen`, camp and place of capture). The `volost` mode selects volost and governorate in the form group above, distinct from settlement and place of service. Results are not a census of soldiers, residents or families. One person may have multiple cards and many people have none.
+
+To resume a search saved before POW support, specify its original `--kind reports hospitals awards`. Use a new checkpoint file to expand the selection. Changing card types changes the query and preserves the old file.
+
+If surname searches poorly distinguish candidates, or a father's name may have entered the surname field, try a bounded search by historical volost and governorate and select plausible given and paternal names (section 3 of `ex-ussr-locale-guide.md`). Check useful volost spellings against found records, retaining actual coverage and card IDs. Exhaustive downloads and variant sweeps are unnecessary.
+
+## Coverage and resumption
+
+`--out` is required and doubles as a checkpoint. It stores raw `hits`, query, record types, the source's exact count, next-page position and `coverage`. The default limit is 1000 cards. Choose the scope by question. When the total exceeds the limit, results are partial. Exit codes:
+
+- `0` — complete results.
+- `3` — partial results saved and usable: limit reached, later page failed, or incomplete input to `places`/`surnames`. Resume when useful.
+- `1` — error without usable results, e.g. network or TLS failure before the first card. See stderr for the cause.
+- `2` — invalid arguments.
+
+Resume with the same command and file and increase `--max-records` if appropriate. Use a different checkpoint for a different query or set of card types. Results are saved after each page and on error. Two processes cannot write the same file.
+
+Sequential pages contain at most 1000 records and are separated by pauses. A repeated or empty page before the total is reached leaves coverage incomplete. If the count or card contents change, recheck using a different file. On `401`, `403`, `429`, CAPTCHA or a block, save state and stop requests. On `500`, `502`, `503` or `504`, the script makes at most three attempts. It honors `Retry-After` up to 30 seconds once and stops for a longer wait. Certificate verification failures are not retried. Respect protections and do not transfer this method to WWII portals.
+
+## Compare place spellings
+
+For an unidentified village, compare spellings in saved searches by surname, volost or neighboring villages. This command reads only local files:
 
 ```bash
-python scripts/gwar.py surnames --input <дело>/sources/gwar-volost.json <дело>/sources/gwar-village.json --target "Фамилия как в документах семьи" --out <дело>/sources/gwar-surnames.json
+python scripts/gwar.py places --input <case>/sources/gwar-person.json <case>/sources/gwar-volost.json --target "Название как в карточке" --out <case>/sources/gwar-places.json
 ```
 
-Для каждого написания выводится число карточек. Имя, отчество и поля местности остаются рядом с полным ключом той карточки, из которой они взяты. Смысл полей `birth_place*` уточняйте по документу, как при поиске по месту. Пустая фамилия образует отдельную группу. `--target` упорядочивает варианты для проверки по сходству букв и согласных. Проверьте личность и родство по `evidence-protocol.md` и исходному документу. Повторные карточки с теми же исходными полями считаются один раз. При изменении полей сравните сохранённые версии. Неполная входная выдача сохраняет полезный результат с кодом 3 и `coverage.complete: false`. Храните этот рабочий список в материалах дела.
+Cards are grouped by governorate, uezd and volost. Each spelling gives a count, IDs and full keys (`_index|_type|_id`) to distinguish duplicate IDs across record types. Compare conflicting card versions in their input files. Keep the original results. `--target` ranks spellings by letter and consonant-skeleton similarity for review. It cannot establish place identity. Fields are split on commas and settlement types (“с.”, “д.”, “селение”) ignored in comparison. If a field uses another format, inspect the original card. Incomplete input returns exit 3 and `coverage.complete: false`. Use section 1 of `ex-ussr-locale-guide.md` on distorted or unidentified places to test candidates.
 
-## Найти изображение
+## Compare surname spellings
 
-В карточке искать `documents_pages.pages_id`, затем:
+Group saved local `search` and `volost` results by locality when a surname reading is disputed.
 
 ```bash
-python scripts/gwar.py page --pages 10063712 10063713 --out <дело>/sources/gwar-pages.json
+python scripts/gwar.py surnames --input <case>/sources/gwar-volost.json <case>/sources/gwar-village.json --target "Фамилия как в документах семьи" --out <case>/sources/gwar-surnames.json
 ```
 
-Команда возвращает `image_url`, координаты `zones` и исходное `obraz_s_oblastyami`. Координаты относятся к скану источника; наличие URL не означает, что изображение уже скачано или прочитано. При разрешённом сохранении использовать обычный браузерный маршрут, записать архивный шифр и проверить строку, соседние строки и оборот. Если источник требует контекст страницы, открывать её обычным способом, не подменять средства защиты.
+Each spelling has a card count. Given name, patronymic and locality fields remain with their original card's full key. Interpret `birth_place*` fields from the record as above. Empty surnames get their own group. `--target` orders variants by letter and consonant similarity. Test identity and kinship against the source under `evidence-protocol.md`. Count repeated cards with identical source fields once. Compare saved versions when fields change. Incomplete inputs still yield usable results with exit 3 and `coverage.complete: false`. Keep this working list in the case.
 
-Проверьте, что по `image_url` получено изображение, а не HTML (`field-lessons.md`, раздел 7, «Проверка полученной копии»). По наблюдению автора [#50](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/50) от 27.10.2026, прямой запрос к нему возвращал страницу защиты с HTTP 503, а тот же образ открывался в просмотрщике сайта `https://gwar.mil.ru/heroes/document/<documents_id>/?page_id=<pages_id>`. Для карточек донесений и госпитальных записей автор сообщил адрес `https://gwar.mil.ru/heroes/<_type><_id>/` (например, `/heroes/chelovek_donesenie<ID>/`); `register_search.py` записывает его в реестр. Адрес вида `/heroes/?ids=<_id>`, по тому же наблюдению, давал пустую выдачу. При проверке сопровождения 27.10.2026 веб-инструмент получил таймаут GWAR; работу этих маршрутов независимо не подтвердили. Сохранённый локатор не доказывает доступность или чтение карточки.
+## Find the image
 
-По наблюдению автора [#306](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/306) от 21.11.2026, проверенный адрес просмотрщика `/heroes/document/<documents_id>/?page_id=<pages_id>` возвращал 404, а карточка `/heroes/<_type><_id>/` показывала образ с подсвеченной строкой. В той же проверке браузер предупреждал о сертификате, а `scripts/gwar.py` выполнял `search`, `volost` и `page`. Это наблюдение конкретных обращений. При недоступном просмотрщике можно проверить относящуюся к записи карточку через доступный разрешённый маршрут, сверив изображение и строку. Состояние доступа фиксируйте отдельно для маршрута и клиента. Предупреждение о сертификате не обходите. Ошибку TLS и дальнейшую работу обрабатывайте по `browser-and-captcha.md`, разделы 7–8, продолжая доступные проверки; область доверия HTTPS-клиента GWAR описана ниже в разделе «Технические сведения».
-
-## Военнопленные
-
-На GWAR есть отдельная «Картотека военнопленных» РГВИА (адреса `/heroes/chelovek_plen…/`). `scripts/gwar.py search --kind pows` и режим `volost --kind pows` ищут эту картотеку; форму сайта использовать, если она лучше отвечает вопросу. Локатор карточки при регистрации сохраняется по `_type` и числовому `_id`; по сообщению автора [#64](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/64), такой маршрут возвращал HTTP 200 28.10.2026. Это не доказывает доступность любого документа или полноту выдачи. Происхождение конкретной карточки и её связь с исходным списком устанавливать по документу.
-
-- **Искажения.** При передаче между языками и переписывании фамилии и места могут искажаться. Сохранять написание карточки; варианты транслитерации и чтения выбирать по контексту и `ex-ussr-locale-guide.md`, без автоматической замены букв.
-- **Поля.** Сохранять указанные часть, место происхождения, место и дату пленения, лагерь и номера списков, которые могут вести к исходной записи. Значение сокращений вроде «род.», смысл даты и календарь проверять по конкретному формуляру; неизвестное оставлять неизвестным, расхождения фиксировать.
-- **Две карточки на одно имя.** Сходство имени, фамилии, места и даты пленения или соседние лагеря помогают выбрать кандидатов, но не разрешают личность автоматически. Расхождение части и отсутствующие отчество или губернию учитывать по `evidence-protocol.md`; до разрешения личности вести кандидатов раздельно. Связь карточек, которую показывает сайт, сохранять как наводку.
-- **Датский Красный Крест.** Списки русских военнопленных в Германии шли через отдел военнопленных Датского Красного Креста в Копенгагене; в архиве Международного комитета Красного Креста о русских пленных в Германии материалов немного ([справка ICRC](https://grandeguerre.icrc.org/Content/help/FAQ_en.pdf); строка МККК — seed-sources.md, раздел «Военные источники»). Архив отдела хранится в Rigsarkivet; прямые ссылки на серии, даты и ограничения сохранившихся выборочных материалов — в `seed-sources.md`, раздел «Военные источники». Отсутствие имени в этих неполных материалах не исключает плен. Датская запись может помочь уточнить чтение имени или места, но её сведения и зависимость от других записей проверять по конкретному документу. При необходимости можно заказать поиск (`correspondence.md`, раздел 1). В пределах разрешённого заказа указать известные варианты фамилии, часть, дату и место пленения, лагерь и номера карточек; неизвестные поля не придумывать.
-
-## Записать находки
+Locate `documents_pages.pages_id` on the card, then run:
 
 ```bash
-python scripts/register_search.py --case-dir <дело> --input <дело>/sources/gwar-person.json --research-goal "Проверить службу и указанную местность кандидата"
-python scripts/audit_evidence.py --case-dir <дело>
+python scripts/gwar.py page --pages 10063712 10063713 --out <case>/sources/gwar-pages.json
 ```
 
-Переносятся найденные карточки как `index` / `lead-only`, их исходные поля, ID, локальные снимки с SHA-256 и поиск с покрытием. Число карточек не превращается в число людей; одинаковые ФИО не объединяются. Личности, связи, информанта и независимость устанавливать после чтения документов по шагам 7–10. До оценки `independence_group` пуст; предупреждение аудита сохранять как незавершённую проверку. Подробности повторного импорта — `familysearch-indexes.md`, раздел «Перенос в дело».
+The response gives `image_url`, `zones` coordinates on the source scan, and the original `obraz_s_oblastyami`. A URL alone does not establish download or reading. When saving is permitted use normal browser navigation, record the archival reference, and check the row, surrounding rows and reverse. If page context is required, open the page normally.
 
-Служебный `_score` и порядок сортировки зависят от запроса и не создают новую версию документа. Повтор одной карточки в поиске по фамилии и по местности с теми же исходными полями использует прежний артефакт, сохраняя оба поиска в журнале. Изменение самих исходных полей сохраняется отдельным снимком. Повторное чтение уже полного локального кэша не меняет дату получения карточек.
+Verify that `image_url` actually returned an image rather than HTML (section 7 of `field-lessons.md`, checking the retrieved copy). On 27.10.2026 the [#50 contributor](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/50) reported HTTP 503 with a protection page on a direct request, while the same image opened in the site viewer at `https://gwar.mil.ru/heroes/document/<documents_id>/?page_id=<pages_id>`. They reported `https://gwar.mil.ru/heroes/<_type><_id>/` for report and hospital cards (e.g. `/heroes/chelovek_donesenie<ID>/`). `register_search.py` records this locator. They observed empty results for `/heroes/?ids=<_id>`. The maintenance web check timed out on 27.10.2026, so these routes were not independently confirmed. A saved locator proves neither access nor reading.
 
-## Технические сведения
+On 21.11.2026 the [#306 contributor](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/306) reported a 404 for the tested viewer `/heroes/document/<documents_id>/?page_id=<pages_id>`, while the card `/heroes/<_type><_id>/` displayed the image with the row highlighted. Their browser warned about the certificate while `scripts/gwar.py` completed `search`, `volost` and `page`. Treat these as individual observations. If the viewer fails, check the corresponding card through an available permitted route and verify the image and row. Record access separately by route and client. Never bypass a certificate warning. Handle TLS failures and continue other checks under sections 7–8 of `browser-and-captcha.md`. See Technical details below for GWAR's HTTPS trust scope.
 
-Публичная сессия начинается на `GET /heroes/`, поиск — `POST /gt_data/?builder=Heroes` с полями расширенного поиска сайта; сканы — `builder=HeroesStranitsa` по `linkedPages`. Обе POST-операции только читают источник. Формат ответа проверяется; изменение внутреннего API не исправлять догадками.
+## Prisoners of war
 
-Сертификаты Russian Trusted Root/Sub CA находятся в `scripts/ca/`; точки распространения: `nuc-cdp.digital.gov.ru/cdp/rootca_ssl_rsa2022.crt` и `subca_ssl_rsa2024.crt`. Они подключаются только к HTTPS-клиенту GWAR; системное хранилище доверия не меняется, проверка TLS не отключается, новые сертификаты автоматически не скачиваются. При ошибке цепочки проверить источник и срок сертификатов обычными средствами. Если соединение не устанавливается до TLS, сертификаты не помогают; уровни отказа — `browser-and-captcha.md`, раздел 6.
+GWAR has a separate РГВИА “Картотека военнопленных” at `/heroes/chelovek_plen…/`. Search with `scripts/gwar.py search --kind pows`, `volost --kind pows`, or the site form when better suited. Registration constructs the locator from `_type` and numeric `_id`. The [#64 contributor](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/64) reported HTTP 200 on that route on 28.10.2026. Other documents' availability and search completeness remain open. Establish the card's provenance and relationship to its source list from the record.
 
-Поисковая часть адаптирована из `russian-archives/scripts/gwar.mjs` и перенесена на Python.
+- **Distortions.** Transcription and transfer between languages can distort surnames and places. Preserve the card's text. Select transliterations and readings by context and `ex-ussr-locale-guide.md`, avoiding automatic letter substitutions.
+- **Fields.** Preserve unit, origin, capture place/date, camp and list numbers leading to the source entry. Check abbreviations such as “род.”, date meaning and calendar against the actual form. Keep unknowns and discrepancies explicit.
+- **Two cards, one name.** Similar names, place/date of capture or nearby camps help select candidates. Discrepant units or absent patronymic or governorate require assessment under `evidence-protocol.md`. Keep candidates distinct until resolved and save links suggested by the site as leads.
+- **Danish Red Cross.** Lists of Russian prisoners in Germany passed through its POW department in Copenhagen. The ICRC archive holds little on Russian prisoners in Germany ([ICRC guide](https://grandeguerre.icrc.org/Content/help/FAQ_en.pdf) and the ICRC entry in the military section of `seed-sources.md`). Rigsarkivet holds the Danish department's archive. See that catalogue section for direct series links, dates and limits of surviving selections. Absence from incomplete materials cannot exclude captivity. Danish records may clarify a place or name. Verify information and dependence on other records document by document. Where useful order a search under section 1 of `correspondence.md`. Within the authorized request include known surname variants, unit, date/place of capture, camp and card numbers. Leave unknown fields open.
+
+## Register findings
+
+```bash
+python scripts/register_search.py --case-dir <case> --input <case>/sources/gwar-person.json --research-goal "Check the candidate's service and recorded locality"
+python scripts/audit_evidence.py --case-dir <case>
+```
+
+Registration imports cards as `index` / `lead-only` with original fields, IDs, SHA-256 local snapshots and logged search coverage. Card counts are not person counts, and matching full names are not merged. Establish identities, relationships, informant and independence after reading the records (steps 7–10). Until assessed, leave `independence_group` empty and retain the audit warning as a pending check. For repeat imports see the case-import section of `familysearch-indexes.md`.
+
+Query-dependent `_score` and sort order do not create a new record version. A card with identical original fields in surname and locality searches reuses the artifact while logging both searches. Changed source fields get a separate snapshot. Rereading a complete local cache does not change the acquisition date.
+
+## Technical details
+
+The public session starts at `GET /heroes/`. Search uses `POST /gt_data/?builder=Heroes` with the site's advanced-search fields, and page scans use `builder=HeroesStranitsa` with `linkedPages`. Both POST operations are read-only. Validate response structure and avoid guessing when the internal API changes.
+
+The Russian Trusted Root/Sub CA certificates in `scripts/ca/` are distributed at `nuc-cdp.digital.gov.ru/cdp/rootca_ssl_rsa2022.crt` and `subca_ssl_rsa2024.crt`. Only GWAR's HTTPS client uses them. System trust stays intact, TLS verification stays enabled and new certificates are not downloaded automatically. For chain failures, check certificate provenance and validity with normal tools. They cannot fix a connection that fails before TLS. See section 6 of `browser-and-captcha.md` for failure layers.
+
+Search was adapted from `russian-archives/scripts/gwar.mjs` and ported to Python.

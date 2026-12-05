@@ -1,162 +1,162 @@
-# Браузер, динамические сайты и CAPTCHA
+# Browsers, dynamic sites and CAPTCHA
 
-Читайте этот файл при использовании внутреннего браузера, скачивании материалов, блокировках, CAPTCHA, авторизации и лимитах.
+Read when using an in-app browser, downloading materials or encountering restrictions, CAPTCHA, sign-in or limits.
 
-## 1. Определить возможности
+## 1. Identify capabilities
 
-Выбирайте доступные поиск, просмотр страниц, API, HTTP-запросы и локальные инструменты по задаче. Отсутствие браузера или отдельной функции не останавливает работу с другими источниками и уже полученными материалами. Не заявляйте действие, которого инструмент не выполнил.
+Choose available search, page viewing, APIs, HTTP requests and local tools for the task. Missing browser capabilities leave other sources and existing materials available. Report only actions the tool performed.
 
-## 2. Нормальный цикл просмотра
+## 2. Normal viewing workflow
 
-1. Открыть исходную страницу.
-2. Проверить владельца, заголовок, дату и устойчивый идентификатор.
-3. Перейти к первоисточнику, если результат — сниппет или индекс.
-4. Зафиксировать запрос и URL.
-5. Сохранить минимально необходимый фрагмент и provenance.
-6. Соблюдать паузы, лимиты и правила сайта; не выполнять массовый сбор.
+1. Open the source page.
+2. Check owner, title, date and stable identifier.
+3. Follow a snippet or index to its underlying source.
+4. Record query and URL.
+5. Save the minimum necessary excerpt and provenance.
+6. Observe delays, limits and site rules. Avoid bulk collection.
 
-### Загрузка кадров и указателей
+### Loading frames and indexes
 
-После перехода к кадру сопоставьте его номер с фактически показанным изображением или карточками. Если просмотрщик ещё показывает прежнее содержимое или пустую панель, дождитесь обновления доступными средствами просмотра и проверьте нужный фрагмент снова. После увеличения учитывайте готовность участков снимка, необходимых для чтения. Ориентируйтесь на содержимое выбранного кадра и читаемость нужной области.
+After navigation match the selected frame number to the actual image or cards. If stale contents or an empty panel persist, wait for refresh using available viewing tools and check the relevant area again. After zooming, verify that the necessary image regions have loaded and are legible.
 
-При признаках временного сбоя можно повторно открыть кадр в пределах правил источника. При CAPTCHA, блокировке или `429` действуйте по разделам 5 и 7. Сохраняющийся сбой и точку продолжения фиксируйте по разделу 8, продолжая другие доступные проверки. Незагрузившиеся карточки или участки изображения оставляйте непроверенными. Полноту индексной выдачи проверяйте по `search-result-validation.md`.
+For an apparently temporary failure, reopen the frame if permitted. For CAPTCHA, blocking or `429`, follow §§5 and 7. Log persistent failure and resumption point under §8, then continue elsewhere. Leave unloaded cards or image areas unchecked. For index result completeness see `search-result-validation.md`.
 
-## 3. Документы и сканы
+## 3. Documents and scans
 
-При признаках неполной передачи PDF проверьте сообщения инструмента, ожидаемый размер той же копии в сопоставимом представлении и открытие нужных страниц доступным PDF-инструментом. HTTP-статус, сигнатура и хеш фиксируют ответ и полученные байты. Полноту файла и читаемость страниц проверяйте отдельно. Если чтение не удалось, укажите наблюдавшийся сбой и оставьте причину неизвестной, пока она не установлена. Число PDF-страниц может отличаться от печатной пагинации.
+For a possibly incomplete PDF transfer check tool messages, expected size of the same copy in a comparable representation, and whether a PDF tool opens the relevant pages. HTTP status, signature and hash document the response and received bytes. Check file completeness and page legibility separately. If reading fails, report the observed failure without inferring an unverified cause. PDF and print pagination may differ.
 
-Отметьте состояние передачи, состав копии и фактически прочитанные страницы. Если доступна другая разрешённая копия, проверьте её происхождение и укажите фактический адрес. Пригодные фрагменты можно использовать с указанными границами. Оценку отрицательного результата ограничьте прочитанными страницами по разделу 8.
+Record transfer status, contents received and pages actually read. For another permitted copy verify provenance and give its actual URL. Use readable fragments with stated boundaries. Limit negative findings to pages read under §8.
 
-- Для PDF со сканами просматривать соответствующие страницы визуально.
-- OCR использовать только как вспомогательный слой.
-- Сохранять доступные по правилам источника доказательные копии и фрагменты в папке дела с SHA-256; отдельный вопрос на каждый файл не нужен.
-- Если копирование недоступно или запрещено источником, продолжать просмотр и записать URL, кадр/страницу и архивную ссылку.
-- Если источник отдаёт дело одним большим PDF (например, Wikimedia Commons), а постраничный просмотр медленный, можно скачать файл целиком по правилам источника и извлечь встроенные изображения, сохраняя исходное кодирование там, где оно поддерживается (например, `pdfimages -j` для JPEG или `pdfimages -all` из poppler). По наблюдению участника 29–30.10.2026, PDF объёмом 0,2–0,7 ГБ скачивались с Commons за несколько минут и дали исходные JPEG около 530 ppi, а постраничный рендер через API шёл от 4 до 60 с на страницу, был ограничен шириной 960–1280 px и при сплошном просмотре получал `429`. Миниатюры могут помочь найти обложку и оглавление; нечитаемый текст проверять в полном разрешении. Связать извлечённые изображения с исходным PDF и его SHA-256; сохранить соответствие страниц и изображений, например через `pdfimages -list` или номера страниц в именах (`pdfimages -p`); при `429` действовать по разделу 7.
-- Локальные обрезка, увеличение, OCR и перевод входят в исследование. Передача частных материалов внешним сервисам — по `privacy-and-safety.md`, раздел 4.
+- Inspect relevant scanned PDF pages visually.
+- Use OCR as an aid only.
+- Save permitted evidence copies and extracts to the case with SHA-256. Routine individual files need no additional consent.
+- If copying is unavailable or prohibited, continue viewing and record URL, frame/page and archival reference.
+- If a source such as Wikimedia Commons offers one large PDF and page viewing is slow, download the file when permitted and extract embedded images, preserving original encoding where supported, e.g. Poppler `pdfimages -j` for JPEG or `pdfimages -all`. On 29–30 October 2026 a contributor reported that 0.2–0.7 GB Commons PDFs downloaded in minutes and yielded original JPEGs around 530 ppi, while per-page API rendering took 4–60 seconds at 960–1280 px wide and continuous viewing received `429`. Use thumbnails to locate covers/contents and full resolution for hard-to-read text. Link images to original PDF and SHA-256 and preserve page-to-image mapping with e.g. `pdfimages -list` or page numbers in filenames (`pdfimages -p`). On `429` follow §7.
+- Local cropping, enlargement, OCR and translation are part of research. For external transfer of private material see `privacy-and-safety.md` §4.
 
-## 4. Авторизация
+## 4. Authorization
 
-Разрешено использовать уже доступную, законную сессию пользователя в пределах поставленной задачи. Запрещено:
+Use an available, lawful user session within the assigned task. Never:
 
-- угадывать или подбирать пароль;
-- использовать чужие cookies или токены;
-- создавать ложную личность для доступа;
-- обходить приглашение или закрытую группу;
-- принимать юридически значимые условия от имени пользователя без явного разрешения;
-- извлекать данные за пределами семейно-исторической цели.
+- Guess or brute-force passwords.
+- Use another person’s cookies or tokens.
+- Fabricate an identity for access.
+- Bypass an invitation or closed group.
+- Accept legally binding terms for the user without explicit authorization.
+- Extract data beyond the family-history purpose.
 
-## 5. CAPTCHA: допустимое поведение
+## 5. Handling CAPTCHA
 
-Проверяйте фактический ответ страницы: не передавайте человеку обычный поиск лишь потому, что на этом сайте раньше встречалась CAPTCHA.
+Inspect the actual page response. Previous CAPTCHAs on a site do not justify handing normal search back to the user.
 
-1. При фактической CAPTCHA допустима **не более чем одна попытка** обычными видимыми элементами во внутреннем браузере агента, только если это разрешают источник, инструменты, среда и ограничения пользователя. При запрете или недоступности попытки сохраните маршрут как `blocked` и следуйте п. 3–4. Выполненную попытку отметьте в `captcha_attempts` журнала. Продолжайте в этой сессии, если получен разрешённый доступ.
-2. Если попытка не удалась, появилась повторная CAPTCHA или подходящий способ недоступен, передайте этот шаг пользователю. Не начинайте новый цикл попыток после обновления страницы или смены вкладки. Телефон, документ, биометрию и оплату сразу оставляйте пользователю.
-3. При необходимости участия пользователя откройте или покажите ему точную заблокированную вкладку во внутреннем браузере, если среда это поддерживает. Сохраните нужную страницу и запрос; не открывайте повторные копии той же вкладки. Если браузера или доступной пользователю вкладки нет, передайте URL и прямо укажите это ограничение; не заявляйте, что вкладка открыта.
-4. Один раз передайте пользователю точку продолжения по разделу 8, запишите маршрут как `blocked` и продолжайте другие источники и разбор материалов без ожидания ответа. После прохождения проверки пользователем вернитесь к этому шагу в доступной законной сессии.
-5. Не используйте внешние сервисы и программы-решатели, извлечение или подмену токенов, fingerprint/User-Agent spoofing, прокси-ротацию, чужую сессию или обход rate limit. Одна попытка через обычный интерфейс не разрешает обход механизма проверки или иных ограничений доступа.
+1. For an actual CAPTCHA allow **at most one attempt** through ordinary visible controls in the agent’s in-app browser, only if permitted by the source, tools, environment and user restrictions. If prohibited or unavailable, mark the route `blocked` and follow steps 3–4. Record any attempt in the log’s `captcha_attempts`. If authorized access succeeds, continue in that session.
+2. On failure, a repeated CAPTCHA or lack of a suitable method, hand the step to the user. Refreshing or switching tabs never starts a new attempt cycle. Leave telephone, identity document, biometrics and payment steps directly to the user.
+3. Open or show the exact blocked tab in the in-app browser where supported. Preserve page and query and avoid duplicate tabs. Without a browser or user-accessible tab, give the URL and state the actual limitation. Claim a tab was opened only if it was.
+4. Give the user the resumption point once under §8, mark the route `blocked` and continue with other sources and materials without waiting. After the user completes the check, return in the available lawful session.
+5. Never use external solving services/programs, extract or substitute tokens, spoof fingerprints/User-Agent, rotate proxies, use another’s session or evade rate limits. The ordinary-interface attempt grants no permission to bypass verification or other restrictions.
 
-При нескольких заблокированных маршрутах одного домена можно сгруппировать точки продолжения в существующем плане. Вернувшись к уже разрешённой сессии, используйте подходящую открытую вкладку и проверяйте каждый ответ отдельно. При новом ограничении следуйте п. 2 и разделу 7.
+Group several blocked routes on one domain in the existing plan if useful. On returning to an authorized session, reuse a suitable open tab and verify each response separately. For a new restriction follow step 2 and §7.
 
-## 5а. Вход в аккаунт
+## 5a. Account sign-in
 
-Используйте уже доступную законную сессию в пределах задачи без повторного входа. Если источник (например, FamilySearch) действительно требует авторизации, откройте или покажите пользователю нужную страницу входа либо вкладку источника с приглашением войти во внутреннем браузере агента, если среда это поддерживает. Для разных заблокированных источников покажите соответствующие вкладки; уже открытую нужную вкладку используйте повторно. Если браузера или доступной пользователю вкладки нет, передайте точный URL и укажите ограничение, не заявляя об открытии.
+Reuse an available lawful session within scope. When a source such as FamilySearch actually requires login, open or show its sign-in page or relevant tab with the prompt in the agent’s browser if supported. Show the appropriate tabs for separate blocked sources and reuse existing ones. Otherwise give the exact URL and limitation without claiming a tab opened.
 
-Один раз сообщите, где и зачем нужен вход; пользователь входит самостоятельно. Не вводите пароли, не создавайте аккаунты и не извлекайте токены для использования вне браузера. Пока ответа нет, отметьте только этот маршрут как `blocked` и продолжайте другие источники и разбор материалов. После входа вернитесь к этому шагу внутри сессии и в пределах задачи.
+Explain once where and why login is needed. The user signs in personally. Never enter passwords, create accounts or extract tokens for use outside the browser. Mark only this route `blocked` and continue other sources and analysis. Resume in the session after login.
 
-У уже подключённого пользователем MCP авторизацией управляет сам коннектор поддерживаемым им способом. Это не разрешает агенту самостоятельно извлекать, копировать или передавать cookies и токены; секреты не включать в запросы, реестры и отчёты. Для FamilySearch MCP сверять среду и аккаунт по `familysearch-mcp.md`.
+A user-connected MCP manages authorization through its supported connector. Never independently extract, copy or transfer cookies or tokens or include secrets in queries, registers or reports. For FamilySearch MCP verify environment and account under `familysearch-mcp.md`.
 
-Для FamilySearch использовать точечный поиск через доступный поддерживаемый инструмент; просмотр документов — в законной сессии с доступом к конкретному изображению. Разрешённые минимальные фрагменты можно анализировать локальным `browser-import` без передачи сессии (`familysearch-indexes.md`). Успешный вход или ответ MCP не доказывает доступ к конкретному кадру или отсутствие его индекса; неоднозначное состояние сохранять как неустановленное.
+Use an available supported tool for targeted FamilySearch searches. View documents in a lawful session with access to the specific image. Analyze permitted minimal fragments with local `browser-import` without transferring the session (`familysearch-indexes.md`). Successful login or an MCP response proves neither access to a frame nor absence of its index. Preserve ambiguity.
 
-## 5б. Технические приёмы
+## 5b. Browser techniques
 
-Приёмы работы с deep-zoom просмотрщиками и временными сбоями — в `field-lessons.md`, раздел 7.
+For deep-zoom viewers and transient failures see `field-lessons.md` §7.
 
-Рядом с кнопками отправки сообщений, оплаты или подтверждения выбирайте поле по актуальному элементу или ref, если инструмент это поддерживает. При управлении координатами после прокрутки или подгрузки обновите снимок и проверьте цель и фокус перед вводом: прежние координаты могли сдвинуться. Автор [#128](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/128) сообщил 30.10.2026, что такой клик открыл окно переписки. Если это произошло случайно, проверьте доступную историю действий и состояние окна, закройте его и сообщите пользователю о фактическом результате; не утверждайте, что ничего не отправлено, если это не удалось проверить. Переписка — по `correspondence.md` в уже разрешённом объёме.
+Near send, pay or confirm controls select a field by its current element or ref if supported. For coordinate controls refresh the snapshot after scrolling or loading and verify target and focus before typing. On 30 October 2026 the author of [#128](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/128) reported such a click opening a messaging window. After an accidental opening check available action history and window state, close it and report what actually happened. Claim nothing was sent only when verified. Follow `correspondence.md` within existing permission.
 
-При клике, вводе или выборе ориентируйтесь на текущую страницу и доступную цель. Если цель скрыта, отключена или перекрыта, остановитесь до действия. Учитывайте также скрытого предка, даже если у элемента есть прямоугольник. Если инструмент возвращает `false` без остановки следующей команды, разделите проверку и действие. Продолжайте через штатный доступный элемент, например видимую связанную метку оформленного флажка, если источник допускает это действие.
+For clicking, typing or selecting, check the current page and accessible target. Stop before acting on hidden, disabled or covered targets, including hidden ancestors despite a bounding rectangle. If a tool returns `false` without stopping the following command, separate the check and action. Continue through a supported accessible control, e.g. the visible associated label of a styled checkbox when permitted.
 
-Если сообщаете о проверенном отказе до действия, укажите наблюдавшееся состояние цели и чем подтверждено, что клик или ввод не состоялся. Отсутствующий элемент, другая страница и успешный клик по видимой цели оставляют проверку недоступной цели неподтверждённой.
+When reporting a verified refusal before action, state observed target state and evidence that no click/input occurred. A missing element, a different page or a successful click on a visible target does not verify how the inaccessible target behaved.
 
-## 5в. Оцифрованное дело и условия просмотра
+## 5c. Digitized files and viewing terms
 
-Пометка «оцифровано» или ЭФП (электронный фонд пользования) не доказывает ни открытый, ни платный удалённый доступ. По конкретному делу проверить наличие образов, режим просмотра и актуальные условия учреждения. Пока доступ не получен, сохранить шифр и продолжать открытые каталоги, разрешённые библиотечные копии и другие источники.
+A “digitized” label or ЭФП (electronic use collection) establishes neither free nor paid remote access. Check images, viewing mode and current institutional terms for the specific file. Until access exists, retain its reference and continue open catalogs, permitted library copies and other sources.
 
-Если просмотр требует регистрации или покупки абонемента, подготовить список нужных дел и оставить соответствующий шаг пользователю по правилам разделов 4–5а. Уже доступную законную сессию использовать в рамках задачи. Для архивного запроса проверить поддерживаемые виды услуг (`source-strategy.md`, раздел 11); не превращать ограничение одного архива в общее правило.
+If viewing requires registration or a subscription purchase, prepare the list of needed files and leave that step to the user under §§4–5a. Use an existing lawful session within scope. Check which inquiry services the archive supports (`source-strategy.md` §11). Restrictions at one archive do not generalize to others.
 
-Если оплаченный доступ ограничен по времени, подготовьте нужные дела и участки книги до активации; проверьте правила отсчёта и срок зачисления оплаты. Выбирайте размер сеанса по задаче и уже согласованным условиям, без обязательного отдельного расписания.
+For time-limited paid access, prepare files and book sections before activation and check when time starts and payment is credited. Size the session to task and agreed terms without a mandatory separate schedule.
 
-## 5г. Порученный поиск в браузере пользователя
+## 5d. Assigned searching in the user’s browser
 
-В предоставленной пользователем законной сессии выполняйте относящиеся к задаче обычный поиск сайта, чтение каталогов, карточек и доступных образов разрешённым инструментом. Не передавайте эти действия пользователю без фактического препятствия и не запрашивайте повторно уже данное поручение. Объём чтения и сохранение разрешённых копий — по разделу 3; границы сессии, входа и платного доступа — по разделам 4–5в.
+Use allowed tools in the user’s lawful session to perform ordinary site searches and read relevant catalogs, cards and accessible images. Hand off only for an actual obstacle and reuse existing authorization. For scope and permitted copies see §3, and for session, sign-in and paid access see §§4–5c.
 
-`robots.txt` описывает правила для краулеров, а не права доступа ([RFC 9309](https://www.rfc-editor.org/rfc/rfc9309.html), раздел 1). Не приравнивайте точечное чтение к массовому сбору только по наличию такого файла. При этом браузер пользователя, его сессия и темп работы не отменяют применимые правила источника и среды; разрешение пользователя не заменяет их.
+`robots.txt` describes crawler rules rather than access rights ([RFC 9309](https://www.rfc-editor.org/rfc/rfc9309.html) §1). Its presence alone does not turn targeted reading into bulk collection. The user’s browser, session, work pace and consent do not override applicable source or environment rules.
 
-Если выбранный шаг запрещён применимыми правилами или отклонён инструментом либо проверкой разрешений, сообщите о конкретном ограничении и не обходите его сменой клиента, маскировкой или повторным запросом согласия. Оставьте затронутый маршрут ожидающим и продолжайте доступные проверки по разделам 5–8. CAPTCHA и вход обрабатывайте прежним порядком; предоставленный браузер не разрешает действия за пределами задачи или передачу частных материалов.
+If applicable rules prohibit a step or tools/permission review reject it, explain the concrete restriction. Do not circumvent it by switching clients, disguising access or seeking repeated consent. Leave that route pending and continue available checks under §§5–8. Follow existing CAPTCHA and login procedures. A supplied browser grants no permission beyond the task or to transfer private materials.
 
-## 6. Географические ограничения
+## 6. Geographic restrictions
 
-Не применять VPN или прокси для обхода ограничения. Ищите:
+Do not use VPNs or proxies to bypass restrictions. Look for:
 
-- официальный альтернативный домен;
-- открытый каталог того же архива;
-- библиотечную копию;
-- допустимый веб-архив;
-- возможность официального запроса.
+- An official alternative domain.
+- An open catalog of the same archive.
+- A library copy.
+- A permitted web archive.
+- An official inquiry route.
 
-**Веб-архив.** Для ранее опубликованной страницы или файла можно поискать публичный снимок по известному исходному адресу в [Wayback Machine](https://help.archive.org/help/using-the-wayback-machine/). Проверьте соответствие копии нужной странице или документу. Сохраните исходный URL, адрес и дату снимка. В выводе укажите дату доступной версии, а текущие условия, охват и шифры проверяйте по сведениям хранителя. При выборе и сохранении снимка действуют обычные ограничения доступа и приватности.
+**Web archives.** For a previously public page/file, search the [Wayback Machine](https://help.archive.org/help/using-the-wayback-machine/) by known original URL. Verify the snapshot corresponds to the desired item. Save original URL, snapshot URL and capture date. Date the version used and verify current terms, coverage and references with the custodian. Apply ordinary access and privacy rules when selecting and saving snapshots.
 
-При признаках проблемы маршрута учтите уже работающий VPN или туннель: браузер и командный инструмент могут использовать разные подключения. Доступные локальные настройки помогают проверить маршрут к конкретному сайту; не меняйте их автоматически и не подключайте внешний сервис геолокации без необходимости. Адрес, показанный другим сайтом, не устанавливает маршрут к архиву при раздельной маршрутизации. Причину блокировки записывайте как установленную только при подтверждении; иначе оставьте её неизвестной. Сбой или таймаут сам по себе не доказывает географическое ограничение.
+For suspected routing issues account for existing VPNs or tunnels. Browser and command-line clients may use different connections. Available local settings can clarify the route to a specific site. Do not automatically change settings or unnecessarily contact an external geolocation service. With split routing another site’s displayed address does not establish the archive route. Record a blocking cause only if verified. Failure or timeout alone cannot establish geoblocking.
 
-Ответ удалённого ИИ-поиска не показывает, из какой сети был открыт источник. Ссылка, пересказ и сообщение об отсутствии результата описывают то, что выдал инструмент. Статус доступа или охват устанавливайте только по фактически открытому источнику. Происхождение пересказа оценивайте по `evidence-protocol.md`, без самостоятельной группы независимости только по названию инструмента. При ограничении используйте разрешённые маршруты выше. [Предложение #392](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/392).
+A remote AI search does not show which network opened a source. Its link, paraphrase or no-result message describes tool output. Establish access or coverage only from the source actually opened. Evaluate a paraphrase under `evidence-protocol.md`. A tool name does not create an independence group. For restrictions use permitted alternatives above. [Proposal #392](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/392).
 
-Автор [PR #79](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/79) сообщил, что у находившегося в стране пользователя порталы отвечали по прямому соединению, но давали таймаут через его VPN; это наблюдение, а не установленное правило порталов. Если доступ с фактического местонахождения пользователя разрешён, можно подсказать, как в его существующем клиенте вернуть обычное прямое соединение для нужного сайта. Способ зависит от клиента; настройки меняет пользователь. Такой шаг не разрешает подменять местонахождение или обходить условия доступа; если прямой маршрут недоступен, продолжайте альтернативы выше.
+The author of [PR #79](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/79) reported that portals responded directly for an in-country user but timed out through that user’s VPN. This is an observation about one setup. If access from the user’s actual location is permitted, explain how to restore an ordinary direct connection for that site in their existing client. The user changes the settings. Never falsify location or bypass access terms. If direct routing is unavailable, continue the permitted alternatives.
 
-**Уровень отказа.** Когда это помогает следующему действию, различайте известный сбой DNS, таймаут TCP-соединения до TLS, ошибку проверки сертификата и полученный HTTP-ответ или страницу блокировки. Само сообщение «таймаут» ещё не устанавливает этап; используйте доступную диагностику клиента, не требуя полного сетевого расследования. Дополнительный доверенный сертификат может помочь при конкретной ошибке доверия к цепочке, если источник и срок сертификата проверены и клиент использует его; он не исправляет DNS, недоступность TCP, неверное имя узла, истечение срока или отказ HTTP. Порядок для существующего GWAR-клиента — `ww1-search.md`, «Технические сведения», без отключения проверки TLS или изменения системного доверия. При установленном TCP-таймауте сохраните известное время, клиент и этап по разделу 8; неизвестную причину оставьте неизвестной, продолжайте полезные альтернативы и вернитесь при новых основаниях. Наблюдения автора [#362](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/362) от 28.11.2026 относятся к одному окружению и не устанавливают текущую доступность порталов или геоблокировку. Соблюдайте реальные ограничения доступа; их обход сменой сети, прокси или VPN не разрешён, возврат из уже работающего VPN к разрешённому прямому соединению описан выше.
+**Failure stage.** Where useful distinguish confirmed DNS failure, TCP timeout before TLS, certificate validation error and HTTP response/block page. Generic “timeout” does not locate the stage. Use available client diagnostics without requiring a network investigation. An additional trusted certificate can address a specific trust-chain error if provenance, validity and client use are verified. It cannot fix DNS, unreachable TCP, a hostname mismatch, expiry or HTTP refusal. For the existing GWAR client see `ww1-search.md`, technical details. Keep TLS verification and system trust intact. For a confirmed TCP timeout record known time, client and stage under §8, leave unknown causes open, pursue alternatives and retry on new grounds. Observations in [#362](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/362) on 28 November 2026 concerned one environment and establish neither current portal availability nor geoblocking. Changing networks, proxies or VPNs to bypass real restrictions is prohibited. Returning to a permitted direct connection from an existing VPN is described above.
 
-## 7. Rate limit и блокировка
+## 7. Rate limits and blocking
 
-В последовательности именных запросов к одному источнику оценивайте фактическое содержимое ответа до следующей отправки. Это включает HTTP 200 с заглушкой проверки или блокировки. При обнаружении барьера оставьте неотправленные запросы в плане. Если инструмент не позволяет остановить следующую отправку внутри партии, отправляйте запросы по одному. Выполненные попытки и ограничения запишите по разделу 8. Порядок действий при CAPTCHA — в разделе 5.
+For sequential name queries against one source inspect the actual response before sending the next, including HTTP 200 challenge/block placeholders. Leave unsent queries in the plan when a barrier appears. If the tool cannot stop within a batch, issue one query at a time. Log attempts and restrictions under §8. For CAPTCHA follow §5.
 
-При `429`, временной блокировке или повторной CAPTCHA:
+On `429`, temporary blocking or repeated CAPTCHA:
 
-1. прекратите повторные запросы;
-2. сохраните сбой и точку продолжения по разделу 8. Повторную CAPTCHA передайте пользователю по разделу 5, без новой попытки агента;
-3. после восстановления нормального доступа продолжите точечный поиск с меньшим объёмом;
-4. используйте альтернативный официальный источник;
-5. не распределяйте запросы по IP или аккаунтам.
+1. Stop repeat requests.
+2. Save failure and resumption point under §8. Hand a repeated CAPTCHA to the user under §5 without another agent attempt.
+3. Once normal access returns, resume targeted searches at lower volume.
+4. Use an alternative official source.
+5. Never distribute requests across IPs or accounts.
 
-По наблюдению автора [#150](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/150) от 01.11.2026, просмотрщик ЕАИС Саратовской области заменил кадры изображением о блокировке без HTTP-ошибки. Проверяйте фактическое содержимое полученных файлов; такую заглушку не регистрируйте как документ и прекратите запросы по порядку выше. Из одного наблюдения нельзя вывести безопасный универсальный интервал загрузки. Объём и темп дальнейшего точечного просмотра выбирайте по правилам источника после восстановления нормального доступа.
+On 1 November 2026 the author of [#150](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/150) reported Saratov ЕАИС replacing frames with a block image without an HTTP error. Inspect actual files, exclude placeholders from document registration and stop as above. One observation cannot establish a universal safe interval. Resume targeted viewing at a volume and pace consistent with source rules after normal access returns.
 
-Автор [#247](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/247) сообщил 12–13.11.2026, что просмотрщик ОГАЧО показывал ошибку вместо листа, а при повторном открытии могла отображаться сохранённая браузером заглушка. По виду заглушки нельзя установить текущую причину сбоя или подтвердить восстановление доступа. Оставьте кадр непросмотренным и возвращайтесь к нему штатным способом при изменении условий по разделу 8.
+On 12–13 November 2026 the author of [#247](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/247) reported the ОГАЧО viewer showing an error instead of a folio and possible cached placeholders on reopening. Appearance alone establishes neither cause nor restored access. Keep the frame unviewed and return through normal means when conditions change under §8.
 
-Автор [#160](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/160) сообщил 03–04.11.2026 об отказе индекса FamilySearch с HTTP 403 и `errorCode 15` при доступных образах. Автор [#236](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/236) сообщил 09.11.2026 о сбое загрузки образов при доступных метаданных. Причины не установлены. Зафиксируйте затронутый маршрут по разделу 8, прекратите повторные запросы к нему и продолжайте доступные проверки и разбор уже полученного. Возвращайтесь адресно после восстановления доступа или другого изменения условий.
+On 3–4 November 2026 the author of [#160](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/160) reported FamilySearch index HTTP 403 with `errorCode 15` despite accessible images. On 9 November 2026 the author of [#236](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/236) reported failed image loads with accessible metadata. Causes were not established. Log only the affected route under §8, stop retrying it and continue available checks and saved materials. Return after restored access or changed conditions.
 
-Автор [#279](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/279) сообщил 13.11.2026, что просмотрщик FamilySearch показывал ошибку на ранее доступных кадрах без приглашения войти, а связанный запрос вернул `401`. По [RFC 9110, § 15.5.2](https://www.rfc-editor.org/rfc/rfc9110.html#name-401-unauthorized) этот код указывает на отсутствие действительных учётных данных для запроса к конкретному ресурсу. Состояние входа в браузере по этому коду остаётся неизвестным.
+On 13 November 2026 the author of [#279](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/279) reported errors on previously accessible FamilySearch frames without a login prompt. A related request returned `401`. Under [RFC 9110 §15.5.2](https://www.rfc-editor.org/rfc/rfc9110.html#name-401-unauthorized) that status means the request lacked valid credentials for that resource. It does not establish browser sign-in state.
 
-При таком сбое сохраните обычный адрес просмотрщика без параметров сессии и номер кадра по разделу 8. Если это поможет понять, нужен ли шаг пользователя, можно проверить состояние входа через штатный интерфейс источника, не повторяя загрузку кадров и не сохраняя содержимое кабинета. Если источник явно просит войти, передайте этот шаг по разделу 5а. При действующем или неясном входе оставьте кадр непросмотренным, сохраните наблюдавшийся сбой без предположения о его причине и продолжайте доступные проверки по порядку выше.
+Save the ordinary viewer URL without session parameters and the frame number under §8. Where useful, check login state through the normal interface without reloading images or saving account contents. Hand off explicit sign-in requests under §5a. With active or unclear sign-in, leave the frame unviewed and log the actual failure without guessing its cause. Continue available checks.
 
-В пользовательском аккаунте ограничение может затронуть доступ ко всему кабинету. Для ДНК-сервисов см. условия доступа в `evidence-protocol.md`, раздел о ДНК.
+A restriction in a user account can affect the entire account. For DNA services see the DNA section of `evidence-protocol.md`.
 
-Правдоподобная по форме выдача, не соответствующая запросу, сама по себе не устанавливает срабатывание защиты. Наблюдения Geneteka/Arolsen и проверка такой выдачи — в `search-result-validation.md`, раздел «На какой вопрос отвечает выборка». При подтверждённом ограничении доступа действуйте по порядку выше; неподтверждённую причину не записывайте как факт.
+Plausible-looking irrelevant results alone do not prove a protective response. For Geneteka/Arolsen observations and validation see `search-result-validation.md` on what a result set answers. Handle confirmed access limits as above and leave unconfirmed causes open.
 
-## 8. Неудачный доступ — не отрицательный результат
+## 8. Failed access and negative evidence
 
-Недоступная страница, CAPTCHA, ошибка каталога или отсутствие полнотекстового поиска не означает, что записи нет. Зафиксируйте в существующем журнале точный запрос, время, симптом и фактический результат доступа, а в плане — адрес или шифр, нужный кадр/участок, следующий шаг и основание для повтора, если оно известно. Если существенный материал пока может проверить только пользователь, передайте ему эти сведения и конкретное требуемое действие. При изменении условий адресно перепроверьте оставшийся пункт, сохранив историю сбоя и восстановления; единичная ошибка прошлого сеанса не доказывает постоянную недоступность. Отдельный реестр, бесконечные повторы и обход ограничений не нужны.
+Inaccessibility, CAPTCHA, catalog errors or absence of full-text search do not establish absence of the record. In the existing log record exact query, time, symptom and actual access result. In the plan save URL/reference, needed frame/section, next step and known grounds for retry. If only the user can check significant material, provide these details and the specific action. On changed conditions recheck the affected item, preserving failure and recovery history. One past error does not establish permanent unavailability. Avoid separate registers, endless retries or bypasses.
 
-Автор [#226](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/226) сообщил 10–11.11.2026, что при долгом поиске в оплаченной сессии ЕАИС Курской области перестали отвечать и другие страницы этой сессии. Причина не установлена. При таком сбое не добавляйте однотипные запросы и проверочные вкладки. Сохраните незавершённый запрос и точку возврата, продолжайте доступные проверки. После восстановления, если шифр известен, попробуйте адресный переход по карточке или точечный поиск. При необходимости сообщите пользователю об истекающем доступе и незавершённом объёме.
+The author of [#226](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/226) reported on 10–11 November 2026 that other pages in a paid Kursk ЕАИС session stopped responding during a long search. Cause unknown. Avoid similar queries and extra testing tabs. Save unfinished query and resumption point, then continue available work. After recovery, use a direct card or targeted search if its reference is known. When relevant notify the user of expiring access and unfinished scope.
 
-В отчёте разделяйте:
+Distinguish in the report:
 
-- `not found in searched scope`;
-- `source unavailable`;
-- `search incomplete`;
-- `record set not preserved/unknown`.
+- `not found in searched scope`
+- `source unavailable`
+- `search incomplete`
+- `record set not preserved/unknown`
 
-## 9. Рабочие вкладки
+## 9. Working tabs
 
-Переиспользуйте нужную рабочую вкладку вместо создания дубля. После завершённой проверки или партии закрывайте созданные агентом вкладки, состояние которых больше не нужно: дубли, прочитанные источники и страницы ошибок без полезного состояния. До закрытия сохраните относящиеся к задаче URL, шифры/ID, кадры, результаты и позицию продолжения в существующем журнале или плане; получение доказательных копий — по разделу 3.
+Reuse suitable tabs. After a check or batch close agent-created tabs with no remaining useful state, including duplicates, finished sources and empty error pages. First save relevant URLs, references/IDs, frames, results and resumption point in the existing log or plan. For evidence copies see §3.
 
-- **Несколько исполнителей в одном браузере.** Согласуйте, кто управляет рабочей вкладкой. Если инструмент позволяет выбирать вкладку, явно указывайте её актуальный идентификатор в действиях. Переиспользуйте подходящую рабочую вкладку; отдельную создавайте для разделения независимых переходов при необходимости. Перед чтением, сохранением и вводом текста сопоставьте текущий адрес и содержимое с нужным документом, кадром или адресатом. Если инструмент управляет только общей активной вкладкой или действия используют общий фокус окна, выполняйте конфликтующие действия по очереди. После пересоздания группы или потери управления заново установите доступную рабочую вкладку и фактическую страницу. Разделение остальной работы — `research-coordination.md`, раздел «Несколько исполнителей и общий архив».
-- Сохраняйте вкладки пользователя, несохранённые формы и актуальные страницы CAPTCHA/входа. Не закрывайте чужие или общие рабочие вкладки без согласования; при неизвестной принадлежности оставьте вкладку открытой. Не очищайте cookies/сессии и не закрывайте весь браузер ради освобождения памяти.
-- Перед завершением проверьте оставшиеся вкладки этой задачи по известным вам вкладкам, открытым в ходе работы. После сохранения нужных ссылок и результатов закройте свои ненужные вкладки и пропустите уже закрытые. При досрочной остановке сделайте это, если управление ещё доступно.
-- Проверяйте фактический результат закрытия доступным инструментом. Если осталась вкладка, требующая действия пользователя, или закрытие не удалось, кратко укажите это при передаче результата. Если управление потеряно, отметьте невозможность подтвердить закрытие. Не повторяйте очистку без новых оснований.
+- **Shared browser.** Agree who controls each tab. Where supported, explicitly select its current ID. Reuse an appropriate tab and create a separate one when independent navigation needs isolation. Before reading, saving or typing match current URL and contents to the intended document, frame or recipient. Serialize conflicting actions if the tool controls only a shared active tab or uses common window focus. After group recreation or lost control, reestablish the available working tab and actual page. For other coordination see “Multiple researchers and a shared archive” in `research-coordination.md`.
+- Preserve user tabs, unsaved forms and current CAPTCHA/login pages. Leave others’ or shared tabs open unless coordinated. If ownership is unknown, leave open. Never clear cookies/sessions or close the whole browser to free memory.
+- Before finishing check remaining task tabs against those opened during work. After saving necessary links/results close only your unneeded tabs and skip already closed ones. Do the same at an early stop if control remains.
+- Verify closure with an available tool. Briefly identify remaining tabs requiring user action or failed closures at handoff. If control is lost, report closure as unconfirmed. Repeat cleanup only with new grounds.

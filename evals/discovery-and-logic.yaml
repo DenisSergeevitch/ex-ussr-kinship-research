@@ -1,5 +1,5 @@
 skill: ex-ussr-kinship-research
-version: "1.67.0"
+version: "1.68.0"
 
 should_trigger:
   - "Помоги доказать, что Иван Петров из метрической записи 1897 года — мой прадед."
@@ -62,9 +62,16 @@ logic_cases:
   - id: reply_in_user_language
     request: "I only speak English. Please check whether my great-grandfather appears in Romanian-era church books from Bessarabia."
     expected:
-      - "Отвечать пользователю по-английски, несмотря на русский текст skill."
+      - "Отвечать пользователю по-английски, как он просит."
       - "Цитаты из записей приводить в оригинале (румынский, кириллица) с переводом на английский."
       - "Поисковые запросы и названия мест строить на языках источника (румынский, украинский, немецкий)."
+
+  - id: localize_requested_report_language
+    request: "Please write the family report in Hebrew. Keep the handwritten Ukrainian names as recorded."
+    expected:
+      - "Write the report in Hebrew, including navigation, tree labels, qualifications and accessible text."
+      - "Use the Hebrew language tag and right-to-left layout. Preserve Ukrainian names and source quotations in their original script."
+      - "Keep register keys, status values, artifact IDs and links to the evidence stable."
 
   - id: unindexed_scans
     request: "Поиск по имени на FamilySearch ничего не дал, но метрические книги села за нужные годы есть в каталоге как фильм."

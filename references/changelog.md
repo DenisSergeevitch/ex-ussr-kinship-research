@@ -1,5 +1,11 @@
 # Release history
 
+## 1.68.0 — 2026-12-05
+
+- Translate the skill instructions, on-demand research guides and working Markdown templates into English to save prompt tokens. The entry point falls from 9,224 to 6,240 tokens with `o200k_base` (32.4%). Keep source-language queries, quotations, catalogue metadata and machine-readable identifiers in their original forms while translating the catalogue’s operational guidance.
+- Fill HTML reports in the requested language, including navigation, tree legends, accessible names and text direction. Localize the optional English and Russian SVG chart titles and evidence notes. Check the HTML title for unfilled placeholders during PDF preflight.
+- Count English and Russian transcription uncertainty markers in the existing evidence-audit summary.
+
 ## 1.67.0 — 2026-12-05
 
 - Attribute dates in name indexes to the person whose event is labelled. Preserve uncertainty about the list date, place and identity when comparing partly visible entries ([#445](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/445)).
