@@ -188,6 +188,27 @@ class Search(unittest.TestCase):
         self.assertEqual(len(result["input_errors"]), 1)
         self.assertEqual(result["matches"][0]["source_file"], str(good))
 
+    def test_cli_reports_directory_without_recognized_pages(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            good = root / "good.txt"
+            good.write_text("Петров", encoding="utf-8")
+            scans = root / "scans"
+            scans.mkdir()
+            (scans / "page.jpg").touch()
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                status = main([str(root), str(scans), "--term", "Петров", "--json"])
+            result = json.loads(out.getvalue())
+            with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as exc:
+                main([str(scans), "--term", "Петров", "--json"])
+        self.assertEqual(exc.exception.code, 2)
+        self.assertEqual(status, 1)
+        self.assertEqual(result["pages_total"], 1)
+        self.assertEqual(result["matches"][0]["source_file"], str(good))
+        self.assertEqual(len(result["input_errors"]), 1)
+        self.assertIn(str(scans), result["input_errors"][0])
+
     def test_cli_rejects_unpaired_surrogates_and_keeps_other_pages(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
