@@ -1,5 +1,14 @@
 # Release history
 
+## 1.66.0 — 2026-12-05
+
+- Qualify archive inventory conflicts, historical civil-register copies and visual coverage across layout changes. Add scoped Bashkortostan source leads. ([#424](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/424), [#432](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/432), [#443](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/443))
+- Preserve image links for repeated FamilySearch citations, recognize the named principal, and report the input file, row and expected link kind when importing invalid fragments. ([#430](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/430), [#436](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/436), [#437](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/437))
+- Explain FamilySearch link types, partial film access and how to verify applied search filters and indexed event roles. ([#435](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/435), [#438](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/438))
+- Report invalid register encodings and malformed table or registration inputs. Check OCR page boundaries and warn about conflicting register rows behind a GEDCOM parent link. ([#426](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/426), [#427](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/427), [#429](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/429), [#431](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/431))
+- Preserve partial GWAR search results and distinguish interrupted requests and incomplete responses from completed coverage. ([#428](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/428))
+- Run the unit tests on Linux, macOS and Windows. Improve UTF-8 CLI portability and localize PDF exporter messages in English and Russian. ([#425](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/425), [#433](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/433), [#440](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/440), [#439](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/issues/439))
+
 ## 1.65.0 — 2026-12-05
 
 - Attribute the record ARK to the named FamilySearch row subject and preserve separately listed relatives and witnesses ([#420](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/420)).
