@@ -3,6 +3,7 @@
 ## 1.67.0 — 2026-12-05
 
 - Attribute dates in name indexes to the person whose event is labelled. Preserve uncertainty about the list date, place and identity when comparing partly visible entries ([#445](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/445)).
+- Add library catalogue routes for the 1895 Armenian edition of Artsakh and the named Baku, Azerbaijan and Caucasus directories. Distinguish the year covered by a title from the catalogue imprint date ([#314](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/issues/314)).
 
 ## 1.66.0 — 2026-12-05
 
