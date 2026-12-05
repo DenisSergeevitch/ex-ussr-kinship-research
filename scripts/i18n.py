@@ -65,7 +65,7 @@ def catalog(code: str) -> dict:
     return messages if isinstance(messages, dict) else {}
 
 
-def tr(message: str, **fields: object) -> str:
-    """Translate ``message`` and fill its ``{name}`` fields."""
+def tr(message: str, /, **fields: object) -> str:
+    """Translate ``message`` and fill its ``{name}`` fields (a field may be named ``message``)."""
     text = catalog(language()).get(message, message)
     return text.format(**fields) if fields else text
