@@ -218,8 +218,8 @@ def snapshot_key(source, identity, snapshot):
     return fingerprint({"source": source, "id": identity, "snapshot": snapshot})
 
 
-def merge_fs_locations(previous, item):
-    """Enrich only a recognizable generated citation; do not rewrite saved source bytes."""
+def generated_fs_reference(previous, item):
+    """Recognize citations the registrar can enrich without changing manual references."""
     try:
         reference = json.loads(previous.get("archival_reference", ""))
         incoming = json.loads(item["archival_reference"])
@@ -230,11 +230,55 @@ def merge_fs_locations(previous, item):
         return
     if any(reference.get(key, "") != incoming[key] for key in ("RID", "local_observation_id")):
         return
-    old_locations, new_locations = reference.get("locations"), incoming["locations"]
+    old_locations, new_locations = reference.get("locations"), item["locations"]
     if not isinstance(old_locations, list) or not isinstance(new_locations, list):
         return
-    if any(not isinstance(location, dict) for location in old_locations + new_locations):
+    if any(not isinstance(loc, dict) or (loc.get("image_url") is not None and not isinstance(loc["image_url"], str))
+           for loc in old_locations + new_locations):
         return
+    if any(set(loc) - {"page_url", "image_url", "scope"} for loc in old_locations):
+        return
+    return reference
+
+
+def previous_fs_capture(artifacts, item):
+    record = item["snapshot"]
+    if record.get("identifier_kind") != "record-ark":
+        return None
+    raw = record.get("raw")
+    if not isinstance(raw, dict) or not isinstance(raw.get("browser_row"), dict):
+        return None
+    row_without_image = {k: v for k, v in raw["browser_row"].items() if k != "image_url"}
+    rid = encode(item["id"])
+    match = None
+    for previous in artifacts:
+        if rid not in previous.get("archival_reference", ""):
+            continue
+        reference = generated_fs_reference(previous, item)
+        if reference is None:
+            continue
+        images = {loc["image_url"] for loc in reference["locations"] if loc.get("image_url")}
+        if len(images | {loc["image_url"] for loc in item["locations"] if loc.get("image_url")}) > 1:
+            continue
+        # Older registers hashed the row exactly as captured, including a blank or absent locator.
+        prior_rows = [row_without_image]
+        prior_rows.extend({**row_without_image, "image_url": image} for image in (None, "", *images))
+        for prior_row in prior_rows:
+            prior_record = {**record, "raw": {**raw, "browser_row": prior_row}}
+            marker = "source_key=" + snapshot_key("familysearch", item["id"], prior_record)
+            if marker in previous.get("access_notes", ""):
+                if match is not None:
+                    return None  # An unqualified capture cannot select among different artifacts.
+                match = previous
+                break
+    return match
+
+
+def merge_fs_locations(previous, item):
+    reference = generated_fs_reference(previous, item)
+    if reference is None:
+        return
+    old_locations, new_locations = reference["locations"], item["locations"]
     merged = list(old_locations)
     for location in new_locations:
         if location not in merged:
@@ -279,6 +323,8 @@ def register(case, input_path, goal):
             key = snapshot_key(source, item["id"], item["snapshot"])
             marker = "source_key=" + key
             previous = existing_keys.get(key) or next((row for row in artifacts if marker in row.get("access_notes", "")), None)
+            if previous is None and source == "familysearch":
+                previous = previous_fs_capture(artifacts, item)
             if previous:
                 if source == "familysearch":
                     merge_fs_locations(previous, item)
