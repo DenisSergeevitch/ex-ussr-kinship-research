@@ -130,6 +130,14 @@ class Formats(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "одну страницу"):
                 read_lines(self.write(tmp, "pages.xml", xml), ["text"])
 
+    def test_txt_accepts_a_page_terminator_but_not_multiple_pages(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self.write(tmp, "page.txt", "Cedarville\nMaplebrook\n\f\n")
+            self.assertEqual(read_lines(path, ["text"]), [["Cedarville"], ["Maplebrook"]])
+            for content in ("Cedarville\n\fMaplebrook\n\f", "\fMaplebrook", "Cedarville\f\f"):
+                with self.subTest(content=content), self.assertRaisesRegex(ValueError, "одну страницу"):
+                    read_lines(self.write(tmp, "pages.txt", content), ["text"])
+
 
 class Search(unittest.TestCase):
     def test_hyphenated_name_is_joined_across_lines(self):

@@ -79,7 +79,7 @@ def read_csv(path: Path, required: set[str]) -> tuple[list[dict[str, str]], list
     errors: list[str] = []
     try:
         with path.open("r", encoding="utf-8-sig", newline="") as handle:
-            reader = csv.DictReader(handle)
+            reader = csv.DictReader(_reject_nul(handle))
             if reader.fieldnames is None:
                 return [], [f"{path.name}: отсутствует строка заголовка"]
             missing = sorted(required - set(reader.fieldnames))
@@ -102,6 +102,19 @@ def read_csv(path: Path, required: set[str]) -> tuple[list[dict[str, str]], list
             return rows, errors
     except OSError as exc:
         return [], [f"{path.name}: ошибка чтения: {exc}"]
+    except UnicodeError as exc:
+        # Без угадывания кодировки: перекодировка cp1251 без ведома исследователя исказила бы записи.
+        return [], errors + [f"{path.name}: не удалось прочитать как UTF-8 ({exc}); сохраните файл в кодировке UTF-8"]
+    except csv.Error as exc:
+        return [], errors + [f"{path.name}: ошибка разбора CSV: {exc}"]
+
+
+def _reject_nul(handle: Iterable[str]) -> Iterable[str]:
+    # С Python 3.11 модуль csv принимает NUL; такой байт означает повреждённый файл или UTF-16.
+    for line in handle:
+        if "\0" in line:
+            raise csv.Error("строка содержит NUL-байт (файл повреждён или сохранён в UTF-16?)")
+        yield line
 
 
 def duplicate_ids(rows: Iterable[dict[str, str]], field: str) -> list[str]:

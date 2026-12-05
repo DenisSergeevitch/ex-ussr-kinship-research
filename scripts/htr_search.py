@@ -127,7 +127,10 @@ def read_lines(path: Path, json_fields: list[str]) -> list[list[str]]:
     """Возвращает строки страницы; у строки может быть несколько вариантов чтения."""
     suffix = path.suffix.lower()
     if suffix == ".txt":
-        return [[line] for line in path.read_text(encoding="utf-8-sig").splitlines() if line.strip()]
+        page, _, remainder = path.read_text(encoding="utf-8-sig").partition("\f")
+        if "\f" in remainder or remainder.strip():
+            raise ValueError("TXT-файл должен описывать ровно одну страницу")
+        return [[line] for line in page.splitlines() if line.strip()]
     if suffix == ".json":
         data = json.loads(path.read_text(encoding="utf-8-sig"))
         if isinstance(data, dict):

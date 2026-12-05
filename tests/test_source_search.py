@@ -4,12 +4,16 @@ from __future__ import annotations
 
 import csv
 import hashlib
+import http.client
+import io
 import json
 import os
+import ssl
 import subprocess
 import sys
 import tempfile
 import unittest
+import unittest.mock
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -112,6 +116,41 @@ class GwarTests(unittest.TestCase):
             raise common.SourceError("limit", 429)
         blocked = gwar.collect(FakeClient(denied), {}, [], 3)
         self.assertEqual(blocked["blocked"]["status"], 429)
+
+    def test_exit_codes_separate_complete_partial_and_failed_runs(self):
+        def pages_of(total, fail_from=None):
+            def handler(path, body, as_json):
+                if not as_json:
+                    return "public page"
+                if fail_from is not None and body["from"] >= fail_from:
+                    raise common.SourceError("Сетевая ошибка или ошибка TLS; проверьте доступ к источнику.")
+                start = body["from"]
+                return {"hits": {"total": total, "hits": [hit(i) for i in range(start, min(total, start + 2))]}}
+            return handler
+        def tls_failure(*args):
+            raise common.SourceError("Сетевая ошибка или ошибка TLS; проверьте доступ к источнику.")
+        cases = (("complete", pages_of(2), "5", 0), ("limit", pages_of(3), "2", 3),
+                 ("later-page-failed", pages_of(4, fail_from=2), "5", 3), ("tls", tls_failure, "5", 1))
+        for name, handler, limit, expected in cases:
+            with self.subTest(name), tempfile.TemporaryDirectory() as tmp:
+                out = Path(tmp) / "gwar.json"
+                with patch.object(gwar, "source_client", return_value=FakeClient(handler)), \
+                        patch("sys.stderr", new_callable=io.StringIO) as stderr:
+                    code = gwar.main(["search", "--surname", "Иванов", "--max-records", limit, "--out", str(out)])
+                self.assertEqual(code, expected)
+                self.assertTrue(out.exists())
+                if expected == 1:
+                    self.assertIn("TLS", stderr.getvalue())
+        with tempfile.TemporaryDirectory() as tmp, patch("sys.stderr", new_callable=io.StringIO):
+            out = str(Path(tmp) / "pages.json")
+            partial = FakeClient(lambda path, body, as_json: "page" if not as_json else {"hits": {"total": 2, "hits": [hit(1)]}})
+            with patch.object(gwar, "source_client", return_value=partial):
+                self.assertEqual(gwar.main(["page", "--pages", "1", "--out", out]), 3)
+            with patch.object(gwar, "source_client", return_value=FakeClient(tls_failure)):
+                self.assertEqual(gwar.main(["page", "--pages", "1", "--out", out]), 1)
+        with self.assertRaises(SystemExit) as usage, patch("sys.stderr", new_callable=io.StringIO):
+            gwar.main(["search"])
+        self.assertEqual(usage.exception.code, 2)
 
     def test_scan_locator_and_scoped_certificates(self):
         parsed = gwar.parse_scan('<page image="folder/test.jpg"><s id="row" c="1,2,3,4"/></page>')
@@ -233,13 +272,13 @@ class GwarTests(unittest.TestCase):
         with self.assertRaises(common.SourceError):
             gwar.surnames([("other.json", {"rows": []})])
 
-    def test_surnames_cli_writes_partial_result_and_returns_one(self):
+    def test_surnames_cli_writes_partial_result_and_returns_three(self):
         with tempfile.TemporaryDirectory() as tmp:
             source = Path(tmp) / "partial.json"
             output = Path(tmp) / "out.json"
             common.save_json(source, {"source": "gwar", "hits": [hit(1)], "coverage": {"complete": False}})
             with patch.object(gwar, "source_client", side_effect=AssertionError("offline command")):
-                self.assertEqual(gwar.main(["surnames", "--input", str(source), "--out", str(output)]), 1)
+                self.assertEqual(gwar.main(["surnames", "--input", str(source), "--out", str(output)]),3)
             result = common.read_json(output)
             self.assertFalse(result["coverage"]["complete"])
             self.assertEqual(result["cards"], 1)
@@ -388,8 +427,10 @@ class RegistrationTests(unittest.TestCase):
         self.assertNotIn("source_url_or_path", artifact)
         note = self.rows("artifact-register.csv")[1]
         self.assertEqual(note["source_url"], "")
-        self.assertEqual(Path(note["local_path"]).parent.resolve(), (self.case / "sources" / "manual").resolve())
-        self.assertEqual(note["sha256"], hashlib.sha256(Path(note["local_path"]).read_bytes()).hexdigest())
+        self.assertFalse(Path(note["local_path"]).is_absolute())
+        self.assertEqual(Path(note["local_path"]).parent, Path("sources", "manual"))
+        self.assertEqual(note["sha256"], hashlib.sha256((self.case / note["local_path"]).read_bytes()).hexdigest())
+        self.assertIn(f"snapshot={note['local_path']}; sha256_of={note['local_path']}", note["access_notes"])
         self.assertEqual(self.register_manual(data)["added_artifacts"], 0)
         audit = subprocess.run([sys.executable, str(SCRIPTS / "audit_evidence.py"),
                                 "--case-dir", str(self.case), "--json"], capture_output=True, encoding="utf-8")
@@ -535,6 +576,61 @@ class RegistrationTests(unittest.TestCase):
         self.assertEqual(self.rows("artifact-register.csv"), [])
         self.assertEqual(self.rows("search-log.csv"), [])
 
+    def test_malformed_search_output_fails_without_traceback(self):
+        person = {"name": "Анна", "principal": True}
+        def fs_input(candidate):
+            return {"source": "familysearch", "coverage": {"complete": True}, "candidates": [candidate]}
+        def fs_record(**changes):
+            return fs_input({"rid": "R1", "record": {"persons": {"p1": person}, **changes}})
+        cases = {
+            "top-level array": [{"source": "gwar", "hits": []}],
+            "candidate not object": fs_input("x"),
+            "candidate without rid": fs_input({"record": {"persons": {"p1": person}}}),
+            "rid not text": fs_input({"rid": ["R1"], "record": {"persons": {"p1": person}}}),
+            "person not object": fs_record(persons={"p1": "Анна"}),
+            "persons value list": fs_record(persons={"p1": ["Анна"]}),
+            "ark not text": fs_record(persons={"p1": {**person, "ark": 5}}),
+            "names not list": fs_record(persons={"p1": {**person, "names": "Анна"}}),
+            "browser_url not text": fs_record(browser_url=5),
+            "locations not list": fs_input({"rid": "R1", "record": {"persons": {"p1": person}}, "locations": "x"}),
+            "hit not object": {"source": "gwar", "coverage": {"complete": True}, "hits": ["x"]},
+            "hit without _id": {"source": "gwar", "coverage": {"complete": True}, "hits": [{"_source": {}}]},
+            "gwar captured_at not text": {"source": "gwar", "coverage": {"complete": True}, "captured_at": 5,
+                                          "hits": [{"_id": "1", "_source": {}}]},
+        }
+        for label, data in cases.items():
+            with self.subTest(label):
+                path = self.directory / "bad.json"
+                common.save_json(path, data)
+                proc = subprocess.run([sys.executable, str(SCRIPTS / "register_search.py"), "--case-dir", str(self.case),
+                                       "--input", str(path), "--research-goal", "goal"], capture_output=True, encoding="utf-8")
+                self.assertEqual(proc.returncode, 1)
+                self.assertTrue(proc.stderr.startswith("Ошибка: "), proc.stderr)
+                self.assertNotIn("Traceback", proc.stderr)
+        self.assertEqual(self.rows("artifact-register.csv"), [])
+        self.assertEqual(self.rows("search-log.csv"), [])
+
+    def test_snapshot_locator_is_relative_and_verified_by_audit(self):
+        result = self.result()
+        result["candidates"][0]["record"]["browser_url"] = ""
+        result["candidates"][0]["record"]["persons"] = {"p1": {"name": "Анна Петрова", "principal": True}}
+        path = self.directory / "analysis.json"
+        common.save_json(path, result)
+        register_search.register(self.case, path, "goal")
+        row = self.rows("artifact-register.csv")[0]
+        locator = row["source_url_or_path"]
+        self.assertFalse(Path(locator).is_absolute())
+        self.assertEqual(Path(locator).parent, Path("sources", "familysearch"))
+        self.assertNotIn("\\", locator)  # прямые слеши на любой ОС: дело переносимо
+        self.assertIn(f"snapshot={locator}; sha256_of={locator}", row["access_notes"])
+        audit_cmd = [sys.executable, str(SCRIPTS / "audit_evidence.py"), "--case-dir", str(self.case),
+                     "--json", "--verify-local-files"]
+        audit = subprocess.run(audit_cmd, capture_output=True, encoding="utf-8", cwd=self.directory)
+        self.assertEqual(json.loads(audit.stdout)["summary"]["local_files"]["matched"], 1, audit.stdout)
+        (self.case / locator).write_text("{}\n", encoding="utf-8")
+        audit = subprocess.run(audit_cmd, capture_output=True, encoding="utf-8", cwd=self.directory)
+        self.assertEqual(json.loads(audit.stdout)["summary"]["local_files"]["mismatched"], 1, audit.stdout)
+
     def test_manual_source_changed_snapshot_for_same_id_is_rejected(self):
         self.register_manual(self.manual_input())
         snapshot = next((self.case / "sources" / "manual").glob("*.json"))
@@ -659,7 +755,7 @@ class HttpAndCliTests(unittest.TestCase):
                 return self
             def __exit__(self, *args):
                 pass
-            def read(self):
+            def read(self, *args):
                 return b'{"hits":{"total":0,"hits":[]}}'
         with patch.object(client.opener, "open", return_value=Response()) as opened:
             client.request("/gt_data/?builder=Heroes", {"queryFields": {"last_name": "Иванов"}})
@@ -674,7 +770,7 @@ class HttpAndCliTests(unittest.TestCase):
                 return self
             def __exit__(self, *args):
                 pass
-            def read(self):
+            def read(self, *args):
                 return b'<html><div class="smartcaptcha">human verification</div></html>'
         with patch.object(client.opener, "open", return_value=Response()) as opened:
             with self.assertRaises(common.SourceError) as caught:
@@ -691,6 +787,97 @@ class HttpAndCliTests(unittest.TestCase):
                     client.request("/test")
                 self.assertEqual(opened.call_count, 1)
                 self.assertNotIn("synthetic-secret", str(caught.exception))
+
+    def test_transport_failures_give_clear_errors(self):
+        class Response:
+            def __init__(self, data=b"{}", error=None):
+                self.data, self.error, self.sizes = data, error, []
+            def __enter__(self):
+                return self
+            def __exit__(self, *args):
+                pass
+            def read(self, size=-1):
+                self.sizes.append(size)
+                if self.error:
+                    raise self.error
+                return self.data if size < 0 else self.data[:size]
+        def call(side_effect):
+            client = common.SourceClient(gwar.BASE, interval=0)
+            with patch.object(client.opener, "open", side_effect=side_effect) as opened, \
+                    patch.object(common.time, "sleep") as slept:
+                try:
+                    return client.request("/test"), opened.call_count, slept
+                except common.SourceError as exc:
+                    return exc, opened.call_count, slept
+        for error in (http.client.IncompleteRead(b"{", 10), ConnectionResetError()):
+            with self.subTest(error=type(error).__name__):
+                result, calls, _ = call(lambda *args, **kwargs: Response(error=error))
+                self.assertIsInstance(result, common.SourceError)
+                self.assertEqual(calls, 3)
+        flaky = iter([Response(error=http.client.IncompleteRead(b"{", 10)), Response(b'{"ok": 1}')])
+        self.assertEqual(call(lambda *args, **kwargs: next(flaky))[:2], ({"ok": 1}, 2))
+        result, calls, _ = call(lambda *args, **kwargs: Response(b'{"a": "\xff"}'))
+        self.assertIn("UTF-8", str(result))
+        self.assertEqual(calls, 1)
+        for error in (ssl.SSLCertVerificationError(1, "certificate verify failed"),
+                      urllib.error.URLError(ssl.SSLCertVerificationError(1, "certificate verify failed"))):
+            result, calls, _ = call(error)
+            self.assertIn("Сертификат TLS", str(result))
+            self.assertEqual(calls, 1)
+        big = Response(b'"' + b"a" * common.MAX_RESPONSE_BYTES + b'"')
+        result, calls, _ = call(lambda *args, **kwargs: big)
+        self.assertIn("МБ", str(result))
+        self.assertEqual(big.sizes, [common.MAX_RESPONSE_BYTES + 1])
+
+    def test_truncated_declared_body_is_not_accepted_as_valid_json(self):
+        class Socket:
+            def __init__(self, payload):
+                self.payload = payload
+
+            def makefile(self, mode):
+                return io.BytesIO(self.payload)
+
+        def response(body, length):
+            raw = b"HTTP/1.1 200 OK\r\nContent-Length: " + str(length).encode("ascii") + b"\r\n\r\n" + body
+            result = http.client.HTTPResponse(Socket(raw))
+            result.begin()
+            return result
+
+        client = common.SourceClient(gwar.BASE, interval=0)
+        with patch.object(client.opener, "open", side_effect=lambda *a, **k: response(b"{}", 10)) as opened, \
+                patch.object(common.time, "sleep"):
+            with self.assertRaises(common.SourceError):
+                client.request("/test")
+        self.assertEqual(opened.call_count, 3)
+
+        with patch.object(client.opener, "open", side_effect=[response(b"{}", 10), response(b'{"ok": 1}', 9)]) as opened, \
+                patch.object(common.time, "sleep"):
+            self.assertEqual(client.request("/test"), {"ok": 1})
+        self.assertEqual(opened.call_count, 2)
+
+    def test_short_retry_after_waits_once_and_long_or_429_stops(self):
+        def busy(seconds, status=503):
+            return urllib.error.HTTPError(gwar.BASE, status, "busy", {"Retry-After": seconds}, None)
+        class Response:
+            def __enter__(self):
+                return self
+            def __exit__(self, *args):
+                pass
+            def read(self, *args):
+                return b'{"ok": 1}'
+        client = common.SourceClient(gwar.BASE, interval=0)
+        with patch.object(client.opener, "open", side_effect=[busy("5"), Response()]) as opened, \
+                patch.object(common.time, "sleep") as slept:
+            self.assertEqual(client.request("/test"), {"ok": 1})
+        self.assertEqual(opened.call_count, 2)
+        self.assertIn(unittest.mock.call(5), slept.call_args_list)
+        for side_effect, calls in (([busy("5"), busy("5")], 2), ([busy("600")], 1),
+                                   ([busy("Wed, 21 Oct 2026 07:28:00 GMT")], 1), ([busy("5", 429)], 1)):
+            with self.subTest(side_effect=side_effect), patch.object(client.opener, "open", side_effect=side_effect) as opened, \
+                    patch.object(common.time, "sleep"):
+                with self.assertRaises(common.SourceError):
+                    client.request("/test")
+                self.assertEqual(opened.call_count, calls)
 
     def test_cross_origin_redirect_never_forwards_session(self):
         request = urllib.request.Request(gwar.BASE + "/test", headers={"Cookie": "public-session=synthetic"})

@@ -363,6 +363,22 @@ class RegisterTest(GedcomCase):
         self.assertTrue(any("P-0001 parent-of P-0003" in e and "hypothesis" in e for e in errors), errors)
         self.assertTrue(any("P-0002 parent-of P-0003 нет" in e for e in errors), errors)
 
+    def test_conflicting_parent_statuses_warn_with_register_ids(self) -> None:
+        self.relation("R-0001", "P-0001", "spouse-of", "P-0002", "single-source")
+        self.relation("R-0002", "P-0002", "parent-of", "P-0003", "single-source")
+        self.relation("R-0003", "P-0001", "parent-of", "P-0003", "contradicted")
+        self.relation("R-0004", "P-0003", "parent-of", "P-0002", "contradicted")
+        result = self.check(gedcom(), case_dir=self.case)
+        self.assertTrue(any("P-0001 parent-of P-0003" in e and "contradicted" in e for e in result["errors"]))
+        self.assertEqual(result["warnings"], [])
+
+        self.relation("R-0005", "P-0001", "parent-of", "P-0003", "corroborated")
+        result = self.check(gedcom(), case_dir=self.case)
+        self.assertEqual(result["errors"], [])
+        self.assertEqual(len(result["warnings"]), 1, result)
+        for text in ("P-0001 parent-of P-0003", "R-0003 (contradicted)", "R-0005 (corroborated)"):
+            self.assertIn(text, result["warnings"][0])
+
     def test_existing_spouse_spelling_is_compared(self) -> None:
         self.relation("R-0001", "P-0002", "spouse", "P-0001", "single-source")
         self.relation("R-0002", "P-0001", "parent-of", "P-0003", "single-source")

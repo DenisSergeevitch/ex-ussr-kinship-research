@@ -116,6 +116,55 @@ class AuditCase(unittest.TestCase):
             for e in result["errors"]
         ))
 
+    def run_script(self, script: str, *args: str) -> subprocess.CompletedProcess:
+        return subprocess.run([sys.executable, str(SCRIPTS / script), "--case-dir", str(self.case), *args],
+                              capture_output=True, encoding="utf-8")
+
+    def write_bytes_register(self, name: str, body: bytes) -> None:
+        path = self.case / name
+        header = path.read_bytes().splitlines()[0]
+        path.write_bytes(header + b"\n" + body)
+
+    def test_cp1251_register_is_reported_not_crash(self):
+        # Excel на русской Windows сохраняет CSV в cp1251: нужна понятная ошибка, а не трассировка.
+        self.write_bytes_register("person-register.csv", "P-0001,Иванов Иван,,,,,,,,,,,,,,\n".encode("cp1251"))
+        proc = self.run_script("audit_evidence.py", "--json")
+        self.assertNotIn("Traceback", proc.stderr)
+        self.assertEqual(proc.returncode, 1)
+        errors = json.loads(proc.stdout)["errors"]
+        self.assertTrue(any("person-register.csv: не удалось прочитать как UTF-8" in e
+                            and "сохраните файл в кодировке UTF-8" in e for e in errors), errors)
+
+    def test_nul_byte_and_csv_parse_errors_are_reported_not_crash(self):
+        for body in (b"P-0001,a\x00b,,,,,,,,,,,,,,\n", b"P-0001," + b"x" * 200_000 + b",,,,,,,,,,,,,,\n"):
+            with self.subTest(size=len(body)):
+                self.write_bytes_register("person-register.csv", body)
+                proc = self.run_script("audit_evidence.py", "--json")
+                self.assertNotIn("Traceback", proc.stderr)
+                self.assertEqual(proc.returncode, 1)
+                errors = json.loads(proc.stdout)["errors"]
+                self.assertTrue(any(e.startswith("person-register.csv: ошибка разбора CSV") for e in errors), errors)
+
+    def test_utf8_bom_register_is_still_read(self):
+        path = self.case / "person-register.csv"
+        path.write_bytes(b"\xef\xbb\xbf" + path.read_bytes())
+        self.assertEqual(self.audit()["errors"], [])
+
+    def test_kinship_charts_reports_cp1251_register_not_crash(self):
+        self.write_bytes_register("person-register.csv", "P-0001,Иванов Иван,,,,,,,,,,,,,,\n".encode("cp1251"))
+        proc = self.run_script("kinship_charts.py", "--root", "P-0001",
+                               "--out", str(Path(self.tmp.name) / "chart.html"))
+        self.assertNotIn("Traceback", proc.stderr)
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertIn("person-register.csv: не удалось прочитать как UTF-8", proc.stderr)
+
+    def test_intentional_id_gaps_do_not_fail_strict_audit(self):
+        # Removed or merged rows may leave gaps; IDs must not be renumbered to satisfy the audit.
+        self.append("search-log.csv", "S-0010,,,,,,,,not-found,,,,", "S-0013,,,,,,,,not-found,,,,")
+        proc = self.run_script("audit_evidence.py", "--json", "--strict")
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertEqual(json.loads(proc.stdout)["warnings"], [])
+
     def test_fresh_case_is_clean(self):
         # Плейсхолдеры шаблона отчёта (A-...., R-0001 при пустых реестрах) не дают ошибок.
         result = self.audit()
