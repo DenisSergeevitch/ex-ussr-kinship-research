@@ -12,7 +12,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from scripts.i18n import LOCALES, language, supported
+from scripts.i18n import LOCALES, language, supported, tr
 
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS = ROOT / "scripts"
@@ -56,6 +56,11 @@ class Language(unittest.TestCase):
         for value in ("ru", "ru_RU", "ru-RU", "ru_RU.UTF-8", "ru_RU@euro", "ru:en"):
             with self.subTest(value=value):
                 self.assertEqual(supported(value), "ru")
+
+
+class Translate(unittest.TestCase):
+    def test_any_field_name_is_allowed(self):
+        self.assertEqual(tr("Error: {message}", message="x"), "Error: x")
 
 
 class Catalogs(unittest.TestCase):
