@@ -19,7 +19,13 @@ jobs:
         os: [ubuntu-latest, macos-latest, windows-latest]
         # The oldest supported Python and the newest release.
         python: ["3.8", "3.x"]
+        exclude:
+          # setup-python has no Python 3.8 build for the Ubuntu behind ubuntu-latest (26.04).
+          - os: ubuntu-latest
+            python: "3.8"
         include:
+          - os: ubuntu-24.04
+            python: "3.8"
           # One job also runs the tests that need optional packages.
           - os: ubuntu-latest
             python: "3.x"

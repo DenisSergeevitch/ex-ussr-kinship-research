@@ -22,7 +22,9 @@ ROW = "P-0001,Иван,deceased,,,,,,,,,,,,,"
 class InitCaseTest(unittest.TestCase):
     def setUp(self) -> None:
         self.tmp = tempfile.TemporaryDirectory()
-        self.case = Path(self.tmp.name) / "case"
+        # init_case.py prints resolved paths; on Windows the temporary folder may be a
+        # short 8.3 name (C:\Users\RUNNER~1\...) that resolves to the long one.
+        self.case = Path(self.tmp.name).resolve() / "case"
 
     def tearDown(self) -> None:
         self.tmp.cleanup()
