@@ -25,8 +25,7 @@ jobs:
           # is the target branch, which gives the values before the change.
           fetch-depth: 2
       - name: Report to the job summary
-        # The report is informational and never fails the pull request.
-        continue-on-error: true
+        shell: bash
         env:
           BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || '' }}
         run: python3 .github/scripts/complexity_report.py ${BASE:+--base "$BASE"} | tee -a "$GITHUB_STEP_SUMMARY"
