@@ -119,6 +119,56 @@ def unique_json_object(pairs):
     return result
 
 
+def read_json_table(payload: bytes, records_key: str | None):
+    data = json.loads(payload.decode("utf-8-sig"), object_pairs_hook=unique_json_object)
+    if records_key is not None:
+        if not isinstance(data, dict) or records_key not in data:
+            raise ValueError(f"нет массива JSON: {records_key!r}")
+        data = data[records_key]
+    if not isinstance(data, list):
+        raise ValueError("JSON должен быть массивом записей; для объекта укажите --records-key")
+    if len(data) > MAX_ROWS:
+        raise ValueError("JSON превышает лимит записей")
+    header, seen, text_size = [], set(), 0
+    for index, row in enumerate(data):
+        if not isinstance(row, dict):
+            raise ValueError(f"запись JSON {index}: ожидался объект")
+        for key, value in row.items():
+            if not key.strip():
+                raise ValueError(f"запись JSON {index}: пустой ключ")
+            if key != key.strip():
+                raise ValueError(f"запись JSON {index}: пробелы по краям ключа {key!r}")
+            if isinstance(value, (dict, list)):
+                raise ValueError(f"запись JSON {index}, поле {key!r}: поддерживаются только скалярные значения")
+            if isinstance(value, float) and not math.isfinite(value):
+                raise ValueError(f"запись JSON {index}, поле {key!r}: недопустимое число")
+            try:
+                key.encode("utf-8")
+                if isinstance(value, str):
+                    value.encode("utf-8")
+            except UnicodeEncodeError as exc:
+                raise ValueError(f"запись JSON {index}: непарный символ Unicode") from exc
+            if key not in seen:
+                seen.add(key)
+                header.append(key)
+                if len(header) > MAX_COLUMNS:
+                    raise ValueError("JSON превышает лимит столбцов")
+            text_size += len(str(value)) if value is not None else 0
+            if text_size > MAX_LOGICAL_TEXT:
+                raise ValueError("JSON превышает лимит текста")
+    if not header:
+        raise ValueError("пустой JSON или записи без полей")
+    if len(data) * len(header) > MAX_CELLS:
+        raise ValueError("JSON превышает лимит ячеек")
+    # A sparse input still expands every header into each output row.
+    text_size += len(data) * sum(len(key) for key in header)
+    if text_size > MAX_LOGICAL_TEXT:
+        raise ValueError("JSON превышает лимит текста")
+    rows = [(i + 1, ["" if row.get(key) is None else str(row[key]) for key in header])
+            for i, row in enumerate(data)]
+    return header, rows, None
+
+
 def read_table(path: Path, payload: bytes, sheet: str | None, records_key: str | None = None):
     suffix = path.suffix.lower()
     if suffix != ".json" and records_key is not None:
@@ -126,53 +176,7 @@ def read_table(path: Path, payload: bytes, sheet: str | None, records_key: str |
     if suffix == ".json":
         if sheet is not None:
             raise ValueError("--sheet применяется только к XLSX")
-        data = json.loads(payload.decode("utf-8-sig"), object_pairs_hook=unique_json_object)
-        if records_key is not None:
-            if not isinstance(data, dict) or records_key not in data:
-                raise ValueError(f"нет массива JSON: {records_key!r}")
-            data = data[records_key]
-        if not isinstance(data, list):
-            raise ValueError("JSON должен быть массивом записей; для объекта укажите --records-key")
-        if len(data) > MAX_ROWS:
-            raise ValueError("JSON превышает лимит записей")
-        header, seen, text_size = [], set(), 0
-        for index, row in enumerate(data):
-            if not isinstance(row, dict):
-                raise ValueError(f"запись JSON {index}: ожидался объект")
-            for key, value in row.items():
-                if not key.strip():
-                    raise ValueError(f"запись JSON {index}: пустой ключ")
-                if key != key.strip():
-                    raise ValueError(f"запись JSON {index}: пробелы по краям ключа {key!r}")
-                if isinstance(value, (dict, list)):
-                    raise ValueError(f"запись JSON {index}, поле {key!r}: поддерживаются только скалярные значения")
-                if isinstance(value, float) and not math.isfinite(value):
-                    raise ValueError(f"запись JSON {index}, поле {key!r}: недопустимое число")
-                try:
-                    key.encode("utf-8")
-                    if isinstance(value, str):
-                        value.encode("utf-8")
-                except UnicodeEncodeError as exc:
-                    raise ValueError(f"запись JSON {index}: непарный символ Unicode") from exc
-                if key not in seen:
-                    seen.add(key)
-                    header.append(key)
-                    if len(header) > MAX_COLUMNS:
-                        raise ValueError("JSON превышает лимит столбцов")
-                text_size += len(str(value)) if value is not None else 0
-                if text_size > MAX_LOGICAL_TEXT:
-                    raise ValueError("JSON превышает лимит текста")
-        if not header:
-            raise ValueError("пустой JSON или записи без полей")
-        if len(data) * len(header) > MAX_CELLS:
-            raise ValueError("JSON превышает лимит ячеек")
-        # A sparse input still expands every header into each output row.
-        text_size += len(data) * sum(len(key) for key in header)
-        if text_size > MAX_LOGICAL_TEXT:
-            raise ValueError("JSON превышает лимит текста")
-        rows = [(i + 1, ["" if row.get(key) is None else str(row[key]) for key in header])
-                for i, row in enumerate(data)]
-        return header, rows, None
+        return read_json_table(payload, records_key)
     if suffix == ".csv":
         if sheet is not None:
             raise ValueError("--sheet применяется только к XLSX")
