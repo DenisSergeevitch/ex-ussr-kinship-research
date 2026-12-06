@@ -6,7 +6,7 @@ is 0 whatever the numbers are. In CI it goes to the job summary.
 
     python .github/scripts/complexity_report.py [--base REV] [--head REV]
 
-Complexity is counted by radon's rules
+This is a Radon-inspired AST heuristic
 (https://radon.readthedocs.io/en/latest/intro.html): 1 for the function,
 plus 1 for each if, elif, conditional expression, for, while, except, assert,
 comprehension and comprehension `if`, 1 for the `else` of a loop or a try,
@@ -21,6 +21,7 @@ compared as syntax trees, so changes to formatting and comments do not count.
 
 import argparse
 import ast
+import html
 import subprocess
 import sys
 from collections import Counter, namedtuple
@@ -31,6 +32,7 @@ RADON = "https://radon.readthedocs.io/en/latest/intro.html#cyclomatic-complexity
 GRADES = ((5, "A"), (10, "B"), (20, "C"), (30, "D"), (40, "E"))
 FUNCTIONS = (ast.FunctionDef, ast.AsyncFunctionDef)
 MATCH = getattr(ast, "Match", ())  # Python 3.10+
+MAX_SOURCE_BYTES = 2 * 1024 * 1024  # Bound this advisory parser, not repository policy.
 
 Function = namedtuple("Function", "complexity lines code")
 
@@ -47,7 +49,10 @@ def complexity(func):
         node = stack.pop()
         if isinstance(node, FUNCTIONS + (ast.ClassDef,)):
             continue
-        if isinstance(node, (ast.If, ast.IfExp, ast.Assert)):
+        if isinstance(node, ast.Assert):
+            total += 1
+            continue  # Radon counts the assertion, not its condition's boolean operators.
+        if isinstance(node, (ast.If, ast.IfExp)):
             total += 1
         elif isinstance(node, (ast.For, ast.AsyncFor, ast.While)):
             total += 1 + bool(node.orelse)
@@ -89,40 +94,85 @@ def measure(source, filename):
     return result
 
 
-def collect(files, notes):
+def inline(value):
+    text = html.escape(str(value)).replace("\r", r"\r").replace("\n", r"\n")
+    for symbol in "|`*_[]\\":
+        text = text.replace(symbol, "&#%d;" % ord(symbol))
+    return "<code>%s</code>" % text
+
+
+def skipped_file(filename, reason, notes, skipped):
+    notes.append("%s was skipped: %s." % (inline(filename), reason))
+    skipped.add(filename)
+
+
+def collect(files, notes, skipped=None):
     """Measure (filename, source) pairs; files that do not parse go to notes."""
     functions = {}
+    if skipped is None:
+        skipped = set()
     for filename, source in files:
         try:
             functions.update(measure(source, filename))
         except SyntaxError as error:
-            notes.append("`%s` was skipped: it does not parse (%s)." % (filename, error.msg))
+            skipped_file(filename, "it does not parse (%s)" % inline(error.msg), notes, skipped)
+        except (ValueError, RecursionError, MemoryError):
+            skipped_file(filename, "the parser could not safely analyze it", notes, skipped)
     return functions
 
 
 def git(*args):
-    run = subprocess.run(("git",) + args, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-    return run.stdout.decode("utf-8")
+    run = subprocess.run(("git",) + args, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=30)
+    return run.stdout
 
 
-def files_at(rev):
+def files_at(rev, notes, skipped):
     """(filename, source) for scripts/ at a git revision, or in the working tree."""
     if rev is None:
         for path in sorted(Path(SCRIPTS).rglob("*.py")):
-            yield path.relative_to(SCRIPTS).as_posix(), path.read_text(encoding="utf-8")
+            filename = path.relative_to(SCRIPTS).as_posix()
+            try:
+                if path.is_symlink() or not path.is_file():
+                    skipped_file(filename, "not a regular source file", notes, skipped)
+                    continue
+                with path.open("rb") as handle:
+                    source = handle.read(MAX_SOURCE_BYTES + 1)
+            except OSError:
+                skipped_file(filename, "its source could not be read", notes, skipped)
+                continue
+            if len(source) > MAX_SOURCE_BYTES:
+                skipped_file(filename, "source exceeds the advisory parser's size limit", notes, skipped)
+                continue
+            yield filename, source  # ast.parse honors Python's declared source encoding.
         return
-    for path in git("ls-tree", "-r", "--name-only", rev, "--", SCRIPTS).splitlines():
-        if path.endswith(".py"):
-            yield path[len(SCRIPTS) + 1:], git("show", "%s:%s" % (rev, path))
+    for entry in git("ls-tree", "-r", "-l", "-z", rev, "--", SCRIPTS).split(b"\0"):
+        if not entry:
+            continue
+        metadata, path = entry.split(b"\t", 1)
+        if not path.endswith(b".py"):
+            continue
+        filename = path[len(SCRIPTS) + 1:].decode("utf-8", "backslashreplace")
+        mode, kind, oid, size = metadata.split()
+        if mode not in (b"100644", b"100755") or kind != b"blob" or int(size) > MAX_SOURCE_BYTES:
+            skipped_file(filename, "not a regular source file within the advisory parser's size limit", notes, skipped)
+            continue
+        try:
+            source = git("cat-file", "blob", oid.decode("ascii"))
+        except (OSError, subprocess.SubprocessError):
+            skipped_file(filename, "its source could not be read", notes, skipped)
+            continue
+        yield filename, source
 
 
 def label(key):
-    return "`%s` `%s`" % key
+    return "%s %s" % (inline(key[0]), inline(key[1]))
 
 
-def changed_section(before, after):
+def changed_section(before, after, skipped=()):
     rows = []
     for key in set(before) | set(after):
+        if key[0] in skipped:
+            continue  # An unreadable side does not prove a function was added or removed.
         old, new = before.get(key), after.get(key)
         if old and new and old.code == new.code:
             continue
@@ -143,6 +193,8 @@ def changed_section(before, after):
 
     out = ["### Functions changed by this pull request", ""]
     if not rows:
+        if skipped:
+            return out + ["No changes among comparable functions; skipped files are not compared.", ""]
         return out + ["No function in `%s/` changed." % SCRIPTS, ""]
     out += ["| Function | Complexity | Lines |", "|---|---:|---:|"]
     out += ["| %s | %s | %s |" % (label(key), value, lines) for _, _, key, value, lines in sorted(rows)]
@@ -162,18 +214,20 @@ def table(rows):
                   for key, f in rows]
 
 
-def report(after, before=None, notes=()):
+def report(after, before=None, notes=(), skipped=()):
     out = [
         "## Complexity of `%s/`" % SCRIPTS,
         "",
-        "Informational only: this report never fails the build. Cyclomatic complexity "
-        "is counted by [radon's rules](%s); grades A 1–5, B 6–10, C 11–20, "
+        "Informational only: metric values never fail the build. This "
+        "[Radon-inspired](%s) AST heuristic uses grades A 1–5, B 6–10, C 11–20, "
         "D 21–30, E 31–40, F 41+." % RADON,
         "",
     ]
     out += ["> " + note for note in notes] + ([""] if notes else [])
+    if skipped:
+        out += ["Totals exclude skipped files; files skipped on either side are excluded from the comparison.", ""]
     if before is not None:
-        out += changed_section(before, after)
+        out += changed_section(before, after, skipped)
     out += ["### All functions", "", "Now: " + summary_line(after)]
     if before is not None:
         out[-1] += "  \nBefore: " + summary_line(before)
@@ -189,17 +243,24 @@ def main(argv=None):
     parser.add_argument("--head", metavar="REV", help="measure REV instead of the working tree")
     args = parser.parse_args(argv)
 
-    notes = []
-    after = collect(files_at(args.head), notes)
+    notes, skipped = [], set()
+    try:
+        after = collect(files_at(args.head, notes, skipped), notes, skipped)
+    except (OSError, subprocess.SubprocessError, ValueError):
+        sys.stdout.write("## Complexity report unavailable\n\nThe requested source tree could not be read. No metrics were evaluated.\n")
+        return 0
     before = None
     if args.base:
         try:
-            before = collect(files_at(args.base), notes)
-        except subprocess.CalledProcessError:
-            notes.append("Revision `%s` is not available; changes are not listed." % args.base)
-    sys.stdout.write(report(after, before, notes))
+            before = collect(files_at(args.base, notes, skipped), notes, skipped)
+        except (OSError, subprocess.SubprocessError, ValueError):
+            notes.append("Revision %s is not available; changes are not listed." % inline(args.base))
+    sys.stdout.write(report(after, before, notes, skipped))
     return 0
 
 
 if __name__ == "__main__":
+    # Keep local Windows pipe output readable without importing measured code.
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="backslashreplace")
     sys.exit(main())

@@ -3,6 +3,10 @@
 from __future__ import annotations
 
 import importlib.util
+import os
+import subprocess
+import sys
+import tempfile
 import textwrap
 import unittest
 from pathlib import Path
@@ -19,6 +23,9 @@ def measure(source: str) -> dict:
 
 
 class Counting(unittest.TestCase):
+    def test_assertion_condition_is_not_counted_twice(self):
+        self.assertEqual(measure("def f(a, b):\n    assert a and b\n"), {"f": 2})
+
     def test_branches_loops_handlers_and_operators(self):
         values = measure(
             """
@@ -108,11 +115,11 @@ class Report(unittest.TestCase):
     def test_lists_changed_functions_with_before_and_after(self):
         text = self.report()
         changed = text.split("### Functions changed by this pull request")[1].split("###")[0]
-        self.assertIn("| `x.py` `grows` | 2 → 4 (+2) | 4 → 6 |", changed)
-        self.assertIn("| `x.py` `added` | new, 2 | 2 |", changed)
-        self.assertIn("| `x.py` `removed` | removed, was 2 | was 2 |", changed)
+        self.assertIn("| <code>x.py</code> <code>grows</code> | 2 → 4 (+2) | 4 → 6 |", changed)
+        self.assertIn("| <code>x.py</code> <code>added</code> | new, 2 | 2 |", changed)
+        self.assertIn("| <code>x.py</code> <code>removed</code> | removed, was 2 | was 2 |", changed)
         self.assertNotIn("reformatted", changed)
-        rows = [line for line in changed.splitlines() if line.startswith("| `")]
+        rows = [line for line in changed.splitlines() if line.startswith("| <code>")]
         self.assertEqual(len(rows), 3)
         self.assertIn("grows", rows[0])  # the largest increase comes first
 
@@ -127,7 +134,93 @@ class Report(unittest.TestCase):
         found = complexity_report.collect([("bad.py", "def f(:\n"), ("ok.py", "def g():\n    pass\n")], notes)
         self.assertEqual([name for _, name in found], ["g"])
         self.assertEqual(len(notes), 1)
-        self.assertIn("`bad.py`", notes[0])
+        self.assertIn("<code>bad.py</code>", notes[0])
+
+    def test_deep_or_invalid_source_does_not_hide_other_files(self):
+        notes, skipped = [], set()
+        deep = "def deep():\n    return " + "1+" * 2000 + "1\n"
+        found = complexity_report.collect(
+            [("deep.py", deep), ("encoding.py", b"\xff"), ("ok.py", "def kept(): pass")], notes, skipped)
+        self.assertEqual(list(found), [("ok.py", "kept")])
+        self.assertEqual(skipped, {"deep.py", "encoding.py"})
+        before = complexity_report.measure("def previous(): pass", "deep.py")
+        text = complexity_report.report(found, before, notes, skipped)
+        self.assertNotIn("removed, was", text)
+        self.assertIn("Totals exclude skipped files", text)
+
+    def test_untrusted_filenames_stay_inside_table_cells(self):
+        name = "odd|`<img src=x>\n.py"
+        text = complexity_report.report(complexity_report.measure("def f(): pass", name))
+        self.assertNotIn("<img", text)
+        self.assertIn("odd&#124;&#96;&lt;img src=x&gt;&#92;n.py", text)
+
+
+class LocalGit(unittest.TestCase):
+    def test_large_files_and_symlinks_are_skipped_without_losing_valid_sources(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "scripts").mkdir()
+            (root / "scripts" / "ok.py").write_text("def kept(): pass\n", encoding="utf-8")
+            (root / "scripts" / "large.py").write_bytes(b"#" * (complexity_report.MAX_SOURCE_BYTES + 1))
+            target = root / "outside.py"
+            target.write_text("def outsideTarget(): pass\n", encoding="utf-8")
+            link = root / "scripts" / "link.py"
+            try:
+                link.symlink_to(target)
+            except (OSError, NotImplementedError):
+                pass  # Windows accounts may lack permission to create symlinks.
+            result = subprocess.run([sys.executable, str(SCRIPT)], cwd=root, capture_output=True, encoding="utf-8")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("source exceeds the advisory parser's size limit", result.stdout)
+            self.assertIn("<code>kept</code>", result.stdout)
+            self.assertNotIn("outsideTarget", result.stdout)
+            if link.is_symlink():
+                self.assertIn("not a regular source file", result.stdout)
+
+    def test_merge_first_parent_and_unicode_sources_are_compared(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+
+            def git(*args):
+                return subprocess.run(["git", *args], cwd=root, check=True, capture_output=True,
+                                      encoding="utf-8").stdout.strip()
+
+            git("init", "-q")
+            git("config", "user.name", "Synthetic test")
+            git("config", "user.email", "synthetic@example.invalid")
+            git("config", "commit.gpgsign", "false")
+            git("config", "core.autocrlf", "false")
+            (root / "scripts").mkdir()
+            source = root / "scripts" / "кириллица.py"
+            source.write_bytes("# coding: cp1251\ndef имя(flag):\n    return 1\n".encode("cp1251"))
+            git("add", ".")
+            git("commit", "-qm", "Synthetic base")
+            base = git("rev-parse", "HEAD")
+            git("checkout", "-qb", "topic")
+            source.write_bytes("# coding: cp1251\ndef имя(flag):\n    return 1 if flag else 2\n".encode("cp1251"))
+            git("commit", "-qam", "Synthetic topic")
+            git("checkout", "-qb", "target", base)
+            (root / "scripts" / "unrelated.py").write_text("def unrelated(): pass\n", encoding="utf-8")
+            git("add", ".")
+            git("commit", "-qm", "Synthetic target advance")
+            target = git("rev-parse", "HEAD")
+            git("merge", "--no-ff", "topic", "-m", "Synthetic merge")
+            self.assertEqual(git("rev-parse", "HEAD^1"), target)
+            env = dict(os.environ, PYTHONIOENCODING="cp1252")
+            result = subprocess.run([sys.executable, str(SCRIPT), "--base", "HEAD^1"], cwd=root,
+                                    capture_output=True, encoding="utf-8", env=env)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            changed = result.stdout.split("### Functions changed by this pull request")[1].split("###")[0]
+            self.assertIn("<code>кириллица.py</code> <code>имя</code> | 1 → 2 (+1)", changed)
+            self.assertNotIn("unrelated", changed)
+
+    def test_missing_revision_is_informational(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            subprocess.run(["git", "init", "-q", tmp], check=True, capture_output=True)
+            result = subprocess.run([sys.executable, str(SCRIPT), "--head", "missing-revision"],
+                                    cwd=tmp, capture_output=True, encoding="utf-8")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("No metrics were evaluated", result.stdout)
 
 
 if __name__ == "__main__":
