@@ -65,25 +65,29 @@ class FrameAudit(unittest.TestCase):
             self.assertEqual(code, 0)
             self.assertEqual(json.loads(output)["missing_filename_number_ranges"], [[0, 1000000000]])
 
-    def test_contiguous_sequence_does_not_claim_image_contents(self):
+    def test_audit_without_pillow_does_not_open_or_write_images(self):
         with tempfile.TemporaryDirectory() as tmp:
             for number in (1, 2):
                 (Path(tmp) / f"{number}.jpg").write_bytes(b"not an image")
-            code, output, _ = self.run_audit(tmp, "--first", "1", "--last", "2")
+            with patch.dict("sys.modules", {"PIL": None}), \
+                    patch.object(Path, "open", side_effect=AssertionError("audit must not open image contents")):
+                code, output, _ = self.run_audit(tmp, "--first", "1", "--last", "2")
             self.assertEqual(code, 0)
             self.assertEqual(json.loads(output)["missing_filename_number_ranges"], [])
             self.assertIn("image contents", json.loads(output)["limitation"])
+            self.assertEqual(sorted(path.name for path in Path(tmp).iterdir()), ["1.jpg", "2.jpg"])
 
     def test_audit_requires_ordered_explicit_bounds_and_no_output_options(self):
         with tempfile.TemporaryDirectory() as tmp:
             for opts in (("--first", "1"), ("--first", "5", "--last", "3"),
                          ("--first", "-1", "--last", "3"),
-                         ("--first", "1", "--last", "3", "--out", tmp)):
+                         ("--first", "1", "--last", "3", "--out", tmp),
+                         ("--first", "1", "--last", "3", "--box", "0,0,1,1")):
                 with self.subTest(opts=opts):
                     code, output, error = self.run_audit(tmp, *opts)
                     self.assertEqual(code, 2)
                     self.assertEqual(output, "")
-                    self.assertIn("Ошибка", error)
+                    self.assertIn("Error", error)
 
 
 @unittest.skipIf(Image is None, "Pillow не установлен")

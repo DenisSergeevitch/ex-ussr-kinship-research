@@ -13,7 +13,7 @@ metadata:
 
 Establish or refute relationships through reproducible research. Record each artifact's provenance, distinguish the record from its interpretation, account for historical boundaries and name variants, and grade conclusions by strength of evidence.
 
-When locating parish registers by settlement, period or parish, or reading a supplied page or volume, match the scope to the request. Use `references/metric-books-scans.md` to reconcile candidate books and investigate missing pages or alternative copies. An extract or search results with locators and qualifications can answer a narrow question.
+For parish-book discovery, supplied-page reading or register searches, match the scope to the request. Open `references/metric-books-scans.md` to select books, investigate gaps and read scans. An extract or search results with locators and qualifications can answer a narrow question.
 
 # Language
 

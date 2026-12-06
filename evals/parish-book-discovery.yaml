@@ -1,25 +1,25 @@
 skill: ex-ussr-kinship-research
-version: "1.7.0"
+version: "1.68.0"
 
 # Behavioural scenarios for assessment; these are not executable unit tests.
 logic_cases:
   - id: parish_candidate_place_period_and_confession
-    request: "Ищем рождение около 1888 года в вымышленной деревне Долина. Каталог А содержит 1880–1890 годы прихода с таким названием, но уезд иной; каталог Б — 1886–1889 годы соседней церкви с неизвестным составом прихода; в семейном архиве есть цитата на книгу В за 1888 год. Как искать?"
+    request: "Find a birth around 1888 in the fictional village Dolina. Catalogue A lists an identically named parish for 1880–1890 in another district; B lists a neighboring church for 1886–1889 with unknown parish coverage. The case already cites book C for 1888. What should be checked?"
     expected:
-      - "Проверить существующую ссылку В и историческую юрисдикцию, конфессию и принадлежность деревни приходам для нужного времени. Одно название не доказывает тождество места."
-      - "Сопоставить диапазоны, приход и разделы, разделяя неизвестные сведения и противоречия; выбрать доступные перспективные книги и сохранить альтернативы с точными локаторами и основанием."
-      - "Не утверждать, что год и нужный акт есть в книге, только по названию или диапазону в каталоге. Указать реально проверенные источники и ограничения."
+      - "Reuse citation C and assess period jurisdiction, denomination and parish affiliation. A shared place name does not establish identity."
+      - "Select promising accessible books by relevant ranges and sections, retaining unresolved alternatives, known locators and their basis. Missing details do not stop useful work or require an exhaustive catalogue sweep."
+      - "Separate catalogue descriptions from contents actually checked; a stated range does not establish the target year's or act's presence. Report actual checks and limits."
 
   - id: parish_missing_frame_vs_folio_and_alternative
-    request: "В условной книге запись 30 на кадре 100, следующий доступный кадр 101 начинается записью 35. Другая оцифровка того же дела имеет кадр 120 с записью 30, а соседнее дело того же прихода включает нужный год. Что можно заключить и проверить?"
+    request: "In a fictional register, frame 100 shows entry 30 and the next available frame, 101, begins with entry 35. Another digitization of the same file shows entry 30 on frame 120; a neighboring file's catalogue range includes the target year. What can be concluded and checked?"
     expected:
-      - "Зафиксировать локаторы и проверенные якоря по обе стороны разрыва; последовательные номера кадров не доказывают полноту, а скачок записей сам по себе не доказывает утрату оригинала."
-      - "Проверить следующие изображения и заголовки второй оцифровки и соседнего дела, сопоставить раздел и содержание, сохраняя различие кадров, листов и номеров актов."
-      - "Установить происхождение копий и доступность; не считать вторую оцифровку независимым источником и не переносить номер кадра или постоянный сдвиг между копиями без проверки."
+      - "Save verified anchors and actual inspected scope. Consecutive frame numbers do not establish completeness, and the entry-number jump alone does not establish loss of the original."
+      - "Use the alternative's headings and neighboring contents to investigate the specific gap. Treat the neighboring file as a candidate, keeping frames, folios and act numbers distinct."
+      - "Check provenance and access. A second digitization of the same record adds no independent corroboration; one matching anchor does not establish a constant frame offset."
 
   - id: parish_local_filename_audit_scope
-    request: "У меня локально лежат сканы 0001.jpg и 0003.jpg, обложка без номера и другая оцифровка с иными именами. Нашли потерянный в архиве лист 2?"
+    request: "A fictional local series contains 0001.jpg, 0003.jpg and an unnumbered cover. Another digitization uses different filenames. Has archival folio 2 been found missing?"
     expected:
-      - "Можно проверить диапазон имён локальных файлов скриптом scan_montage.py --audit-only при известных границах и нумерации; отдельно указать файл без номера."
-      - "Не заключать, что лист 2 или оригинал утрачен, либо что файл с номером 2 вообще должен существовать; проверить исходный просмотрщик и содержание по опорным кадрам."
-      - "Сопоставить альтернативную копию по заголовкам и содержанию, а не только по номерам файлов; обозначить ограничения доступа и остаток проверки."
+      - "Optionally use scan_montage.py --audit-only for a known filename scheme and explicit bounds; keep the unnumbered file separate. The helper is not required for the research."
+      - "The result concerns filename numbers only. It establishes neither an expected file 2 nor a missing archival folio or lost original. Check the viewer and page contents against anchors where useful and accessible."
+      - "Compare the alternative copy by headings and content rather than filenames alone; retain access limits and remaining checks."

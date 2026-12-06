@@ -169,7 +169,7 @@ def parse_args(argv=None) -> argparse.Namespace:
     parser.add_argument("directory", help="Папка с кадрами; номер кадра — последнее число в имени файла")
     parser.add_argument("--out", help="Папка для лент (создаётся при необходимости)")
     parser.add_argument("--box", type=parse_box, help="Область графы долями кадра после поворота: x0,y0,x1,y1")
-    parser.add_argument("--audit-only", action="store_true", help="Проверить номера имён файлов в указанном диапазоне без создания лент")
+    parser.add_argument("--audit-only", action="store_true", help="Audit filename numbers within explicit bounds without creating montage sheets")
     parser.add_argument("--first", type=int, help="Первый номер кадра")
     parser.add_argument("--last", type=int, help="Последний номер кадра")
     parser.add_argument("--half", choices=["none", "left", "right", "auto"], default="none",
@@ -190,10 +190,10 @@ def main(argv=None) -> int:
         return 2
     if args.audit_only:
         if args.first is None or args.last is None or args.first < 0 or args.last < args.first:
-            print("Ошибка: для --audit-only укажите неотрицательные --first и --last по порядку", file=sys.stderr)
+            print("Error: --audit-only requires nonnegative --first and --last in ascending order", file=sys.stderr)
             return 2
         if args.out is not None or args.box is not None:
-            print("Ошибка: --out и --box не используются с --audit-only", file=sys.stderr)
+            print("Error: --out and --box cannot be used with --audit-only", file=sys.stderr)
             return 2
         try:
             print(json.dumps(audit_frames(directory, args.first, args.last), ensure_ascii=False, indent=2))
@@ -202,7 +202,7 @@ def main(argv=None) -> int:
             return 2
         return 0
     if args.out is None or args.box is None:
-        print("Ошибка: для создания лент нужны --out и --box", file=sys.stderr)
+        print("Error: creating montage sheets requires --out and --box", file=sys.stderr)
         return 2
     try:
         import PIL  # noqa: F401
