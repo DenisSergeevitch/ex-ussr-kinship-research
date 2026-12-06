@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Search a local CSV/XLSX index and group rows by explicitly selected fields."""
+"""Search a local CSV/XLSX/JSON index and group rows by explicitly selected fields."""
 from __future__ import annotations
 
 import argparse
@@ -7,6 +7,7 @@ import csv
 import hashlib
 import io
 import json
+import math
 import os
 import stat
 import sys
@@ -109,8 +110,73 @@ def drop_trailing_empty(values: list[str]) -> list[str]:
     return values[:end]
 
 
-def read_table(path: Path, payload: bytes, sheet: str | None):
+def unique_json_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"повторяющийся ключ JSON: {key!r}")
+        result[key] = value
+    return result
+
+
+def read_json_table(payload: bytes, records_key: str | None):
+    data = json.loads(payload.decode("utf-8-sig"), object_pairs_hook=unique_json_object)
+    if records_key is not None:
+        if not isinstance(data, dict) or records_key not in data:
+            raise ValueError(f"нет массива JSON: {records_key!r}")
+        data = data[records_key]
+    if not isinstance(data, list):
+        raise ValueError("JSON должен быть массивом записей; для объекта укажите --records-key")
+    if len(data) > MAX_ROWS:
+        raise ValueError("JSON превышает лимит записей")
+    header, seen, text_size = [], set(), 0
+    for index, row in enumerate(data):
+        if not isinstance(row, dict):
+            raise ValueError(f"запись JSON {index}: ожидался объект")
+        for key, value in row.items():
+            if not key.strip():
+                raise ValueError(f"запись JSON {index}: пустой ключ")
+            if key != key.strip():
+                raise ValueError(f"запись JSON {index}: пробелы по краям ключа {key!r}")
+            if isinstance(value, (dict, list)):
+                raise ValueError(f"запись JSON {index}, поле {key!r}: поддерживаются только скалярные значения")
+            if isinstance(value, float) and not math.isfinite(value):
+                raise ValueError(f"запись JSON {index}, поле {key!r}: недопустимое число")
+            try:
+                key.encode("utf-8")
+                if isinstance(value, str):
+                    value.encode("utf-8")
+            except UnicodeEncodeError as exc:
+                raise ValueError(f"запись JSON {index}: непарный символ Unicode") from exc
+            if key not in seen:
+                seen.add(key)
+                header.append(key)
+                if len(header) > MAX_COLUMNS:
+                    raise ValueError("JSON превышает лимит столбцов")
+            text_size += len(str(value)) if value is not None else 0
+            if text_size > MAX_LOGICAL_TEXT:
+                raise ValueError("JSON превышает лимит текста")
+    if not header:
+        raise ValueError("пустой JSON или записи без полей")
+    if len(data) * len(header) > MAX_CELLS:
+        raise ValueError("JSON превышает лимит ячеек")
+    # A sparse input still expands every header into each output row.
+    text_size += len(data) * sum(len(key) for key in header)
+    if text_size > MAX_LOGICAL_TEXT:
+        raise ValueError("JSON превышает лимит текста")
+    rows = [(i + 1, ["" if row.get(key) is None else str(row[key]) for key in header])
+            for i, row in enumerate(data)]
+    return header, rows, None
+
+
+def read_table(path: Path, payload: bytes, sheet: str | None, records_key: str | None = None):
     suffix = path.suffix.lower()
+    if suffix != ".json" and records_key is not None:
+        raise ValueError("--records-key применяется только к JSON")
+    if suffix == ".json":
+        if sheet is not None:
+            raise ValueError("--sheet применяется только к XLSX")
+        return read_json_table(payload, records_key)
     if suffix == ".csv":
         if sheet is not None:
             raise ValueError("--sheet применяется только к XLSX")
@@ -138,7 +204,7 @@ def read_table(path: Path, payload: bytes, sheet: str | None):
                 result.append((start, row))
         return header, result, None
     if suffix != ".xlsx":
-        raise ValueError("поддерживаются CSV и XLSX")
+        raise ValueError("поддерживаются CSV, XLSX и JSON")
     check_package(payload)
     try:
         import openpyxl
@@ -198,9 +264,10 @@ def read_table(path: Path, payload: bytes, sheet: str | None):
             book.close()
 
 
-def analyze(path: Path, sheet: str | None, name_columns: list[str], variants: list[str], group_columns: list[str], contains: bool = False):
+def analyze(path: Path, sheet: str | None, name_columns: list[str], variants: list[str], group_columns: list[str], contains: bool = False, records_key: str | None = None):
+    is_json = path.suffix.lower() == ".json"
     payload = read_payload(path)
-    header, source_rows, sheet = read_table(path, payload, sheet)
+    header, source_rows, sheet = read_table(path, payload, sheet, records_key)
     header = [name.strip() for name in drop_trailing_empty(header)]
     if any(not name for name in header) or len(set(header)) != len(header):
         raise ValueError("заголовки должны быть непустыми и уникальными")
@@ -214,20 +281,38 @@ def analyze(path: Path, sheet: str | None, name_columns: list[str], variants: li
     if not terms or "" in terms:
         raise ValueError("укажите непустые варианты поиска")
     rows = []
+    examined = 0
+    empty_search_fields = {column: 0 for column in name_columns}
     for number, values in source_rows:
-        values = drop_trailing_empty(values)
-        if not values:
-            continue
+        if not is_json:
+            values = drop_trailing_empty(values)
+            if not values:
+                continue
+        examined += 1
         if len(values) > len(header):
             raise ValueError(f"строка {number}: полей больше, чем заголовков")
         values += [""] * (len(header) - len(values))
         data = dict(zip(header, values))
-        search_values = [normalize(data[column]) for column in name_columns]
-        found = [term for term in terms if any(
-            (term in value if contains else term == value)
-            for value in search_values)]
+        search_values = {column: normalize(data[column]) for column in empty_search_fields}
+        for column, value in search_values.items():
+            if not value:
+                empty_search_fields[column] += 1
+        found = []
+        matched_columns = set()
+        for term in terms:
+            matches = [column for column, value in search_values.items()
+                       if (term in value if contains else term == value)]
+            if matches:
+                found.append(term)
+                matched_columns.update(matches)
+        if not found and not group_columns:
+            continue
         key = tuple(normalize(data[column]) for column in group_columns)
-        rows.append({"row": number, "values": data, "matched_variants": found, "key": key})
+        entry = {"row": number, "values": data, "matched_variants": found,
+                 "matched_columns": [column for column in search_values if column in matched_columns], "key": key}
+        if is_json:
+            entry["record_index"] = number - 1
+        rows.append(entry)
     buckets = defaultdict(list)
     ungrouped = []
     for row in rows:
@@ -238,12 +323,16 @@ def analyze(path: Path, sheet: str | None, name_columns: list[str], variants: li
             ungrouped.append(row)
     groups = [{"key": dict(zip(group_columns, key)), "rows": entries}
               for key, entries in buckets.items() if any(r["matched_variants"] for r in entries)]
-    return {
+    result = {
         "source": {"file": str(path), "sha256": hashlib.sha256(payload).hexdigest(), "sheet": sheet},
         "search": {"columns": name_columns, "variants": variants, "mode": "contains" if contains else "exact", "group_by": group_columns},
-        "rows_examined": len(rows), "groups": groups, "ungrouped_matches": ungrouped,
+        "rows_examined": examined, "groups": groups, "ungrouped_matches": ungrouped,
         "notice": "Группы — совпадения полей, а не установленные личности или родство. Проверьте исходные записи и охват.",
     }
+    if is_json:
+        result["source"]["records_key"] = records_key
+        result["empty_search_fields"] = empty_search_fields
+    return result
 
 
 def write_new_result(path: Path, encoded: bytes):
@@ -269,6 +358,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("file", type=Path)
     parser.add_argument("--sheet", help="имя листа XLSX")
+    parser.add_argument("--records-key", help="ключ массива записей в объекте JSON; для корневого массива не нужен")
     parser.add_argument("--name-column", action="append", required=True, help="столбец поиска; можно повторить")
     parser.add_argument("--variant", action="append", required=True, help="вариант написания; можно повторить")
     parser.add_argument("--group-by", action="append", default=[], help="поле группировки; можно повторить")
@@ -276,13 +366,13 @@ def main(argv=None):
     parser.add_argument("--out", type=Path, help="новый JSON-файл; существующие файлы не перезаписываются")
     args = parser.parse_args(argv)
     try:
-        result = analyze(args.file, args.sheet, args.name_column, args.variant, args.group_by, args.contains)
+        result = analyze(args.file, args.sheet, args.name_column, args.variant, args.group_by, args.contains, args.records_key)
         encoded = json.dumps(result, ensure_ascii=False, indent=2) + "\n"
         if args.out:
             write_new_result(args.out, encoded.encode("utf-8"))
         else:
             print(encoded, end="")
-    except (OSError, ValueError, SourceError, csv.Error, zipfile.BadZipFile) as exc:
+    except (OSError, ValueError, SourceError, csv.Error, zipfile.BadZipFile, RecursionError) as exc:
         print(f"Ошибка: {exc}", file=sys.stderr)
         return 2
     return 0

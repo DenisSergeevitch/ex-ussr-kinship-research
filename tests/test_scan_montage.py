@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import contextlib
 import io
+import json
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -35,6 +36,58 @@ class FrameSelection(unittest.TestCase):
         for bad in ("0.5,0.2,0.1,0.6", "0,0,1", "0,0,1.5,1"):
             with self.subTest(bad=bad), self.assertRaises(Exception):
                 parse_box(bad)
+
+
+class FrameAudit(unittest.TestCase):
+    def run_audit(self, folder, *options):
+        output, error = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(output), contextlib.redirect_stderr(error):
+            code = main([str(folder), "--audit-only", *options])
+        return code, output.getvalue(), error.getvalue()
+
+    def test_gaps_duplicates_and_unnumbered_files_are_distinct(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            for name in ("0002.jpg", "copy-0002.png", "0004.tif", "cover.jpg", "note.txt", "0010.jpg"):
+                (folder / name).write_bytes(b"")
+            code, output, error = self.run_audit(folder, "--first", "1", "--last", "5")
+            self.assertEqual((code, error), (0, ""))
+            audit = json.loads(output)
+            self.assertEqual(audit["numbered_files"], 3)
+            self.assertEqual(audit["missing_filename_number_ranges"], [[1, 1], [3, 3], [5, 5]])
+            self.assertEqual(audit["duplicate_filename_numbers"], [{"number": 2, "filenames": ["0002.jpg", "copy-0002.png"]}])
+            self.assertEqual(audit["unnumbered_image_files"], ["cover.jpg"])
+            self.assertIn("no claim about archival pages", audit["limitation"])
+
+    def test_empty_and_large_ranges_are_compact(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            code, output, _ = self.run_audit(tmp, "--first", "0", "--last", "1000000000")
+            self.assertEqual(code, 0)
+            self.assertEqual(json.loads(output)["missing_filename_number_ranges"], [[0, 1000000000]])
+
+    def test_audit_without_pillow_does_not_open_or_write_images(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for number in (1, 2):
+                (Path(tmp) / f"{number}.jpg").write_bytes(b"not an image")
+            with patch.dict("sys.modules", {"PIL": None}), \
+                    patch.object(Path, "open", side_effect=AssertionError("audit must not open image contents")):
+                code, output, _ = self.run_audit(tmp, "--first", "1", "--last", "2")
+            self.assertEqual(code, 0)
+            self.assertEqual(json.loads(output)["missing_filename_number_ranges"], [])
+            self.assertIn("image contents", json.loads(output)["limitation"])
+            self.assertEqual(sorted(path.name for path in Path(tmp).iterdir()), ["1.jpg", "2.jpg"])
+
+    def test_audit_requires_ordered_explicit_bounds_and_no_output_options(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for opts in (("--first", "1"), ("--first", "5", "--last", "3"),
+                         ("--first", "-1", "--last", "3"),
+                         ("--first", "1", "--last", "3", "--out", tmp),
+                         ("--first", "1", "--last", "3", "--box", "0,0,1,1")):
+                with self.subTest(opts=opts):
+                    code, output, error = self.run_audit(tmp, *opts)
+                    self.assertEqual(code, 2)
+                    self.assertEqual(output, "")
+                    self.assertIn("Error", error)
 
 
 @unittest.skipIf(Image is None, "Pillow не установлен")

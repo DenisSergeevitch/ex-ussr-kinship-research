@@ -1,0 +1,128 @@
+{
+  "description": "#src_r_1",
+  "persons": [
+    {
+      "id": "p_1",
+      "principal": true,
+      "names": [
+        {
+          "nameForms": [
+            {
+              "fullText": "Пётр Образцов"
+            }
+          ]
+        }
+      ],
+      "identifiers": {
+        "http://gedcomx.org/Persistent": [
+          "https://www.familysearch.org/ark:/61903/1:1:TEST-P011"
+        ]
+      },
+      "gender": {
+        "type": "http://gedcomx.org/Male"
+      },
+      "facts": []
+    },
+    {
+      "id": "p_2",
+      "principal": false,
+      "names": [
+        {
+          "nameForms": [
+            {
+              "fullText": "Анна Примерова"
+            }
+          ]
+        }
+      ],
+      "identifiers": {
+        "http://gedcomx.org/Persistent": [
+          "https://www.familysearch.org/ark:/61903/1:1:TEST-P012"
+        ]
+      },
+      "gender": {
+        "type": "http://gedcomx.org/Female"
+      },
+      "facts": []
+    },
+    {
+      "id": "p_3",
+      "principal": false,
+      "names": [
+        {
+          "nameForms": [
+            {
+              "fullText": "Иван Примеров"
+            }
+          ]
+        }
+      ],
+      "identifiers": {
+        "http://gedcomx.org/Persistent": [
+          "https://www.familysearch.org/ark:/61903/1:1:TEST-P013"
+        ]
+      },
+      "gender": {
+        "type": "http://gedcomx.org/Male"
+      }
+    }
+  ],
+  "relationships": [
+    {
+      "type": "http://gedcomx.org/Couple",
+      "person1": {
+        "resource": "#p_1"
+      },
+      "person2": {
+        "resource": "#p_2"
+      },
+      "facts": [
+        {
+          "type": "http://gedcomx.org/Marriage",
+          "date": {
+            "original": "3 Feb 1870",
+            "formal": "+1870"
+          },
+          "place": {
+            "original": "Exampleton, Example Uyezd"
+          }
+        }
+      ]
+    },
+    {
+      "type": "http://gedcomx.org/ParentChild",
+      "person1": {
+        "resource": "#p_3"
+      },
+      "person2": {
+        "resource": "#p_2"
+      }
+    }
+  ],
+  "sourceDescriptions": [
+    {
+      "id": "src_r_1",
+      "about": "https://familysearch.org/ark:/61903/1:2:TEST-R002",
+      "citations": [
+        {
+          "value": "\"Example Parish Registers\", FamilySearch, Entry for Пётр Образцов and Анна Примерова, 3 Feb 1870."
+        }
+      ]
+    },
+    {
+      "id": "sd_c_1",
+      "resourceType": "http://gedcomx.org/Collection",
+      "about": "https://www.familysearch.org/search/collection/0000000",
+      "titles": [
+        {
+          "value": "Example Parish Registers, 1800-1900 (synthetic)"
+        }
+      ]
+    },
+    {
+      "id": "sd_da1",
+      "resourceType": "http://gedcomx.org/DigitalArtifact",
+      "about": "https://familysearch.org/ark:/61903/3:1:TEST-IMG1?cc=0000000"
+    }
+  ]
+}

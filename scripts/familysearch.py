@@ -11,6 +11,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # `python -I` omits the script folder
 
 from familysearch_browser import browser_import, load_json
+from familysearch_gedcomx import gedcomx_import
 from i18n import tr
 from research_common import configure_utf8_stdio, SourceError, outside_skill, output_json
 
@@ -42,23 +43,35 @@ def parser():
     root = argparse.ArgumentParser(allow_abbrev=False, description=tr(
         "FamilySearch: local search of names and text in saved index fragments."))
     commands = root.add_subparsers(dest="command", required=True)
-    browser = commands.add_parser("browser-import", allow_abbrev=False,
-                                  help=tr("analyze saved targeted index fragments"))
-    browser.add_argument("files", nargs="+")
-    browser.add_argument("--surnames", nargs="+", default=[])
-    browser.add_argument("--beacons", nargs="+", default=[])
-    browser.add_argument("--config")
-    browser.add_argument("--out", help=tr("JSON outside the skill folder; stdout by default"))
+    for name, text in (("browser-import", tr("analyze saved targeted index fragments")),
+                       ("gedcomx-import", tr("analyze records saved as GedcomX JSON, e.g. read through an MCP tool"))):
+        command = commands.add_parser(name, allow_abbrev=False, help=text)
+        command.add_argument("files", nargs="+")
+        command.add_argument("--surnames", nargs="+", default=[])
+        command.add_argument("--beacons", nargs="+", default=[])
+        command.add_argument("--config")
+        command.add_argument("--out", help=tr("JSON outside the skill folder; stdout by default"))
+        if name == "gedcomx-import":
+            command.add_argument("--captured-at", help=tr("when the records were read, ISO 8601; empty by default"))
     return root
 
 
 def run(args):
-    if args.out:
-        outside_skill(args.out)
+    target = outside_skill(args.out) if args.out else None
+    if target is not None:
+        inputs = list(args.files) + ([args.config] if args.config else [])
+        target_exists = target.exists()
+        for value in inputs:
+            source = Path(value).expanduser().resolve()
+            if target == source or (target_exists and source.exists() and target.samefile(source)):
+                raise SourceError(tr("output must not replace a saved input or configuration file"))
     config = load_json(args.config)[1] if args.config else {}
     patterns = compile_patterns(config, args.surnames, args.beacons)
-    result = browser_import(args.files, patterns)
-    output_json(result, args.out)
+    if args.command == "gedcomx-import":
+        result = gedcomx_import(args.files, patterns, args.captured_at)
+    else:
+        result = browser_import(args.files, patterns)
+    output_json(result, target)
     return 0
 
 

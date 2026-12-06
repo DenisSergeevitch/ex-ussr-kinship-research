@@ -3,7 +3,7 @@ name: ex-ussr-kinship-research
 description: Research family history and test kinship claims in the former USSR, USSR and Russian Empire. Use personal records, parish registers, civil, military, migration, deportation and repression records, and unindexed scans to distinguish namesakes, build evidence chains and report findings. Read existing trees as leads and export source-cited GEDCOM on request. Reply in the user's language. Excludes tracking living people, finding current contacts or addresses, accessing closed records, bypassing protections and asserting biological kinship without independent confirmation.
 compatibility: Works with Codex and Claude Code. An in-app browser or web search, PDF/DOCX/image reading and file creation are useful. Use available search, catalogues/APIs and local materials. If one tool is unavailable, continue other checks.
 metadata:
-  version: "1.68.0"
+  version: "1.69.0"
   language: "en"
   reply_language: "user"
   region: "ex-USSR"
@@ -13,7 +13,7 @@ metadata:
 
 Establish or refute relationships through reproducible research. Record each artifact's provenance, distinguish the record from its interpretation, account for historical boundaries and name variants, and grade conclusions by strength of evidence.
 
-When reading a supplied parish-register page or searching a particular volume, match the scope to the request. An extract or search results with locators and qualifications can answer a narrow question. See `references/metric-books-scans.md`.
+For parish-book discovery, supplied-page reading or register searches, match the scope to the request. Open `references/metric-books-scans.md` to select books, investigate gaps and read scans. An extract or search results with locators and qualifications can answer a narrow question.
 
 # Language
 
@@ -153,13 +153,15 @@ Consult `references/ex-ussr-locale-guide.md` when boundaries, language or script
 
 Use `references/source-strategy.md` for tactics and source priorities. Browse the structure of the maintainer's `references/seed-sources.md`, including relevant sections near the end. Verify currency and provenance of selected sources.
 
+For an unknown parent, use the parent-link route in `references/source-strategy.md` §2: reuse relevant supplied records and local indexes, then pursue the next document that can distinguish the parent–child link. Search results and named participants are leads until assessed against their source and the person's identity.
+
 Use `references/field-lessons.md` for unindexed FamilySearch or archive scans, repression and deportation documents, military databases, vanished hamlets, occupied territories and exhausted public routes. See `references/russia-records-access.md` for Russian civil-registry certificates with additional particulars, access to repression and rehabilitation files, dispossession, disenfranchisement and cemetery records.
 
 For childhood in an institution, homelessness, guardianship, orphanhood or possible adoption, consult `references/orphans-guardianship-adoption.md` for institutional and guardianship records by place and period, former names and biological, legal and household ties. Follow labor-reserve records there when the case points to them.
 
 ## Step 6. Search with available tools
 
-Use web search, catalogues/APIs and the browser as the source permits.
+Use web search, catalogues/APIs and the browser as the source permits. For regional histories, memoirs and vanished settlements, see `references/field-lessons.md` §5.
 
 1. Use normal sequential searches, navigation, catalogue filters and document viewing. Avoid bulk requests.
 2. Immediately log the exact query, locale/language, filters, URL, access date and outcome in `search-log.csv`.
@@ -173,7 +175,7 @@ Use web search, catalogues/APIs and the browser as the source permits.
 10. For WWI documents on GWAR see `references/ww1-search.md` for person and bounded locality searches within source rules. Cards can differentiate candidates. They are neither a census nor proof of kinship.
 11. Add script results to the existing `artifact-register.csv` and `search-log.csv` with `scripts/register_search.py` or by hand. Imports preserve leads and raw data. Establish identities, claims, links and independence under steps 7–10, all within the same case.
 
-For user-supplied CSV/XLSX indexes, choose the local helper in `references/table-indexes.md` or other available tools to suit the question and format. Searches for explicit variants and preliminary row groups do not establish identity or kinship.
+For user-supplied CSV/XLSX or flat-record JSON indexes, choose the local helper in `references/table-indexes.md` or other available tools to suit the question and format. Searches for explicit variants and preliminary row groups do not establish identity or kinship.
 
 Consult `references/search-result-validation.md` to assess index meaning and coverage, reuse searches, follow bibliographic discoveries, evaluate encyclopedias, Wikipedia or obituaries, resolve catalogue conflicts, check archival citations including proposed corrections or file transfers, and compare coverage across files.
 

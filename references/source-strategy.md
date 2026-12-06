@@ -19,6 +19,12 @@ For each important gap, identify a document that could answer it, its custodian 
 
 Start with a documented person. A child's record may lead to the parents' marriage, which may give an age and premarital surname for a birth search. The first known child may have older siblings. Its birth date guides the marriage search without proving the marriage date. At each step distinguish evidence from inference and choose the next source for the specific relationship under test (`evidence-protocol.md`).
 
+### Finding an unknown parent
+
+Review supplied citations, extracts, local indexes and prior searches for the established person before repeating a remote search. Search likely indexed roles as well as principal names: the known person might appear as a parent or spouse in someone else's act. Save the role, locator and relevant facts, then follow the best lead to the underlying record.
+
+Use the known events to choose a record that can distinguish the parent link, such as a baptism, marriage investigation or household list. A patronymic supplies a given-name search variant. Keep same-name candidates separate and verify the identity of the subject and each parental edge under `evidence-protocol.md`. A missing page in one copy leaves other copies and the original open; follow relevant alternatives under `metric-books-scans.md`.
+
 **Paid collections.** If useful materials require a subscription, including after a trial ends, save actual coverage. Carry outstanding checks in the working plan and handoff as awaiting access (`SKILL.md`, error handling). Explain what each could answer and what prevents access. Give terms and cost with the date checked if known. The user activates trials and payments. Continue available checks.
 
 **Cancellation and access.** If the user discusses canceling, check the terms for that plan and purchase channel to see whether cancellation immediately ends access or disables renewal. Leave unknown terms unknown. Identify material unfinished checks and save them as above. [MyHeritage help](https://www.myheritage.com/help/en/articles/12852361-myheritage-free-trial-what-happens-during-and-after), read 30.11.2026, said canceling a trial immediately ended paid features. This describes trial access alone. Respect the user's chosen cancellation date. The user controls subscription changes and renewals. Continue useful checks during loss of access.

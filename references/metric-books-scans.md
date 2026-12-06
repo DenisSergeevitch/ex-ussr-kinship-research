@@ -2,6 +2,18 @@
 
 Match the task. For transcription of one page or entry, give a locator and legibility qualifications. For a register search, report findings and actual coverage. Use existing case materials where relevant.
 
+## Locating a book and resolving gaps
+
+Reuse case citations, saved indexes and actual coverage. Select catalogue searches by the event, approximate period, settlement, denomination and parish where known. Use period evidence and relevant place-name variants to distinguish namesakes and parish affiliation; a village may lack its own church or change parish. Keep unresolved alternatives. For event-specific routes, including the bride's parish, see `field-lessons.md` §8.
+
+For useful candidate books retain the catalogue link and known archival or collection, film/DGS and item identifiers. Compare place, parish, denomination, years, event sections and copy against the question. Distinguish mismatch from unknown. A catalogue range does not establish that every year, section or village is present. Resolve description/content conflicts under `search-result-validation.md`, including items within composite films. Catalogue presence, access and contents actually read remain separate.
+
+Describe a suspected gap in the particular copy: filename-number gap, unloaded or omitted viewer image, damage, illegibility, discontinuous folios/act numbers, or missing section. Record available anchors on either side with their locators and visible year, section, folio and act numbers. Numbering, filming order, blank pages or volume boundaries may explain a jump. Continuous frame numbers do not establish completeness; a missing digital image does not establish loss of the original.
+
+When resolving the gap matters, choose a promising alternative digitization or surviving copy under `field-lessons.md` §8. Check its own headings, neighboring content and provenance. Map filenames, frames and folios by verified anchors rather than a fixed offset; establish changed call numbers from a catalogue or concordance. Save the alternative locator, actual coverage, access limits and next useful check. Copies of one record do not independently corroborate it (`evidence-protocol.md`).
+
+For a permitted local, nonrecursive image series whose filename numbering and expected bounds are known, optionally run `python scripts/scan_montage.py <folder> --audit-only --first N --last M`. This reports missing *filename numbers*, duplicate numbers and unnumbered images as JSON without requiring Pillow or opening images. It does not check image contents, download completeness or the original book. Confirm any suspected gap in the viewer or actual pages using the anchors above; filenames can follow another numbering scheme or intentionally omit numbers.
+
 ## Reading a page or entry
 
 - Survey columns, numbers and entry boundaries. For an act continuing across an opening or adjacent frame, match headings and number. Zoom small text with enough context to attach each name and role to the correct row. For a whole-page reading, compare the list of acts against the image to catch omissions.

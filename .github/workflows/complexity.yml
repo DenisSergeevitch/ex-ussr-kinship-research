@@ -1,0 +1,31 @@
+name: complexity
+
+on:
+  pull_request:
+    paths:
+      - "scripts/**.py"
+      - ".github/scripts/complexity_report.py"
+      - ".github/workflows/complexity.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  report:
+    name: Complexity report (informational)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          # A pull request is checked out as a merge commit; its first parent
+          # is the target branch, which gives the values before the change.
+          fetch-depth: 2
+      - name: Report to the job summary
+        shell: bash
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || '' }}
+        run: python3 .github/scripts/complexity_report.py ${BASE:+--base "$BASE"} | tee -a "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,59 @@
+{
+  "persons": [
+    {
+      "id": "p_1",
+      "principal": true,
+      "names": [
+        {
+          "nameForms": [
+            {
+              "fullText": "Ольга Примерова"
+            }
+          ]
+        }
+      ],
+      "gender": {
+        "type": "http://gedcomx.org/Female"
+      },
+      "facts": [
+        {
+          "type": "http://gedcomx.org/Burial",
+          "date": {
+            "original": "1 May 1881",
+            "formal": "+1881"
+          },
+          "place": {
+            "original": "Exampleton"
+          }
+        }
+      ]
+    },
+    {
+      "id": "p_2",
+      "principal": false,
+      "names": [
+        {
+          "nameForms": [
+            {
+              "fullText": "Семён Примеров"
+            }
+          ]
+        }
+      ],
+      "gender": {
+        "type": "http://gedcomx.org/Male"
+      }
+    }
+  ],
+  "relationships": [
+    {
+      "type": "http://gedcomx.org/Couple",
+      "person1": {
+        "resource": "#p_1"
+      },
+      "person2": {
+        "resource": "#p_2"
+      }
+    }
+  ]
+}
