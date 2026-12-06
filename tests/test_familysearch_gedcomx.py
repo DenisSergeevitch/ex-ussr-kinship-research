@@ -90,6 +90,16 @@ class Identifiers(Folder):
         self.assertEqual(candidate["record"]["image_arks"], ["3:1:TEST-IMG1"])
         self.assertEqual(candidate["record"]["citation"], "")
 
+    def test_record_citation_before_person_citations(self):
+        # FamilySearch also describes each person of a record, with a citation of their own.
+        document = fixture("christening.json")
+        document["sourceDescriptions"].insert(0, {"id": "sd_p_2", "resourceType": "http://gedcomx.org/Person",
+                                                  "about": SITE + "1:1:TEST-P002",
+                                                  "citations": [{"value": "Entry for Иван Примеров"}]})
+        [candidate] = self.analyze(self.write("record.json", document))["candidates"]
+        self.assertIn("12 Mar 1850", candidate["record"]["citation"])
+        self.assertEqual(candidate["record"]["record_ark"], "1:2:TEST-R001")
+
     def test_several_people_on_one_image_stay_in_their_own_records(self):
         result = self.analyze("christening.json", "marriage.json", surnames=["Примеров"])
         first, second = result["candidates"]

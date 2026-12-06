@@ -146,8 +146,10 @@ def read_sources(document):
             images.append(ark)
         elif short_type(description.get("resourceType")) == "Collection" or text(description.get("id")).startswith("sd_c"):
             collections.append(title)
-        else:  # The record, or the person it was read by: the citation often holds the only event date.
-            records.extend([ark] if ark.startswith("1:2:") else [])
+        elif ark.startswith("1:2:"):  # The record: its citation often holds the only event date.
+            records.append(ark)
+            citations.insert(0, cited)
+        else:  # A person of the record, which FamilySearch also describes and cites.
             citations.append(cited)
     other_records, other_images = fallback_arks(document)
     records, images = list(dict.fromkeys(records or other_records)), list(dict.fromkeys(images or other_images))
