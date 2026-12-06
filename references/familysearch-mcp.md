@@ -18,7 +18,7 @@ On 4–5 December 2026 the author of [#438](https://github.com/DenisSergeevitch/
 
 The same contributor reported a 429 while using the tool and browser together. This does not establish a safe request frequency or a shared limit for all clients. On an actual limit, save existing results and coordinate retries under `browser-and-captcha.md` §7. Continue other permitted sources and analysis.
 
-Save stable FamilySearch IDs/ARKs, query, retrieval time, original fields, links and actual coverage in the existing case. Treat trees and hints as starting materials. Evaluate claims, identity, each relationship edge and dependence of copies under `evidence-protocol.md`. Read the underlying document before drawing conclusions from a source description or Memory.
+Save stable FamilySearch IDs/ARKs, query, retrieval time, original fields, links and actual coverage in the existing case. A record returned as GedcomX JSON can be saved as is and analyzed with `familysearch.py gedcomx-import` (`familysearch-indexes.md`). Treat trees and hints as starting materials. Evaluate claims, identity, each relationship edge and dependence of copies under `evidence-protocol.md`. Read the underlying document before drawing conclusions from a source description or Memory.
 
 ## 3. Authorized changes
 

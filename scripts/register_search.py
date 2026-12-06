@@ -65,6 +65,21 @@ def is_record_id(value):
     return isinstance(value, (str, int)) and not isinstance(value, bool) and str(value).strip() != ""
 
 
+def fs_link(record, people):
+    """Public link of a FamilySearch candidate: the page seen, the principal's record ARK, or the whole record."""
+    principal = next((pid for pid, person in people.items() if person.get("principal")), next(iter(people)))
+    ark = people[principal].get("ark") or ""
+    if record.get("browser_url"):
+        return record["browser_url"]
+    if ark.startswith("https://www.familysearch.org/"):
+        return ark
+    if ark and not urllib.parse.urlsplit(ark).scheme:
+        return "https://www.familysearch.org/ark:/61903/1:1:" + urllib.parse.quote(ark, safe="")
+    if (record.get("record_ark") or "").startswith("1:2:"):
+        return "https://www.familysearch.org/ark:/61903/" + urllib.parse.quote(record["record_ark"], safe=":")
+    return ""  # No public locator observed; retain the local source snapshot.
+
+
 def fs_items(data):
     candidates = data.get("candidates")
     if not isinstance(candidates, list):
@@ -83,24 +98,18 @@ def fs_items(data):
             if (not is_text(person.get("name")) or not is_text(person.get("ark"))
                     or not (names is None or isinstance(names, list) and all(isinstance(name, str) for name in names))):
                 raise SourceError(f"FamilySearch: у кандидата {number} поля name, names и ark лица должны быть строками.")
-        if not all(is_text(record.get(field)) for field in ("browser_url", "captured_at", "identifier_kind")):
-            raise SourceError(f"FamilySearch: у кандидата {number} поля browser_url, captured_at и identifier_kind должны быть строками.")
+        if not all(is_text(record.get(field)) for field in ("browser_url", "captured_at", "identifier_kind", "record_ark")):
+            raise SourceError(f"FamilySearch: у кандидата {number} поля browser_url, captured_at, identifier_kind "
+                              "и record_ark должны быть строками.")
         if not isinstance(candidate.get("locations", []), list):
             raise SourceError(f"FamilySearch: у кандидата {number} поле locations должно быть списком.")
-        principal = next((pid for pid, person in people.items() if person.get("principal")), next(iter(people)))
-        ark = people[principal].get("ark") or ""
-        if record.get("browser_url"):
-            url = record["browser_url"]
-        elif ark.startswith("https://www.familysearch.org/"):
-            url = ark
-        elif ark and not urllib.parse.urlsplit(ark).scheme:
-            url = "https://www.familysearch.org/ark:/61903/1:1:" + urllib.parse.quote(ark, safe="")
-        else:
-            url = ""  # No public locator observed; retain the local source snapshot.
         locations = candidate.get("locations", [])
-        reference = {"RID": rid if record.get("identifier_kind") != "local-browser-observation" else "",
-                     "local_observation_id": rid if record.get("identifier_kind") == "local-browser-observation" else "",
-                     "locations": locations}
+        local = (record.get("identifier_kind") or "").startswith("local-")
+        reference = {"RID": "" if local else rid, "local_observation_id": rid if local else "", "locations": locations}
+        if record.get("record_ark"):
+            # Shared by every person of one record; separate from their own 1:1 ARKs.
+            reference["record_ark"] = record["record_ark"]
+        url = fs_link(record, people)
         names = list(dict.fromkeys(name for person in people.values() for name in (person.get("names") or [person.get("name", "")]) if name))
         yield {"id": str(rid), "snapshot": record, "locations": locations,
                "captured_at": record.get("captured_at") or "", "source_title": "FamilySearch — индекс записи " + str(rid),
@@ -249,10 +258,10 @@ def generated_fs_reference(previous, item):
         incoming = json.loads(item["archival_reference"])
     except (ValueError, TypeError):
         return
-    keys = {"RID", "local_observation_id", "locations"}
+    keys = {"RID", "local_observation_id", "locations", "record_ark"}
     if not isinstance(reference, dict) or set(reference) - keys:
         return
-    if any(reference.get(key, "") != incoming[key] for key in ("RID", "local_observation_id")):
+    if any(reference.get(key, "") != incoming.get(key, "") for key in ("RID", "local_observation_id", "record_ark")):
         return
     old_locations, new_locations = reference.get("locations"), item["locations"]
     if not isinstance(old_locations, list) or not isinstance(new_locations, list):
@@ -310,6 +319,30 @@ def merge_fs_locations(previous, item):
     if merged != old_locations:
         reference["locations"] = merged
         previous["archival_reference"] = encode(reference)
+
+
+def same_record_note(source, artifacts, item):
+    """Name earlier artifacts of the same FamilySearch record without judging independence."""
+    record = item["snapshot"]
+    if source != "familysearch" or "record_ark" not in record:
+        return ""
+    record_ark = record.get("record_ark") or ""
+    arks = {person.get("ark") for person in record["persons"].values() if person.get("ark")}
+    same = []
+    for row in artifacts:
+        try:
+            reference = json.loads(row.get("archival_reference", ""))
+        except ValueError:
+            continue  # A reference written by hand.
+        if not isinstance(reference, dict):
+            continue
+        rid = reference.get("RID")
+        if (record_ark and reference.get("record_ark") == record_ark) or (isinstance(rid, str) and rid in arks):
+            same.append(row["artifact_id"])
+    if not same:
+        return ""
+    return (f" Та же запись FamilySearch, что и {', '.join(same)} (общий ARK записи или лица в ней);"
+            " independence_group назначить по документу.")
 
 
 def register(case, input_path, goal):
@@ -397,7 +430,8 @@ def register(case, input_path, goal):
                         "sha256": digest,
                         "reliability_notes": "Совпадение — кандидат. Происхождение и группу исходного документа проверить по источнику."
                         + (" Локальная копия недоступна для хеширования; её sha256 не установлен, снимок заметки сохранён отдельно." if local and not digest else "")
-                        + (" Дата исходного получения неизвестна; captured_at — дата регистрации." if not item["captured_at"] else "")})
+                        + (" Дата исходного получения неизвестна; captured_at — дата регистрации." if not item["captured_at"] else "")
+                        + same_record_note(source, artifacts, item)})
             artifacts.append(row)
             existing_keys[key] = row
             artifact_ids.append(artifact_id)
