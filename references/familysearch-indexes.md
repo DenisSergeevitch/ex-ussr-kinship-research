@@ -92,6 +92,16 @@ python scripts/familysearch.py browser-import <case>/sources/fs-fragment.json --
 
 The helper searches only observed names and text in specified files, including all saved participants and variants beyond the principal person. It neither contacts FamilySearch nor controls a browser. Supply multiple files for multiple fragments. `--surnames` and `--beacons` accept Python regex. `--config` accepts label-to-expression mappings in `surnames` and `beacons`.
 
+## Records saved as GedcomX
+
+When a tool returns a whole indexed record as [GedcomX JSON](https://github.com/FamilySearch/gedcomx/blob/master/specifications/json-format-specification.md), e.g. a record read by its ARK through an MCP server, save the response unchanged, one record per file, and analyze it locally:
+
+```bash
+python scripts/familysearch.py gedcomx-import <case>/sources/fs-record.json --surnames 'Петрова' --captured-at 2026-12-05T10:00:00Z --out <case>/sources/fs-analysis.json
+```
+
+The output uses the existing `candidates` and partial `coverage`. Available person ARKs (`1:1:`), the whole-record ARK (`1:2:`) and image ARKs (`3:1:`) remain distinct. Missing person IDs get marked local keys; they do not resolve missing source references. The search projection retains observed names, roles and original fact text, including relationship facts. A marriage date may be on the `Couple` or in a citation. The full parsed document and input-file SHA-256 also survive registration; keep the original saved file for byte-level verification. A file without source identifiers gets a local file ID. Search-result lists are outside this command's scope. `--captured-at` records a known retrieval date/time without inventing missing precision.
+
 ## Registering results in the case
 
 ```bash
@@ -99,6 +109,6 @@ python scripts/register_search.py --case-dir <case> --input <case>/sources/fs-an
 python scripts/audit_evidence.py --case-dir <case>
 ```
 
-Import transfers local candidates and actual coverage and saves JSON snapshots with SHA-256. New observation locations for the same row are added to the existing candidate’s structured archival reference. Original snapshot and manual assessment survive. A changed record gets a separate snapshot. Rerunning the same command repairs interruption between the two CSV writes.
+Import transfers local candidates and actual coverage and saves JSON snapshots with SHA-256. For GedcomX, `reliability_notes` can cross-reference earlier FamilySearch artifacts sharing a record/person locator; conflicting whole-record ARKs are not treated as the same record. A shared image or name does not establish record identity. These are provenance links, not independence or identity assessments. New observation locations for the same row enrich its generated citation; original snapshots and manual assessment survive. A content change gets a separate snapshot, while JSON formatting alone does not duplicate an identified record. Rerunning the same command repairs interruption between the two CSV writes.
 
 Automatic import creates no people, claims, relationships or independence assessments. Check the original via its link and assign its underlying document group. Index and scan of that document are dependent. Before verification, empty `independence_group` produces an expected audit warning. Keep research files and private examples outside the skill.

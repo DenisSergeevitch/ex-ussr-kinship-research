@@ -59,5 +59,21 @@
   "Error: {file}: {reason}": "Ошибка: {file}: {reason}",
   "{file}: invalid JSON data: {reason}": "{file}: некорректные данные JSON: {reason}",
   "{file}: JSON text contains an unpaired Unicode surrogate": "{file}: текст JSON содержит непарный суррогат Unicode",
-  "{field}: an HTTPS FamilySearch link without credentials is required": "{field}: нужна HTTPS-ссылка FamilySearch без учётных данных"
+  "{field}: an HTTPS FamilySearch link without credentials is required": "{field}: нужна HTTPS-ссылка FamilySearch без учётных данных",
+  "analyze records saved as GedcomX JSON, e.g. read through an MCP tool": "анализ записей, сохранённых как GedcomX JSON, например прочитанных через MCP",
+  "when the records were read, ISO 8601; empty by default": "когда записи прочитаны, ISO 8601; по умолчанию пусто",
+  "--captured-at: an ISO 8601 date and time is expected, e.g. 2026-12-05T10:00:00Z": "--captured-at: нужны дата и время ISO 8601, например 2026-12-05T10:00:00Z",
+  "a GedcomX record must be a JSON object": "запись GedcomX должна быть объектом JSON",
+  "a GedcomX record needs persons": "в записи GedcomX нужны persons",
+  "this is a list of search results; save the record read by its link (1:1:… or 1:2:…)": "это список результатов поиска; сохраните запись, прочитанную по её ссылке (1:1:… или 1:2:…)",
+  "several record links (1:2:…) in one file; save each record separately": "в одном файле несколько ссылок на записи (1:2:…); сохраните каждую запись отдельно",
+  "another saved version of record {rid} differs; keep the versions in separate runs": "другая сохранённая версия записи {rid} отличается; обрабатывайте версии отдельными запусками",
+  "problems in the GedcomX files: {count}": "проблем в файлах GedcomX: {count}",
+  "{where} must be a list of objects": "{where} должно быть списком объектов",
+  "{where} must be a list of links": "{where} должно быть списком ссылок",
+  "{where} must be an object": "{where} должно быть объектом",
+  "{where}: a person needs its id within the record": "{where}: у лица нужен его id внутри записи",
+  "{where}: several record links for one person": "{where}: у одного лица несколько ссылок на запись",
+  "{where}: {end} does not name a person of this record": "{where}: {end} не указывает на лицо этой записи",
+  "persons: the same id is used for two people": "persons: один id у двух лиц"
 }
