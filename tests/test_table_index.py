@@ -42,6 +42,81 @@ class TableIndexTests(unittest.TestCase):
         with self.path.open("w", encoding="utf-8-sig", newline="") as f:
             csv.writer(f).writerows(rows)
 
+    def test_json_parent_role_locator_and_missing_fields(self):
+        path = self.path.with_suffix(".json")
+        data = {"meta": {"scope": "partial"}, "records": [
+            {"name": "Mara", "father": "Petro  Yarem", "mother": "Olena", "ark": "example/1"},
+            {"name": "Petro Yarem", "father": "", "mother": None, "ark": "example/2"},
+            {"name": "Another", "mother": "Olena", "ark": "example/3"},
+        ]}
+        path.write_text(json.dumps(data), encoding="utf-8")
+        result = table_index.analyze(path, None, ["name", "father", "mother"],
+                                     ["petro yarem"], [], False, "records")
+        hits = result["ungrouped_matches"]
+        self.assertEqual(result["rows_examined"], 3)
+        self.assertEqual(result["source"]["records_key"], "records")
+        self.assertEqual(result["source"]["sha256"], hashlib.sha256(path.read_bytes()).hexdigest())
+        self.assertEqual([(h["record_index"], h["matched_columns"]) for h in hits],
+                         [(0, ["father"]), (1, ["name"])])
+        self.assertEqual(hits[0]["values"]["ark"], "example/1")
+        self.assertEqual(result["empty_search_fields"], {"name": 0, "father": 2, "mother": 1})
+        self.assertIn("не установленные личности или родство", result["notice"])
+
+    def test_json_search_later_columns_and_grouping(self):
+        path = self.path.with_suffix(".json")
+        data = [{"name": "Pavel", "father": "Ivan", "house": "A"},
+                {"name": "Kateryna", "mother": "Marya", "father": "Ivan", "house": "A"},
+                {"name": "Other", "father": "Ivan", "house": "B"}]
+        path.write_text(json.dumps(data), encoding="utf-8")
+        result = table_index.analyze(path, None, ["mother"], ["marya"], ["house"])
+        self.assertEqual([row["record_index"] for row in result["groups"][0]["rows"]], [0, 1])
+        self.assertEqual(result["groups"][0]["rows"][1]["matched_columns"], ["mother"])
+        self.assertEqual(result["empty_search_fields"], {"mother": 2})
+
+    def test_json_invalid_data_has_no_partial_output(self):
+        path = self.path.with_suffix(".json")
+        cmd = [sys.executable, table_index.__file__, str(path), "--records-key", "records",
+               "--name-column", "name", "--variant", "Petro"]
+        for raw in ('{"records": [{"name": "Petro"}, {"name": {"full": "Petro"}}]}',
+                    '{"records": [{"name": "Petro", "name": "Other"}]}',
+                    '{"other": []}',
+                    '{"records": [{"name": "\\ud800"}]}'):
+            with self.subTest(raw=raw):
+                path.write_text(raw, encoding="utf-8")
+                proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8")
+                self.assertEqual(proc.returncode, 2)
+                self.assertEqual(proc.stdout, "")
+                self.assertTrue(proc.stderr)
+
+    def test_json_size_bounds_and_no_overwrite(self):
+        path = self.path.with_suffix(".json")
+        path.write_text('[{"name":"Petro"},{"name":"Other"}]', encoding="utf-8")
+        original = path.read_bytes()
+        with mock.patch.object(table_index, "MAX_JSON_ROWS", 1):
+            with self.assertRaisesRegex(ValueError, "лимит записей"):
+                table_index.analyze(path, None, ["name"], ["Petro"], [])
+        with mock.patch.object(table_index, "MAX_JSON_INPUT_BYTES", 2):
+            with self.assertRaisesRegex(ValueError, "превышает лимит"):
+                table_index.analyze(path, None, ["name"], ["Petro"], [])
+        proc = subprocess.run([sys.executable, table_index.__file__, str(path), "--name-column", "name",
+                               "--variant", "Petro", "--out", str(path)], capture_output=True)
+        self.assertEqual(proc.returncode, 2)
+        self.assertEqual(path.read_bytes(), original)
+
+    def test_json_cli_creates_result_with_source_location(self):
+        path = self.path.with_suffix(".json")
+        path.write_text('{"registry":[{"name":"Child","father":"Petro",'
+                        '"link":"https://example.org/entry/1"}]}', encoding="utf-8")
+        out = self.path.parent / "result.json"
+        proc = subprocess.run([sys.executable, table_index.__file__, str(path), "--records-key", "registry",
+                               "--name-column", "name", "--name-column", "father",
+                               "--variant", "Petro", "--out", str(out)], capture_output=True)
+        self.assertEqual(proc.returncode, 0, proc.stderr.decode("utf-8"))
+        result = json.loads(out.read_text(encoding="utf-8"))
+        hit = result["ungrouped_matches"][0]
+        self.assertEqual((hit["record_index"], hit["matched_columns"]), (0, ["father"]))
+        self.assertEqual(hit["values"]["link"], "https://example.org/entry/1")
+
     def test_search_variants_groups_and_missing_keys(self):
         self.write_csv([
             ["имя", "отец", "мать", "запись"],
