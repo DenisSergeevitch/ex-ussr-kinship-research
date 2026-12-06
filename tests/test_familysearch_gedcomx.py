@@ -241,11 +241,13 @@ class Errors(Folder):
     def test_cli_output_cannot_replace_the_saved_input_or_configuration(self):
         source = self.write("source.json", fixture("christening.json"))
         config = self.write("config.json", {"surnames": {"example": "Примеров"}})
-        before = {path: path.read_bytes() for path in (source, config)}
+        alias = source.with_name("source-alias.json")
+        os.link(source, alias)
+        before = {path: path.read_bytes() for path in (source, config, alias)}
         env = {"KINSHIP_LANG": "en"}
         if os.name == "nt" and os.environ.get("SystemRoot"):
             env["SystemRoot"] = os.environ["SystemRoot"]
-        for output in (source, config):
+        for output in (source, config, alias):
             command = [sys.executable, str(SCRIPTS / "familysearch.py"), "gedcomx-import", str(source),
                        "--config", str(config), "--out", str(output)]
             result = subprocess.run(command, capture_output=True, encoding="utf-8", env=env)
