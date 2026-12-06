@@ -1,5 +1,12 @@
 # Release history
 
+## 1.69.0 — 2026-12-06
+
+- Import saved FamilySearch GEDCOM X records locally with source identifiers and provenance. Prefer structured place search for locality catalogues. ([#448](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/448), [#434](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/issues/434), [#453](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/issues/453))
+- Use existing records and indexed roles to pursue unknown parent links. Search flat local JSON indexes with field matches and source row locators. ([#451](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/451))
+- Distinguish census descriptions from land-assessment sheets, improve parish-book discovery and document gaps in digitized copies. Add an optional numbered-frame audit and regional local-history search guidance. ([#449](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/449), [#452](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/452), [#450](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/issues/450))
+- Add an informational complexity summary for changed Python functions and leave the test result independent. ([#447](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/447), [#441](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/issues/441))
+
 ## 1.68.0 — 2026-12-05
 
 - Translate the skill instructions, on-demand research guides and working Markdown templates into English to save prompt tokens. The entry point falls from 9,224 to 6,240 tokens with `o200k_base` (32.4%). Keep source-language queries, quotations, catalogue metadata and machine-readable identifiers in their original forms while translating the catalogue’s operational guidance.
