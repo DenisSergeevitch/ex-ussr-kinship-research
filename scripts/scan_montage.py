@@ -12,6 +12,7 @@ N кадров, чтобы просматривать сотни кадров б
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import sys
 from pathlib import Path
@@ -41,6 +42,35 @@ def select_frames(directory: Path, first: int | None, last: int | None,
             continue
         frames.append(path)
     return sorted(frames, key=lambda p: (frame_number(p), p.name))
+
+
+def audit_frames(directory: Path, first: int, last: int) -> dict:
+    """Report filename-number gaps, without interpreting them as archival gaps."""
+    unnumbered = []
+    frames = select_frames(directory, first, last, unnumbered)
+    by_number = {}
+    for path in frames:
+        by_number.setdefault(frame_number(path), []).append(path.name)
+    missing = []
+    next_number = first
+    for number in sorted(by_number):
+        if number > next_number:
+            missing.append([next_number, number - 1])
+        next_number = number + 1
+    if next_number <= last:
+        missing.append([next_number, last])
+    return {
+        "directory": str(directory),
+        "requested_filename_numbers": [first, last],
+        "numbered_files": len(frames),
+        "missing_filename_number_ranges": missing,
+        "duplicate_filename_numbers": [
+            {"number": number, "filenames": names}
+            for number, names in sorted(by_number.items()) if len(names) > 1
+        ],
+        "unnumbered_image_files": [path.name for path in unnumbered],
+        "limitation": "Filename numbers only; no claim about archival pages, image contents or completeness.",
+    }
 
 
 def parse_box(value: str) -> tuple[float, float, float, float]:
@@ -137,8 +167,9 @@ def build_sheets(frames, box, half, rotate, width, contrast, per_sheet, out_dir:
 def parse_args(argv=None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Собирает ленты-обзоры одной графы из серии сканов.")
     parser.add_argument("directory", help="Папка с кадрами; номер кадра — последнее число в имени файла")
-    parser.add_argument("--out", required=True, help="Папка для лент (создаётся при необходимости)")
-    parser.add_argument("--box", type=parse_box, required=True, help="Область графы долями кадра после поворота: x0,y0,x1,y1")
+    parser.add_argument("--out", help="Папка для лент (создаётся при необходимости)")
+    parser.add_argument("--box", type=parse_box, help="Область графы долями кадра после поворота: x0,y0,x1,y1")
+    parser.add_argument("--audit-only", action="store_true", help="Audit filename numbers within explicit bounds without creating montage sheets")
     parser.add_argument("--first", type=int, help="Первый номер кадра")
     parser.add_argument("--last", type=int, help="Последний номер кадра")
     parser.add_argument("--half", choices=["none", "left", "right", "auto"], default="none",
@@ -153,14 +184,30 @@ def parse_args(argv=None) -> argparse.Namespace:
 
 def main(argv=None) -> int:
     args = parse_args(argv)
+    directory = Path(args.directory).expanduser()
+    if not directory.is_dir():
+        print(f"Ошибка: папка не найдена: {directory}", file=sys.stderr)
+        return 2
+    if args.audit_only:
+        if args.first is None or args.last is None or args.first < 0 or args.last < args.first:
+            print("Error: --audit-only requires nonnegative --first and --last in ascending order", file=sys.stderr)
+            return 2
+        if args.out is not None or args.box is not None:
+            print("Error: --out and --box cannot be used with --audit-only", file=sys.stderr)
+            return 2
+        try:
+            print(json.dumps(audit_frames(directory, args.first, args.last), ensure_ascii=False, indent=2))
+        except OSError as exc:
+            print(f"Ошибка: {exc}", file=sys.stderr)
+            return 2
+        return 0
+    if args.out is None or args.box is None:
+        print("Error: creating montage sheets requires --out and --box", file=sys.stderr)
+        return 2
     try:
         import PIL  # noqa: F401
     except ImportError:
         print("Ошибка: нужен Pillow (pip install pillow)", file=sys.stderr)
-        return 2
-    directory = Path(args.directory).expanduser()
-    if not directory.is_dir():
-        print(f"Ошибка: папка не найдена: {directory}", file=sys.stderr)
         return 2
     if args.per_sheet < 1 or args.width < 50:
         print("Ошибка: --per-sheet должно быть ≥ 1, --width ≥ 50", file=sys.stderr)
