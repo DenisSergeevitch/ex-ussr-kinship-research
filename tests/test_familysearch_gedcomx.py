@@ -238,6 +238,32 @@ class Errors(Folder):
 
 
 class Registration(Folder):
+    def test_interrupted_registration_recovers_semantic_content_and_rejects_changed_snapshot(self):
+        case = self.init_case()
+        document = fixture("christening.json")
+        path = self.write("input.json", document)
+        self.register(case, self.analyze(path), "analysis.json")
+        snapshot = next((case / "sources/familysearch").glob("*.json"))
+        original_bytes = snapshot.read_bytes()
+
+        def clear_registers():
+            for name, key in (("artifact-register.csv", "artifact_id"), ("search-log.csv", "search_id")):
+                fields, _ = register_search.read_register(case / name, key)
+                register_search.save_register(case / name, fields, [])
+
+        clear_registers()  # Source saved, CSV commit interrupted.
+        path.write_text(json.dumps(document, indent=4), encoding="utf-8")
+        restored = self.register(case, self.analyze(path), "reformatted.json")
+        self.assertEqual(restored["artifact_ids"], ["A-0001"])
+        self.assertEqual(snapshot.read_bytes(), original_bytes)
+        self.assertEqual(self.rows(case)[0]["sha256"], hashlib.sha256(original_bytes).hexdigest())
+        clear_registers()
+        changed = json.loads(original_bytes)
+        changed["record"]["raw"]["gedcomx"]["persons"][0]["names"][0]["nameForms"][0]["fullText"] = "Changed source content"
+        snapshot.write_text(json.dumps(changed), encoding="utf-8")
+        with self.assertRaises(common.SourceError):
+            self.register(case, self.analyze(path), "retry.json")
+
     def test_source_payload_and_input_digest_survive_registration_without_formatting_duplicates(self):
         case = self.init_case()
         document = fixture("christening.json")
@@ -277,6 +303,10 @@ class Registration(Folder):
         for person in document["persons"]:
             person["principal"] = False
         [item] = register_search.fs_items(self.analyze(self.write("no-principal.json", document)))
+        self.assertEqual(item["source_url_or_path"], SITE + "1:2:TEST-R001")
+        document["persons"][0]["principal"] = True
+        document["persons"][1]["principal"] = True
+        [item] = register_search.fs_items(self.analyze(self.write("two-principals.json", document)))
         self.assertEqual(item["source_url_or_path"], SITE + "1:2:TEST-R001")
 
     def init_case(self):

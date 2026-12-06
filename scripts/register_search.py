@@ -67,8 +67,8 @@ def is_record_id(value):
 
 def fs_link(record, people):
     """Public link of a FamilySearch candidate: the page seen, the principal's record ARK, or the whole record."""
-    principal = next((pid for pid, person in people.items() if person.get("principal")), None)
-    ark = (people[principal].get("ark") or "") if principal is not None else ""
+    principals = [person for person in people.values() if person.get("principal")]
+    ark = (principals[0].get("ark") or "") if len(principals) == 1 else ""
     if record.get("browser_url"):
         return record["browser_url"]
     if ark.startswith("https://www.familysearch.org/"):
@@ -243,12 +243,18 @@ def without_capture(value):
     return value
 
 
-def snapshot_key(source, identity, snapshot):
+def snapshot_content(source, snapshot):
+    """Content comparison for keys and interrupted registration recovery."""
     snapshot = without_capture(snapshot)
     raw = snapshot.get("raw") if isinstance(snapshot, dict) else None
     if source == "familysearch" and isinstance(raw, dict) and "gedcomx" in raw:
         # Formatting alone changes the input bytes, not the observed JSON record.
         snapshot = {key: value for key, value in snapshot.items() if key != "input_sha256"}
+    return snapshot
+
+
+def snapshot_key(source, identity, snapshot):
+    snapshot = snapshot_content(source, snapshot)
     if source == "gwar" and isinstance(snapshot, dict):
         # Search ranking varies between name and locality queries of the same card.
         snapshot = {key: value for key, value in snapshot.items() if key not in ("_score", "sort", "_explanation")}
@@ -412,7 +418,7 @@ def register(case, input_path, goal):
                 content = snapshot.read_bytes()
                 existing = json.loads(content)
                 if (existing.get("source_record_id") != item["id"]
-                        or without_capture(existing.get("record")) != without_capture(item["snapshot"])):
+                        or snapshot_content(source, existing.get("record")) != snapshot_content(source, item["snapshot"])):
                     raise SourceError("Сохранённый артефакт не соответствует исходной записи.")
             else:
                 atomic_bytes(snapshot, content)
