@@ -75,5 +75,6 @@
   "{where}: a person needs its id within the record": "{where}: у лица нужен его id внутри записи",
   "{where}: several record links for one person": "{where}: у одного лица несколько ссылок на запись",
   "{where}: {end} does not name a person of this record": "{where}: {end} не указывает на лицо этой записи",
-  "persons: the same id is used for two people": "persons: один id у двух лиц"
+  "persons: the same id is used for two people": "persons: один id у двух лиц",
+  "output must not replace a saved input or configuration file": "результат не должен заменять сохранённый входной файл или файл конфигурации"
 }

@@ -236,6 +236,23 @@ class Errors(Folder):
         self.assertNotIn("Traceback", result.stderr)
         self.assertIn("problems in the GedcomX files: 1", result.stderr)
 
+    def test_cli_output_cannot_replace_the_saved_input_or_configuration(self):
+        source = self.write("source.json", fixture("christening.json"))
+        config = self.write("config.json", {"surnames": {"example": "Примеров"}})
+        before = {path: path.read_bytes() for path in (source, config)}
+        env = {"KINSHIP_LANG": "en"}
+        if os.name == "nt" and os.environ.get("SystemRoot"):
+            env["SystemRoot"] = os.environ["SystemRoot"]
+        for output in (source, config):
+            command = [sys.executable, str(SCRIPTS / "familysearch.py"), "gedcomx-import", str(source),
+                       "--config", str(config), "--out", str(output)]
+            result = subprocess.run(command, capture_output=True, encoding="utf-8", env=env)
+            self.assertEqual(result.returncode, 1, result.stderr)
+            self.assertIn("output must not replace", result.stderr)
+            self.assertNotIn("Traceback", result.stderr)
+        for path, content in before.items():
+            self.assertEqual(path.read_bytes(), content)
+
 
 class Registration(Folder):
     def test_interrupted_registration_recovers_semantic_content_and_rejects_changed_snapshot(self):

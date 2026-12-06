@@ -58,7 +58,10 @@ def parser():
 
 def run(args):
     if args.out:
-        outside_skill(args.out)
+        target = outside_skill(args.out)
+        inputs = list(args.files) + ([args.config] if args.config else [])
+        if any(target == Path(path).expanduser().resolve() for path in inputs):
+            raise SourceError(tr("output must not replace a saved input or configuration file"))
     config = load_json(args.config)[1] if args.config else {}
     patterns = compile_patterns(config, args.surnames, args.beacons)
     if args.command == "gedcomx-import":
