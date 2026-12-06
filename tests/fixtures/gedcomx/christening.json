@@ -1,0 +1,135 @@
+{
+  "description": "#src_r_1",
+  "persons": [
+    {
+      "id": "p_1",
+      "principal": true,
+      "names": [
+        {
+          "nameForms": [
+            {
+              "fullText": "Анна Примерова"
+            }
+          ]
+        }
+      ],
+      "identifiers": {
+        "http://gedcomx.org/Persistent": [
+          "https://www.familysearch.org/ark:/61903/1:1:TEST-P001"
+        ]
+      },
+      "gender": {
+        "type": "http://gedcomx.org/Female"
+      },
+      "facts": [
+        {
+          "type": "http://gedcomx.org/Christening",
+          "date": {
+            "original": "12 Mar 1850",
+            "formal": "+1850"
+          },
+          "place": {
+            "original": "Exampleton, Example Uyezd"
+          }
+        }
+      ]
+    },
+    {
+      "id": "p_2",
+      "principal": false,
+      "names": [
+        {
+          "nameForms": [
+            {
+              "fullText": "Иван Примеров"
+            }
+          ]
+        }
+      ],
+      "identifiers": {
+        "http://gedcomx.org/Persistent": [
+          "https://www.familysearch.org/ark:/61903/1:1:TEST-P002"
+        ]
+      },
+      "gender": {
+        "type": "http://gedcomx.org/Male"
+      }
+    },
+    {
+      "id": "p_3",
+      "principal": false,
+      "names": [
+        {
+          "nameForms": [
+            {
+              "fullText": "Мария Образцова"
+            }
+          ]
+        }
+      ],
+      "identifiers": {
+        "http://gedcomx.org/Persistent": [
+          "https://www.familysearch.org/ark:/61903/1:1:TEST-P003"
+        ]
+      },
+      "gender": {
+        "type": "http://gedcomx.org/Female"
+      }
+    }
+  ],
+  "relationships": [
+    {
+      "type": "http://gedcomx.org/ParentChild",
+      "person1": {
+        "resource": "#p_2"
+      },
+      "person2": {
+        "resource": "#p_1"
+      }
+    },
+    {
+      "type": "http://gedcomx.org/ParentChild",
+      "person1": {
+        "resource": "#p_3"
+      },
+      "person2": {
+        "resource": "#p_1"
+      }
+    },
+    {
+      "type": "http://gedcomx.org/Couple",
+      "person1": {
+        "resource": "#p_2"
+      },
+      "person2": {
+        "resource": "#p_3"
+      }
+    }
+  ],
+  "sourceDescriptions": [
+    {
+      "id": "src_r_1",
+      "about": "https://familysearch.org/ark:/61903/1:2:TEST-R001",
+      "citations": [
+        {
+          "value": "\"Example Parish Registers\", FamilySearch, Entry for Анна Примерова and Иван Примеров, 12 Mar 1850."
+        }
+      ]
+    },
+    {
+      "id": "sd_c_1",
+      "resourceType": "http://gedcomx.org/Collection",
+      "about": "https://www.familysearch.org/search/collection/0000000",
+      "titles": [
+        {
+          "value": "Example Parish Registers, 1800-1900 (synthetic)"
+        }
+      ]
+    },
+    {
+      "id": "sd_da1",
+      "resourceType": "http://gedcomx.org/DigitalArtifact",
+      "about": "https://familysearch.org/ark:/61903/3:1:TEST-IMG1?cc=0000000"
+    }
+  ]
+}
