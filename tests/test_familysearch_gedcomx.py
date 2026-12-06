@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import hashlib
 import json
 import os
 import subprocess
@@ -45,6 +46,32 @@ class Folder(unittest.TestCase):
 
 
 class Identifiers(Folder):
+    def test_missing_local_ids_stay_local_without_colliding_or_inventing_relationships(self):
+        document = fixture("no-identifiers.json")
+        del document["persons"][0]["id"]
+        document["persons"][1]["id"] = "observed-1"
+        document["relationships"] = []
+        path = self.write("local.json", document)
+        [candidate] = self.analyze(path)["candidates"]
+        people = candidate["record"]["persons"]
+        self.assertTrue(people["observed-1-local"]["local_id"])
+        self.assertFalse(people["observed-1"]["local_id"])
+        document["relationships"] = [{"type": "http://gedcomx.org/Couple", "person1": {"resource": "#observed-1-local"},
+                                      "person2": {"resource": "#observed-1"}}]
+        with self.assertRaises(common.SourceError):
+            self.analyze(self.write("unresolved.json", document))
+
+    def test_source_description_and_fallback_record_conflicts_are_not_silently_discarded(self):
+        document = fixture("christening.json")
+        document["links"] = {"self": {"href": SITE + "1:2:TEST-OTHER"}}
+        with self.assertRaises(common.SourceError):
+            self.analyze(self.write("conflict.json", document))
+        del document["links"]
+        document["fields"] = [{"type": "http://familysearch.org/types/fields/Unrelated", "values": [
+            {"text": json.dumps({"IMAGE_ARK": SITE + "3:1:TEST-OTHER"})}]}]
+        [candidate] = self.analyze(self.write("not-extdata.json", document))["candidates"]
+        self.assertEqual(candidate["record"]["image_arks"], ["3:1:TEST-IMG1"])
+
     def test_person_record_and_image_identifiers_stay_distinct(self):
         [candidate] = self.analyze("christening.json", captured_at="2026-12-05T10:00:00Z")["candidates"]
         record = candidate["record"]
@@ -114,6 +141,16 @@ class Identifiers(Folder):
 
 
 class RolesAndFacts(Folder):
+    def test_relationship_references_resolve_only_explicit_local_or_person_ark_links(self):
+        document = fixture("christening.json")
+        document["relationships"][0]["person1"] = {"resource": SITE + "1:1:TEST-P002"}
+        result = self.analyze(self.write("uri-reference.json", document))
+        self.assertEqual(result["candidates"][0]["record"]["relationships"][0]["person1"], "p_2")
+        for resource in ("##p_2", "p_2"):
+            document["relationships"][0]["person1"] = {"resource": resource}
+            with self.subTest(resource=resource), self.assertRaises(common.SourceError):
+                self.analyze(self.write("ambiguous-reference.json", document))
+
     def test_roles_and_facts_as_indexed(self):
         record = self.analyze("christening.json")["candidates"][0]["record"]
         child, father = record["persons"]["p_1"], record["persons"]["p_2"]
@@ -201,6 +238,47 @@ class Errors(Folder):
 
 
 class Registration(Folder):
+    def test_source_payload_and_input_digest_survive_registration_without_formatting_duplicates(self):
+        case = self.init_case()
+        document = fixture("christening.json")
+        document["attribution"] = {"changeMessage": "Synthetic source annotation"}
+        path = self.write("observed.json", document)
+        result = self.analyze(path)
+        [candidate] = result["candidates"]
+        self.assertEqual(candidate["record"]["raw"]["gedcomx"], document)
+        self.assertEqual(candidate["record"]["input_sha256"], hashlib.sha256(path.read_bytes()).hexdigest())
+        self.register(case, result, "analysis.json")
+        row = self.rows(case)[0]
+        snapshot_path = case / row["access_notes"].partition("; snapshot=")[2].partition(";")[0]
+        saved = json.loads(snapshot_path.read_text(encoding="utf-8"))["record"]
+        self.assertEqual(saved["raw"]["gedcomx"], document)
+        self.assertEqual(saved["input_sha256"], candidate["record"]["input_sha256"])
+        path.write_text(json.dumps(document, indent=4), encoding="utf-8")
+        self.assertEqual(self.register(case, self.analyze(path), "reformatted.json")["added_artifacts"], 0)
+        document["attribution"]["changeMessage"] = "A changed source annotation"
+        path = self.write("changed-metadata.json", document)
+        self.assertEqual(self.register(case, self.analyze(path), "changed-analysis.json")["added_artifacts"], 1)
+
+    def test_cross_references_skip_other_sources_and_conflicting_record_arks(self):
+        item = next(register_search.fs_items(self.analyze("christening.json")))
+        rows = [
+            {"artifact_id": "A-foreign", "source_url_or_path": "https://example.invalid/item", "archival_reference":
+             json.dumps({"RID": "TEST-P001", "record_ark": "1:2:TEST-R001"})},
+            {"artifact_id": "A-conflict", "source_url_or_path": SITE + "1:1:TEST-P001", "archival_reference":
+             json.dumps({"RID": "TEST-P001", "record_ark": "1:2:TEST-OTHER"})},
+            {"artifact_id": "A-known", "source_url_or_path": SITE + "1:1:TEST-P002", "archival_reference":
+             json.dumps({"RID": "TEST-P002"})},
+        ]
+        note = register_search.same_record_note("familysearch", rows, item)
+        self.assertIn("A-known", note)
+        self.assertNotIn("A-foreign", note)
+        self.assertNotIn("A-conflict", note)
+        document = fixture("christening.json")
+        for person in document["persons"]:
+            person["principal"] = False
+        [item] = register_search.fs_items(self.analyze(self.write("no-principal.json", document)))
+        self.assertEqual(item["source_url_or_path"], SITE + "1:2:TEST-R001")
+
     def init_case(self):
         case = self.folder / "case"
         initialized = subprocess.run([sys.executable, str(SCRIPTS / "init_case.py"), "--case-dir", str(case),
@@ -239,9 +317,9 @@ class Registration(Folder):
         self.assertEqual((reference["RID"], reference["record_ark"]), ("TEST-P001", "1:2:TEST-R001"))
         self.assertEqual(reference["locations"][0]["image_url"], SITE + "3:1:TEST-IMG1")
         self.assertEqual(rows["A-0002"]["source_url_or_path"], SITE + "1:1:TEST-P001")
-        self.assertIn("Та же запись FamilySearch, что и A-0001 ", rows["A-0002"]["reliability_notes"])
-        self.assertNotIn("Та же запись", rows["A-0003"]["reliability_notes"])
-        self.assertIn("что и A-0001, A-0002 ", rows["A-0004"]["reliability_notes"])
+        self.assertIn("Shared FamilySearch record/person locator with A-0001;", rows["A-0002"]["reliability_notes"])
+        self.assertNotIn("Shared FamilySearch", rows["A-0003"]["reliability_notes"])
+        self.assertIn("with A-0001, A-0002;", rows["A-0004"]["reliability_notes"])
         self.assertNotIn("record_ark", json.loads(rows["A-0001"]["archival_reference"]))
         self.assertEqual({row["independence_group"] for row in rows.values()}, {""})
         audit = subprocess.run([sys.executable, str(SCRIPTS / "audit_evidence.py"), "--case-dir", str(case), "--json"],
@@ -258,7 +336,7 @@ class Registration(Folder):
         self.register(case, self.analyze("christening.json"), "a.json")
         row = self.rows(case)[-1]
         self.assertEqual(row["artifact_id"], "A-0005")
-        self.assertNotIn("Та же запись", row["reliability_notes"])
+        self.assertNotIn("Shared FamilySearch", row["reliability_notes"])
 
     def test_record_without_identifiers_is_a_local_observation(self):
         case = self.init_case()

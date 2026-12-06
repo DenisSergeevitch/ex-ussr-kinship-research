@@ -88,14 +88,15 @@ def person_ark(person, where):
     return suffixes[0] if suffixes else ""
 
 
-def read_person(person, where):
-    pid = person.get("id")
+def read_person(person, where, fallback_id):
+    pid = person.get("id", fallback_id)
     if not isinstance(pid, str) or not pid:
         raise SourceError(tr("{where}: a person needs its id within the record", where=where))
     found = names(person, where)
     gender = person.get("gender") if isinstance(person.get("gender"), dict) else {}
     display = person.get("display") if isinstance(person.get("display"), dict) else {}
     return pid, {"name": found[0] if found else "", "names": found, "ark": person_ark(person, where),
+                 "local_id": "id" not in person,
                  "principal": person.get("principal") is True, "indexed_label": text(display.get("role")),
                  "gender": short_type(gender.get("type")), "facts": facts(person.get("facts"), where + ".facts")}
 
@@ -104,7 +105,15 @@ def read_relationship(relationship, persons, where):
     ends = []
     for end in ("person1", "person2"):
         reference = relationship.get(end)
-        pid = text(reference.get("resource") if isinstance(reference, dict) else None).lstrip("#")
+        resource = text(reference.get("resource") if isinstance(reference, dict) else None)
+        if resource.startswith("#"):
+            pid = resource[1:]
+            if pid in persons and persons[pid].get("local_id"):
+                pid = ""  # Generated local keys do not turn dangling source links into assertions.
+        else:
+            ark = ark_of(resource)
+            matches = [pid for pid, person in persons.items() if ark.startswith("1:1:") and person["ark"] == ark[4:]]
+            pid = matches[0] if len(matches) == 1 else ""
         if pid not in persons:
             raise SourceError(tr("{where}: {end} does not name a person of this record", where=where, end=end))
         ends.append(pid)
@@ -124,6 +133,8 @@ def fallback_arks(document):
     records = [ark for ark in [ark_of(own.get("href"))] if ark.startswith("1:2:")]
     images = []
     for field in dicts(document.get("fields")):
+        if short_type(field.get("type")) != "ExtData":
+            continue
         for value in dicts(field.get("values")):
             try:
                 data = json.loads(value["text"]) if text(value.get("text")).startswith("{") else None
@@ -152,7 +163,7 @@ def read_sources(document):
         else:  # A person of the record, which FamilySearch also describes and cites.
             citations.append(cited)
     other_records, other_images = fallback_arks(document)
-    records, images = list(dict.fromkeys(records or other_records)), list(dict.fromkeys(images or other_images))
+    records, images = list(dict.fromkeys(records + other_records)), list(dict.fromkeys(images + other_images))
     if len(records) > 1:
         raise SourceError(tr("several record links (1:2:…) in one file; save each record separately"))
     return {"record_ark": records[0] if records else "", "image_arks": images,
@@ -164,7 +175,15 @@ def read_record(document):
         raise SourceError(tr("a GedcomX record must be a JSON object"))
     if "entries" in document:
         raise SourceError(tr("this is a list of search results; save the record read by its link (1:1:… or 1:2:…)"))
-    pairs = [read_person(person, "persons[%d]" % index) for index, person in enumerate(objects(document.get("persons"), "persons"))]
+    observed = objects(document.get("persons"), "persons")
+    used = {person["id"] for person in observed if isinstance(person.get("id"), str)}
+    pairs = []
+    for index, person in enumerate(observed):
+        fallback = "observed-%d" % (index + 1)
+        while fallback in used:
+            fallback += "-local"
+        used.add(fallback)
+        pairs.append(read_person(person, "persons[%d]" % index, fallback))
     persons = dict(pairs)
     if len(persons) != len(pairs):
         raise SourceError(tr("persons: the same id is used for two people"))
@@ -231,7 +250,10 @@ def gedcomx_import(files, patterns, captured_at=None):
         except SourceError as exc:
             problems.append(f"{path}: {exc}")
             continue
-        inputs.append({"path": str(Path(path).expanduser().resolve()), "sha256": hashlib.sha256(content).hexdigest()})
+        digest = hashlib.sha256(content).hexdigest()
+        inputs.append({"path": str(Path(path).expanduser().resolve()), "sha256": digest})
+        # Preserve source fields not projected for search, including qualifiers and attribution.
+        record["raw"] = {"gedcomx": document}
         rid, kind, url = identity(record, content)
         if rid in seen:
             if seen[rid] != record:
@@ -247,7 +269,7 @@ def gedcomx_import(files, patterns, captured_at=None):
             continue
         scope = {"collection": record["collection"]} if record["collection"] else {}
         locations = [{"page_url": url, "image_url": SITE + image, "scope": scope} for image in record["image_arks"]]
-        snapshot = {**record, "identifier_kind": kind, "captured_at": captured_at}
+        snapshot = {**record, "identifier_kind": kind, "captured_at": captured_at, "input_sha256": digest}
         candidates.append({"rid": rid, "record": snapshot, "matches": matches,
                            "locations": locations or [{"page_url": url, "image_url": "", "scope": scope}]})
     if problems:

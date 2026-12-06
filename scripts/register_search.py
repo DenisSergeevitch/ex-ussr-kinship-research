@@ -67,8 +67,8 @@ def is_record_id(value):
 
 def fs_link(record, people):
     """Public link of a FamilySearch candidate: the page seen, the principal's record ARK, or the whole record."""
-    principal = next((pid for pid, person in people.items() if person.get("principal")), next(iter(people)))
-    ark = people[principal].get("ark") or ""
+    principal = next((pid for pid, person in people.items() if person.get("principal")), None)
+    ark = (people[principal].get("ark") or "") if principal is not None else ""
     if record.get("browser_url"):
         return record["browser_url"]
     if ark.startswith("https://www.familysearch.org/"):
@@ -245,6 +245,10 @@ def without_capture(value):
 
 def snapshot_key(source, identity, snapshot):
     snapshot = without_capture(snapshot)
+    raw = snapshot.get("raw") if isinstance(snapshot, dict) else None
+    if source == "familysearch" and isinstance(raw, dict) and "gedcomx" in raw:
+        # Formatting alone changes the input bytes, not the observed JSON record.
+        snapshot = {key: value for key, value in snapshot.items() if key != "input_sha256"}
     if source == "gwar" and isinstance(snapshot, dict):
         # Search ranking varies between name and locality queries of the same card.
         snapshot = {key: value for key, value in snapshot.items() if key not in ("_score", "sort", "_explanation")}
@@ -330,19 +334,29 @@ def same_record_note(source, artifacts, item):
     arks = {person.get("ark") for person in record["persons"].values() if person.get("ark")}
     same = []
     for row in artifacts:
+        locator = row.get("source_url") or row.get("source_url_or_path") or ""
+        try:
+            parsed = urllib.parse.urlsplit(locator.partition(" ; ")[0])
+        except ValueError:
+            continue
+        if parsed.scheme != "https" or parsed.netloc not in ("www.familysearch.org", "familysearch.org"):
+            continue
         try:
             reference = json.loads(row.get("archival_reference", ""))
         except ValueError:
             continue  # A reference written by hand.
         if not isinstance(reference, dict):
             continue
+        prior_record = reference.get("record_ark") or ""
+        if record_ark and prior_record and record_ark != prior_record:
+            continue  # A conflicting whole-record identity cannot be rescued by a person match.
         rid = reference.get("RID")
         if (record_ark and reference.get("record_ark") == record_ark) or (isinstance(rid, str) and rid in arks):
             same.append(row["artifact_id"])
     if not same:
         return ""
-    return (f" Та же запись FamilySearch, что и {', '.join(same)} (общий ARK записи или лица в ней);"
-            " independence_group назначить по документу.")
+    return (f" Shared FamilySearch record/person locator with {', '.join(same)};"
+            " assess source dependence from the document.")
 
 
 def register(case, input_path, goal):
