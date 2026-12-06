@@ -161,7 +161,7 @@ For childhood in an institution, homelessness, guardianship, orphanhood or possi
 
 ## Step 6. Search with available tools
 
-Use web search, catalogues/APIs and the browser as the source permits.
+Use web search, catalogues/APIs and the browser as the source permits. For regional histories, memoirs and vanished settlements, see `references/field-lessons.md` §5.
 
 1. Use normal sequential searches, navigation, catalogue filters and document viewing. Avoid bulk requests.
 2. Immediately log the exact query, locale/language, filters, URL, access date and outcome in `search-log.csv`.

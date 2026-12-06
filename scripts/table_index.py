@@ -22,10 +22,6 @@ from research_common import configure_utf8_stdio, SourceError, outside_skill
 
 # These bound this in-memory helper, not the coverage of an investigation.
 MAX_INPUT_BYTES = 32 * 1024 * 1024
-MAX_JSON_INPUT_BYTES = 64 * 1024 * 1024
-MAX_JSON_ROWS = 200_000
-MAX_JSON_CELLS = 4_000_000
-MAX_JSON_TEXT = 128 * 1024 * 1024
 MAX_EXPANDED_BYTES = 128 * 1024 * 1024
 MAX_ZIP_MEMBERS = 1024
 MAX_ROWS = 100_000
@@ -42,10 +38,9 @@ def read_payload(path: Path) -> bytes:
     except BaseException:
         os.close(descriptor)
         raise
-    limit = MAX_JSON_INPUT_BYTES if path.suffix.lower() == ".json" else MAX_INPUT_BYTES
     with os.fdopen(descriptor, "rb") as source:
-        payload = source.read(limit + 1)
-    if len(payload) > limit:
+        payload = source.read(MAX_INPUT_BYTES + 1)
+    if len(payload) > MAX_INPUT_BYTES:
         raise ValueError("файл превышает лимит локального помощника")
     return payload
 
@@ -138,7 +133,7 @@ def read_table(path: Path, payload: bytes, sheet: str | None, records_key: str |
             data = data[records_key]
         if not isinstance(data, list):
             raise ValueError("JSON должен быть массивом записей; для объекта укажите --records-key")
-        if len(data) > MAX_JSON_ROWS:
+        if len(data) > MAX_ROWS:
             raise ValueError("JSON превышает лимит записей")
         header, seen, text_size = [], set(), 0
         for index, row in enumerate(data):
@@ -165,15 +160,15 @@ def read_table(path: Path, payload: bytes, sheet: str | None, records_key: str |
                     if len(header) > MAX_COLUMNS:
                         raise ValueError("JSON превышает лимит столбцов")
                 text_size += len(str(value)) if value is not None else 0
-                if text_size > MAX_JSON_TEXT:
+                if text_size > MAX_LOGICAL_TEXT:
                     raise ValueError("JSON превышает лимит текста")
         if not header:
             raise ValueError("пустой JSON или записи без полей")
-        if len(data) * len(header) > MAX_JSON_CELLS:
+        if len(data) * len(header) > MAX_CELLS:
             raise ValueError("JSON превышает лимит ячеек")
         # A sparse input still expands every header into each output row.
         text_size += len(data) * sum(len(key) for key in header)
-        if text_size > MAX_JSON_TEXT:
+        if text_size > MAX_LOGICAL_TEXT:
             raise ValueError("JSON превышает лимит текста")
         rows = [(i + 1, ["" if row.get(key) is None else str(row[key]) for key in header])
                 for i, row in enumerate(data)]
@@ -266,6 +261,7 @@ def read_table(path: Path, payload: bytes, sheet: str | None, records_key: str |
 
 
 def analyze(path: Path, sheet: str | None, name_columns: list[str], variants: list[str], group_columns: list[str], contains: bool = False, records_key: str | None = None):
+    is_json = path.suffix.lower() == ".json"
     payload = read_payload(path)
     header, source_rows, sheet = read_table(path, payload, sheet, records_key)
     header = [name.strip() for name in drop_trailing_empty(header)]
@@ -284,29 +280,33 @@ def analyze(path: Path, sheet: str | None, name_columns: list[str], variants: li
     examined = 0
     empty_search_fields = {column: 0 for column in name_columns}
     for number, values in source_rows:
-        values = drop_trailing_empty(values)
-        if not values:
-            continue
+        if not is_json:
+            values = drop_trailing_empty(values)
+            if not values:
+                continue
         examined += 1
         if len(values) > len(header):
             raise ValueError(f"строка {number}: полей больше, чем заголовков")
         values += [""] * (len(header) - len(values))
         data = dict(zip(header, values))
-        for column in name_columns:
-            if not data[column].strip():
+        search_values = {column: normalize(data[column]) for column in empty_search_fields}
+        for column, value in search_values.items():
+            if not value:
                 empty_search_fields[column] += 1
-        search_values = [normalize(data[column]) for column in name_columns]
-        found = [term for term in terms if any(
-            (term in value if contains else term == value)
-            for value in search_values)]
+        found = []
+        matched_columns = set()
+        for term in terms:
+            matches = [column for column, value in search_values.items()
+                       if (term in value if contains else term == value)]
+            if matches:
+                found.append(term)
+                matched_columns.update(matches)
         if not found and not group_columns:
             continue
         key = tuple(normalize(data[column]) for column in group_columns)
-        matched_columns = [column for column in name_columns if any(
-            term in normalize(data[column]) if contains else term == normalize(data[column]) for term in terms)]
         entry = {"row": number, "values": data, "matched_variants": found,
-                 "matched_columns": matched_columns, "key": key}
-        if path.suffix.lower() == ".json":
+                 "matched_columns": [column for column in search_values if column in matched_columns], "key": key}
+        if is_json:
             entry["record_index"] = number - 1
         rows.append(entry)
     buckets = defaultdict(list)
@@ -325,7 +325,7 @@ def analyze(path: Path, sheet: str | None, name_columns: list[str], variants: li
         "rows_examined": examined, "groups": groups, "ungrouped_matches": ungrouped,
         "notice": "Группы — совпадения полей, а не установленные личности или родство. Проверьте исходные записи и охват.",
     }
-    if path.suffix.lower() == ".json":
+    if is_json:
         result["source"]["records_key"] = records_key
         result["empty_search_fields"] = empty_search_fields
     return result

@@ -48,18 +48,19 @@ class TableIndexTests(unittest.TestCase):
             {"name": "Mara", "father": "Petro  Yarem", "mother": "Olena", "ark": "example/1"},
             {"name": "Petro Yarem", "father": "", "mother": None, "ark": "example/2"},
             {"name": "Another", "mother": "Olena", "ark": "example/3"},
+            {},
         ]}
         path.write_text(json.dumps(data), encoding="utf-8")
         result = table_index.analyze(path, None, ["name", "father", "mother"],
                                      ["petro yarem"], [], False, "records")
         hits = result["ungrouped_matches"]
-        self.assertEqual(result["rows_examined"], 3)
+        self.assertEqual(result["rows_examined"], 4)
         self.assertEqual(result["source"]["records_key"], "records")
         self.assertEqual(result["source"]["sha256"], hashlib.sha256(path.read_bytes()).hexdigest())
         self.assertEqual([(h["record_index"], h["matched_columns"]) for h in hits],
                          [(0, ["father"]), (1, ["name"])])
         self.assertEqual(hits[0]["values"]["ark"], "example/1")
-        self.assertEqual(result["empty_search_fields"], {"name": 0, "father": 2, "mother": 1})
+        self.assertEqual(result["empty_search_fields"], {"name": 1, "father": 3, "mother": 2})
         self.assertIn("не установленные личности или родство", result["notice"])
 
     def test_json_search_later_columns_and_grouping(self):
@@ -92,10 +93,10 @@ class TableIndexTests(unittest.TestCase):
         path = self.path.with_suffix(".json")
         path.write_text('[{"name":"Petro"},{"name":"Other"}]', encoding="utf-8")
         original = path.read_bytes()
-        with mock.patch.object(table_index, "MAX_JSON_ROWS", 1):
+        with mock.patch.object(table_index, "MAX_ROWS", 1):
             with self.assertRaisesRegex(ValueError, "лимит записей"):
                 table_index.analyze(path, None, ["name"], ["Petro"], [])
-        with mock.patch.object(table_index, "MAX_JSON_INPUT_BYTES", 2):
+        with mock.patch.object(table_index, "MAX_INPUT_BYTES", 2):
             with self.assertRaisesRegex(ValueError, "превышает лимит"):
                 table_index.analyze(path, None, ["name"], ["Petro"], [])
         proc = subprocess.run([sys.executable, table_index.__file__, str(path), "--name-column", "name",
