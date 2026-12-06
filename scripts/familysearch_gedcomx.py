@@ -138,7 +138,7 @@ def fallback_arks(document):
         for value in dicts(field.get("values")):
             try:
                 data = json.loads(value["text"]) if text(value.get("text")).startswith("{") else None
-            except ValueError:
+            except (ValueError, RecursionError):
                 continue
             ark = ark_of(data.get("IMAGE_ARK")) if isinstance(data, dict) else ""
             if ark.startswith("3:1:"):

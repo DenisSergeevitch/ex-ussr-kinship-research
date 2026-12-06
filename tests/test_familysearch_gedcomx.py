@@ -68,7 +68,9 @@ class Identifiers(Folder):
             self.analyze(self.write("conflict.json", document))
         del document["links"]
         document["fields"] = [{"type": "http://familysearch.org/types/fields/Unrelated", "values": [
-            {"text": json.dumps({"IMAGE_ARK": SITE + "3:1:TEST-OTHER"})}]}]
+            {"text": json.dumps({"IMAGE_ARK": SITE + "3:1:TEST-OTHER"})}]},
+            {"type": "http://familysearch.org/types/fields/ExtData", "values": [
+                {"text": '{"nested":' * 1500 + '{}' + '}' * 1500}]}]
         [candidate] = self.analyze(self.write("not-extdata.json", document))["candidates"]
         self.assertEqual(candidate["record"]["image_arks"], ["3:1:TEST-IMG1"])
 
