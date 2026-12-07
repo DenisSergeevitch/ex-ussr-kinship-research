@@ -84,10 +84,12 @@ Use `assets/case-intake.template.yaml` and consult `references/privacy-and-safet
 
 ## Step 2. Initialize the case and registers
 
-Continue an existing case without reinitializing. For a new case choose a separate directory outside the skill, e.g. under `~/kinship-cases/`:
+Continue an existing case without reinitializing. For a new case choose a separate directory outside the skill, e.g. under `~/kinship-cases/`.
+
+Script paths in this skill, such as `scripts/init_case.py`, are relative to the skill folder, while the working directory is usually the user's project. Give the full path, shown below as `<skill-dir>`. Scripts need Python 3.8 or later. Use `python3` on macOS and Linux, and `py -3` or `python` on Windows.
 
 ```bash
-python scripts/init_case.py --case-dir <path> --research-question "<question>" --subject-label "<principal person>"
+python3 <skill-dir>/scripts/init_case.py --case-dir <path> --research-question "<question>" --subject-label "<principal person>"
 ```
 
 Fill these as research progresses. Keep unknowns explicit.
@@ -107,7 +109,7 @@ Fill these as research progresses. Keep unknowns explicit.
 Hash a local artifact with:
 
 ```bash
-python scripts/hash_artifact.py <file-path>
+python3 <skill-dir>/scripts/hash_artifact.py <file-path>
 ```
 
 ## Step 3. Examine supplied materials
@@ -151,7 +153,7 @@ Consult `references/ex-ussr-locale-guide.md` when boundaries, language or script
 7. For biographical and family research, check family publications and photos where useful. Scope narrow questions accordingly.
 8. For a female line obscured by surname changes, follow the gravestone → candidate relative → military record route (section 4 of `references/field-lessons.md`). For Soviet civilian lives, check employment, awards and evacuation records at the event location (section 9). Regional examples can apply elsewhere in the former USSR. If a child's surname or patronymic conflicts with the father named in family accounts, keep alternatives separate and test under section 10.
 
-Use `references/source-strategy.md` for tactics and source priorities. Browse the structure of the maintainer's `references/seed-sources.md`, including relevant sections near the end. Verify currency and provenance of selected sources.
+Use `references/source-strategy.md` for tactics and source priorities. Do not read the maintainer's `references/seed-sources.md` whole: it exceeds 450 KB. List its sections with `grep -n '^##' <skill-dir>/references/seed-sources.md`. Then search it for the region, historical province, archive, place and topic, including relevant sections near the end, and read the matching rows in full. Verify currency and provenance of selected sources.
 
 For an unknown parent, use the parent-link route in `references/source-strategy.md` §2: reuse relevant supplied records and local indexes, then pursue the next document that can distinguish the parent–child link. Search results and named participants are leads until assessed against their source and the person's identity.
 
@@ -231,7 +233,7 @@ Use explainable statuses without numeric “truth percentages”:
 ## Step 10. Audit evidence
 
 ```bash
-python scripts/audit_evidence.py --case-dir <path>
+python3 <skill-dir>/scripts/audit_evidence.py --case-dir <path>
 ```
 
 Check links between registers and report, independence and grounds for statuses. The script checks registers, ID references in existing `final-report.md` and `report.html`, and explicit Markdown status fields. It warns about possible discrepancies for common status/confidence wording near IDs in prose and HTML tables. Read warnings in context, since historical or quoted statuses may differ from current ones. Spot checks do not certify the whole report or impose a format. Manually reconcile dates, conclusions, differently formatted statuses and obsolete “still unchecked” notes. No Markdown copy is needed for audit. Fix broken references. Investigate warnings against the sources and preserve open questions. Never promote a status to pass. `single-source`, `hypothesis` and `unresolved` are valid results. Check GEDCOM separately against registers under `references/gedcom.md`.
@@ -266,7 +268,7 @@ Check HTML readability, links and images and give the user a link to the file. H
 For an explicitly requested PDF, reuse the finished HTML:
 
 ```bash
-python scripts/build_pdf.py --html <case>/report.html --out <case>/report.pdf
+python3 <skill-dir>/scripts/build_pdf.py --html <case>/report.html --out <case>/report.pdf
 ```
 
 Check PDF legibility and pagination. If the exporter is unavailable, try another available tool or deliver the HTML and state that PDF is pending while research continues.
