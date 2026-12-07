@@ -38,6 +38,8 @@ When a series lacks usable machine text, recognition of selected pages can short
 
 Evaluate website AI readings the same way. To assess a tool or suspected error, compare significant names, places and dates against an entry already read visually, preferably from the same book or hand. One success does not establish series-wide accuracy. Preserve machine reading, correction and basis under `field-lessons.md` §1 on verifying visual readings. The author of [#370](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/370) reported that on 21 November 2026 MyHeritage Scribe AI gave different surnames for both parents and a different village in one nineteenth-century entry. This independently unreplicated example does not rate all service results.
 
+When a user shares an index prepared with machine reading, for example with a volunteer group or a database, state the method with it: which tool read the scans, whether the row count was checked against the scan, which entries were checked visually and which material read poorly. Do not describe it as a manual transcription or promise a manual check the user has not agreed to. On 03.12.2026 a participant of a volunteer indexing group reported to the author of this note that an AI reading of Russian-language confession lists was poor. This single unreplicated report does not rate a tool, but for such lists compare a sample of rows with the scan before sharing.
+
 `scripts/htr_search.py` searches existing local PAGE XML, ALTO, JSON or UTF-8 TXT recognition. Each file represents one page. Directory input is nonrecursive. JSON accepts a string array or `{"lines": [...]}` with strings or objects containing `text`. For other fields use `--json-field`.
 
 ```bash
