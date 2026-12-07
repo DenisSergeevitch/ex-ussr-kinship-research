@@ -16,13 +16,15 @@ from typing import Iterable
 
 if __package__:
     from .hash_artifact import sha256_file
-    from .research_common import configure_utf8_stdio
+    from .research_common import bounded_report_text, checked_directory, configure_utf8_stdio
     from .register_search import is_url_locator
 else:
     sys.path.insert(0, str(Path(__file__).resolve().parent))  # python -I omits the script directory.
     from hash_artifact import sha256_file
-    from research_common import configure_utf8_stdio
+    from research_common import bounded_report_text, checked_directory, configure_utf8_stdio
     from register_search import is_url_locator
+
+MAX_REPORT_BYTES = 16 * 1024 * 1024
 
 REQUIRED_FILES = {
     "artifact-register.csv": {
@@ -670,9 +672,19 @@ def main() -> int:
 
     # Итоговый отчёт: ссылки и статусы должны совпадать с реестрами.
     markers: dict[str, int] = {}
-    report = case_dir / "final-report.md"
-    html_report = case_dir / "report.html"
-    if report.is_file() or html_report.is_file():
+    reports = {}
+    try:
+        with checked_directory(case_dir, case_roots=(case_dir,)) as (directory, descriptor):
+            for name in ("final-report.md", "report.html"):
+                path = name if descriptor is not None else directory / name
+                try:
+                    reports[name] = bounded_report_text(path, MAX_REPORT_BYTES, dir_fd=descriptor)
+                except (OSError, ValueError) as exc:
+                    errors.append(f"{name}: не удалось безопасно прочитать отчёт ({type(exc).__name__}): {exc}")
+    except (OSError, ValueError) as exc:
+        errors.append(f"Отчёты: не удалось безопасно открыть папку дела ({type(exc).__name__}): {exc}")
+    report_text, html_source = reports.get("final-report.md"), reports.get("report.html")
+    if report_text is not None or html_source is not None:
         known_ids: dict[str, set[str]] = {
             prefix: set() for prefix in ("A-", "C-", "R-", "P-")
         }
@@ -697,15 +709,14 @@ def main() -> int:
             for row in relationships
             if row.get("relationship_id")
         )
-        if report.is_file():
-            report_text = report.read_text(encoding="utf-8-sig")
+        if report_text is not None:
             report_errors, markers = audit_report(report_text, known_ids, statuses)
             errors.extend(report_errors)
             warnings.extend(audit_inline_statuses(report_text, statuses, confidences, "final-report.md"))
-        if html_report.is_file():
+        if html_source is not None:
             # HTML is read as local text only; no script, URL or stylesheet execution.
             try:
-                parsed = ReportHTMLReader(html_report.read_text(encoding="utf-8-sig"))
+                parsed = ReportHTMLReader(html_source)
             except (OSError, UnicodeError, ValueError) as exc:
                 warnings.append(f"report.html: не удалось прочитать текст ({type(exc).__name__}); "
                                 "сверьте отчёт средствами агента")
@@ -715,7 +726,7 @@ def main() -> int:
                 errors.extend(html_errors)
                 warnings.extend(audit_inline_statuses(html_text, statuses, confidences, "report.html"))
                 warnings.extend(audit_html_tables(parsed.rows, statuses, confidences))
-                if not report.is_file():
+                if report_text is None:
                     markers = html_markers
 
     # Журнал поисков необязателен; находка без артефакта — предупреждение.

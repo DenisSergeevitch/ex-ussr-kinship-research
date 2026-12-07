@@ -24,11 +24,11 @@ from pathlib import Path
 
 if __package__:
     from .audit_evidence import read_csv, duplicate_ids
-    from .research_common import outside_skill, SourceError, atomic_bytes
+    from .research_common import outside_skill, SourceError, checked_directory, check_private_output, private_bytes
 else:
     sys.path.insert(0, str(Path(__file__).resolve().parent))  # `python -I` omits the script folder.
     from audit_evidence import read_csv, duplicate_ids
-    from research_common import outside_skill, SourceError, atomic_bytes
+    from research_common import outside_skill, SourceError, checked_directory, check_private_output, private_bytes
 
 MAX_GENERATIONS = 12
 CHARTS = ("pedigree-landscape", "pedigree-portrait", "fan", "hourglass", "descendancy")
@@ -705,23 +705,21 @@ def build(args: argparse.Namespace) -> tuple[dict[str, str], list[str]]:
 
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
+    requested_case = Path(args.case_dir).expanduser().absolute()
     try:
         charts, warnings = build(args)
-        out_dir = outside_skill(args.out or args.case_dir / "charts")
-        paths = {name: out_dir / f"{name}.svg" for name in charts}
-        for path in paths.values():
-            outside_skill(path)
-            if path.is_symlink() or (path.exists() and not args.overwrite):
-                raise SourceError(f"Существующий файл сохранён: {path}; выберите другую --out или явный --overwrite")
-        out_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
-        for name, path in paths.items():
-            if args.overwrite:
-                atomic_bytes(path, charts[name].encode("utf-8"))
-            else:
-                fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-                with os.fdopen(fd, "w", encoding="utf-8") as stream:
-                    stream.write(charts[name])
-            print(path)
+        requested = args.out or args.case_dir / "charts"
+        outside_skill(requested)
+        with checked_directory(requested, case_roots=(requested_case, args.case_dir), create=True) as (out_dir, descriptor):
+            paths = {name: out_dir / f"{name}.svg" for name in charts}
+            for path in paths.values():
+                outside_skill(path)
+                check_private_output(path.name if descriptor is not None else path,
+                                     dir_fd=descriptor, overwrite=args.overwrite)
+            for name, path in paths.items():
+                private_bytes(path.name if descriptor is not None else path, charts[name].encode("utf-8"),
+                              dir_fd=descriptor, overwrite=args.overwrite)
+                print(path)
     except (SourceError, OSError, ValueError) as exc:
         print(f"Ошибка: {exc}", file=sys.stderr)
         return 1

@@ -2,6 +2,7 @@
 
 ## 1.70.0 — 2026-12-07
 
+- Limit each optional report read to 16 MiB and require regular files without symlinks. Check chart output directories and anchor chart writes to the opened directory on supported POSIX systems. The portable fallback needs a trusted output parent when paths can change concurrently. ([#458](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/issues/458))
 - Run skill scripts from their installed directory paths and find catalogue entries with focused searches. Keep English message assertions independent of the test machine’s locale. ([#460](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/460), [#459](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/459))
 - Reuse case records filed under other participants. Describe recognition and verification when sharing a machine-read index at the user’s request. Use known-entry controls for recognition misses and verify leads from OCR of scanned inventories. ([#456](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/456), [#457](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/457), [#462](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/462))
 - Add verified St Petersburg archive routes for Catholic extracts and clarify FamilySearch collection labels, film access and exact patronymic searches. ([#455](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/455), [#461](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/461))

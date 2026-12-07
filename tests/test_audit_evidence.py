@@ -15,7 +15,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from scripts.audit_evidence import artifact_groups, has_direct_record, ReportHTMLReader, audit_report, checksum_target
+from scripts.audit_evidence import (
+    MAX_REPORT_BYTES, ReportHTMLReader, artifact_groups, audit_report, checksum_target, has_direct_record,
+)
 
 SCRIPTS = Path(__file__).resolve().parent.parent / "scripts"
 CLI_SCRIPTS = ("audit_evidence.py", "build_pdf.py", "check_gedcom.py", "familysearch.py", "gwar.py",
@@ -399,6 +401,16 @@ class AuditCase(unittest.TestCase):
         errors = self.audit()["errors"]
         for cited in ("A-0099", "C-0042", "R-0003"):
             self.assertTrue(any(cited in error for error in errors), cited)
+
+    def test_large_report_does_not_prevent_auditing_the_other_report(self):
+        with (self.case / "final-report.md").open("wb") as report:
+            report.truncate(MAX_REPORT_BYTES + 1)
+        (self.case / "report.html").write_text("<p>Source [A-0099].</p>", encoding="utf-8-sig")
+
+        errors = self.audit()["errors"]
+        self.assertTrue(any(error.startswith("final-report.md:") and str(MAX_REPORT_BYTES) in error
+                            for error in errors), errors)
+        self.assertTrue(any(error.startswith("report.html:") and "A-0099" in error for error in errors), errors)
 
     def test_report_archival_fonds_and_urls_are_not_ids(self):
         # Фонды советского периода (R-…) и пути в адресах архивов совпадают с форматом ID.
