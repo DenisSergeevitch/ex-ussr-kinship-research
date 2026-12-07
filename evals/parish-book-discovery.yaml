@@ -1,5 +1,5 @@
 skill: ex-ussr-kinship-research
-version: "1.69.0"
+version: "1.70.0"
 
 # Behavioural scenarios for assessment; these are not executable unit tests.
 logic_cases:

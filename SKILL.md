@@ -3,7 +3,7 @@ name: ex-ussr-kinship-research
 description: Research family history and test kinship claims in the former USSR, USSR and Russian Empire. Use personal records, parish registers, civil, military, migration, deportation and repression records, and unindexed scans to distinguish namesakes, build evidence chains and report findings. Read existing trees as leads and export source-cited GEDCOM on request. Reply in the user's language. Excludes tracking living people, finding current contacts or addresses, accessing closed records, bypassing protections and asserting biological kinship without independent confirmation.
 compatibility: Works with Codex and Claude Code. An in-app browser or web search, PDF/DOCX/image reading and file creation are useful. Use available search, catalogues/APIs and local materials. If one tool is unavailable, continue other checks.
 metadata:
-  version: "1.69.0"
+  version: "1.70.0"
   language: "en"
   reply_language: "user"
   region: "ex-USSR"
@@ -84,10 +84,12 @@ Use `assets/case-intake.template.yaml` and consult `references/privacy-and-safet
 
 ## Step 2. Initialize the case and registers
 
-Continue an existing case without reinitializing. For a new case choose a separate directory outside the skill, e.g. under `~/kinship-cases/`:
+Continue an existing case without reinitializing. For a new case choose a separate directory outside the skill, e.g. under `~/kinship-cases/`.
+
+Resolve `scripts/…` and `references/…` against the installed skill directory. Keep case paths rooted in the separate case directory. In examples, replace the quoted paths with your own. Use Python 3.8+ (`python3` on macOS or Linux, `py -3` or `python` on Windows).
 
 ```bash
-python scripts/init_case.py --case-dir <path> --research-question "<question>" --subject-label "<principal person>"
+python3 "/path/to/installed-skill/scripts/init_case.py" --case-dir "/path/to/case" --research-question "<question>" --subject-label "<principal person>"
 ```
 
 Fill these as research progresses. Keep unknowns explicit.
@@ -107,7 +109,7 @@ Fill these as research progresses. Keep unknowns explicit.
 Hash a local artifact with:
 
 ```bash
-python scripts/hash_artifact.py <file-path>
+python3 "/path/to/installed-skill/scripts/hash_artifact.py" "/path/to/file"
 ```
 
 ## Step 3. Examine supplied materials
@@ -151,7 +153,7 @@ Consult `references/ex-ussr-locale-guide.md` when boundaries, language or script
 7. For biographical and family research, check family publications and photos where useful. Scope narrow questions accordingly.
 8. For a female line obscured by surname changes, follow the gravestone → candidate relative → military record route (section 4 of `references/field-lessons.md`). For Soviet civilian lives, check employment, awards and evacuation records at the event location (section 9). Regional examples can apply elsewhere in the former USSR. If a child's surname or patronymic conflicts with the father named in family accounts, keep alternatives separate and test under section 10.
 
-Use `references/source-strategy.md` for tactics and source priorities. Browse the structure of the maintainer's `references/seed-sources.md`, including relevant sections near the end. Verify currency and provenance of selected sources.
+Use `references/source-strategy.md` for tactics and source priorities. Locate relevant headings and rows in `references/seed-sources.md` with targeted searches for the region, historical province, archive, place or topic. Include relevant sections near the end and read matching rows in full. Verify currency and provenance of selected sources.
 
 For an unknown parent, use the parent-link route in `references/source-strategy.md` §2: reuse relevant supplied records and local indexes, then pursue the next document that can distinguish the parent–child link. Search results and named participants are leads until assessed against their source and the person's identity.
 
@@ -231,7 +233,7 @@ Use explainable statuses without numeric “truth percentages”:
 ## Step 10. Audit evidence
 
 ```bash
-python scripts/audit_evidence.py --case-dir <path>
+python3 "/path/to/installed-skill/scripts/audit_evidence.py" --case-dir "/path/to/case"
 ```
 
 Check links between registers and report, independence and grounds for statuses. The script checks registers, ID references in existing `final-report.md` and `report.html`, and explicit Markdown status fields. It warns about possible discrepancies for common status/confidence wording near IDs in prose and HTML tables. Read warnings in context, since historical or quoted statuses may differ from current ones. Spot checks do not certify the whole report or impose a format. Manually reconcile dates, conclusions, differently formatted statuses and obsolete “still unchecked” notes. No Markdown copy is needed for audit. Fix broken references. Investigate warnings against the sources and preserve open questions. Never promote a status to pass. `single-source`, `hypothesis` and `unresolved` are valid results. Check GEDCOM separately against registers under `references/gedcom.md`.
@@ -266,7 +268,7 @@ Check HTML readability, links and images and give the user a link to the file. H
 For an explicitly requested PDF, reuse the finished HTML:
 
 ```bash
-python scripts/build_pdf.py --html <case>/report.html --out <case>/report.pdf
+python3 "/path/to/installed-skill/scripts/build_pdf.py" --html "/path/to/case/report.html" --out "/path/to/case/report.pdf"
 ```
 
 Check PDF legibility and pagination. If the exporter is unavailable, try another available tool or deliver the HTML and state that PDF is pending while research continues.

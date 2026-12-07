@@ -11,6 +11,10 @@ import tempfile
 import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
+
+from scripts import research_common as common
 
 from scripts.kinship_charts import (
     CHARTS, ancestor_slots, clean_label, descendant_tree, load_family, main, edge_note,
@@ -159,6 +163,37 @@ class KinshipCharts(unittest.TestCase):
         before = stat.S_IMODE(existing.stat().st_mode)
         self.assertEqual(self.run_chart("--charts", "fan", "--out", str(existing)), 0)
         self.assertEqual(stat.S_IMODE(existing.stat().st_mode), before)
+        (existing / "fan.svg").chmod(0o644)
+        self.assertEqual(self.run_chart("--charts", "fan", "--out", str(existing), "--overwrite"), 0)
+        self.assertEqual(stat.S_IMODE((existing / "fan.svg").stat().st_mode), 0o600)
+
+    def test_explicit_trusted_custom_output_remains_supported(self):
+        with tempfile.TemporaryDirectory() as folder:
+            custom = Path(folder) / "exports" / "nested"
+            self.assertEqual(self.run_chart("--charts", "fan", "--out", str(custom)), 0)
+            self.assertTrue((custom / "fan.svg").is_file())
+            self.assertEqual(self.run_chart("--charts", "fan", "--out", str(custom), "--overwrite"), 0)
+
+    def test_portable_fallback_keeps_normal_new_and_overwrite_outputs(self):
+        with patch.object(common.os, "supports_dir_fd", set()):
+            self.assertEqual(self.run_chart("--charts", "fan"), 0)
+            self.assertEqual(self.run_chart("--charts", "fan", "--overwrite"), 0)
+        self.assertTrue((self.case / "charts/fan.svg").is_file())
+
+    def test_directory_link_and_reparse_metadata_are_rejected_before_output(self):
+        linked = SimpleNamespace(st_mode=stat.S_IFLNK, st_file_attributes=0)
+        with patch.object(Path, "lstat", return_value=linked), self.assertRaises(ValueError):
+            with common.checked_directory(self.case / "charts", case_roots=(self.case.resolve(),), create=True):
+                self.fail("link metadata must be rejected before opening the directory")
+        self.assertTrue(common.is_link_stat(SimpleNamespace(st_mode=stat.S_IFDIR, st_file_attributes=0x400)))
+
+    def test_exclusive_create_preserves_a_file_after_a_stale_preflight(self):
+        with common.checked_directory(self.case / "ordinary", case_roots=(self.case.resolve(),), create=True) as (directory, descriptor):
+            path = directory / "fan.svg"
+            path.write_bytes(b"preserve")
+            with patch.object(common, "check_private_output", return_value=None), self.assertRaises(FileExistsError):
+                common.private_bytes(path.name if descriptor is not None else path, b"new", dir_fd=descriptor)
+            self.assertEqual(path.read_bytes(), b"preserve")
 
     def test_descendants_keep_birth_order_for_known_years(self):
         family, _ = load_family(self.case)

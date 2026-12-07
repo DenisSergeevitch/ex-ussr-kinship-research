@@ -61,7 +61,8 @@ class Language(unittest.TestCase):
 
 class Translate(unittest.TestCase):
     def test_any_field_name_is_allowed(self):
-        self.assertEqual(tr("Error: {message}", message="x"), "Error: x")
+        with patch.dict(os.environ, {"KINSHIP_LANG": "en"}):
+            self.assertEqual(tr("Error: {message}", message="x"), "Error: x")
 
 
 class Catalogs(unittest.TestCase):

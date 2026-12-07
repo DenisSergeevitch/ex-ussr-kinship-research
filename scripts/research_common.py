@@ -8,15 +8,17 @@ import http.cookiejar
 import json
 import os
 import re
+import secrets
 import socket
 import ssl
+import stat
 import sys
 import tempfile
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -54,18 +56,152 @@ def read_json(path):
         return json.load(handle)
 
 
-def atomic_bytes(path, content):
-    path = Path(path).expanduser().resolve()
-    path.parent.mkdir(parents=True, exist_ok=True)
-    fd, temporary = tempfile.mkstemp(prefix="." + path.name + ".", dir=path.parent)
+def atomic_bytes(path, content, *, dir_fd=None, resolve_path=True):
+    path = Path(path).expanduser()
+    if dir_fd is None:
+        if resolve_path:
+            path = path.resolve()
+            path.parent.mkdir(parents=True, exist_ok=True)
+        else:
+            path = path.absolute()
+        fd, temporary = tempfile.mkstemp(prefix="." + path.name + ".", dir=path.parent)
+    else:
+        if path.name != str(path):
+            raise ValueError("descriptor-relative output needs a file name")
+        temporary = "." + path.name + "." + secrets.token_hex(16)
+        fd = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600, dir_fd=dir_fd)
     try:
         with os.fdopen(fd, "wb") as handle:
             handle.write(content)
             handle.flush()
             os.fsync(handle.fileno())
-        os.replace(temporary, path)
+        if dir_fd is None:
+            os.replace(temporary, path)
+        else:
+            os.replace(temporary, path.name, src_dir_fd=dir_fd, dst_dir_fd=dir_fd)
     finally:
-        Path(temporary).unlink(missing_ok=True)
+        try:
+            os.unlink(temporary, dir_fd=dir_fd)
+        except FileNotFoundError:
+            pass
+
+
+def is_link_stat(info):
+    """Include Windows junctions/reparse points, not only POSIX symbolic links."""
+    attributes = getattr(info, "st_file_attributes", 0)
+    return stat.S_ISLNK(info.st_mode) or bool(attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT)
+
+
+def bounded_report_text(path, max_bytes, *, dir_fd=None):
+    """Read one optional regular report from its descriptor, with a byte bound."""
+    try:
+        before = os.stat(path, dir_fd=dir_fd, follow_symlinks=False)
+    except FileNotFoundError:
+        return None
+    if is_link_stat(before) or not stat.S_ISREG(before.st_mode):
+        raise ValueError("report must be a regular file, not a link or special file")
+    if before.st_size > max_bytes:
+        raise ValueError(f"report exceeds the {max_bytes}-byte audit limit")
+    flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
+    descriptor = os.open(path, flags, dir_fd=dir_fd)
+    try:
+        actual = os.fstat(descriptor)
+        if (not stat.S_ISREG(actual.st_mode) or is_link_stat(actual)
+                or (actual.st_dev, actual.st_ino) != (before.st_dev, before.st_ino)):
+            raise ValueError("report changed while opening; retry with a stable regular file")
+        if actual.st_size > max_bytes:
+            raise ValueError(f"report exceeds the {max_bytes}-byte audit limit")
+        with os.fdopen(descriptor, "rb") as source:
+            descriptor = None
+            data = source.read(max_bytes + 1)
+    finally:
+        if descriptor is not None:
+            os.close(descriptor)
+    if len(data) > max_bytes:
+        raise ValueError(f"report exceeds the {max_bytes}-byte audit limit")
+    return data.decode("utf-8-sig")
+
+
+@contextmanager
+def checked_directory(path, *, case_roots=(), create=False):
+    """Hold POSIX directory descriptors below the case or a trusted custom parent.
+
+    The portable fallback rejects observed reparse/link entries but cannot lock
+    concurrent parent replacement; use trusted output parents on those systems.
+    """
+    requested = Path(os.path.abspath(Path(path).expanduser()))
+    try:
+        if is_link_stat(requested.lstat()):
+            raise ValueError("output directory must not be a link or reparse point")
+    except FileNotFoundError:
+        pass
+    anchor, parts = None, None
+    for root in case_roots:
+        try:
+            parts = requested.relative_to(Path(os.path.abspath(root))).parts
+        except ValueError:
+            continue
+        anchor = Path(case_roots[-1])  # Caller already chose/canonicalized the case boundary.
+        break
+    if anchor is None:
+        anchor, parts = requested.parent, (requested.name,)
+        while not anchor.exists():
+            parts = (anchor.name,) + parts
+            anchor = anchor.parent
+        anchor = anchor.resolve()  # Explicit custom output: parents above this boundary are trusted.
+    flags = os.O_RDONLY | getattr(os, "O_DIRECTORY", 0) | getattr(os, "O_NOFOLLOW", 0)
+    anchored = bool(getattr(os, "O_NOFOLLOW", 0)) and all(
+        fn in os.supports_dir_fd for fn in (os.open, os.mkdir, os.stat, os.unlink)
+    )
+    with ExitStack() as stack:
+        descriptor = None
+        current = anchor
+        if anchored:
+            descriptor = os.open(anchor, flags)
+            stack.callback(os.close, descriptor)
+        elif is_link_stat(anchor.lstat()) or not anchor.is_dir():
+            raise ValueError("output parent must be an ordinary directory")
+        for part in parts:
+            current = current / part
+            if descriptor is not None:
+                if create:
+                    try:
+                        os.mkdir(part, mode=0o700, dir_fd=descriptor)
+                    except FileExistsError:
+                        pass
+                descriptor = os.open(part, flags, dir_fd=descriptor)
+                stack.callback(os.close, descriptor)
+            else:
+                if create:
+                    current.mkdir(mode=0o700, exist_ok=True)
+                info = current.lstat()
+                if is_link_stat(info) or not stat.S_ISDIR(info.st_mode):
+                    raise ValueError("output directory components must not be links or special files")
+        yield current, descriptor
+
+
+def check_private_output(path, *, dir_fd=None, overwrite=False):
+    try:
+        info = os.stat(path, dir_fd=dir_fd, follow_symlinks=False)
+    except FileNotFoundError:
+        info = None
+    if info is not None and (is_link_stat(info) or not stat.S_ISREG(info.st_mode) or not overwrite):
+        raise FileExistsError(f"existing output preserved: {path}. Choose another path or explicit overwrite.")
+
+
+def private_bytes(path, content, *, dir_fd=None, overwrite=False):
+    """Write in a checked directory; never resolve a potentially changed leaf link."""
+    check_private_output(path, dir_fd=dir_fd, overwrite=overwrite)
+    if overwrite:
+        atomic_bytes(path, content, dir_fd=dir_fd, resolve_path=False)
+        return
+    descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0), 0o600, dir_fd=dir_fd)
+    try:
+        with os.fdopen(descriptor, "wb") as stream:
+            stream.write(content)
+    except BaseException:
+        os.unlink(path, dir_fd=dir_fd)
+        raise
 
 
 def save_json(path, value):
