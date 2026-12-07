@@ -1,5 +1,11 @@
 # Release history
 
+## 1.70.0 — 2026-12-07
+
+- Run skill scripts from their installed directory paths and find catalogue entries with focused searches. Keep English message assertions independent of the test machine’s locale. ([#460](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/460), [#459](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/459))
+- Reuse case records filed under other participants. Describe recognition and verification when sharing a machine-read index at the user’s request. Use known-entry controls for recognition misses and verify leads from OCR of scanned inventories. ([#456](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/456), [#457](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/457), [#462](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/462))
+- Add verified St Petersburg archive routes for Catholic extracts and clarify FamilySearch collection labels, film access and exact patronymic searches. ([#455](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/455), [#461](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/461))
+
 ## 1.69.0 — 2026-12-06
 
 - Import saved FamilySearch GEDCOM X records locally with source identifiers and provenance. Prefer structured place search for locality catalogues. ([#448](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/448), [#434](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/issues/434), [#453](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/issues/453))
