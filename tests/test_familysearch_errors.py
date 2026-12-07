@@ -9,6 +9,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 SCRIPTS = Path(__file__).resolve().parent.parent / "scripts"
 sys.path.insert(0, str(SCRIPTS))
@@ -34,6 +35,10 @@ class FragmentErrors(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.folder = Path(self.tmp.name)
+        # Assertions quote English messages; pin the language whatever the locale.
+        language = patch.dict(os.environ, {"KINSHIP_LANG": "en"})
+        language.start()
+        self.addCleanup(language.stop)
 
     def write(self, name, content):
         path = self.folder / name
