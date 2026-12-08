@@ -855,6 +855,51 @@ class HttpAndCliTests(unittest.TestCase):
             self.assertEqual(client.request("/test"), {"ok": 1})
         self.assertEqual(opened.call_count, 2)
 
+    def test_empty_http_200_json_response_retries_while_non_json_stops(self):
+        class Response:
+            def __init__(self, data):
+                self.data = data
+            def __enter__(self):
+                return self
+            def __exit__(self, *args):
+                pass
+            def read(self, *args):
+                return self.data
+
+        client = common.SourceClient(gwar.BASE, interval=0)
+        with patch.object(client.opener, "open", side_effect=lambda *a, **k: Response(b"  \n")) as opened, \
+                patch.object(common.time, "sleep"):
+            with self.assertRaises(common.SourceError) as caught:
+                client.request("/test")
+        self.assertEqual(opened.call_count, 3)
+        self.assertTrue(caught.exception.retryable)
+
+        with patch.object(client.opener, "open", side_effect=[Response(b""), Response(b'{"ok": 1}')]) as opened, \
+                patch.object(common.time, "sleep"):
+            self.assertEqual(client.request("/test"), {"ok": 1})
+        self.assertEqual(opened.call_count, 2)
+
+        with patch.object(client.opener, "open", side_effect=lambda *a, **k: Response(b"plain text error")) as opened, \
+                patch.object(common.time, "sleep"):
+            with self.assertRaises(common.SourceError) as caught:
+                client.request("/test")
+        self.assertEqual(opened.call_count, 1)
+        self.assertFalse(caught.exception.retryable)
+
+        with patch.object(client.opener, "open", side_effect=lambda *a, **k: Response(b"")) as opened, \
+                patch.object(common.time, "sleep"):
+            self.assertEqual(client.request("/test", as_json=False), "")
+        self.assertEqual(opened.call_count, 1)
+
+        for payload in (b"<html>login</html>", b'<div class="smartcaptcha"></div>'):
+            with patch.object(client.opener, "open", side_effect=lambda *a, p=payload, **k: Response(p)) as opened, \
+                    patch.object(common.time, "sleep"):
+                with self.assertRaises(common.SourceError) as caught:
+                    client.request("/test")
+            self.assertEqual(opened.call_count, 1)
+            self.assertEqual(caught.exception.status, 403)
+            self.assertFalse(caught.exception.retryable)
+
     def test_short_retry_after_waits_once_and_long_or_429_stops(self):
         def busy(seconds, status=503):
             return urllib.error.HTTPError(gwar.BASE, status, "busy", {"Retry-After": seconds}, None)
