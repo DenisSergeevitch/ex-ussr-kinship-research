@@ -137,6 +137,7 @@ Consult `references/ex-ussr-locale-guide.md` when boundaries, language or script
 
 - Galicia or Bukovina — `references/habsburg-galicia-bukovina.md`.
 - Bessarabia, Moldova or the Moldavian ASSR — `references/bessarabia-moldova.md`.
+- Roman Catholic parishes of Vilna, Grodno, Minsk or Mogilev governorates (Lithuania, Belarus) — `references/lithuania-belarus.md`.
 - Armenian families or South Caucasus searches — `references/armenia-south-caucasus.md`.
 - Orenburg Cossack Host or Chelyabinsk and Verkhneuralsk districts of Orenburg Governorate — `references/orenburg-chelyabinsk-verkhneuralsk.md`.
 - Chechen families, the 1944 deportation and special settlements in Kazakhstan or Kyrgyzstan — `references/chechnya-deportation.md`.
