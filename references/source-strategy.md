@@ -45,8 +45,6 @@ site:официальный-домен "Фамилия" населённый-п�
 
 Start with distinguishing details, then broaden as needed. Avoid running every combination mechanically.
 
-**Cross-collection check after a material zero.** A zero result in a selected archive, date range, source type, participant role or recently updated subset covers only that subset. If a surname-and-place query matters to the question, repeat it in the aggregator's service-wide text search without those constraints, starting with the surname and historical place; try spelling variants and a likely given name only when useful. Include digitized directories, address books, newspapers and other library holdings alongside archival records. Open promising pages and verify the section and image, since two terms on one page may refer to different entries. Check the effective filters and log both searches with their URLs, conditions and results. Even a service-wide zero is limited to indexed text and available collections.
-
 ## 4. Using catalogs
 
 - Start with the record creator and administrative jurisdiction.
@@ -155,6 +153,10 @@ Open available details for substantial findings: document, folio, link/call numb
 Use [page search](https://hryc.by/) for relevant archival collections, newspapers and books. Select collections by place and period. The `.by` domain does not define coverage. Site help says quotes account for word order and distance. Unquoted queries require all words on a page. For a single search word, `?` matches one letter and `*` any letter sequence. Check OCR variants and historical spelling. A surname and place on one page may occur in separate entries.
 
 Open the page and verify context. Save title, call number, folio/page and URL where available. Search and access to document/call number may differ. The original link may be missing or stale. Check current plan access and filters. A blocked view does not imply a missing document. If the image is inaccessible, save the lead and continue through the official catalog. OCR, index and scan of one record are dependent.
+
+### Yandex Archive Search: search across source types
+
+Yandex Archive Search can return library-supplied printed books alongside archival records. After a material zero for a surname and historical place in a selected archive, date range, source type, participant role or recently updated subset, repeat the core query in the service-wide full-text search without those constraints. Review digitized directories, address books, newspapers and other library holdings as well as archival records. Open promising pages and verify the scan and section: two terms on one page may belong to different entries. Log both result URLs, effective filters, collections and outcomes. A zero in either search has only the scope of its indexed text and available collections. This check is conditional; an unfiltered first pass is not required for every query.
 
 ### Parish registers with machine-recognized handwriting
 
