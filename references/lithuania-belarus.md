@@ -12,11 +12,11 @@ Source descriptions stay in `seed-sources.md` (sections on Belarus and the Balti
 4. **Parish copy.** The parish's own books may be in a different inventory of the same fond, in a parish fond or in a district civil-registry archive. Search `sodd.by` and the fond catalogue of Belarusian archives (`seed-sources.md`) for local holdings.
 5. **Record the evidence level of each link.** Mark whether the parish, year and call number come from a catalogue, an inventory only, or an opened image. A call number read in an inventory is a lead for an order or visit, not proof that the entry exists.
 
-National summary tables of holdings can be incomplete. On 2 November 2026 the author of this change reported that a summary table on archives.gov.by suggested no books after 1890 for two Disna-district parishes, while the NIAB f. 1781 inventory listed annual volumes for 1891 into the 1930s. Prefer the fond inventory.
+National summary tables of holdings can be incomplete. On 2 November 2026 the author of this change reported that a summary table on archives.gov.by suggested no books after 1890 for two Disna-district parishes, while a transcription of the NIAB f. 1781, op. 52 inventory listed annual volumes for 1891 into the 1930s. Prefer the fond inventory and check it against the archive's own copy before ordering.
 
 ## 2. Observed chains
 
-Examples from one research case, with public call numbers only. Status: *image* — the volume was opened and its contents read; *inventory* — only the inventory or catalogue was read.
+Examples from one research case, with public call numbers only. Status: *image* — the volume was opened and its contents read; *inventory* — only the inventory or catalogue was read. NIAB f. 1781 inventories were read in the volunteer transcription on «Великія описи» (inv.velikie.org), not in the archive's own inventory.
 
 | Parishes, years | Consistory copy | Status, date |
 |---|---|---|
@@ -24,7 +24,7 @@ Examples from one research case, with public call numbers only. Status: *image* 
 | Same parishes; 1865–1889 | NIAB f. 1781, op. 37, annual files (1888: one file of 458 folios) | inventory, 18 September 2026 |
 | Wołkołata; births, marriages and confession lists from 1835 into the 1900s | NIAB f. 1781, op. 53 | inventory, 2 November 2026 |
 | Svir deanery parishes, including Vishnevo; 1819–1874 | LVIA f. 604, op. 52 (FamilySearch catalog 2356500) | image: deanery parish list and the 1872 and 1873 volumes, 3 November 2026 |
-| Disna deanery parishes; 1798–1874 | LVIA f. 604, op. 47 (FamilySearch catalog 2325332) | image, 3 November 2026 |
+| Disna deanery parishes; 1798–1874 | LVIA f. 604, op. 47 (FamilySearch catalog 2325332) | catalogue; image of the 1861 volume (one parish section), 3 November 2026 |
 | Mosar and Udel (Disna district); 1865–1890 and 1891 into the 1930s | NIAB f. 1781, op. 37 and op. 52 | inventory, 2 November 2026 |
 | Vileika deanery parishes; 1849–1874 | LVIA f. 604, op. 54 (FamilySearch catalog 2604374) | image: parish title pages of the 1873 births volume, 3 November 2026 |
 
@@ -36,7 +36,7 @@ A parish can be absent from its deanery's volume for a year. Vishnevo, listed am
 
 - Search the catalogue for deanery metrical books and by film or DGS number. On 3 November 2026 a search returned LVIA f. 604 deanery catalogs for Grodno (op. 46), Disna (47), Lida (48), op. 49, Oshmiany (50), Radun (51), Svir (52), Slonim (53), Vileika (54) and Volkovysk (45).
 - Catalogue authors can mislead. Catalog 2325437 (op. 49) was attributed to «Roman Catholic Church. Usnarzh (Grodno)», while the parish lists of its volumes named the Wołkołata–Postavy group. Establish contents from the volume index, title pages and certifications, not from the catalogue author.
-- Volumes of op. 49 open with an alphabetical list of parishes and the folios of their births, marriages and deaths. Find it first, then go to the folio (`field-lessons.md` §1).
+- Volumes of op. 49 open with a list of parishes and the folios of their births, marriages and deaths. Find it first, then go to the folio (`field-lessons.md` §1).
 
 ## 4. EAIS
 
