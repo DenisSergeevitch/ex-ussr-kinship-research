@@ -26,7 +26,7 @@ Use for Lutheran and Reformed German colonists of Kherson Governorate and neighb
 1. Fix colony, confession and period (§1). For events after 1885 go to the parish copy inventory first.
 2. For 1833–1885 search transcriptions of the duplicates by surname, second surname and maiden name across all parishes of the area, not only the home colony. The odessa3 St. Pete files are plain text per parish and decade (`collections/stpete/<parish>/link/<code><decade><b|d|m>.txt`, e.g. `rohr/link/rohr185b.txt`). The author of this change reported on 15 November 2026 the parish folders `bess eigenhm freud gluc gros mariupol neusatz odessa rohr volhynia zuerich`.
 3. Read the cited duplicate image for each relevant entry: parents, confession, occupation, residence, godparents and any household-book reference (*Personalbuch*). Godparents and household-book numbers help separate namesakes (`field-lessons.md` §2).
-4. For gaps in the duplicates use the parish copy, colony census lists and household registers (`source-strategy.md` §12, revision lists and censuses), then later records such as repression files or emigration documents.
+4. For gaps in the duplicates use the parish copy, colony census lists and household registers (`source-strategy.md` §12, “Revision lists, censuses, family lists and household registers”), then later records such as repression files or emigration documents.
 5. Record parishes, decades and confessions actually searched. An empty search covers only those sets.
 
 ## 4. Transcriptions and indexes: checked sets
@@ -43,7 +43,7 @@ Use for Lutheran and Reformed German colonists of Kherson Governorate and neighb
 
 ## 6. Emigrant records as kinship evidence
 
-Use `source-strategy.md` §12 (arrival, manifests, Board of Special Inquiry) for the general route. Points specific to colonists:
+Use `source-strategy.md` §12, “Emigration and resettlement” (arrival, manifests, Board of Special Inquiry), for the general route. Points specific to colonists:
 
 - Read the manifest image, not only the index. The author of this change reported on 16 November 2026 a 1906 manifest naming, to the right of the passenger, the relative joined at the destination, the relationship and who paid the passage. The index distorted that relative's surname. A stated relationship is the passenger's statement. Test it against parish entries.
 - US census birth countries and immigration years of household members suggest when a family left Russia. The same author reported on 16 November 2026 such an inference from a 1910 census entry. Treat it as a hypothesis about the route and check it against manifests, naturalization and parish records.
