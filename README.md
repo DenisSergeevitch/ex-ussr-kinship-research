@@ -119,6 +119,7 @@ references/
   orphans-guardianship-adoption.md  Orphans, guardianship, children's homes, FZO schools and adoption: records by period
 
   bessarabia-moldova.md          Bessarabia, Moldova, MASSR and the Dniester borderland
+  black-sea-germans.md           Black Sea German colonies: parish copies, consistory duplicates and indexes
   familysearch-indexes.md       targeted browser research, permitted local snapshots and coverage
   familysearch-mcp.md           connected tools, structured reads, scoped writes and verification
   ww1-search.md                 GWAR WWI person/locality search and source-image locators
