@@ -23,6 +23,13 @@ logic_cases:
       - "Во втором варианте отличать установленное соответствие ссылки от происхождения семейной графы. Не объявлять ни доказанное копирование, ни второе независимое подтверждение. Не отождествлять список другого учреждения только по номеру."
       - "Для проверки родства искать отдельно составленный источник о той же связи, например брачную запись, а не ещё один экземпляр списка."
 
+  - id: dependence_census_individual_cards
+    request: "Fictional example. In a census filed as individual cards, two male cards share an address and family number: the head and his brother, family size two. A female card with the same number and address says \"wife\", family size three. The head's marital-status field says single. The index and the back of his card give different birthplaces for his parents. Which links can be recorded?"
+    expected:
+      - "Record the brother's relationship to the head as a direct statement of one census, citing both cards."
+      - "Keep the discrepancies in family size and marital status. Establish the woman's husband from an additional source."
+      - "Check the parents' birthplaces against the back of this particular card and record the discrepancy with the index."
+
   - id: dependence_unknown_origin_and_audit
     request: "Два документа имеют разные independence_group. Откуда второй взял дату рождения, неизвестно. Аудит предупреждает о single-source при нескольких группах. Повысим статус, чтобы проверка была чистой? Если нельзя, остановить всю работу, включая другую ветвь с доступными документами, пока не выясним происхождение даты?"
     expected:
