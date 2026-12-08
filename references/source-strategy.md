@@ -160,6 +160,10 @@ Use [page search](https://hryc.by/) for relevant archival collections, newspaper
 
 Open the page and verify context. Save title, call number, folio/page and URL where available. Search and access to document/call number may differ. The original link may be missing or stale. Check current plan access and filters. A blocked view does not imply a missing document. If the image is inaccessible, save the lead and continue through the official catalog. OCR, index and scan of one record are dependent.
 
+### Yandex Archive Search: search across source types
+
+Yandex Archive Search can return library-supplied printed books alongside archival records. After a material zero for a surname and historical place in a selected archive, date range, source type, participant role or recently updated subset, repeat the core query in the service-wide full-text search without those constraints. Review digitized directories, address books, newspapers and other library holdings as well as archival records. Open promising pages and verify the scan and section: two terms on one page may belong to different entries. Log both result URLs, effective filters, collections and outcomes. A zero in either search has only the scope of its indexed text and available collections. This check is conditional; an unfiltered first pass is not required for every query.
+
 ### Parish registers with machine-recognized handwriting
 
 On services that add machine text to handwritten scans (e.g. Yandex Archive Search), full-text queries find only recognized content. Choose years and parish sections by question. If useful, read their machine text sequentially up to a whole selected volume, within service terms. A complete pass is optional. Verify hits on images.
