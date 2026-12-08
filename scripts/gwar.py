@@ -19,9 +19,11 @@ from research_common import (configure_utf8_stdio, SourceClient, SourceError, fi
 
 BASE = "https://gwar.mil.ru"
 KINDS = {"reports": "chelovek_donesenie", "hospitals": "chelovek_gospital", "awards": "chelovek_nagrazhdenie", "pows": "chelovek_plen"}
+DOCUMENT_INDEX = "gwar_document"
+DOCUMENT_ENTITY = "document"
 
 
-def source_client():
+def source_client(referer="/heroes/"):
     # Extra certificates apply only to this client, never to the system trust store.
     context = ssl.create_default_context()
     for name in ("russian_trusted_root_ca.pem", "russian_trusted_sub_ca.pem"):
@@ -29,11 +31,13 @@ def source_client():
         if not path.is_file():
             raise SourceError("Отсутствует сертификат GWAR из scripts/ca; проверка TLS не отключается.")
         context.load_verify_locations(cafile=str(path))
-    return SourceClient(BASE, context=context, referer=BASE + "/heroes/")
+    return SourceClient(BASE, context=context, referer=BASE + referer)
 
 
-def query_body(fields, offset, size, entities, builder="Heroes"):
-    return {"indices": ["gwar"], "entities": entities, "queryFields": fields,
+def query_body(fields, offset, size, entities, builder="Heroes", indices=None):
+    if indices is None:
+        indices = [DOCUMENT_INDEX] if builder == "Documents" else ["gwar"]
+    return {"indices": list(indices), "entities": entities, "queryFields": fields,
             "filterFields": {}, "facetField": None, "from": offset, "size": size, "builderType": builder}
 
 
@@ -80,8 +84,9 @@ def collect(client, fields, entities, limit, checkpoint=None, builder="Heroes"):
         raise SourceError("В контрольной точке GWAR есть повторные ID.")
     blocked, incomplete_reason = None, ""
     try:
+        session_path = "/documents/" if builder == "Documents" else "/heroes/"
         if state["total"] is None or state["next_offset"] < state["total"]:
-            client.request("/heroes/", as_json=False)
+            client.request(session_path, as_json=False)
         while len(hits) < limit and (state["total"] is None or state["next_offset"] < state["total"]):
             requested_size = min(1000, limit - len(hits))
             page, total = fetch_page(client, fields, state["next_offset"], requested_size, entities, builder=builder)
@@ -208,7 +213,7 @@ def saved_cards(states):
             if (not isinstance(hit, dict) or not hit.get("_id")
                     or not isinstance(hit.get("_source"), dict)):
                 raise SourceError(f"{name}: карточка GWAR без ID или исходных полей.")
-            if hit.get("_type") == "gwar_document":
+            if hit.get("_type") == DOCUMENT_ENTITY or str(hit.get("_index") or "").startswith(DOCUMENT_INDEX):
                 raise SourceError(f"{name}: это не выдача gwar.py search/volost.")
             key = hit_key(hit)
             if key in cards and cards[key]["_source"] != hit["_source"]:
@@ -305,10 +310,10 @@ def parser():
     names.add_argument("--target", help="Фамилия, с которой сравнить написания")
     names.add_argument("--out", help="JSON вне папки навыка; без него вывод в консоль")
     docs = commands.add_parser("documents", help="Поиск документов Первой мировой (builderType=Documents)")
-    docs.add_argument("--query", "--text", dest="query", help="Поисковый запрос по названию документа (name)")
-    docs.add_argument("--fond", help="Номер фонда (fond_number)")
-    docs.add_argument("--opis", help="Номер описи (opis_number)")
-    docs.add_argument("--delo", help="Номер дела (delo_number)")
+    docs.add_argument("--query", "--text", dest="query", help="Поисковый запрос по названию документа (document_name)")
+    docs.add_argument("--fond", help="Номер фонда (fund)")
+    docs.add_argument("--opis", help="Номер описи (opis)")
+    docs.add_argument("--delo", help="Номер дела (box)")
     docs.add_argument("--max-records", type=positive, default=1000)
     docs.add_argument("--out", required=True, help="JSON вне папки навыка; также контрольная точка")
     page = commands.add_parser("page", help="Найти скан и координаты строк по pages_id")
@@ -333,7 +338,7 @@ def exit_code(result):
 
 
 def document_fields(args):
-    mapping = {"query": "name", "fond": "fond_number", "opis": "opis_number", "delo": "delo_number"}
+    mapping = {"query": "document_name", "fond": "fund", "opis": "opis", "delo": "box"}
     fields = {field: getattr(args, key) for key, field in mapping.items() if getattr(args, key)}
     if not fields:
         raise SourceError("Укажите --query, --fond, --opis или --delo.")
@@ -359,8 +364,9 @@ def main(argv=None):
             result = pages(source_client(), args.pages)
             output_json(result, path)
         elif args.command == "documents":
+            fields = document_fields(args)
             with state_lock(str(path) + ".lock"):
-                result = collect(source_client(), document_fields(args), ["gwar_document"],
+                result = collect(source_client("/documents/"), fields, [DOCUMENT_ENTITY],
                                  args.max_records, path, builder="Documents")
         else:
             if args.command == "volost":

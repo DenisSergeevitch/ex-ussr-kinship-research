@@ -124,19 +124,34 @@ def fs_items(data):
 GWAR_CARD_PAGES = ("chelovek_donesenie", "chelovek_gospital", "chelovek_plen")
 
 
+def is_gwar_document(data, hit):
+    return (data.get("builder") == "Documents"
+            or hit.get("_type") == "document"
+            or str(hit.get("_index") or "").startswith("gwar_document"))
+
+
 def gwar_document_item(hit, identity, captured_at):
     source = hit["_source"]
-    title = str(source.get("name") or "").strip()
+    title = str(source.get("document_name") or "").strip()
+    url = "https://gwar.mil.ru/documents/"
+    if re.fullmatch(r"[0-9]+", str(hit["_id"])):
+        url = f"https://gwar.mil.ru/documents/view/?id={hit['_id']}"
+    archive = str(source.get("archive") or "").strip()
     ref = {"card": identity}
-    for key in ("fond_number", "opis_number", "delo_number", "documents_pages"):
+    for key in ("fund_num", "inventory_num", "deal_num", "document_type", "document_number", "document_author"):
         if source.get(key):
             ref[key] = source[key]
+    date_from = str(source.get("document_date_from") or "").strip()
+    date_to = str(source.get("document_date_to") or "").strip()
+    record_date = str(source.get("document_date") or "").strip()
+    if not record_date:
+        record_date = f"{date_from}..{date_to}" if date_from and date_to and date_from != date_to else (date_from or date_to)
     return {"id": identity, "snapshot": hit, "captured_at": captured_at,
             "source_title": "GWAR — " + (title or str(hit["_id"])),
-            "source_url_or_path": "https://gwar.mil.ru/documents/",
-            "repository_or_archive": "GWAR; архив оригинала уточнить",
+            "source_url_or_path": url,
+            "repository_or_archive": f"GWAR; {archive}" if archive else "GWAR; архив оригинала уточнить",
             "archival_reference": encode(ref),
-            "record_date": str(source.get("date_from") or source.get("event_date_from") or ""),
+            "record_date": record_date,
             "place_as_written": "",
             "names_as_written": "",
             "summary": "Запись каталога документов Первой мировой; состав и связь с лицом требуют проверки по документу."}
@@ -152,7 +167,7 @@ def gwar_items(data):
             raise SourceError(f"Некорректная карточка GWAR {number}: нужны объект с _id и _source.")
         source = hit["_source"]
         identity = "|".join(str(hit.get(field, "")) for field in ("_index", "_type", "_id"))
-        if hit.get("_type") == "gwar_document":
+        if is_gwar_document(data, hit):
             yield gwar_document_item(hit, identity, data.get("captured_at") or "")
             continue
         name = " ".join(str(source.get(field) or "") for field in ("last_name", "first_name", "middle_name")).strip()

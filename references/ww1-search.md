@@ -10,7 +10,7 @@ Start with distinguishing personal features. If the surname is distorted or the 
 python scripts/gwar.py search --surname "Иванов" --given "Пётр" --gubernia "Название губернии" --out <case>/sources/gwar-person.json
 python scripts/gwar.py search --birth-place "Название села" --gubernia "Название губернии" --out <case>/sources/gwar-village.json
 python scripts/gwar.py volost --volost "Название волости" --gubernia "Название губернии" --max-records 5000 --out <case>/sources/gwar-volost.json
-python scripts/gwar.py documents --query "Название части или документа" --fond "2000" --out <case>/sources/gwar-docs.json
+python scripts/gwar.py documents --query "Реляция о бое 2-й Гренадерской дивизии под Тарнавкой" --fond "2325" --opis "2" --delo "334" --out <case>/sources/gwar-docs.json
 ```
 
 Run from the skill folder or use the script's absolute path. Store the case outside the skill. Python 3 and the standard library suffice. No account is required, but check actual access in the response. Inaccessibility cannot establish a person's absence.
@@ -23,7 +23,7 @@ To resume a search saved before POW support, specify its original `--kind report
 
 If surname searches poorly distinguish candidates, or a father's name may have entered the surname field, try a bounded search by historical volost and governorate and select plausible given and paternal names (section 3 of `ex-ussr-locale-guide.md`). Check useful volost spellings against found records, retaining actual coverage and card IDs. Exhaustive downloads and variant sweeps are unnecessary.
 
-`documents` searches WWI archival document entries (`gwar_document`) by title (`--query` / `--text`) and archive call numbers (`--fond`, `--opis`, `--delo`). Like card searches, it uses `--out` as a resumable checkpoint and returns catalogue leads that still require checking the underlying document.
+`documents` searches WWI archival document catalogue entries (`indices: ["gwar_document"]`, `entities: ["document"]`) by title (`--query` / `--text` → `document_name`) and archive call numbers (`--fond` → `fund`, `--opis` → `opis`, `--delo` → `box`). On the public `/documents/` form checked on 08.12.2026, the example above returned one `_type: "document"` entry (`51538784`, РГВИА f. 2325, op. 2, d. 334, `document_date: "1914-08-27"`), while the call-number query alone returned nine entries and the title query alone returned two. Registration builds `https://gwar.mil.ru/documents/view/?id=<_id>` from numeric `_id`. Like card searches, it uses `--out` as a resumable checkpoint and returns catalogue leads that still require checking the underlying document.
 
 ## Coverage and resumption
 
@@ -94,7 +94,7 @@ Query-dependent `_score` and sort order do not create a new record version. A ca
 
 ## Technical details
 
-The public session starts at `GET /heroes/`. Card search uses `POST /gt_data/?builder=Heroes` with the site's advanced-search fields, document catalogue search uses `builder=Documents` with `gwar_document`, and page scans use `builder=HeroesStranitsa` with `linkedPages`. These POST operations are read-only. Validate response structure and avoid guessing when the internal API changes.
+The public session starts at `GET /heroes/` (or `GET /documents/` for document catalogue search). Card search uses `POST /gt_data/?builder=Heroes` with the site's advanced-search fields, document catalogue search uses `POST /gt_data/?builder=Documents` against index `gwar_document` and entity `document`, and page scans use `builder=HeroesStranitsa` with `linkedPages`. These POST operations are read-only. Validate response structure and avoid guessing when the internal API changes.
 
 The Russian Trusted Root/Sub CA certificates in `scripts/ca/` are distributed at `nuc-cdp.digital.gov.ru/cdp/rootca_ssl_rsa2022.crt` and `subca_ssl_rsa2024.crt`. Only GWAR's HTTPS client uses them. System trust stays intact, TLS verification stays enabled and new certificates are not downloaded automatically. For chain failures, check certificate provenance and validity with normal tools. They cannot fix a connection that fails before TLS. See section 6 of `browser-and-captcha.md` for failure layers.
 
