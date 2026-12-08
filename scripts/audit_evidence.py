@@ -455,9 +455,31 @@ def checksum_target(row: dict[str, str]) -> str:
     return local
 
 
+def listed_local_files(row: dict[str, str]) -> list[str]:
+    """Local entries of a locator column that lists several files separated by ";".
+
+    Only a plain locator column qualifies: an explicit local_path or snapshot
+    provenance names the hash referent and must not be widened to other files.
+    """
+    if row.get("local_path", "").strip() or "; snapshot=" in row.get("access_notes", ""):
+        return []
+    parts = [part.strip() for part in row.get("source_url_or_path", "").split(";")]
+    if len(parts) < 2:
+        return []
+    return list(dict.fromkeys(part for part in parts if part and not is_url_locator(part)))
+
+
+def local_sha256(case_dir: Path, target: str) -> str | None:
+    try:
+        path = case_dir / Path(target).expanduser()
+        return sha256_file(path) if path.is_file() else None
+    except (OSError, RuntimeError, ValueError):
+        return None
+
+
 def verify_local_files(case_dir: Path, artifacts: list[dict[str, str]],
                        errors: list[str], warnings: list[str]) -> dict[str, int]:
-    counts = dict(matched=0, mismatched=0, unavailable=0, skipped=0)
+    counts = dict(matched=0, mismatched=0, unavailable=0, unattributed=0, skipped=0)
     for row in artifacts:
         expected = row.get("sha256", "")
         target = checksum_target(row)
@@ -469,11 +491,30 @@ def verify_local_files(case_dir: Path, artifacts: list[dict[str, str]],
             warnings.append(f"{label}: некорректный SHA-256 в реестре")
             counts["skipped"] += 1
             continue
-        try:
-            path = case_dir / Path(target).expanduser()
-            actual = sha256_file(path) if path.is_file() else None
-        except (OSError, RuntimeError, ValueError):
-            actual = None
+        actual = local_sha256(case_dir, target)
+        listed = listed_local_files(row) if actual is None else []
+        if len(listed) == 1:
+            # "path; link" in one column: the single local entry is the hash referent.
+            target, listed = listed[0], []
+            label = f"{row.get('artifact_id') or '<без ID>'} ({target})"
+            actual = local_sha256(case_dir, target)
+        if listed:
+            # One column may list a file, its crops and a link: accept the file the digest matches.
+            digests = {name: local_sha256(case_dir, name) for name in listed}
+            found = [name for name, digest in digests.items() if digest is not None]
+            if any(digests[name] == expected.lower() for name in found):
+                counts["matched"] += 1
+            elif found:
+                warnings.append(
+                    f"{row.get('artifact_id') or '<без ID>'}: ни один из перечисленных локальных файлов "
+                    f"({len(found)} из {len(listed)} найдено) не совпал с SHA-256 реестра; "
+                    "укажите, к какому файлу относится сумма"
+                )
+                counts["unattributed"] += 1
+            else:
+                warnings.append(f"{label}: файл недоступен для проверки SHA-256")
+                counts["unavailable"] += 1
+            continue
         if actual is None:
             warnings.append(f"{label}: файл недоступен для проверки SHA-256")
             counts["unavailable"] += 1
@@ -808,7 +849,8 @@ def main() -> int:
         if args.verify_local_files:
             counts = summary["local_files"]
             print(f"- локальные файлы: совпало={counts['matched']}, расхождений={counts['mismatched']}, "
-                  f"недоступно={counts['unavailable']}, пропущено={counts['skipped']}")
+                  f"недоступно={counts['unavailable']}, без привязки={counts['unattributed']}, "
+                  f"пропущено={counts['skipped']}")
         if markers:
             print("- в отчёте: " + ", ".join(f"[{name}]={count}" for name, count in markers.items()))
         if artifacts_without_search_rows:
