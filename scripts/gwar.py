@@ -196,6 +196,7 @@ def saved_cards(states):
     cards, inputs = {}, []
     for name, state in states:
         if (not isinstance(state, dict) or state.get("source", "gwar") != "gwar"
+                or state.get("builder", "Heroes") != "Heroes"
                 or not isinstance(state.get("hits"), list)):
             raise SourceError(f"{name}: это не выдача gwar.py search/volost.")
         coverage = state.get("coverage")
@@ -207,6 +208,8 @@ def saved_cards(states):
             if (not isinstance(hit, dict) or not hit.get("_id")
                     or not isinstance(hit.get("_source"), dict)):
                 raise SourceError(f"{name}: карточка GWAR без ID или исходных полей.")
+            if hit.get("_type") == "gwar_document":
+                raise SourceError(f"{name}: это не выдача gwar.py search/volost.")
             key = hit_key(hit)
             if key in cards and cards[key]["_source"] != hit["_source"]:
                 raise SourceError(f"{name}: версии одной карточки GWAR различаются; сравните исходные файлы.")

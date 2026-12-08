@@ -320,8 +320,57 @@ class GwarTests(unittest.TestCase):
             self.assertEqual(item["source_url_or_path"], "https://gwar.mil.ru/documents/")
             self.assertIn("2000", item["archival_reference"])
             self.assertIn("42", item["archival_reference"])
+            with self.assertRaises(common.SourceError):
+                gwar.places([(str(out), saved)])
+            with self.assertRaises(common.SourceError):
+                gwar.surnames([(str(out), saved)])
             with patch("sys.stderr", new_callable=io.StringIO):
                 self.assertEqual(gwar.main(["documents", "--out", str(Path(tmp) / "empty.json")]), 1)
+
+            alias_out = Path(tmp) / "docs-alias.json"
+            with patch.object(gwar, "source_client", return_value=client):
+                self.assertEqual(gwar.main(["documents", "--text", "Условный приказ", "--out", str(alias_out)]), 0)
+            self.assertEqual(client.calls[-1][1]["queryFields"], {"name": "Условный приказ"})
+
+            fallback_doc = {
+                "_index": "gwar", "_type": "gwar_document", "_id": "77002",
+                "_source": {"event_date_from": "1916-01-10", "documents_pages": {"pages_id": [555]}},
+            }
+            fb_item, = register_search.gwar_items({"hits": [fallback_doc], "captured_at": "2026-12-08T00:00:00+00:00"})
+            self.assertEqual(fb_item["source_title"], "GWAR — 77002")
+            self.assertEqual(fb_item["record_date"], "1916-01-10")
+            self.assertIn("555", fb_item["archival_reference"])
+
+            case_dir = Path(tmp) / "case"
+            subprocess.run([sys.executable, str(SCRIPTS / "init_case.py"), "--case-dir", str(case_dir),
+                            "--research-question", "Найти документ условного полка"], check=True, capture_output=True)
+            reg = register_search.register(case_dir, out, "Проверить документы полка")
+            self.assertEqual(reg["added_artifacts"], 1)
+            self.assertEqual(register_search.register(case_dir, out, "Повторный импорт")["added_artifacts"], 0)
+            with (case_dir / "claims-register.csv").open(encoding="utf-8-sig") as handle:
+                self.assertEqual(list(csv.DictReader(handle)), [])
+
+    def test_documents_checkpoint_resumes_and_rejects_builder_mismatch(self):
+        def make_doc(number):
+            return {"_index": "gwar", "_type": "gwar_document", "_id": str(number),
+                    "_source": {"name": f"Документ {number}", "fond_number": "2000"}}
+
+        def handler(path, body, as_json):
+            if not as_json:
+                return "public page"
+            start, size = body["from"], body["size"]
+            return {"hits": {"total": 2, "hits": [make_doc(i) for i in range(start, min(2, start + size))]}}
+
+        client = FakeClient(handler)
+        with tempfile.TemporaryDirectory() as tmp:
+            checkpoint = Path(tmp) / "docs.json"
+            first = gwar.collect(client, {"fond_number": "2000"}, ["gwar_document"], 1, checkpoint, builder="Documents")
+            self.assertFalse(first["coverage"]["complete"])
+            second = gwar.collect(client, {"fond_number": "2000"}, ["gwar_document"], 2, checkpoint, builder="Documents")
+            self.assertTrue(second["coverage"]["complete"])
+            self.assertEqual(len(second["hits"]), 2)
+            with self.assertRaises(common.SourceError):
+                gwar.collect(client, {"fond_number": "2000"}, ["gwar_document"], 2, checkpoint, builder="Heroes")
 
 
 class RegistrationTests(unittest.TestCase):

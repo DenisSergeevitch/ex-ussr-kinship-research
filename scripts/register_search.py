@@ -507,7 +507,7 @@ def register(case, input_path, goal):
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Записать поисковые находки в существующие реестры как непроверенные артефакты.")
     parser.add_argument("--case-dir", required=True)
-    parser.add_argument("--input", required=True, help="Результат FamilySearch browser-import, GWAR search/volost или JSON ручного поиска (source: manual)")
+    parser.add_argument("--input", required=True, help="Результат FamilySearch browser-import, GWAR search/volost/documents или JSON ручного поиска (source: manual)")
     parser.add_argument("--research-goal", required=True)
     args = parser.parse_args(argv)
     try:
