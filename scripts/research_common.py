@@ -283,6 +283,7 @@ class SourceClient:
             request = urllib.request.Request(url, data=data, headers=headers)
             try:
                 with self.opener.open(request, timeout=45) as response:
+                    response_status = getattr(response, "status", None)
                     raw = response.read(MAX_RESPONSE_BYTES + 1)
                     # Sized HTTPResponse.read() does not raise on an early EOF.
                     # Keep the byte cap while refusing a short declared-length body.
@@ -314,7 +315,7 @@ class SourceClient:
                 try:
                     return self._parse(raw, as_json)
                 except SourceError as exc:
-                    if not exc.retryable or attempt == 2:
+                    if not exc.retryable or response_status != 200 or attempt == 2:
                         raise
             time.sleep(2 ** attempt)
         raise SourceError("Источник недоступен.")

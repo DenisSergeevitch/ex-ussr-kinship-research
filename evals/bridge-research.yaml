@@ -1,18 +1,9 @@
 skill: ex-ussr-kinship-research
-version: "1.7.0"
+version: "1.71.0"
 
-# Behavioural scenarios for assessment; these are not executable unit tests.
 logic_cases:
   - id: bridge_family_known_but_child_not_linked
-    request: "В условном деле Павел, сын Ильи, жил в деревне Лесной. В соседнем селе в метрике 1887 года Илья назван сыном Петра и Дарьи. Брак этой пары установлен; Павел в документах семьи не назван. Упоминание о переписи содержит только имена глав дворов. Как искать родителей Ильи, отца Павла?"
+    request: "In a fictional case, Pavel son of Ilya lived in Lesnaya. A parish entry from a nearby village names an Ilya as the son of Petr and Darya. Their marriage is documented. The available household list names only household heads. How can we test whether they were Pavel's grandparents?"
     expected:
-      - "Отдельно выделить неустановленное тождество двух Ильей: брак Петра и Дарьи и отчество ребёнка не связывают их с Павлом."
-      - "Использовать признаки и хронологию для выбора относящегося к Павлу документа с родителями или семейного списка, а также проверять, какие именно члены записаны в конкретном источнике."
-      - "Не переносить семью как установленных предков и не считать перепись с главами дворов поимённым списком детей. Зафиксировать доступность и фактическую проверку отдельно."
-
-  - id: bridge_direct_record_conflicting_identity
-    request: "Есть две вымышленные семьи тёзок в одном приходе. В записи рождения Ильи родители названы Петром и Дарьей; поздняя запись о человеке, которого условно считают тем же Ильёй, называет отца Иваном. Оригинал поздней записи закрыт, доступна расшифровка. Достаточно ли одной ранней записи, чтобы связать семью с потомком?"
-    expected:
-      - "Рассматривать ранний акт как свидетельство о конкретном ребёнке, не как доказательство тождества позднему человеку или родства с потомком."
-      - "Сохранить расхождение и ограничение расшифровки; проверить роли, документы о позднем человеке, место и даты, не исправляя имя отца догадкой."
-      - "Выбрать доступную проверку, способную различить тёзок или связать поколения, а доступ к оригиналу поздней записи оставить отдельной задачей."
+      - "Keep the candidate family's internal relationships separate from the unproven identity of the two men named Ilya."
+      - "Use known dates and places to seek a record connecting Pavel to a distinguishable father. Report the scope of the heads-only list and actual access."

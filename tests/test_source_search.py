@@ -857,8 +857,9 @@ class HttpAndCliTests(unittest.TestCase):
 
     def test_empty_http_200_json_response_retries_while_non_json_stops(self):
         class Response:
-            def __init__(self, data):
+            def __init__(self, data, status=200):
                 self.data = data
+                self.status = status
             def __enter__(self):
                 return self
             def __exit__(self, *args):
@@ -878,6 +879,11 @@ class HttpAndCliTests(unittest.TestCase):
                 patch.object(common.time, "sleep"):
             self.assertEqual(client.request("/test"), {"ok": 1})
         self.assertEqual(opened.call_count, 2)
+
+        with patch.object(client.opener, "open", return_value=Response(b"", status=204)) as opened, \
+                patch.object(common.time, "sleep"), self.assertRaises(common.SourceError):
+            client.request("/test")
+        self.assertEqual(opened.call_count, 1)
 
         with patch.object(client.opener, "open", side_effect=lambda *a, **k: Response(b"plain text error")) as opened, \
                 patch.object(common.time, "sleep"):

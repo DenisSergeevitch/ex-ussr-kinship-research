@@ -9,4 +9,4 @@ These exercises assess a research agent's actions and conclusions, not just its 
 3. Independently review each run against the rubric. Support each verdict with the trace, a source locator and/or an excerpt of the output. Mark an unobservable action **unknown**, not passed. A narrated claim of a search is not by itself evidence that it happened. The evaluator may review saved artifacts as well as output.
 4. Report each criterion and the overall outcome for each run, including failed, unknown and not applicable criteria. Describe actual differences rather than assuming an improvement. Repeat runs when variability matters; one run is not a statistical estimate. The rubric requires judgement; unit tests below validate the fixture, not the agent's research.
 
-`python -m unittest tests.test_behavior_fixture` checks that the synthetic index can be searched and its locators resolve. It does not execute a model or grade a research run.
+`python -m unittest discover -s tests -p test_behavior_fixture.py` checks that the synthetic index can be searched and its locators resolve. It does not execute a model or grade a research run.
