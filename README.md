@@ -130,6 +130,7 @@ scripts/                         init_case.py, hash_artifact.py, audit_evidence.
                                  htr_search.py (fuzzy name search in recognized page text)
                                  check_gedcom.py (optional GEDCOM lint), and shared local analysis modules
 evals/discovery-and-logic.yaml   trigger and reasoning test cases
+evals/behavior/                  offline research exercises and reviewer rubrics
 tests/                           unit tests (python3 -m unittest discover -s tests)
 ```
 
