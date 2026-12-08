@@ -623,6 +623,102 @@ class AuditCase(unittest.TestCase):
         copy.write_bytes(b"different bytes")
         self.assertEqual(self.audit("--verify-local-files")["summary"]["local_files"]["matched"], 1)
 
+    def test_locator_listing_several_files_matches_the_digest_of_one_of_them(self):
+        (self.case / "crop.jpg").write_bytes(b"crop")
+        (self.case / "full.jpg").write_bytes(b"full page")
+        digest = hashlib.sha256(b"full page").hexdigest()
+        self.append("artifact-register.csv", ARTIFACT.format(id="A-0001", group="G1", claims=""))
+        self.update_row("artifact-register.csv", "A-0001", sha256=digest,
+                        source_url_or_path="crop.jpg; full.jpg; https://example.invalid/folio")
+        checked = self.audit("--verify-local-files")
+        self.assertFalse(checked["warnings"] or checked["errors"])
+        self.assertEqual(checked["summary"]["local_files"]["matched"], 1)
+
+        (self.case / "full.jpg").write_bytes(b"edited page")
+        changed = self.audit("--verify-local-files")
+        self.assertEqual(changed["errors"], [])
+        self.assertEqual(changed["summary"]["local_files"]["unattributed"], 1)
+        self.assertIn("A-0001", changed["warnings"][0])
+        self.assertIn("2 из 2", changed["warnings"][0])
+
+        for name in ("crop.jpg", "full.jpg"):
+            (self.case / name).unlink()
+        missing = self.audit("--verify-local-files")
+        self.assertEqual(missing["summary"]["local_files"]["unavailable"], 1)
+
+    def test_single_local_entry_before_links_is_the_hash_referent(self):
+        page = self.case / "page.jpg"
+        page.write_bytes(b"page")
+        self.append("artifact-register.csv", ARTIFACT.format(id="A-0001", group="G1", claims=""))
+        self.update_row("artifact-register.csv", "A-0001", sha256=hashlib.sha256(b"page").hexdigest(),
+                        source_url_or_path="page.jpg; https://example.invalid/a; https://example.invalid/b")
+        self.assertEqual(self.audit("--verify-local-files")["summary"]["local_files"]["matched"], 1)
+        page.write_bytes(b"changed")
+        changed = self.audit("--verify-local-files")
+        self.assertEqual(changed["summary"]["local_files"]["mismatched"], 1)
+        self.assertIn("page.jpg", changed["errors"][0])
+
+    def test_snapshot_hash_referent_is_not_widened_to_listed_files(self):
+        (self.case / "a.bin").write_bytes(b"other")
+        (self.case / "b.bin").write_bytes(b"expected bytes")
+        digest = hashlib.sha256(b"expected bytes").hexdigest()
+        self.append("artifact-register.csv", ARTIFACT.format(id="A-0001", group="G1", claims=""))
+        self.update_row("artifact-register.csv", "A-0001", sha256=digest, source_url_or_path="a.bin; b.bin",
+                        access_notes="source_key=synthetic; snapshot=missing.json; sha256_of=snapshot")
+        checked = self.audit("--verify-local-files")
+        self.assertEqual(checked["summary"]["local_files"]["unavailable"], 1)
+        self.assertEqual(checked["summary"]["local_files"]["matched"], 0)
+
+    def test_url_first_and_sparse_lists_still_check_the_local_copy(self):
+        page = self.case / "page.bin"
+        page.write_bytes(b"page")
+        self.append("artifact-register.csv", ARTIFACT.format(id="A-0001", group="G1", claims=""))
+        digest = hashlib.sha256(b"page").hexdigest()
+        for locator in ("https://example.invalid/item; page.bin",
+                        "https://example.invalid/item ; page.bin",
+                        "; page.bin; ; page.bin; https://example.invalid/item; "):
+            with self.subTest(locator=locator):
+                self.update_row("artifact-register.csv", "A-0001", sha256=digest,
+                                source_url_or_path=locator)
+                checked = self.audit("--verify-local-files")
+                self.assertEqual(checked["summary"]["local_files"]["matched"], 1)
+                self.assertFalse(checked["errors"] or checked["warnings"])
+        page.write_bytes(b"changed")
+        self.assertEqual(self.audit("--verify-local-files")["summary"]["local_files"]["mismatched"], 1)
+
+    def test_uri_semicolons_do_not_name_local_files(self):
+        (self.case / "parameter").write_bytes(b"same bytes")
+        self.append("artifact-register.csv", ARTIFACT.format(id="A-0001", group="G1", claims=""))
+        self.update_row("artifact-register.csv", "A-0001", sha256=hashlib.sha256(b"same bytes").hexdigest(),
+                        source_url_or_path="https://example.invalid/item;parameter")
+        checked = self.audit("--verify-local-files")
+        self.assertEqual(checked["summary"]["local_files"]["skipped"], 1)
+        self.assertFalse(checked["errors"] or checked["warnings"])
+
+    def test_literal_semicolon_filename_and_explicit_path_are_not_widened(self):
+        literal = self.case / "full; crop.bin"
+        literal.write_bytes(b"full")
+        (self.case / "crop.bin").write_bytes(b"crop")
+        self.append("artifact-register.csv", ARTIFACT.format(id="A-0001", group="G1", claims=""))
+        self.update_row("artifact-register.csv", "A-0001", sha256=hashlib.sha256(b"crop").hexdigest(),
+                        source_url_or_path=literal.name)
+        checked = self.audit("--verify-local-files")
+        self.assertEqual(checked["summary"]["local_files"]["mismatched"], 1)
+        self.assertEqual(checked["summary"]["local_files"]["matched"], 0)
+
+        path = self.case / "artifact-register.csv"
+        with path.open(encoding="utf-8", newline="") as handle:
+            reader = csv.DictReader(handle)
+            fields, rows = reader.fieldnames + ["local_path"], list(reader)
+        rows[0].update(local_path="missing.bin", source_url_or_path="full; crop.bin")
+        with path.open("w", encoding="utf-8", newline="") as handle:
+            writer = csv.DictWriter(handle, fieldnames=fields)
+            writer.writeheader()
+            writer.writerows(rows)
+        checked = self.audit("--verify-local-files")
+        self.assertEqual(checked["summary"]["local_files"]["unavailable"], 1)
+        self.assertEqual(checked["summary"]["local_files"]["matched"], 0)
+
     def test_checksum_target_keeps_drive_and_colon_paths_local(self):
         for locator in ("C://scans/page.bin", r"C:\scans\page.bin", "scan:page.bin"):
             self.assertEqual(checksum_target({"source_url_or_path": locator}), locator)

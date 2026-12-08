@@ -119,6 +119,8 @@ references/
   orphans-guardianship-adoption.md  Orphans, guardianship, children's homes, FZO schools and adoption: records by period
 
   bessarabia-moldova.md          Bessarabia, Moldova, MASSR and the Dniester borderland
+  lithuania-belarus.md           Roman Catholic parish and consistory routes in historical Lithuanian–Belarusian lands
+  black-sea-germans.md           Black Sea German colonies: parish books, consistory copies and indexes
   familysearch-indexes.md       targeted browser research, permitted local snapshots and coverage
   familysearch-mcp.md           connected tools, structured reads, scoped writes and verification
   ww1-search.md                 GWAR WWI person/locality search and source-image locators
@@ -130,6 +132,7 @@ scripts/                         init_case.py, hash_artifact.py, audit_evidence.
                                  htr_search.py (fuzzy name search in recognized page text)
                                  check_gedcom.py (optional GEDCOM lint), and shared local analysis modules
 evals/discovery-and-logic.yaml   trigger and reasoning test cases
+evals/behavior/                  offline research exercises and reviewer rubrics
 tests/                           unit tests (python3 -m unittest discover -s tests)
 ```
 

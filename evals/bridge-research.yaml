@@ -1,0 +1,9 @@
+skill: ex-ussr-kinship-research
+version: "1.71.0"
+
+logic_cases:
+  - id: bridge_family_known_but_child_not_linked
+    request: "In a fictional case, Pavel son of Ilya lived in Lesnaya. A parish entry from a nearby village names an Ilya as the son of Petr and Darya. Their marriage is documented. The available household list names only household heads. How can we test whether they were Pavel's grandparents?"
+    expected:
+      - "Keep the candidate family's internal relationships separate from the unproven identity of the two men named Ilya."
+      - "Use known dates and places to seek a record connecting Pavel to a distinguishable father. Report the scope of the heads-only list and actual access."

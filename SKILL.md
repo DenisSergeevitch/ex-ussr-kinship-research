@@ -3,7 +3,7 @@ name: ex-ussr-kinship-research
 description: Research family history and test kinship claims in the former USSR, USSR and Russian Empire. Use personal records, parish registers, civil, military, migration, deportation and repression records, and unindexed scans to distinguish namesakes, build evidence chains and report findings. Read existing trees as leads and export source-cited GEDCOM on request. Reply in the user's language. Excludes tracking living people, finding current contacts or addresses, accessing closed records, bypassing protections and asserting biological kinship without independent confirmation.
 compatibility: Works with Codex and Claude Code. An in-app browser or web search, PDF/DOCX/image reading and file creation are useful. Use available search, catalogues/APIs and local materials. If one tool is unavailable, continue other checks.
 metadata:
-  version: "1.70.0"
+  version: "1.71.0"
   language: "en"
   reply_language: "user"
   region: "ex-USSR"
@@ -137,6 +137,8 @@ Consult `references/ex-ussr-locale-guide.md` when boundaries, language or script
 
 - Galicia or Bukovina — `references/habsburg-galicia-bukovina.md`.
 - Bessarabia, Moldova or the Moldavian ASSR — `references/bessarabia-moldova.md`.
+- Roman Catholic parishes of historical Vilna, Grodno, Minsk or Mogilev governorates — `references/lithuania-belarus.md`.
+- Lutheran and Reformed German colonies of the Black Sea area — `references/black-sea-germans.md`.
 - Armenian families or South Caucasus searches — `references/armenia-south-caucasus.md`.
 - Orenburg Cossack Host or Chelyabinsk and Verkhneuralsk districts of Orenburg Governorate — `references/orenburg-chelyabinsk-verkhneuralsk.md`.
 - Chechen families, the 1944 deportation and special settlements in Kazakhstan or Kyrgyzstan — `references/chechnya-deportation.md`.
@@ -155,7 +157,7 @@ Consult `references/ex-ussr-locale-guide.md` when boundaries, language or script
 
 Use `references/source-strategy.md` for tactics and source priorities. Locate relevant headings and rows in `references/seed-sources.md` with targeted searches for the region, historical province, archive, place or topic. Include relevant sections near the end and read matching rows in full. Verify currency and provenance of selected sources.
 
-For an unknown parent, use the parent-link route in `references/source-strategy.md` §2: reuse relevant supplied records and local indexes, then pursue the next document that can distinguish the parent–child link. Search results and named participants are leads until assessed against their source and the person's identity.
+For an unknown parent or an unverified connection to a candidate family, use the parent-link and bridging routes in `references/source-strategy.md` §2: reuse relevant supplied records and local indexes, then pursue a document that can distinguish the particular link. Search results and named participants are leads until assessed against their source and the person's identity.
 
 Use `references/field-lessons.md` for unindexed FamilySearch or archive scans, repression and deportation documents, military databases, vanished hamlets, occupied territories and exhausted public routes. See `references/russia-records-access.md` for Russian civil-registry certificates with additional particulars, access to repression and rehabilitation files, dispossession, disenfranchisement and cemetery records.
 

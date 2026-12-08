@@ -1,5 +1,12 @@
 # Release history
 
+## 1.71.0 — 2026-12-08
+
+- Add regional routes to Roman Catholic parish records in historical Lithuanian–Belarusian lands and to Lutheran and Reformed records for Black Sea German colonies. Distinguish parish books, consistory copies, transcriptions and item-level access. ([#465](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/465), [#466](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/466), [#463](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/issues/463))
+- Add Transcarpathian and Hungarian archive leads, Kyiv civil-registration routes and a broader query option after a material filtered zero in Yandex Archive Search. Point the RGADA description and PDF search to the official archive site. ([#469](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/469), [#468](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/468), [#474](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/474), [#475](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/475))
+- Verify local files in locator lists while preserving explicit checksum targets. Retry bounded empty HTTP 200 responses where JSON is expected. ([#467](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/467), [#471](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/471))
+- Clarify how to find records that can connect a known person to a candidate family. Add optional fictional offline exercises and rubrics for assessing agent behaviour. ([#472](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/472), [#473](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/473))
+
 ## 1.70.0 — 2026-12-07
 
 - Limit each optional report read to 16 MiB and require regular files without symlinks. Check chart output directories and anchor chart writes to the opened directory on supported POSIX systems. The portable fallback needs a trusted output parent when paths can change concurrently. ([#458](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/issues/458))

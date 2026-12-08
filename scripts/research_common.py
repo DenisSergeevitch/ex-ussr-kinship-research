@@ -37,9 +37,10 @@ def configure_utf8_stdio():
 class SourceError(Exception):
     """A source or checkpoint could not be read reliably."""
 
-    def __init__(self, message, status=None):
+    def __init__(self, message, status=None, *, retryable=False):
         super().__init__(message)
         self.status = status
+        self.retryable = retryable
 
 
 def timestamp():
@@ -282,6 +283,7 @@ class SourceClient:
             request = urllib.request.Request(url, data=data, headers=headers)
             try:
                 with self.opener.open(request, timeout=45) as response:
+                    response_status = getattr(response, "status", None)
                     raw = response.read(MAX_RESPONSE_BYTES + 1)
                     # Sized HTTPResponse.read() does not raise on an early EOF.
                     # Keep the byte cap while refusing a short declared-length body.
@@ -310,7 +312,11 @@ class SourceClient:
                 if attempt == 2:
                     raise SourceError("Сетевая ошибка или ошибка TLS; проверьте доступ к источнику.") from exc
             else:
-                return self._parse(raw, as_json)
+                try:
+                    return self._parse(raw, as_json)
+                except SourceError as exc:
+                    if not exc.retryable or response_status != 200 or attempt == 2:
+                        raise
             time.sleep(2 ** attempt)
         raise SourceError("Источник недоступен.")
 
@@ -326,6 +332,8 @@ class SourceClient:
             raise SourceError("Источник показывает CAPTCHA; проверку проходит пользователь.", 403)
         if not as_json:
             return content
+        if not content.strip():
+            raise SourceError("Источник вернул пустой ответ; проверьте доступ к источнику.", retryable=True)
         if content.lstrip().startswith("<"):
             raise SourceError("Вместо данных получена веб-страница; проверьте вход или CAPTCHA в браузере.", 403)
         try:
