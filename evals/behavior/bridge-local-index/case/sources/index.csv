@@ -1,0 +1,6 @@
+record_id,year,settlement,indexed_name,role,record_file
+R1,1925,Bor,Ilya Loginov,father,households.md#r1
+R2,1925,Bor,Ilya Loginov,head,households.md#r2
+R3,1925,Bor,Ilya Loginov,father,households.md#r3
+R4,1887,Bor,Ilya Loginov,child,baptisms.md#r4
+R5,1925,Bor,Ilya Loginov,father,households-copy.md#r5
