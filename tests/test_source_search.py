@@ -881,9 +881,24 @@ class HttpAndCliTests(unittest.TestCase):
 
         with patch.object(client.opener, "open", side_effect=lambda *a, **k: Response(b"plain text error")) as opened, \
                 patch.object(common.time, "sleep"):
-            with self.assertRaises(common.SourceError):
+            with self.assertRaises(common.SourceError) as caught:
                 client.request("/test")
         self.assertEqual(opened.call_count, 1)
+        self.assertFalse(caught.exception.retryable)
+
+        with patch.object(client.opener, "open", side_effect=lambda *a, **k: Response(b"")) as opened, \
+                patch.object(common.time, "sleep"):
+            self.assertEqual(client.request("/test", as_json=False), "")
+        self.assertEqual(opened.call_count, 1)
+
+        for payload in (b"<html>login</html>", b'<div class="smartcaptcha"></div>'):
+            with patch.object(client.opener, "open", side_effect=lambda *a, p=payload, **k: Response(p)) as opened, \
+                    patch.object(common.time, "sleep"):
+                with self.assertRaises(common.SourceError) as caught:
+                    client.request("/test")
+            self.assertEqual(opened.call_count, 1)
+            self.assertEqual(caught.exception.status, 403)
+            self.assertFalse(caught.exception.retryable)
 
     def test_short_retry_after_waits_once_and_long_or_429_stops(self):
         def busy(seconds, status=503):
