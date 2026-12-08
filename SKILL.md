@@ -155,7 +155,7 @@ Consult `references/ex-ussr-locale-guide.md` when boundaries, language or script
 
 Use `references/source-strategy.md` for tactics and source priorities. Locate relevant headings and rows in `references/seed-sources.md` with targeted searches for the region, historical province, archive, place or topic. Include relevant sections near the end and read matching rows in full. Verify currency and provenance of selected sources.
 
-For an unknown parent, use the parent-link route in `references/source-strategy.md` §2: reuse relevant supplied records and local indexes, then pursue the next document that can distinguish the parent–child link. Search results and named participants are leads until assessed against their source and the person's identity.
+For an unknown parent or an unverified connection to a candidate family, use the parent-link and bridging routes in `references/source-strategy.md` §2: reuse relevant supplied records and local indexes, then pursue a document that can distinguish the particular link. Search results and named participants are leads until assessed against their source and the person's identity.
 
 Use `references/field-lessons.md` for unindexed FamilySearch or archive scans, repression and deportation documents, military databases, vanished hamlets, occupied territories and exhausted public routes. See `references/russia-records-access.md` for Russian civil-registry certificates with additional particulars, access to repression and rehabilitation files, dispossession, disenfranchisement and cemetery records.
 
