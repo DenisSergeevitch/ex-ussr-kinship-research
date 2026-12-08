@@ -124,9 +124,27 @@ def fs_items(data):
 GWAR_CARD_PAGES = ("chelovek_donesenie", "chelovek_gospital", "chelovek_plen")
 
 
+def gwar_document_item(hit, identity, captured_at):
+    source = hit["_source"]
+    title = str(source.get("name") or "").strip()
+    ref = {"card": identity}
+    for key in ("fond_number", "opis_number", "delo_number", "documents_pages"):
+        if source.get(key):
+            ref[key] = source[key]
+    return {"id": identity, "snapshot": hit, "captured_at": captured_at,
+            "source_title": "GWAR — " + (title or str(hit["_id"])),
+            "source_url_or_path": "https://gwar.mil.ru/documents/",
+            "repository_or_archive": "GWAR; архив оригинала уточнить",
+            "archival_reference": encode(ref),
+            "record_date": str(source.get("date_from") or source.get("event_date_from") or ""),
+            "place_as_written": "",
+            "names_as_written": "",
+            "summary": "Запись каталога документов Первой мировой; состав и связь с лицом требуют проверки по документу."}
+
+
 def gwar_items(data):
     if not isinstance(data.get("hits"), list):
-        raise SourceError("Для GWAR передайте результат search или volost.")
+        raise SourceError("Для GWAR передайте результат search, volost или documents.")
     if not is_text(data.get("captured_at")):
         raise SourceError("captured_at должен быть строкой.")
     for number, hit in enumerate(data["hits"], 1):
@@ -134,6 +152,9 @@ def gwar_items(data):
             raise SourceError(f"Некорректная карточка GWAR {number}: нужны объект с _id и _source.")
         source = hit["_source"]
         identity = "|".join(str(hit.get(field, "")) for field in ("_index", "_type", "_id"))
+        if hit.get("_type") == "gwar_document":
+            yield gwar_document_item(hit, identity, data.get("captured_at") or "")
+            continue
         name = " ".join(str(source.get(field) or "") for field in ("last_name", "first_name", "middle_name")).strip()
         url = "https://gwar.mil.ru/heroes/"
         if hit.get("_type") in GWAR_CARD_PAGES and re.fullmatch(r"[0-9]+", str(hit["_id"])):

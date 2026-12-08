@@ -10,6 +10,7 @@ Start with distinguishing personal features. If the surname is distorted or the 
 python scripts/gwar.py search --surname "Иванов" --given "Пётр" --gubernia "Название губернии" --out <case>/sources/gwar-person.json
 python scripts/gwar.py search --birth-place "Название села" --gubernia "Название губернии" --out <case>/sources/gwar-village.json
 python scripts/gwar.py volost --volost "Название волости" --gubernia "Название губернии" --max-records 5000 --out <case>/sources/gwar-volost.json
+python scripts/gwar.py documents --query "Название части или документа" --fond "2000" --out <case>/sources/gwar-docs.json
 ```
 
 Run from the skill folder or use the script's absolute path. Store the case outside the skill. Python 3 and the standard library suffice. No account is required, but check actual access in the response. Inaccessibility cannot establish a person's absence.
@@ -21,6 +22,8 @@ All four card types are searched by default. Choose one or more with `--kind rep
 To resume a search saved before POW support, specify its original `--kind reports hospitals awards`. Use a new checkpoint file to expand the selection. Changing card types changes the query and preserves the old file.
 
 If surname searches poorly distinguish candidates, or a father's name may have entered the surname field, try a bounded search by historical volost and governorate and select plausible given and paternal names (section 3 of `ex-ussr-locale-guide.md`). Check useful volost spellings against found records, retaining actual coverage and card IDs. Exhaustive downloads and variant sweeps are unnecessary.
+
+`documents` searches WWI archival document entries (`gwar_document`) by title (`--query` / `--text`) and archive call numbers (`--fond`, `--opis`, `--delo`). Like card searches, it uses `--out` as a resumable checkpoint and returns catalogue leads that still require checking the underlying document.
 
 ## Coverage and resumption
 
@@ -91,7 +94,7 @@ Query-dependent `_score` and sort order do not create a new record version. A ca
 
 ## Technical details
 
-The public session starts at `GET /heroes/`. Search uses `POST /gt_data/?builder=Heroes` with the site's advanced-search fields, and page scans use `builder=HeroesStranitsa` with `linkedPages`. Both POST operations are read-only. Validate response structure and avoid guessing when the internal API changes.
+The public session starts at `GET /heroes/`. Card search uses `POST /gt_data/?builder=Heroes` with the site's advanced-search fields, document catalogue search uses `builder=Documents` with `gwar_document`, and page scans use `builder=HeroesStranitsa` with `linkedPages`. These POST operations are read-only. Validate response structure and avoid guessing when the internal API changes.
 
 The Russian Trusted Root/Sub CA certificates in `scripts/ca/` are distributed at `nuc-cdp.digital.gov.ru/cdp/rootca_ssl_rsa2022.crt` and `subca_ssl_rsa2024.crt`. Only GWAR's HTTPS client uses them. System trust stays intact, TLS verification stays enabled and new certificates are not downloaded automatically. For chain failures, check certificate provenance and validity with normal tools. They cannot fix a connection that fails before TLS. See section 6 of `browser-and-captcha.md` for failure layers.
 

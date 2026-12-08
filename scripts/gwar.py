@@ -61,8 +61,10 @@ def hit_key(hit):
     return "|".join(str(hit.get(field, "")) for field in ("_index", "_type", "_id"))
 
 
-def collect(client, fields, entities, limit, checkpoint=None):
+def collect(client, fields, entities, limit, checkpoint=None, builder="Heroes"):
     identity = {"source": "gwar", "query": fields, "entities": entities}
+    if builder != "Heroes":
+        identity["builder"] = builder
     state = {**identity, "fingerprint": fingerprint(identity), "total": None, "hits": [],
              "next_offset": 0, "started_at": timestamp(), "captured_at": timestamp(), "coverage": {"complete": False}}
     if checkpoint and Path(checkpoint).exists():
@@ -82,7 +84,7 @@ def collect(client, fields, entities, limit, checkpoint=None):
             client.request("/heroes/", as_json=False)
         while len(hits) < limit and (state["total"] is None or state["next_offset"] < state["total"]):
             requested_size = min(1000, limit - len(hits))
-            page, total = fetch_page(client, fields, state["next_offset"], requested_size, entities)
+            page, total = fetch_page(client, fields, state["next_offset"], requested_size, entities, builder=builder)
             if len(page) > requested_size:
                 raise SourceError("GWAR вернул больше запрошенного объёма; проверьте формат API.")
             if state["total"] is not None and state["total"] != total:
@@ -299,6 +301,13 @@ def parser():
     names.add_argument("--input", nargs="+", required=True, help="JSON-выдачи search/volost")
     names.add_argument("--target", help="Фамилия, с которой сравнить написания")
     names.add_argument("--out", help="JSON вне папки навыка; без него вывод в консоль")
+    docs = commands.add_parser("documents", help="Поиск документов Первой мировой (builderType=Documents)")
+    docs.add_argument("--query", "--text", dest="query", help="Поисковый запрос по названию документа (name)")
+    docs.add_argument("--fond", help="Номер фонда (fond_number)")
+    docs.add_argument("--opis", help="Номер описи (opis_number)")
+    docs.add_argument("--delo", help="Номер дела (delo_number)")
+    docs.add_argument("--max-records", type=positive, default=1000)
+    docs.add_argument("--out", required=True, help="JSON вне папки навыка; также контрольная точка")
     page = commands.add_parser("page", help="Найти скан и координаты строк по pages_id")
     page.add_argument("--pages", nargs="+", type=positive, required=True)
     page.add_argument("--out", required=True)
@@ -320,6 +329,14 @@ def exit_code(result):
     return 3
 
 
+def document_fields(args):
+    mapping = {"query": "name", "fond": "fond_number", "opis": "opis_number", "delo": "delo_number"}
+    fields = {field: getattr(args, key) for key, field in mapping.items() if getattr(args, key)}
+    if not fields:
+        raise SourceError("Укажите --query, --fond, --opis или --delo.")
+    return fields
+
+
 def main(argv=None):
     args = parser().parse_args(argv)
     try:
@@ -338,6 +355,10 @@ def main(argv=None):
         if args.command == "page":
             result = pages(source_client(), args.pages)
             output_json(result, path)
+        elif args.command == "documents":
+            with state_lock(str(path) + ".lock"):
+                result = collect(source_client(), document_fields(args), ["gwar_document"],
+                                 args.max_records, path, builder="Documents")
         else:
             if args.command == "volost":
                 fields = {"birth_place_volost": args.volost, "birth_place_gubernia": args.gubernia}

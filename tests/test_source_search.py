@@ -283,6 +283,46 @@ class GwarTests(unittest.TestCase):
             self.assertFalse(result["coverage"]["complete"])
             self.assertEqual(result["cards"], 1)
 
+    def test_documents_cli_queries_documents_builder_and_registers(self):
+        doc_hit = {
+            "_index": "gwar",
+            "_type": "gwar_document",
+            "_id": "77001",
+            "_source": {
+                "name": "Журнал военных действий условного полка",
+                "fond_number": "2000",
+                "opis_number": "1",
+                "delo_number": "42",
+                "date_from": "1915-05-01",
+            },
+        }
+        client = FakeClient(lambda path, body, as_json:
+                            "public page" if not as_json else {"hits": {"total": 1, "hits": [doc_hit]}})
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "docs.json"
+            with patch.object(gwar, "source_client", return_value=client):
+                code = gwar.main([
+                    "documents", "--query", "Условный полк", "--fond", "2000",
+                    "--opis", "1", "--delo", "42", "--out", str(out),
+                ])
+            self.assertEqual(code, 0)
+            path, body, _ = client.calls[-1]
+            self.assertEqual(path, "/gt_data/?builder=Documents")
+            self.assertEqual(body["builderType"], "Documents")
+            self.assertEqual(body["entities"], ["gwar_document"])
+            self.assertEqual(body["queryFields"], {
+                "name": "Условный полк", "fond_number": "2000", "opis_number": "1", "delo_number": "42",
+            })
+            saved = common.read_json(out)
+            self.assertEqual(saved["builder"], "Documents")
+            item, = register_search.gwar_items(saved)
+            self.assertEqual(item["source_title"], "GWAR — Журнал военных действий условного полка")
+            self.assertEqual(item["source_url_or_path"], "https://gwar.mil.ru/documents/")
+            self.assertIn("2000", item["archival_reference"])
+            self.assertIn("42", item["archival_reference"])
+            with patch("sys.stderr", new_callable=io.StringIO):
+                self.assertEqual(gwar.main(["documents", "--out", str(Path(tmp) / "empty.json")]), 1)
+
 
 class RegistrationTests(unittest.TestCase):
     def setUp(self):
