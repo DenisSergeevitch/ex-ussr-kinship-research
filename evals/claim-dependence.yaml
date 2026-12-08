@@ -50,3 +50,10 @@ logic_cases:
     expected:
       - "Сохранить оба исходных написания и неопределённость. Не утверждать, что I43 означает январь: при значении первого квартала 17 марта входит в этот интервал."
       - "Проверить подписи, соседние поля и контекст серии при доступности; не объявлять ни конфликт точных дат, ни его окончательное разрешение до установления смысла. Продолжать другие полезные проверки."
+
+  - id: dependence_us_petition_residence_and_witness_period
+    request: "Fictional example. In a May 1910 ship manifest a passenger named his brother A. in Boston. A possible brother stated in a July 1916 petition that he arrived in the United States in 1908 and had resided continuously in Massachusetts since December 1910. His witnesses knew him personally as a resident of the state since May 1911. How does this affect the brother hypothesis?"
+    expected:
+      - "Attribute the arrival date and the start of continuous residence in the state to the candidate's own statement. May 1911 bounds the period the witnesses vouched for."
+      - "The petition leaves room for an earlier stay in Boston. Kinship and the candidate's presence at the contact's address in May 1910 remain open."
+      - "Seek a record contemporary with the voyage, such as a directory entry or an act with the candidate's home address."
