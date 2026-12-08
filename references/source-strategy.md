@@ -45,6 +45,8 @@ site:официальный-домен "Фамилия" населённый-п�
 
 Start with distinguishing details, then broaden as needed. Avoid running every combination mechanically.
 
+**Cross-collection check after a material zero.** A zero result in a selected archive, date range, source type, participant role or recently updated subset covers only that subset. If a surname-and-place query matters to the question, repeat it in the aggregator's service-wide text search without those constraints, starting with the surname and historical place; try spelling variants and a likely given name only when useful. Include digitized directories, address books, newspapers and other library holdings alongside archival records. Open promising pages and verify the section and image, since two terms on one page may refer to different entries. Check the effective filters and log both searches with their URLs, conditions and results. Even a service-wide zero is limited to indexed text and available collections.
+
 ## 4. Using catalogs
 
 - Start with the record creator and administrative jurisdiction.
