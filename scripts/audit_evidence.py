@@ -461,12 +461,23 @@ def listed_local_files(row: dict[str, str]) -> list[str]:
     Only a plain locator column qualifies: an explicit local_path or snapshot
     provenance names the hash referent and must not be widened to other files.
     """
-    if row.get("local_path", "").strip() or "; snapshot=" in row.get("access_notes", ""):
+    notes = row.get("access_notes", "")
+    if row.get("local_path", "").strip() or "; snapshot=" in notes or "sha256_of=" in notes:
         return []
-    parts = [part.strip() for part in row.get("source_url_or_path", "").split(";")]
-    if len(parts) < 2:
+    locator = row.get("source_url_or_path", "")
+    if ";" not in locator:
         return []
-    return list(dict.fromkeys(part for part in parts if part and not is_url_locator(part)))
+    local = []
+    # A URI may contain semicolons. Whitespace after a separator makes the
+    # following locator unambiguous; an unspaced URI tail remains part of it.
+    for group in re.split(r";\s+", locator):
+        for value in group.split(";"):
+            value = value.strip()
+            if is_url_locator(value):
+                break
+            if value:
+                local.append(value)
+    return list(dict.fromkeys(local))
 
 
 def local_sha256(case_dir: Path, target: str) -> str | None:
@@ -483,7 +494,8 @@ def verify_local_files(case_dir: Path, artifacts: list[dict[str, str]],
     for row in artifacts:
         expected = row.get("sha256", "")
         target = checksum_target(row)
-        if not expected or not target or is_url_locator(target):
+        listed = listed_local_files(row)
+        if not expected or (not listed and (not target or is_url_locator(target))):
             counts["skipped"] += 1
             continue
         label = f"{row.get('artifact_id') or '<без ID>'} ({target})"
@@ -491,8 +503,10 @@ def verify_local_files(case_dir: Path, artifacts: list[dict[str, str]],
             warnings.append(f"{label}: некорректный SHA-256 в реестре")
             counts["skipped"] += 1
             continue
-        actual = local_sha256(case_dir, target)
-        listed = listed_local_files(row) if actual is None else []
+        actual = local_sha256(case_dir, target) if target and not is_url_locator(target) else None
+        if actual is not None:
+            # An existing literal filename, including a semicolon, takes precedence.
+            listed = []
         if len(listed) == 1:
             # "path; link" in one column: the single local entry is the hash referent.
             target, listed = listed[0], []
