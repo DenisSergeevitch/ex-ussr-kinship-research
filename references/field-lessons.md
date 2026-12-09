@@ -120,6 +120,9 @@ On 30–31.10.2026 [#204](https://github.com/DenisSergeevitch/ex-ussr-kinship-re
 - **Geographic coverage.** A village council heading may include neighboring villages and hamlets of the former volost. If the locality is missing, check books of the former volost center, volost executive committee or district registry bureau according to historical jurisdiction. Use contents, cover and records to determine settlements and act types included.
 - **Event and registration dates.** Some PDF filenames used event years for delayed or restored registrations. Verify both dates in the entry and check notes indicating continuation in another book. After an empty event-year search, consider an available name index spanning later registration years. Choose surname variants and fields by evidence and index design. Use family materials and inventory to select subsequent years, restored acts and other offices. Limit interim results to the books checked. Exhaustive years and variants are unnecessary. Match a late act by event date, place and family per `evidence-protocol.md`.
 - **Form fields.** Inspected births included parents' duration of cohabitation, marriage order and counts of children born/still living. Duration can estimate the beginning of cohabitation. A marriage registration year requires separate support. A death informant could be an institution. Check kinship in the text. Read ditto marks within the relevant column (below).
+- **Declarant field.** «Кем сделано заявление» may give a full name with patronymic and residence where the parents' fields give only given names. Declarants other than a parent were often relatives, neighbours or a settlement representative who registered several households on one day. A declarant's patronymic shared with a target family is a lead to kinship, not proof.
+- **Birth order bounds siblings.** The counts «который ребёнок по числу родившихся / оставшихся в живых» bound how many children were born before the act. A sibling named in family testimony but outside that count was probably born later, unless the count is wrong. Use it to choose later books.
+- **Whole-book sweep for one settlement.** If a volost or village council book covers the target settlement, list every act naming it: surnames, parents, ages, act and frame. The roster supplies neighbours, in-laws and declarants to check in later sources and documents coverage for a negative result. List illegible or damaged acts separately.
 
 ### Visual reading checks
 
@@ -343,6 +346,12 @@ When a civil act names a declarant, preserve the role and any stated relationshi
 A file on issuing or repaying loans records a particular transaction. Use headings, forms and contents to establish whom it counted. A family's absence applies only to that operation and the material read. For travel seek movement or registration records if those series survive. If correspondence says a list was sent to the destination authority, check incoming papers at the recipient.
 
 For vaguely titled subject files, incoming registers and internal inventories may help. Check what the register recorded during the period and where the number appears. If the inventory number matches earlier internal numbering, use it to reach the folio. Sampled frames establish only the areas inspected. Describe coverage and verify derivative indexes per `search-result-validation.md` and `evidence-protocol.md` on negative results.
+
+### Okrug-period records (1923–1930)
+
+From 1923 to 1930 Ural Oblast districts belonged to okrugs. Okrug and district executive committee fonds of those years, including 1930 dekulakization lists, commission protocols and exile files, may be held by the archive in the former okrug centre rather than the oblast archive. For example, on 09.12.2026 the fund lists of the State Archive in Irbit showed the Irbit okrug executive committee and a district executive committee of that okrug, not their copies in GASO. Check the fund lists of the okrug-centre archive before writing to the oblast archive. Personal OGPU files of the dekulakized are held elsewhere (see `seed-sources.md`).
+
+District municipal archives usually hold fonds from about 1930 onward: district and village councils, household books and voter lists. Lists of their fonds as of 2010 were published on uralarchives.ru and on 09.12.2026 remained readable through web.archive.org when a district website did not answer. Such a list may be outdated; confirm current holdings with the archive.
 
 ### Resettlement plots in Siberia and the Urals: arrival window and place identity
 
