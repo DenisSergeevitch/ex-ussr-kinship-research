@@ -174,6 +174,12 @@ If early death could distinguish namesakes, start with available death entries i
 
 Attributing a record to a person and proving a relationship edge are separate conclusions with their own sources. Established identity does not make all edges `corroborated`. A document explicitly naming kinship does not resolve namesakes. A patronymic suggests a candidate father without proving paternity. Keep `single-source` or `unresolved` until the edge meets the appropriate evidence criteria.
 
+### Comparing proposed parents
+
+When records point to different possible parents of the same person, compare each proposed parent–child edge against the same identifying details: the child, parent and other named people, dates, places, roles and source for each observation. Preserve missing details as unknown and distinguish a conflict between readings from a conflict between identified people. A note or compact comparison in the existing case is enough; retain the sources and the reasons that support or challenge each version.
+
+Consider alternatives warranted by the material, such as namesakes, a later marriage, or a parent, stepparent or another relative recorded in a different role. A later spouse is not automatically a child's parent; a spouse's name in another person's record does not establish that person as the child's sibling. Compare information dates and explicit family relationships before using chronology to accept or exclude a candidate. Choose an available record likely to name the child with the relevant parent or to distinguish the families, and state what either outcome would mean. Reassess the particular edge and provenance when new evidence arrives. Copied records do not become independent by supporting different versions; do not calculate probabilities from matching fields or eliminate an alternative merely because its source is inaccessible.
+
 ## Testing relationship types
 
 ### Parent and child
