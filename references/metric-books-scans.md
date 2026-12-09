@@ -24,6 +24,12 @@ For a permitted local, nonrecursive image series whose filename numbering and ex
 
 ## Searching a register
 
+When a usable transcription or index is available, search it before creating new recognition for the same material, unless the task calls for another approach. Start with the known person's relevant role, name variants, place and period where supported. If results are unexpectedly empty or too broad, adjust a useful condition at a time: for example try a variant, omit an uncertain role or surname, or use a wider period. Follow the service's actual search semantics; a year filter may describe the file rather than the act. A known relevant entry can serve as a control when needed (`search-result-validation.md`). Record the queries, filters and actual coverage in the existing log, not as a claim about the whole archive.
+
+For permitted local page-level text, `scripts/htr_search.py` can also search existing transcriptions without creating OCR; see “Machine recognition of a series” for input formats and limits. It selects pages, and its matched lines can belong to different acts. Search terms are normalized and may match approximately; choose tolerances and variants for the material.
+
+A match may be at document, page, line or act level. Open the full transcription and identify the act boundaries and each person's role before treating co-occurring terms as one family. A hit can also be a namesake, witness or another household. Follow the locator to the image and verify material names, relationships, date and section in context. If the image is inaccessible, preserve the transcription as a provisional lead and seek an available source that can test it. Do not equate no transcription hits with no event in the book; unreadable, unindexed and unsearched portions remain open.
+
 Use the title page, reference frames and book structure to choose sections, years and fields relevant to the question. Retain material candidates in scope, including as-yet unresolved namesakes. A contact sheet or OCR can identify frames for checking. Verify significant finds on the full image with relevant context. For preserving images and using overview strips see `field-lessons.md` §1.
 
 In consistory copies the parish may be in another archival unit for the same year. Additional acts may follow the certification entry, and filming may switch from single pages to double-page openings. When indicated, establish boundaries from the particular volume under `field-lessons.md`, “Order of parts in a composite volume”.
