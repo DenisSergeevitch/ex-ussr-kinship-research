@@ -1,5 +1,11 @@
 # Release history
 
+## Unreleased
+
+- Add `scripts/register_add.py` to append register rows with the next free ID after checking references and declared independence groups, and `scripts/probe_access.py` to locate the failure stage for several sources without disabling certificate checks or bypassing protections.
+- Add a St Petersburg, Petrograd and Leningrad guide: spbarchives, the Leningrad defence medal database, «Весь Петербург»/«Весь Ленинград» directories, «Возвращённые имена» and relatives at a shared address.
+- Add a merchant and river fleet checklist with US crew lists and port newspapers, a ОБД «Мемориал» search URL format, hiring a researcher at an archive, the latest-date practice of the 75-year restriction, and background-task reporting. Add related seed sources.
+
 ## 1.71.0 — 2026-12-08
 
 - Add regional routes to Roman Catholic parish records in historical Lithuanian–Belarusian lands and to Lutheran and Reformed records for Black Sea German colonies. Distinguish parish books, consistory copies, transcriptions and item-level access. ([#465](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/465), [#466](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/466), [#463](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/issues/463))
