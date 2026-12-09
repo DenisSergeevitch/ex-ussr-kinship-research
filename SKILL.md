@@ -106,6 +106,14 @@ Fill these as research progresses. Keep unknowns explicit.
 - `photos/` — photographs and their descriptions in `README.md` (step 6a).
 - `report.pdf` — optional export only on explicit request (step 12).
 
+Append register rows with the helper. It assigns the next free ID and, before writing, checks references to persons, artifacts and claims and that declared independence groups belong to the cited artifacts. It does not assess statuses; run the audit (step 10) after writing.
+
+```bash
+python3 "/path/to/installed-skill/scripts/register_add.py" --case-dir "/path/to/case" --register artifact|claim|person|relationship|search --json "<file.json|->"
+```
+
+Record a statement by the user or a relative in chat that matters for a conclusion (identity, address, kinship) as its own `user statement` artifact with its own independence group (`FAMILY-ORAL-<informant>`), without unnecessary personal data. A family confirmation does not become a document (`references/evidence-protocol.md`).
+
 Hash a local artifact with:
 
 ```bash
@@ -143,6 +151,7 @@ Consult `references/ex-ussr-locale-guide.md` when boundaries, language or script
 - Orenburg Cossack Host or Chelyabinsk and Verkhneuralsk districts of Orenburg Governorate — `references/orenburg-chelyabinsk-verkhneuralsk.md`.
 - Chechen families, the 1944 deportation and special settlements in Kazakhstan or Kyrgyzstan — `references/chechnya-deportation.md`.
 - Forced laborers, Ostarbeiter and Soviet citizens who died or were registered in Germany in 1941–1945 — `references/germany-forced-labour.md`.
+- Residents of St Petersburg, Petrograd and Leningrad in the twentieth century (spbarchives, the medal "For the Defence of Leningrad", the "Блокада" memory book, the «Весь Петербург»/«Весь Ленинград» directories, house registers) — `references/saint-petersburg-leningrad.md`.
 
 ## Step 5. Plan the search
 
@@ -191,7 +200,13 @@ Look for relevant photos during the document search without waiting for a separa
 2. Save accessible, in-scope historical images within source restrictions without asking about each file. Register them as artifacts and describe them in `photos/README.md`.
 3. Record coverage. `not-found` means the checked sources yielded no photo.
 
-For login, CAPTCHA and access errors use `references/browser-and-captcha.md`. Record the unavailable route and continue elsewhere.
+For login, CAPTCHA and access errors use `references/browser-and-captcha.md`. Record the unavailable route and continue elsewhere. To locate the failure stage for several sources at once, at the start of work or after the user's network changes, use the probe script rather than manual requests one by one:
+
+```bash
+python3 "/path/to/installed-skill/scripts/probe_access.py" <domains or URLs> --case-dir "/path/to/case" --markdown "/path/to/case/access-status.md"
+```
+
+It keeps certificate verification on, does not pass CAPTCHA and does not disguise itself as a browser. Its verdicts (`dns`, `timeout`, `untrusted_ca`, `bot_check`, `geo_block`, `login` and others) are hypotheses for choosing the next step under `references/browser-and-captcha.md` §6; a timeout alone does not establish geoblocking.
 
 ### 6b. Request information from an institution
 
@@ -222,6 +237,7 @@ Use explainable statuses without numeric “truth percentages”:
 3. Record the grounds for each `person_id` merge or split.
 4. Where useful examine spouses, parents, children, siblings, godparents, witnesses and neighbors.
 5. Sharing a household does not establish biological kinship.
+6. **Relative at a shared address.** A namesake of suitable age at a known address (medal cards, directories, memory books, house registers) is a candidate household member, not an established relative. The same patronymic for a presumed couple also allows a brother and sister. Note a flat number that differs between handwritten and transcribed sources and resolve it from the house register or family testimony (`references/saint-petersburg-leningrad.md` §6).
 
 ## Step 9. Test the kinship chain
 
