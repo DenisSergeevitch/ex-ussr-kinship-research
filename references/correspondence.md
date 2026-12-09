@@ -96,3 +96,19 @@ If a negative reply’s coverage is unclear, clarify through the authorized chan
 - For referrals preserve what was said orally and what the written notice says. Mark recipient registration from the recipient’s own confirmation. If needed, check request status through an already authorized channel.
 - **Replies to a community post.** On an assigned check, read relevant replies and available nested threads. Use comment count for navigation. Compare substance with the working plan. Save significant leads and provenance in the case and necessary actions and status in the current plan.
 - Derive the next check date from the institution’s confirmation or agreement with the user. There is no universal response period. Automatic mailbox monitoring and repeat inquiries require corresponding authorization. Check relevant threads only.
+
+## 5. A hired researcher at the archive
+
+When many files are needed and the archive charges hundreds of roubles per copied sheet, a researcher with a reader's card who photographs the files in the reading room can cost less. An example for the St Petersburg archives as of 22 November 2026: an archival copy costs 297 ₽ per sheet and own photography 26 ₽ per sheet (`saint-petersburg-leningrad.md` §2), so 100 frames cost about 30,000 ₽ as copies and 6,000–11,000 ₽ photographed by a researcher paid for their time. This is an estimate, not a tariff.
+
+- **Where to look.** The researchers' catalogue on the VGD forum (`forum.vgd.ru`, research orders section: city, status, minimum order, reviews and forum history), private service marketplaces (e.g. the «Архивные услуги» section of Яндекс Услуги) and VGD mutual-help threads for the archive. Researchers set their own rates; compare reviews and experience with the archive in question.
+- **The agent only prepares.** The user chooses the researcher, corresponds, agrees the price and pays. The agent does not write to researchers or pay without an explicit instruction stating the amount (§3 and `privacy-and-safety.md`).
+- **Brief for the researcher** (prepared by the agent):
+  - for each file: archive, fond, series, file, covering dates and number of sheets from the card; which sheets to photograph (all or a range) and why;
+  - photography terms: each page whole, with the cover and the certification sheet, margins uncropped, readable resolution, files named by reference and sheet number;
+  - what to do if a file is not issued (poor condition, access restriction): report the reason rather than choosing a substitute;
+  - delivery format and deadline.
+- **The 75-year restriction.** For files with documents younger than 75 years the researcher needs a notarized power of attorney from an heir and copies of the kinship documents (`russia-records-access.md` §2, item 7). Pass the user's passport details only for the power of attorney.
+- **Pay in stages**, e.g. after the first visit and the photographs received.
+- **Requests already filed** with the same archive for the same files go into the plan, so the work is not paid for twice.
+- **Photographs received** are artifacts: researcher, date of photography, reference, sheets, and file checksums (`scripts/hash_artifact.py`).
