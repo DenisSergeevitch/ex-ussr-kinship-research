@@ -89,6 +89,27 @@ For PDF export, use static HTML with local or embedded images. The exporter reje
 
 `build_pdf.py` prints its messages in English. With a Russian locale (`LANG=ru_RU.UTF-8`, or the Windows display language) they are in Russian; `KINSHIP_LANG=en` or `KINSHIP_LANG=ru` overrides the locale. Translations are in `scripts/locales/<language>.json`, keyed by the English message.
 
+### Kinship charts
+
+`kinship_charts.py` draws optional SVG charts from the case registers. Run it from the installed skill directory or use the script’s absolute path.
+
+```bash
+python scripts/kinship_charts.py --case-dir ~/kinship-cases/my-case --root P-0001 --lang en
+```
+
+| Option | Default | Effect |
+|---|---|---|
+| `--charts` | `all` | Comma-separated: `pedigree-landscape`, `pedigree-portrait`, `fan`, `hourglass`, `descendancy` |
+| `--generations` | `7` | Generations to draw, from 2 to 12 |
+| `--focus` | `--root` | Person at the centre of the hourglass |
+| `--descendancy-root` | `--root` | Ancestor whose descendants are listed |
+| `--href-template` | none | Link from each person box, e.g. `'#{person_id}'` or `people/{person_id}.html`; only `{person_id}`, relative paths, anchors and http(s) |
+| `--lang` | `ru` | Labels and notes in `en` or `ru`; it does not follow the locale |
+| `--out` | `<case>/charts` | Output folder, outside the skill folder; files are named `<chart>.svg` |
+| `--overwrite` | off | Replace existing SVGs. Without it a repeated run stops before writing if any target file exists |
+
+The charts are private working files and supplement the HTML report.
+
 ## Family trees in GEDCOM
 
 [GEDCOM](https://gedcom.io/specs/) is a standard format for exchanging genealogical data between programs. When you ask the agent to build or export a tree, it prepares a local `.ged` file with source citations and evidence notes. The default is GEDCOM 5.5.1 in UTF-8 for compatibility; use another supported version, such as GEDCOM 7, when you or your chosen program require it.
@@ -130,6 +151,7 @@ assets/                          case intake, CSV registers, final report templa
 scripts/                         init_case.py, hash_artifact.py, audit_evidence.py, build_pdf.py
                                  familysearch.py, gwar.py, register_search.py, scan_montage.py (needs Pillow)
                                  htr_search.py (fuzzy name search in recognized page text)
+                                 kinship_charts.py (optional SVG charts from the registers)
                                  check_gedcom.py (optional GEDCOM lint), and shared local analysis modules
 evals/discovery-and-logic.yaml   trigger and reasoning test cases
 evals/behavior/                  offline research exercises and reviewer rubrics
