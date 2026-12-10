@@ -17,6 +17,7 @@ from pathlib import Path
 
 from scripts.audit_evidence import (
     MAX_REPORT_BYTES, ReportHTMLReader, artifact_groups, audit_report, checksum_target, has_direct_record,
+    resolve_local_path,
 )
 
 SCRIPTS = Path(__file__).resolve().parent.parent / "scripts"
@@ -798,6 +799,172 @@ class AuditCase(unittest.TestCase):
         self.update_row("claims-register.csv", "C-0001", confidence="")
         self.update_row("relationship-register.csv", "R-0001", confidence="high")
         self.assertEqual(self.audit()["warnings"], [])
+
+    def test_verify_local_files_resolves_ancestor_anchored_paths(self):
+        with tempfile.TemporaryDirectory() as workspace_tmp:
+            workspace = Path(workspace_tmp)
+            branch_a = workspace / "dossiers" / "branch-a"
+            branch_b = workspace / "dossiers" / "branch-b"
+            shared_dir = workspace / "dossiers" / "shared-scans"
+            subprocess.run(
+                [sys.executable, str(SCRIPTS / "init_case.py"), "--case-dir", str(branch_a),
+                 "--research-question", "q"],
+                check=True, capture_output=True,
+            )
+            with (branch_a / "person-register.csv").open("a", encoding="utf-8") as handle:
+                handle.write(PERSON.format(id="P-0001") + "\n")
+
+            own = branch_a / "sources" / "own.bin"
+            own.parent.mkdir(parents=True, exist_ok=True)
+            own.write_bytes(b"own-record")
+            own_sha = hashlib.sha256(b"own-record").hexdigest()
+
+            shared = shared_dir / "folio.bin"
+            shared.parent.mkdir(parents=True, exist_ok=True)
+            shared.write_bytes(b"shared-record")
+            shared_sha = hashlib.sha256(b"shared-record").hexdigest()
+
+            crop = branch_b / "sources" / "crop.bin"
+            crop.parent.mkdir(parents=True, exist_ok=True)
+            crop.write_bytes(b"crop-record")
+
+            rows = [
+                ARTIFACT.format(id="A-0001", group="G1", claims=""),
+                ARTIFACT.format(id="A-0002", group="G2", claims=""),
+                ARTIFACT.format(id="A-0003", group="G3", claims=""),
+                ARTIFACT.format(id="A-0004", group="G4", claims=""),
+                ARTIFACT.format(id="A-0005", group="G5", claims=""),
+                ARTIFACT.format(id="A-0006", group="G6", claims=""),
+            ]
+            with (branch_a / "artifact-register.csv").open("a", encoding="utf-8") as handle:
+                handle.write("".join(line + "\n" for line in rows))
+
+            reg = branch_a / "artifact-register.csv"
+            with reg.open(encoding="utf-8", newline="") as handle:
+                reader = csv.DictReader(handle)
+                fields, items = reader.fieldnames, list(reader)
+            updates = {
+                "A-0001": {"source_url_or_path": "branch-a/sources/own.bin", "sha256": own_sha},
+                "A-0002": {"source_url_or_path": "dossiers/branch-a/sources/own.bin", "sha256": own_sha},
+                "A-0003": {"source_url_or_path": "dossiers/shared-scans/folio.bin", "sha256": shared_sha},
+                "A-0004": {"source_url_or_path": "./branch-a/sources/own.bin", "sha256": own_sha},
+                "A-0005": {"source_url_or_path": (
+                    "dossiers/branch-b/sources/crop.bin; "
+                    "dossiers/shared-scans/folio.bin; "
+                    "https://example.invalid/item"
+                ), "sha256": shared_sha},
+                "A-0006": {"source_url_or_path": "../shared-scans/folio.bin", "sha256": shared_sha},
+            }
+            for item in items:
+                item.update(updates.get(item["artifact_id"], {}))
+            with reg.open("w", encoding="utf-8", newline="") as handle:
+                writer = csv.DictWriter(handle, fieldnames=fields)
+                writer.writeheader()
+                writer.writerows(items)
+
+            proc = subprocess.run(
+                [sys.executable, str(SCRIPTS / "audit_evidence.py"), "--case-dir", str(branch_a),
+                 "--json", "--verify-local-files"],
+                capture_output=True, encoding="utf-8",
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            checked = json.loads(proc.stdout)
+            self.assertEqual(checked["errors"], [])
+            self.assertEqual(checked["warnings"], [])
+            self.assertEqual(checked["summary"]["local_files"]["matched"], 6)
+
+            shared.write_bytes(b"modified-shared-record")
+            proc = subprocess.run(
+                [sys.executable, str(SCRIPTS / "audit_evidence.py"), "--case-dir", str(branch_a),
+                 "--json", "--verify-local-files"],
+                capture_output=True, encoding="utf-8",
+            )
+            self.assertEqual(proc.returncode, 1, proc.stderr)
+            changed = json.loads(proc.stdout)
+            self.assertEqual(changed["summary"]["local_files"]["matched"], 3)
+            self.assertEqual(changed["summary"]["local_files"]["mismatched"], 2)
+            self.assertEqual(changed["summary"]["local_files"]["unattributed"], 1)
+
+            # Direct helper checks: unnormalized case_dir resolves, 3-level-up grandparent is rejected.
+            unnormalized = branch_a / ".." / "branch-a"
+            self.assertEqual(
+                resolve_local_path(unnormalized, "dossiers/shared-scans/folio.bin"),
+                shared.resolve(),
+            )
+            self.assertIsNone(
+                resolve_local_path(branch_a, f"{workspace.name}/dossiers/shared-scans/folio.bin")
+            )
+
+    def test_verify_local_files_prefers_case_dir_and_rejects_unanchored_parent_files(self):
+        with tempfile.TemporaryDirectory() as workspace_tmp:
+            workspace = Path(workspace_tmp)
+            branch_a = workspace / "dossiers" / "branch-a"
+            subprocess.run(
+                [sys.executable, str(SCRIPTS / "init_case.py"), "--case-dir", str(branch_a),
+                 "--research-question", "q"],
+                check=True, capture_output=True,
+            )
+            with (branch_a / "person-register.csv").open("a", encoding="utf-8") as handle:
+                handle.write(PERSON.format(id="P-0001") + "\n")
+
+            # Unanchored sibling/parent files (single-segment and multi-segment) must not match.
+            for outside in (workspace / "outside.bin",
+                            workspace / "dossiers" / "outside.bin",
+                            workspace / "sources" / "outside.bin",
+                            workspace / "dossiers" / "sources" / "outside.bin"):
+                outside.parent.mkdir(parents=True, exist_ok=True)
+                outside.write_bytes(b"outside")
+            outside_sha = hashlib.sha256(b"outside").hexdigest()
+
+            # Direct in-case match must take precedence over an ancestor-anchored match.
+            nested = branch_a / "branch-a" / "sources" / "page.bin"
+            nested.parent.mkdir(parents=True, exist_ok=True)
+            nested.write_bytes(b"nested-inside-case")
+            anchored = branch_a / "sources" / "page.bin"
+            anchored.parent.mkdir(parents=True, exist_ok=True)
+            anchored.write_bytes(b"anchored-file")
+            anchored_sha = hashlib.sha256(b"anchored-file").hexdigest()
+
+            rows = [
+                ARTIFACT.format(id="A-0001", group="G1", claims=""),
+                ARTIFACT.format(id="A-0002", group="G2", claims=""),
+                ARTIFACT.format(id="A-0003", group="G3", claims=""),
+                ARTIFACT.format(id="A-0004", group="G4", claims=""),
+            ]
+            with (branch_a / "artifact-register.csv").open("a", encoding="utf-8") as handle:
+                handle.write("".join(line + "\n" for line in rows))
+
+            reg = branch_a / "artifact-register.csv"
+            with reg.open(encoding="utf-8", newline="") as handle:
+                reader = csv.DictReader(handle)
+                fields, items = reader.fieldnames, list(reader)
+            updates = {
+                "A-0001": {"source_url_or_path": "sources/outside.bin", "sha256": outside_sha},
+                "A-0002": {"source_url_or_path": "outside.bin", "sha256": outside_sha},
+                "A-0003": {"source_url_or_path": "branch-a/sources/page.bin", "sha256": anchored_sha},
+                "A-0004": {"source_url_or_path": "dossiers/../dossiers/branch-a/sources/page.bin",
+                           "sha256": anchored_sha},
+            }
+            for item in items:
+                item.update(updates.get(item["artifact_id"], {}))
+            with reg.open("w", encoding="utf-8", newline="") as handle:
+                writer = csv.DictWriter(handle, fieldnames=fields)
+                writer.writeheader()
+                writer.writerows(items)
+
+            proc = subprocess.run(
+                [sys.executable, str(SCRIPTS / "audit_evidence.py"), "--case-dir", str(branch_a),
+                 "--json", "--verify-local-files"],
+                capture_output=True, encoding="utf-8",
+            )
+            self.assertEqual(proc.returncode, 1, proc.stderr)
+            checked = json.loads(proc.stdout)
+            # A-0001 & A-0002: unanchored parent files ignored -> unavailable.
+            # A-0003: direct nested file wins over ancestor-anchored -> mismatched against anchored_sha.
+            # A-0004: traversal path rejected from fallback -> unavailable.
+            self.assertEqual(checked["summary"]["local_files"]["matched"], 0)
+            self.assertEqual(checked["summary"]["local_files"]["mismatched"], 1)
+            self.assertEqual(checked["summary"]["local_files"]["unavailable"], 3)
 
 
 if __name__ == "__main__":

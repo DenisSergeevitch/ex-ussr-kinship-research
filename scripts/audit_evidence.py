@@ -480,10 +480,28 @@ def listed_local_files(row: dict[str, str]) -> list[str]:
     return list(dict.fromkeys(local))
 
 
+def resolve_local_path(case_dir: Path, target: str) -> Path | None:
+    """Resolve a local artifact path in case_dir or anchored to its enclosing folder."""
+    raw = Path(target).expanduser()
+    direct = case_dir / raw
+    if direct.is_file():
+        return direct
+    if raw.anchor or len(raw.parts) < 2 or ".." in raw.parts:
+        return None
+    base = case_dir.resolve()
+    first = Path(raw.parts[0])
+    for ancestor in (base, base.parent):
+        if ancestor.name and first == Path(ancestor.name):
+            candidate = ancestor.parent / raw
+            if candidate.is_file():
+                return candidate
+    return None
+
+
 def local_sha256(case_dir: Path, target: str) -> str | None:
     try:
-        path = case_dir / Path(target).expanduser()
-        return sha256_file(path) if path.is_file() else None
+        path = resolve_local_path(case_dir, target)
+        return sha256_file(path) if path is not None else None
     except (OSError, RuntimeError, ValueError):
         return None
 
