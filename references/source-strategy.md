@@ -220,6 +220,8 @@ Use available readers and existing registers. A dedicated converter is optional.
 
 **Reconciling research versions.** For a material discrepancy between tree, export and research summary, compare the specific claim and participant IDs to the existing case. Save version provenance and known dates. Distinguish unsupported from refuted. Assess documents and dependence per `evidence-protocol.md`; choose an available check that can distinguish the versions. Reimport alone does not overturn an evaluated relationship or reinstate a rejected claim. Preserve grounds for rejection and any evidence-based revision history. Keep the original file intact. Note material unresolved discrepancies in plan and report. A simple format conversion preserves the source assertions per `gedcom.md` §2.
 
+For an existing GEDCOM and case registers, `gedcom.md` describes an optional read-only relationship check using existing `REFN` or a reviewed explicit ID mapping; it identifies selected discrepancies and limits without deciding identities or making edits.
+
 **Family-maintained pages.** Include relevant pages in the first pass: FamilySearch, Geni and MyHeritage trees, ВГД forum threads, «Бессмертный полк» and «Дорога памяти» for wartime participants, «Бессмертный барак» and «Последний адрес» for victims of repression, and Yad Vashem Pages of Testimony for Holocaust victims. These often contain family scans and photos missing from state databases. Evaluate individual materials and independence per `evidence-protocol.md` on originality. Identify and describe photos per `photo-search.md`.
 
 ## 8. Unstable or questionable resources
