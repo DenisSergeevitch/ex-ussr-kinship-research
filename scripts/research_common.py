@@ -361,6 +361,9 @@ class SourceClient:
 
 
 def read_register(path, id_field):
+    info = path.lstat()
+    if not stat.S_ISREG(info.st_mode) or is_link_stat(info):
+        raise SourceError(f"Реестр {path.name} должен быть обычным файлом в папке дела.")
     try:
         with path.open(encoding="utf-8-sig", newline="") as handle:
             reader = csv.DictReader(handle, strict=True)
@@ -384,7 +387,10 @@ def save_register(path, fields, rows):
     writer = csv.DictWriter(stream, fieldnames=fields)
     writer.writeheader()
     writer.writerows(rows)
-    atomic_bytes(path, stream.getvalue().encode("utf-8"))
+    content = stream.getvalue().encode("utf-8")
+    with checked_directory(path.parent, case_roots=(path.parent,)) as (directory, descriptor):
+        destination = directory / path.name if descriptor is None else path.name
+        private_bytes(destination, content, dir_fd=descriptor, overwrite=True)
 
 
 def next_id(rows, field, prefix):

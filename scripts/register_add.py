@@ -24,8 +24,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))  # `python -I` omits th
 from audit_evidence import (VALID_CLAIM_STATUSES, VALID_CONFIDENCE, artifact_groups, split_ids,
                             unbacked_declared_groups)
 from i18n import tr
-from research_common import (SourceError, configure_utf8_stdio, next_id, outside_skill, read_register,
-                             register_lock, save_register)
+from research_common import (SourceError, configure_utf8_stdio, next_id, outside_skill,
+                             read_register, register_lock, save_register)
 
 REGISTERS = {
     "artifact": ("artifact-register.csv", "artifact_id", "A-"),
@@ -55,8 +55,9 @@ SINGLE_ID = {("relationship", "person_a_id"), ("relationship", "person_b_id")}
 
 def load(case, kind):
     name, id_field, _ = REGISTERS[kind]
-    fields, rows = read_register(case / name, id_field)
-    return case / name, fields, rows
+    path = case / name
+    fields, rows = read_register(path, id_field)
+    return path, fields, rows
 
 
 def read_input(value):
