@@ -1,5 +1,12 @@
 # Release history
 
+## 1.72.0 — 2026-12-10
+
+- Search the public GWAR document catalogue by title and call number. Register results as leads with the catalogue locator, and keep existing card checkpoints compatible. ([#470](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/470))
+- Document SVG chart options, defaults and output paths in the English README. ([#477](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/477))
+- Clarify comparison of proposed parents, jurisdiction and age checks for household lists, and family searches in existing transcriptions. Add fictional examples of these decisions. ([#483](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/483), [#484](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/484), [#485](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/485))
+- Record branch-specific plan and register coverage when resuming long cases. Add dated resettlement plot leads and a civil-act declarant check. ([#478](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/issues/478), [#486](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/486))
+
 ## 1.71.0 — 2026-12-08
 
 - Add regional routes to Roman Catholic parish records in historical Lithuanian–Belarusian lands and to Lutheran and Reformed records for Black Sea German colonies. Distinguish parish books, consistory copies, transcriptions and item-level access. ([#465](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/465), [#466](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/466), [#463](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/issues/463))
