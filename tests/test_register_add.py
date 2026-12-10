@@ -18,7 +18,9 @@ import register_search  # noqa: E402
 import research_common  # noqa: E402
 
 
-class RegisterAddCase(unittest.TestCase):
+class CaseMixin:
+    """Temporary case and helpers; defines no tests itself."""
+
     def setUp(self) -> None:
         self.tmp = tempfile.TemporaryDirectory()
         self.case = Path(self.tmp.name) / "case"
@@ -39,6 +41,8 @@ class RegisterAddCase(unittest.TestCase):
         with (self.case / name).open(encoding="utf-8-sig", newline="") as handle:
             return list(csv.DictReader(handle))
 
+
+class RegisterAddCase(CaseMixin, unittest.TestCase):
     def test_assigns_next_ids_and_writes(self) -> None:
         code, out, err = self.add("person", [{"preferred_label": "A"}, {"preferred_label": "B"}])
         self.assertEqual(code, 0, err)
@@ -91,11 +95,8 @@ class RegisterAddCase(unittest.TestCase):
         self.assertTrue(any("independence_group" in p for p in out["problems"]))
 
 
-if __name__ == "__main__":
-    unittest.main()
 
-
-class SharedRegisterLock(RegisterAddCase):
+class SharedRegisterLock(CaseMixin, unittest.TestCase):
     """register_add.py and register_search.py must exclude each other."""
 
     def test_register_add_refuses_while_another_writer_holds_the_lock(self) -> None:
@@ -129,3 +130,87 @@ class SharedRegisterLock(RegisterAddCase):
                 self.assertIn("register_lock(", text)
                 self.assertNotRegex(text, r"state_lock\([^)]*register")
 
+
+class AuditAgreement(CaseMixin, unittest.TestCase):
+    """register_add.py accepts and rejects what audit_evidence.py accepts and rejects."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.assertEqual(self.add("person", [{"preferred_label": "A"}, {"preferred_label": "B"}])[0], 0)
+        self.assertEqual(self.add("artifact", [{"source_title": "t", "independence_group": "G"},
+                                               {"source_title": "u", "independence_group": "H"}])[0], 0)
+        self.assertEqual(self.add("claim", [{"claim_text": "c", "subject_person_ids": "P-0001", "artifact_ids": "A-0001",
+                                             "supporting_independence_groups": "G", "status": "single-source",
+                                             "confidence": "moderate"}])[0], 0)
+
+    def audit(self):
+        return subprocess.run([sys.executable, str(SCRIPTS / "audit_evidence.py"), "--case-dir", str(self.case)],
+                              capture_output=True, encoding="utf-8")
+
+    def test_relationship_groups_may_rest_on_its_claims(self) -> None:
+        code, out, err = self.add("relationship", [{"person_a_id": "P-0001", "person_b_id": "P-0002", "claim_ids": "C-0001",
+                                                    "independence_groups": "G", "status": "single-source",
+                                                    "confidence": "moderate"}])
+        self.assertEqual(code, 0, out)
+        self.assertEqual(self.audit().returncode, 0, self.audit().stdout)
+
+    def test_single_person_fields_take_one_id(self) -> None:
+        code, out, _ = self.add("relationship", [{"person_a_id": "P-0001;P-0002", "person_b_id": "P-0002",
+                                                  "status": "hypothesis", "confidence": "low"}])
+        self.assertEqual(code, 1)
+        self.assertIn("person_a_id", " ".join(out["problems"]))
+
+    def test_non_string_values_are_reported_not_crashed(self) -> None:
+        for row in ({"person_ids": ["P-0001"], "independence_group": "G"}, {"artifact_id": 7, "independence_group": "G"},
+                    {"source_title": None, "independence_group": "G"}):
+            with self.subTest(row=row):
+                code, out, err = self.add("artifact", [row])
+                self.assertEqual(code, 1, err)
+                self.assertIn("must be a string", " ".join(out["problems"]))
+                self.assertNotIn("Traceback", err)
+
+    def test_bad_encoding_and_broken_csv_are_errors(self) -> None:
+        source = Path(self.tmp.name) / "cp1251.json"
+        source.write_bytes('{"preferred_label": "Иван"}'.encode("cp1251"))
+        proc = subprocess.run([sys.executable, str(SCRIPTS / "register_add.py"), "--case-dir", str(self.case),
+                               "--register", "person", "--json", str(source)],
+                              capture_output=True, encoding="utf-8", env={**os.environ, "KINSHIP_LANG": "en"})
+        self.assertEqual(proc.returncode, 2)
+        self.assertNotIn("Traceback", proc.stderr)
+        register = self.case / "person-register.csv"
+        register.write_bytes(register.read_bytes() + b'P-0099,"broken\x00\n')
+        code, _, err = self.add("person", [{"preferred_label": "C"}])
+        self.assertEqual(code, 2)
+        self.assertNotIn("Traceback", err)
+
+    def test_mistyped_case_dir_creates_nothing(self) -> None:
+        missing = Path(self.tmp.name) / "typo-case"
+        proc = subprocess.run([sys.executable, str(SCRIPTS / "register_add.py"), "--case-dir", str(missing),
+                               "--register", "person", "--json", "-"], input="{}",
+                              capture_output=True, encoding="utf-8", env={**os.environ, "KINSHIP_LANG": "en"})
+        self.assertEqual(proc.returncode, 2)
+        self.assertFalse(missing.exists())
+
+    def test_malformed_artifact_group_is_reported_once_by_the_audit(self) -> None:
+        rows = self.rows("artifact-register.csv")
+        rows[1]["independence_group"] = "H;K"
+        with (self.case / "artifact-register.csv").open("w", encoding="utf-8-sig", newline="") as handle:
+            writer = csv.DictWriter(handle, fieldnames=list(rows[0]))
+            writer.writeheader()
+            writer.writerows(rows)
+        code, out, _ = self.add("claim", [{"claim_text": "d", "subject_person_ids": "P-0001", "artifact_ids": "A-0002",
+                                           "supporting_independence_groups": "H", "status": "hypothesis",
+                                           "confidence": "low"}])
+        self.assertEqual(code, 0, out)
+
+    def test_forward_claim_references_are_reported_and_checked(self) -> None:
+        code, out, _ = self.add("artifact", [{"source_title": "v", "independence_group": "K", "related_claim_ids": "C-0009"}])
+        self.assertEqual(code, 0, out)
+        self.assertEqual(out["pending_references"], ["A-0003: related_claim_ids C-0009"])
+        code, out, _ = self.add("artifact", [{"source_title": "w", "independence_group": "K", "related_claim_ids": "C-00O1"}])
+        self.assertEqual(code, 1)
+        self.assertIn("C-00O1", " ".join(out["problems"]))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -106,7 +106,7 @@ Fill these as research progresses. Keep unknowns explicit.
 - `photos/` — photographs and their descriptions in `README.md` (step 6a).
 - `report.pdf` — optional export only on explicit request (step 12).
 
-Append register rows with the helper. It assigns the next free ID and, before writing, checks references to persons, artifacts and claims and that declared independence groups belong to the cited artifacts. It takes the same register lock as `register_search.py`. It does not assess statuses; run the audit (step 10) after writing.
+Append register rows with the helper. It assigns the next free ID and, before writing, checks references to persons, artifacts and claims and that declared independence groups belong to the cited artifacts, by the same rules as the audit. Claim IDs an artifact names before the claim exists are listed as pending. It takes the same register lock as `register_search.py`. It does not assess statuses; run the audit (step 10) after writing.
 
 ```bash
 python3 "/path/to/installed-skill/scripts/register_add.py" --case-dir "/path/to/case" --register artifact|claim|person|relationship|search --json "<file.json|->"

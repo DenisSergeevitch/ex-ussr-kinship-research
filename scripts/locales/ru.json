@@ -92,5 +92,6 @@
   "{label}: group {group} belongs to none of {field}": "{label}: группа {group} не относится ни к одному из {field}",
   "JSON file (object or list) or '-' for stdin": "Файл JSON (объект или список) или '-' для stdin",
   "Only check and show IDs; do not write": "Только проверить и показать ID, не записывать",
-  "No register {name}.": "Нет реестра {name}."
+  "{label}: {field} has a malformed ID {ref}": "{label}: в {field} некорректный ID {ref}",
+  "These claims do not exist yet; the audit reports them until they are added.": "Этих утверждений ещё нет; аудит будет сообщать о них, пока их не добавят."
 }

@@ -13,13 +13,16 @@ Examples:
 from __future__ import annotations
 
 import argparse
+import csv
 import json
+import re
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # `python -I` omits the script folder
 
-from audit_evidence import VALID_CLAIM_STATUSES, VALID_CONFIDENCE, artifact_groups, split_ids
+from audit_evidence import (VALID_CLAIM_STATUSES, VALID_CONFIDENCE, artifact_groups, split_ids,
+                            unbacked_declared_groups)
 from i18n import tr
 from research_common import (SourceError, configure_utf8_stdio, next_id, outside_skill, read_register,
                              register_lock, save_register)
@@ -43,16 +46,17 @@ REFERENCES = {
 }
 
 # References that may point forward: a claim is usually created after its artifact.
+# They are reported in the output, because the audit flags them until the claim exists.
 FORWARD_OK = {("artifact", "related_claim_ids")}
+
+# Fields that hold exactly one ID, as audit_evidence.py reads them.
+SINGLE_ID = {("relationship", "person_a_id"), ("relationship", "person_b_id")}
 
 
 def load(case, kind):
     name, id_field, _ = REGISTERS[kind]
-    path = case / name
-    if not path.exists():
-        raise SourceError(tr("No register {name} in case {case}.", name=name, case=case))
-    fields, rows = read_register(path, id_field)
-    return path, fields, rows
+    fields, rows = read_register(case / name, id_field)
+    return case / name, fields, rows
 
 
 def read_input(value):
@@ -65,19 +69,24 @@ def read_input(value):
     return data
 
 
-def validate(kind, rows, fields, existing, case_ids, group_index):
-    """Return a list of problems; new rows are checked against existing and earlier new rows."""
+def malformed_groups(group_index):
+    """Artifacts whose group lists several groups; the audit reports them once, on the artifact."""
+    return {artifact_id: {part.casefold() for part in split_ids(row.get("independence_group", ""))}
+            for artifact_id, row in group_index.items()
+            if ";" in row.get("independence_group", "") or "," in row.get("independence_group", "")}
+
+
+def validate(kind, rows, fields, existing, case_ids, group_index, claims):
+    """Return (problems, forward references); rules follow audit_evidence.py."""
     name, id_field, prefix = REGISTERS[kind]
-    problems = []
+    problems, forward = [], []
     known_ids = {row[id_field] for row in existing}
+    malformed = malformed_groups(group_index)
     for number, row in enumerate(rows, 1):
         label = row.get(id_field) or tr("row {number}", number=number)
         unknown = sorted(set(row) - set(fields))
         if unknown:
             problems.append(tr("{label}: unknown fields {fields} (header of {name})", label=label, fields=", ".join(unknown), name=name))
-        for field, value in row.items():
-            if not isinstance(value, str):
-                problems.append(tr("{label}: value of {field} must be a string", label=label, field=field))
         if row.get(id_field):
             if not row[id_field].startswith(prefix):
                 problems.append(tr("{label}: ID must start with {prefix}", label=label, prefix=prefix))
@@ -85,9 +94,20 @@ def validate(kind, rows, fields, existing, case_ids, group_index):
                 problems.append(tr("{label}: ID already exists in {name}", label=label, name=name))
             known_ids.add(row[id_field])
         for field, target in REFERENCES.get(kind, {}).items():
-            for ref in split_ids(row.get(field, "")):
-                if ref not in case_ids[target] and (kind, field) not in FORWARD_OK:
+            value = row.get(field, "")
+            if (kind, field) in SINGLE_ID:
+                if value and value not in case_ids[target]:
+                    problems.append(tr("{label}: {field} refers to missing {ref}", label=label, field=field, ref=value))
+                continue
+            for ref in split_ids(value):
+                if ref in case_ids[target]:
+                    continue
+                if (kind, field) not in FORWARD_OK:
                     problems.append(tr("{label}: {field} refers to missing {ref}", label=label, field=field, ref=ref))
+                elif not re.fullmatch(re.escape(REGISTERS[target][2]) + r"\d+", ref):
+                    problems.append(tr("{label}: {field} has a malformed ID {ref}", label=label, field=field, ref=ref))
+                else:
+                    forward.append(f"{label}: {field} {ref}")
         if kind == "artifact":
             group = row.get("independence_group", "").strip()
             if not group:
@@ -101,10 +121,26 @@ def validate(kind, rows, fields, existing, case_ids, group_index):
                 problems.append(tr("{label}: invalid confidence {value}", label=label, value=repr(row.get("confidence"))))
             artifacts_field = "artifact_ids" if kind == "claim" else "supporting_artifact_ids"
             groups_field = "supporting_independence_groups" if kind == "claim" else "independence_groups"
-            backed = artifact_groups(split_ids(row.get(artifacts_field, "")), group_index)
-            for group in split_ids(row.get(groups_field, "")):
-                if group.casefold() not in backed:
-                    problems.append(tr("{label}: group {group} belongs to none of {field}", label=label, group=group, field=artifacts_field))
+            backing = split_ids(row.get(artifacts_field, ""))
+            if kind == "relationship":
+                # As in the audit, a relationship's groups may rest on its claims' artifacts.
+                for claim_id in split_ids(row.get("claim_ids", "")):
+                    backing += split_ids(claims.get(claim_id, {}).get("artifact_ids", ""))
+            valid = artifact_groups(backing, group_index)
+            for group in unbacked_declared_groups(row.get(groups_field, ""), valid, backing, malformed):
+                problems.append(tr("{label}: group {group} belongs to none of {field}", label=label, group=group, field=artifacts_field))
+    return problems, forward
+
+
+def string_problems(kind, rows):
+    """Non-string values are reported before any string operation can fail on them."""
+    _, id_field, _ = REGISTERS[kind]
+    problems = []
+    for number, row in enumerate(rows, 1):
+        label = row.get(id_field) if isinstance(row.get(id_field), str) and row.get(id_field) else tr("row {number}", number=number)
+        for field, value in row.items():
+            if not isinstance(value, str):
+                problems.append(tr("{label}: value of {field} must be a string", label=label, field=field))
     return problems
 
 
@@ -118,17 +154,25 @@ def main():
     args = parser.parse_args()
     try:
         case = outside_skill(args.case_dir)
+        name = REGISTERS[args.register][0]
+        # Check before taking the lock: a mistyped case path must not create a folder.
+        if not case.is_dir() or not (case / name).is_file():
+            raise SourceError(tr("No register {name} in case {case}.", name=name, case=case))
         new_rows = read_input(args.json)
+        problems = string_problems(args.register, new_rows)
+        if problems:
+            print(json.dumps({"written": False, "problems": problems}, ensure_ascii=False, indent=2))
+            return 1
         with register_lock(case):
-            loaded = {kind: load(case, kind) for kind in REGISTERS if (case / REGISTERS[kind][0]).exists()}
+            loaded = {kind: load(case, kind) for kind in REGISTERS if (case / REGISTERS[kind][0]).is_file()}
             if args.register not in loaded:
-                raise SourceError(tr("No register {name}.", name=REGISTERS[args.register][0]))
+                raise SourceError(tr("No register {name} in case {case}.", name=name, case=case))
             path, fields, existing = loaded[args.register]
             _, id_field, prefix = REGISTERS[args.register]
             prepared, assigned = [], []
             pool = list(existing)
             for row in new_rows:
-                row = {key: (value.strip() if isinstance(value, str) else value) for key, value in row.items()}
+                row = {key: value.strip() for key, value in row.items()}
                 if not row.get(id_field):
                     row[id_field] = next_id(pool, id_field, prefix)
                 pool.append({id_field: row[id_field]})
@@ -140,19 +184,25 @@ def main():
             group_index = {r["artifact_id"]: r for r in loaded["artifact"][2]} if "artifact" in loaded else {}
             if args.register == "artifact":
                 group_index.update({r["artifact_id"]: r for r in prepared})
-            problems = validate(args.register, prepared, fields, existing, case_ids, group_index)
+            claims = {r["claim_id"]: r for r in loaded["claim"][2]} if "claim" in loaded else {}
+            if args.register == "claim":
+                claims.update({r["claim_id"]: r for r in prepared})
+            problems, forward = validate(args.register, prepared, fields, existing, case_ids, group_index, claims)
             if problems:
                 print(json.dumps({"written": False, "problems": problems}, ensure_ascii=False, indent=2))
                 return 1
             if not args.dry_run:
                 complete = [{field: row.get(field, "") for field in fields} for row in prepared]
                 save_register(path, fields, existing + complete)
-        print(json.dumps({"written": not args.dry_run, "register": REGISTERS[args.register][0],
-                          "assigned_ids": assigned,
-                          "next_step": f'python3 "{Path(__file__).resolve().parent / "audit_evidence.py"}" --case-dir "{case}"'},
-                         ensure_ascii=False, indent=2))
+        result = {"written": not args.dry_run, "register": name, "assigned_ids": assigned,
+                  "next_step": f'python3 "{Path(__file__).resolve().parent / "audit_evidence.py"}" --case-dir "{case}"'}
+        if forward:
+            result["pending_references"] = forward
+            result["note"] = tr("These claims do not exist yet; the audit reports them until they are added.")
+        print(json.dumps(result, ensure_ascii=False, indent=2))
         return 0
-    except (SourceError, json.JSONDecodeError, OSError) as exc:
+    except (SourceError, OSError, ValueError, csv.Error) as exc:
+        # ValueError covers JSONDecodeError and UnicodeDecodeError.
         print(tr("Error: {message}", message=exc), file=sys.stderr)
         return 2
 
