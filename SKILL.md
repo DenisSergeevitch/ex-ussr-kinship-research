@@ -106,6 +106,8 @@ Fill these as research progresses. Keep unknowns explicit.
 - `photos/` — photographs and their descriptions in `README.md` (step 6a).
 - `report.pdf` — optional export only on explicit request (step 12).
 
+For joins across large registers or several cases, use the optional local [SQLite snapshot](references/register-sqlite.md). Edit the CSV registers and rebuild the snapshot after changes.
+
 Hash a local artifact with:
 
 ```bash

@@ -1,5 +1,9 @@
 # Release history
 
+## Unreleased
+
+- Add an optional local SQLite snapshot of the five case registers, with case-scoped evidence links, queries for missing references and a case-folded text table that finds Cyrillic references regardless of letter case. The first snapshot is created exclusively, so a file another program creates meanwhile is kept, and each rebuild restores owner-only permissions.
+
 ## 1.72.0 — 2026-12-10
 
 - Search the public GWAR document catalogue by title and call number. Register results as leads with the catalogue locator, and keep existing card checkpoints compatible. ([#470](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/470))
