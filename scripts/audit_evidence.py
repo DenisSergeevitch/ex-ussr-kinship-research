@@ -86,7 +86,10 @@ def read_csv(path: Path, required: set[str], label: str | None = None) -> tuple[
             reader = csv.DictReader(_reject_nul(handle))
             if reader.fieldnames is None:
                 return [], [f"{name}: отсутствует строка заголовка"]
-            missing = sorted(required - set(reader.fieldnames))
+            columns = set(reader.fieldnames)
+            if len(columns) != len(reader.fieldnames):
+                return [], [f"{name}: повторяющиеся названия колонок"]
+            missing = sorted(required - columns)
             if missing:
                 errors.append(f"{name}: отсутствуют колонки: {', '.join(missing)}")
             rows = []

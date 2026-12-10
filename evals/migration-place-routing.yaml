@@ -1,0 +1,18 @@
+skill: ex-ussr-kinship-research
+version: "1.72.0"
+
+# Reasoning cases, not executable model evaluations.
+logic_cases:
+  - id: migration_unnamed_index_and_decision_number
+    request: "A fictional migrant index gives only a surname and province. A settlement history cites a land-allotment decision number; a later family act states the wife's origin in that province. Is the decision number a personal-file reference, and is the husband's origin established?"
+    expected:
+      - "Separate a decision number from an archival reference and a surname-only lead from an identified person. Do not transfer the wife's origin to her husband."
+      - "Select useful arrival/family records and test names, composition, dates, places and provenance before choosing an origin search."
+      - "Keep actual locators and access limits; do not assume travel was completed, a personal file survives or the family connection is established."
+
+  - id: migration_recording_parish_and_residence_by_year
+    request: "A fictional 1910 act states villagers' affiliation to parish A but was recorded in church B. Which parish should be selected for an 1888 birth in that village?"
+    expected:
+      - "Keep the stated parish and recording church separate. The later act establishes neither earlier affiliation nor the target's identity."
+      - "Use relevant-period village/parish evidence to choose promising books, retaining justified alternatives and other custodians."
+      - "Report actual access and inspected scope; one catalogue miss cannot establish loss or absence of the book or entry."
