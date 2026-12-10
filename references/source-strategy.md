@@ -407,6 +407,17 @@ When an act identifies someone as clergy or a student at a religious school, est
 - [ ] For Russian emigrants, seek records of the Russian Historical Archive Abroad in Prague at [ГАРФ](https://statearchive.ru/2044). The [Khabarovsk Krai State Archive guide](https://guides.rusarchives.ru/node/19980) describes БРЭМ documents, including emigrants' personal files, fond Р-830, 1932–1947. Verify the file in the inventory and with the custodian.
 - [ ] For Baltic moves after 1944 select records by event place and time. Raduraksti pre-revolutionary books and 1897 census records cannot establish a later move. Search documented prior localities for births and earlier events, and the identified destination custodian for later acts. Check current access and archival transfer per `government-portals.md`. Avoid assuming the entire Soviet period is closed or unpublished.
 
+### Merchant and river fleet
+
+For a seafarer, use relevant work books, competency certificates, seaman's documents, voyage papers and photograph captions as leads. Preserve uncertain readings. Identify a ship by period, type, company, registry, build details or other distinguishing features; names can recur or change. A matching ship does not establish a person's service aboard it.
+
+- Follow the employing company and its successor, then the appropriate departmental or regional archive. РГАЭ, РГИАДВ and the St Petersburg archives are possible routes (`seed-sources.md`); verify the actual creator, fonds and dates rather than assuming a central ministry holds each crew file. Naval and merchant records have different creators; wartime mobilization may make a naval route relevant.
+- For a supported foreign port call consider crew lists. FamilySearch describes [Oregon, Passenger and Crew Lists, 1888–1956](https://www.familysearch.org/en/search/collection/2822780), NARA M1777, and [Seattle passenger and crew lists, 1890–1957](https://www.familysearch.org/en/search/collection/1916081), M1383. Their public descriptions were read on 10 December 2026; no person search or image access was tested. Select port, arrival and useful name variants by evidence. An index miss cannot exclude a crew-list entry. Compare the actual row's role, dates and identifiers across records; do not infer the meaning of an unlabeled seaman's number or a change of series.
+- For ship history consider registers, port newspapers, Nauticapedia and Royal BC Museum material. Preserve conflicts and follow citations to the underlying record or photograph. Different websites may copy one caption or publication; assess dependence per `evidence-protocol.md`.
+- Rudnev's «Огненные рейсы» includes a section of crew rolls and lists of deceased sailors and young crew members. Treat it as a named publication/transcription route, with the original's provenance and any unverified details explicit (`seed-sources.md`). A book, wreck caption or order book cannot establish unrelated personal or kinship facts.
+
+For city sources see `saint-petersburg-leningrad.md`. Choose checks for the question without requiring every home document, foreign port, namesake or source to be exhausted.
+
 ### Jewish communities
 
 - [ ] Official rabbis' registers (separate Jewish registers at the same archives and in FamilySearch films, marked «mojż.» in Geneteka).
