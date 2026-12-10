@@ -41,6 +41,15 @@ When forced to stop, save results, actual coverage and next useful step. Environ
 - **Justify repeat passes.** Consider unchanged material and previous reports when choosing recheck scope. A full integrity check may be warranted after transfer, on suspected corruption or under an agreed preservation plan. Check new material on its own merits. Honor preservation requirements. A previous checksum does not establish the file’s current state.
 - **Measure comparisons.** Counts of cards, scripts, batches or successful technical checks do not establish reading quality or savings. When comparing approaches or justifying complexity by savings, compare findings, omissions, search/resumption time or maintenance cost on relevant tasks. Use observations or a small targeted example. Fulfilling a direct request does not require a separate measurement project. Label unmeasured savings hypothetical.
 
+## Background tasks and messages to the user
+
+Run a long automatic pass (downloading pages, OCR, paging through results) in the background if the environment allows, and continue other work.
+
+- Set up monitoring so the user receives **findings and the outcome**, not a line for every processed year or page. Report progress without findings as a summary in a substantive reply or on request.
+- Errors and unexpected exits must reach you too: the notification filter includes failure signs, not only success.
+- Copy working scripts and results out of a temporary folder at once, into the case (results) or the skill (a reusable tool with a test): a temporary folder may be cleared.
+- Report a finding from an automatic pass (OCR, an index) as a lead until it is checked visually.
+
 ## Extended scan reading
 
 If sequential image reading inflates context, split the selected range into small portions by year, section or frame group. Choose size by legibility, environment and useful output. No universal frame threshold or mandatory model applies.

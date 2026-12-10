@@ -143,6 +143,7 @@ Consult `references/ex-ussr-locale-guide.md` when boundaries, language or script
 - Orenburg Cossack Host or Chelyabinsk and Verkhneuralsk districts of Orenburg Governorate — `references/orenburg-chelyabinsk-verkhneuralsk.md`.
 - Chechen families, the 1944 deportation and special settlements in Kazakhstan or Kyrgyzstan — `references/chechnya-deportation.md`.
 - Forced laborers, Ostarbeiter and Soviet citizens who died or were registered in Germany in 1941–1945 — `references/germany-forced-labour.md`.
+- Residents of St Petersburg, Petrograd and Leningrad in the twentieth century (spbarchives, the medal "For the Defence of Leningrad", the "Блокада" memory book, the «Весь Петербург»/«Весь Ленинград» directories, house registers) — `references/saint-petersburg-leningrad.md`.
 
 ## Step 5. Plan the search
 
@@ -222,6 +223,7 @@ Use explainable statuses without numeric “truth percentages”:
 3. Record the grounds for each `person_id` merge or split.
 4. Where useful examine spouses, parents, children, siblings, godparents, witnesses and neighbors.
 5. Sharing a household does not establish biological kinship.
+6. **Relative at a shared address.** A namesake of suitable age at a known address (medal cards, directories, memory books, house registers) is a candidate household member, not an established relative. The same patronymic for a presumed couple also allows a brother and sister. Note a flat number that differs between handwritten and transcribed sources and resolve it from the house register or family testimony (`references/saint-petersburg-leningrad.md` §6).
 
 ## Step 9. Test the kinship chain
 
