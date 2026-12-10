@@ -64,14 +64,23 @@ def hit_key(hit):
     return "|".join(str(hit.get(field, "")) for field in ("_index", "_type", "_id"))
 
 
-def collect(client, fields, entities, limit, checkpoint=None, builder="Heroes"):
-    identity = {"source": "gwar", "query": fields, "entities": entities}
-    if builder != "Heroes":
-        identity["builder"] = builder
+def collect(client, fields, entities, limit, checkpoint=None, builder="Heroes", legacy_fields=None):
+    def query_identity(query):
+        identity = {"source": "gwar", "query": query, "entities": entities}
+        if builder != "Heroes":
+            identity["builder"] = builder
+        return identity
+
+    identity = query_identity(fields)
     state = {**identity, "fingerprint": fingerprint(identity), "total": None, "hits": [],
              "next_offset": 0, "started_at": timestamp(), "captured_at": timestamp(), "coverage": {"complete": False}}
     if checkpoint and Path(checkpoint).exists():
         state = read_json(checkpoint)
+        if (state.get("fingerprint") != fingerprint(identity) and legacy_fields and legacy_fields != fields
+                and state.get("fingerprint") == fingerprint(query_identity(legacy_fields))):
+            # A checkpoint started before values were trimmed continues its own query,
+            # so one file does not mix pages of two different queries.
+            fields, identity = legacy_fields, query_identity(legacy_fields)
         if state.get("fingerprint") != fingerprint(identity):
             raise SourceError("Сохранённая выдача GWAR относится к другому запросу.")
         if not isinstance(state.get("hits"), list) or type(state.get("next_offset")) is not int:
@@ -342,9 +351,16 @@ def query_fields(args, mapping):
     return {field: value for field, value in values.items() if value}
 
 
+def untrimmed_fields(args, mapping):
+    """Fields as earlier versions built them, to resume their checkpoints."""
+    return {field: getattr(args, key) for key, field in mapping.items() if getattr(args, key)}
+
+
+DOCUMENT_ARGUMENTS = {"query": "document_name", "fond": "fund", "opis": "opis", "delo": "box"}
+
+
 def document_fields(args):
-    mapping = {"query": "document_name", "fond": "fund", "opis": "opis", "delo": "box"}
-    fields = query_fields(args, mapping)
+    fields = query_fields(args, DOCUMENT_ARGUMENTS)
     if not fields:
         raise SourceError("Укажите --query, --fond, --opis или --delo.")
     return fields
@@ -372,10 +388,14 @@ def main(argv=None):
             fields = document_fields(args)
             with state_lock(str(path) + ".lock"):
                 result = collect(source_client("/documents/"), fields, [DOCUMENT_ENTITY],
-                                 args.max_records, path, builder="Documents")
+                                 args.max_records, path, builder="Documents",
+                                 legacy_fields=untrimmed_fields(args, DOCUMENT_ARGUMENTS))
         else:
             if args.command == "volost":
-                fields = {"birth_place_volost": args.volost, "birth_place_gubernia": args.gubernia}
+                mapping = {"volost": "birth_place_volost", "gubernia": "birth_place_gubernia"}
+                fields = query_fields(args, mapping)
+                if len(fields) < len(mapping):
+                    raise SourceError("Укажите волость и губернию.")
             else:
                 mapping = {"surname": "last_name", "given": "first_name", "patronymic": "middle_name",
                            "event_place": "event_place", "regiment": "military_unit_name",
@@ -385,7 +405,8 @@ def main(argv=None):
                     raise SourceError("Укажите имя, местность или воинскую часть.")
             kinds = list(KINDS) if "all" in args.kind else list(dict.fromkeys(args.kind))
             with state_lock(str(path) + ".lock"):
-                result = collect(source_client(), fields, [KINDS[kind] for kind in kinds], args.max_records, path)
+                result = collect(source_client(), fields, [KINDS[kind] for kind in kinds], args.max_records, path,
+                                 legacy_fields=untrimmed_fields(args, mapping))
         return exit_code(result)
     except (SourceError, OSError, ValueError, TypeError, KeyError) as exc:
         print("Ошибка: " + (str(exc) if isinstance(exc, SourceError) else "Некорректный файл или ошибка локального ввода/вывода."), file=sys.stderr)

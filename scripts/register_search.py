@@ -124,10 +124,13 @@ def fs_items(data):
 GWAR_CARD_PAGES = ("chelovek_donesenie", "chelovek_gospital", "chelovek_plen")
 
 
+GWAR_DOCUMENT_INDEX = "gwar_document"  # gwar.DOCUMENT_INDEX; dated indexes extend it.
+
+
 def is_gwar_document(data, hit):
     return (data.get("builder") == "Documents"
             or hit.get("_type") == "document"
-            or str(hit.get("_index") or "").startswith("gwar_document"))
+            or str(hit.get("_index") or "").startswith(GWAR_DOCUMENT_INDEX))
 
 
 def gwar_document_item(hit, identity, captured_at):
@@ -354,42 +357,48 @@ def previous_fs_capture(artifacts, item):
 
 
 def previous_gwar_document(case, artifacts, item):
-    """Find an earlier artifact of the same GWAR document after the catalogue was reindexed.
+    """Find earlier artifacts of the same GWAR document after the catalogue was reindexed.
 
     The identity keeps the dated index (gwar_document_YYYY_MM_DD) so registered keys stay
-    valid. A new index alone does not make a new document: reuse the earlier artifact
-    when type, id and the saved document fields agree.
+    valid. A new index alone does not make a new document: an earlier artifact matches when
+    type and id agree and its saved snapshot, unchanged since registration, has exactly the
+    same document fields. Changed content is a new observation and is not merged.
+    Returns the matching artifact rows.
     """
     hit = item["snapshot"]
-    if not str(hit.get("_index") or "").startswith("gwar_document"):
-        return None
+    if not str(hit.get("_index") or "").startswith(GWAR_DOCUMENT_INDEX):
+        return []
     suffix = "|" + "|".join(str(hit.get(field, "")) for field in ("_type", "_id"))
-    match = None
+    needle = encode(suffix)[1:-1]
+    matches = []
     for previous in artifacts:
+        reference_text = previous.get("archival_reference", "")
+        if needle not in reference_text:
+            continue  # Cheap filter before parsing every row of a large register.
         try:
-            reference = json.loads(previous.get("archival_reference", ""))
+            reference = json.loads(reference_text)
         except ValueError:
             continue  # A reference written by hand.
         card = reference.get("card") if isinstance(reference, dict) else None
-        if (not isinstance(card, str) or card == item["id"] or not card.startswith("gwar_document")
+        if (not isinstance(card, str) or card == item["id"] or not card.startswith(GWAR_DOCUMENT_INDEX)
                 or not card.endswith(suffix) or "|" in card[:-len(suffix)]):
             continue
-        located = re.search(r"(?:^|; )snapshot=([^;]+)", previous.get("access_notes", ""))
-        if not located:
+        notes = previous.get("access_notes", "")
+        located = re.search(r"(?:^|; )snapshot=([^;]+)", notes)
+        relative = Path(located.group(1)) if located else None
+        # Read only snapshots the registrar saved inside this case; sources/ may be a symlink.
+        if relative is None or relative.is_absolute() or ".." in relative.parts or "sha256_of=snapshot" not in notes:
             continue
         try:
-            path = outside_skill(case / located.group(1))
-            if case not in path.parents:
-                continue  # Read only snapshots saved inside this case.
+            path = outside_skill(case / relative)
+            if sha256_file(path) != previous.get("sha256"):
+                continue  # The snapshot was changed after registration.
             saved = json.loads(path.read_text(encoding="utf-8")).get("record")
         except (SourceError, OSError, ValueError, AttributeError):
             continue
-        if not isinstance(saved, dict) or saved.get("_source") != hit.get("_source"):
-            continue  # Changed catalogue content is a new observation, not a silent merge.
-        if match is not None:
-            return None  # Several earlier artifacts: leave the choice to the researcher.
-        match = previous
-    return match
+        if isinstance(saved, dict) and saved.get("_source") == hit.get("_source"):
+            matches.append(previous)
+    return matches
 
 
 def merge_fs_locations(previous, item):
@@ -477,8 +486,14 @@ def register(case, input_path, goal):
             previous = existing_keys.get(key) or next((row for row in artifacts if marker in row.get("access_notes", "")), None)
             if previous is None and source == "familysearch":
                 previous = previous_fs_capture(artifacts, item)
+            reindexed_candidates = []
             if previous is None and source == "gwar":
-                previous = previous_gwar_document(case, artifacts, item)
+                reindexed_candidates = previous_gwar_document(case, artifacts, item)
+                if len(reindexed_candidates) == 1:
+                    previous = reindexed_candidates[0]
+                    # Record the current index so later reruns match by key.
+                    previous["access_notes"] += f"; {marker}; reindexed_as={item['id']}"
+                    existing_keys[key] = previous
             if previous:
                 if source == "familysearch":
                     merge_fs_locations(previous, item)
@@ -528,7 +543,9 @@ def register(case, input_path, goal):
                         "reliability_notes": "Совпадение — кандидат. Происхождение и группу исходного документа проверить по источнику."
                         + (" Локальная копия недоступна для хеширования; её sha256 не установлен, снимок заметки сохранён отдельно." if local and not digest else "")
                         + (" Дата исходного получения неизвестна; captured_at — дата регистрации." if not item["captured_at"] else "")
-                        + same_record_note(source, artifacts, item)})
+                        + same_record_note(source, artifacts, item)
+                        + (f" Same GWAR document under an earlier index as {', '.join(row['artifact_id'] for row in reindexed_candidates)};"
+                           " not merged automatically, choose the artifact to keep." if len(reindexed_candidates) > 1 else "")})
             artifacts.append(row)
             existing_keys[key] = row
             artifact_ids.append(artifact_id)
