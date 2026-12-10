@@ -1,6 +1,6 @@
 # Release history
 
-## 1.73.0 — 2026-12-10
+## 1.73.0 — 2026-12-11
 
 - Document dated locality and jurisdiction evidence for migration, group coordination when sharing or correcting transcriptions, and focused lookup in existing local case files. ([#488](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/488), [#490](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/490), [#491](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/491), [#492](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/492))
 - Clarify child counts, resettlement plot locators, and uneven prewar court holdings. Add regional guides for St. Petersburg maritime research and Russian Mennonite and German family lines, with source and access qualifications. ([#486](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/486), [#493](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/493), [#494](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/494), [#499](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/499))
