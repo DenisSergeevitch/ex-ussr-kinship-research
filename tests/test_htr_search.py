@@ -180,6 +180,22 @@ class Search(unittest.TestCase):
         self.assertEqual(result["pages_without_text"], [str(root / "0003.txt")])
         self.assertEqual([m["page"] for m in result["matches"]], ["0001"])
 
+    def test_multi_term_page_hit_preserves_separate_matching_lines(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            page = Path(tmp) / "0001.txt"
+            page.write_text("Акт 1: отец Илья.\nАкт 2: мать Анна.\nАкт 3: деревня Лесная.\n", encoding="utf-8")
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                status = main([str(page), "--term", "Илья", "--term", "Анна", "--term", "Лесная",
+                               "--min-terms", "3", "--max-edits", "0", "--json"])
+            result = json.loads(out.getvalue())
+        self.assertEqual(status, 0)
+        self.assertEqual(result["pages_matched"], 1)
+        terms = result["matches"][0]["terms"]
+        self.assertIn("Акт 1", terms["Илья"]["line"])
+        self.assertIn("Акт 2", terms["Анна"]["line"])
+        self.assertIn("Акт 3", terms["Лесная"]["line"])
+
     def test_cli_reports_partial_failure_and_preserves_valid_results(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
