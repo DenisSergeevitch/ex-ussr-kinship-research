@@ -76,5 +76,20 @@
   "{where}: several record links for one person": "{where}: у одного лица несколько ссылок на запись",
   "{where}: {end} does not name a person of this record": "{where}: {end} не указывает на лицо этой записи",
   "persons: the same id is used for two people": "persons: один id у двух лиц",
-  "output must not replace a saved input or configuration file": "результат не должен заменять сохранённый входной файл или файл конфигурации"
+  "output must not replace a saved input or configuration file": "результат не должен заменять сохранённый входной файл или файл конфигурации",
+  "Missing required CSV columns: {fields}": "В CSV отсутствуют обязательные столбцы: {fields}",
+  "Empty, reserved or duplicate CSV column name.": "В заголовке CSV пустое, зарезервированное или повторяющееся имя столбца.",
+  "Invalid CSV field count or NUL byte.": "В строке CSV неверное число полей или нулевой байт.",
+  "Empty register ID.": "В реестре пустой идентификатор.",
+  "Expected a regular register file: {path}": "Реестр должен быть обычным файлом: {path}",
+  "Register changed while opening: {path}": "Файл реестра изменился при открытии: {path}",
+  "No case registers found in {path}.": "В каталоге {path} не найдены реестры дела.",
+  "Existing file is not a register snapshot: {path}": "Существующий файл не является снимком реестров: {path}",
+  "Case directory names must be distinct.": "Имена каталогов дел должны различаться.",
+  "The output must have a .sqlite extension.": "Выходной файл должен иметь расширение .sqlite.",
+  "Build a private SQLite snapshot of case registers.": "Собирает локальный снимок реестров дел в SQLite.",
+  "Case directory (repeatable).": "Каталог дела (параметр можно повторять).",
+  "Private output .sqlite file.": "Локальный выходной файл .sqlite.",
+  "Snapshot is busy; close the writer and retry: {path}": "Снимок занят. Завершите запись и повторите попытку: {path}",
+  "Register snapshot saved to {path}.": "Снимок реестров сохранён в {path}."
 }
