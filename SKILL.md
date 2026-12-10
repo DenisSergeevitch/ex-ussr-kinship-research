@@ -106,6 +106,12 @@ Fill these as research progresses. Keep unknowns explicit.
 - `photos/` — photographs and their descriptions in `README.md` (step 6a).
 - `report.pdf` — optional export only on explicit request (step 12).
 
+Optionally append register rows with the helper below when shared ID allocation and reference checks are useful. Ordinary agent tools can also maintain the CSVs under the existing write coordination. The helper shares `register_search.py`'s lock, assigns IDs and checks references and declared group backing. Unassessed artifacts may keep an empty group and default to `lead-only`; pending claim references are reported. These checks do not assess evidence or raise status. Use step 10 for the audit.
+
+```bash
+python3 "/path/to/installed-skill/scripts/register_add.py" --case-dir "/path/to/case" --register artifact|claim|person|relationship|search --json "<file.json|->"
+```
+
 Hash a local artifact with:
 
 ```bash

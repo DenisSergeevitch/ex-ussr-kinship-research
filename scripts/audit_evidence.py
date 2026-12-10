@@ -762,14 +762,19 @@ def main() -> int:
     # Итоговые отчёты: ссылки и статусы должны совпадать с реестрами.
     markers: dict[str, int] = {}
     reports: list[tuple[str, str, str]] = []  # (имя для сообщений, вид, текст)
+    selected_reports: set[Path] = set()
     for value in args.report or DEFAULT_REPORTS:
         # Отчёт в деле называется путём от папки дела; явно указанный отчёт может лежать и вне дела.
         try:
             target = case_dir / case_relative(case_dir, value)
             name, roots = target.relative_to(case_dir).as_posix(), (case_dir,)
         except ValueError:
-            target = Path(os.path.abspath(Path(value).expanduser()))
+            target = Path(os.path.abspath(case_dir / Path(value).expanduser()))
             name, roots = str(target), ()
+        identity = target
+        if identity in selected_reports:
+            continue
+        selected_reports.add(identity)
         kind = REPORT_KINDS.get(target.suffix.casefold())
         if kind is None:
             errors.append(f"{name}: неизвестный вид отчёта, ожидается .md или .html")
@@ -847,6 +852,7 @@ def main() -> int:
     search_errors: list[str] = []
     search_parts_read = 0
     search_id_parts: dict[str, list[str]] = {}
+    selected_logs: set[Path] = set()
     for value in args.search_log or DEFAULT_SEARCH_LOGS:
         try:
             relative = case_relative(case_dir, value)
@@ -860,10 +866,14 @@ def main() -> int:
                 errors.append(f"{name}: журнал поиска не найден")
             continue
         try:
-            path.resolve().relative_to(case_dir)
+            identity = path.resolve()
+            identity.relative_to(case_dir)
         except ValueError:
             errors.append(f"{name}: журнал поиска ведёт за пределы папки дела")
             continue
+        if identity in selected_logs:
+            continue
+        selected_logs.add(identity)
         part_rows, part_errors = read_csv(path, {"search_id", "result_status", "artifact_ids"}, name)
         search_errors.extend(part_errors)
         search_parts_read += 1

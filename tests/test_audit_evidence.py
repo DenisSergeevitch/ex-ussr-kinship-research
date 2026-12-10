@@ -21,7 +21,8 @@ from scripts.audit_evidence import (
 
 SCRIPTS = Path(__file__).resolve().parent.parent / "scripts"
 CLI_SCRIPTS = ("audit_evidence.py", "build_pdf.py", "check_gedcom.py", "familysearch.py", "gwar.py",
-               "hash_artifact.py", "init_case.py", "register_search.py", "kinship_charts.py")
+               "hash_artifact.py", "init_case.py", "register_search.py", "kinship_charts.py",
+               "register_add.py")
 
 ARTIFACT = "{id},,title,url,,,,,,,P-0001,,,,direct,image-of-original,{group},clear,,,{claims},,"
 CLAIM = "{id},text,P-0001,birth,{artifacts},{groups},,{status},moderate,rationale,"
@@ -550,6 +551,24 @@ class AuditCase(unittest.TestCase):
             handle.write("S-0001,,,,,,,,not-found,,,,\n")
         errors = self.audit("--search-log", "search-log/2026-11.csv", "--search-log", "search-log/2026-12.csv")["errors"]
         self.assertIn("Дублирующийся ID поиска S-0001: search-log/2026-11.csv, search-log/2026-12.csv", errors)
+
+    def test_external_relative_report_is_relative_to_the_case(self):
+        report = self.case.parent / "branch.html"
+        report.write_text("<p>Source [A-0099].</p>", encoding="utf-8")
+        errors = self.audit("--report", "../branch.html")["errors"]
+        self.assertEqual(len(errors), 1, errors)
+        self.assertIn(str(report), errors[0])
+        self.assertIn("A-0099", errors[0])
+
+    def test_repeated_report_and_log_aliases_are_read_once(self):
+        report = self.case / "report.html"
+        report.write_text("<p>[illegible] Source [A-0099].</p>", encoding="utf-8")
+        self.append("search-log.csv", "S-0001,,,,,,,,not-found,,,,")
+        result = self.audit("--report", "report.html", "--report", str(report),
+                            "--search-log", "search-log.csv", "--search-log", str(self.case / "search-log.csv"))
+        self.assertEqual(len(result["errors"]), 1, result["errors"])
+        self.assertEqual(result["counts"]["searches"], 1)
+        self.assertEqual(result["summary"]["report_markers"].get("неразборчиво"), 1)
 
     def test_search_log_part_must_exist_and_stay_in_the_case(self):
         outside = Path(self.tmp.name) / "other.csv"
