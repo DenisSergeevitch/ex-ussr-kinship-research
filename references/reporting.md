@@ -1,0 +1,34 @@
+# Delivering HTML reports, kinship charts and optional PDF exports
+
+Open when creating or updating `<case>/report.html`, generating SVG charts with `scripts/kinship_charts.py`, or exporting `<case>/report.pdf` on explicit request. Skip for plain-text or Markdown replies.
+
+## Standalone HTML report (default deliverable)
+
+Deliver a standalone, readable HTML report, e.g. `<case>/report.html`. Use the editorial layout in `assets/report.template.html` by default, with a family tree in the header and links from displayed relationships to their evidence. Adapt the tree and sections to known facts using the template comments. For a reader's connected-family-only tree follow `references/evidence-protocol.md` (`## Connected tree for the reader`). Fill the document language, text direction and all visible and accessible text in the output language, including navigation, legends, alternative text and chart descriptions. Preserve names in their original scripts and choose suitable system fonts. Other available tools may generate the HTML. Text or Markdown suffices for a short answer. Honor an explicitly requested format.
+
+- Retain archival references and links. Include photos, military service, repression and other topics as the case warrants; missing photos or an incomplete answer need not delay the report.
+- Retain original images. Crop or downsize working copies only when useful, preserving legibility.
+- A detailed family report may separate the narrative from the work plan. Select a timeline, tree locating the reader, map, record images, glossary or ready-to-send letters according to the task and evidence.
+
+Check HTML readability, links and images and give the user a link to the file. HTML delivery requires no PDF, Chromium or page-by-page proof. If HTML generation is unavailable, deliver useful results in an available format, explain the limitation and continue research.
+
+## Optional SVG kinship charts (`scripts/kinship_charts.py`)
+
+For a conventional chart, optionally use `scripts/kinship_charts.py --case-dir <case> --root <person_id>`. It writes local landscape/portrait ancestor charts, fans, hourglasses and descendant lists in SVG. Pass `--lang en` or `--lang ru` for those languages; the default is `ru`. For chart selection, generations, focus, links and output folder see the README or `--help`. For any other output language, localize the generated SVG titles, labels and evidence notes before delivery.
+
+- Parent branches are neutral. Do not infer sex, father/mother roles or biology from names or assign Ahnentafel numbers.
+- Show relationship types and statuses from the register, including limits and omissions.
+- Save SVGs outside the skill folder.
+- Names remain visible and dates are hidden for living people and people of unknown living status. These private working files supplement the HTML evidence. Apply normal privacy rules (`references/privacy-and-safety.md`) before sharing.
+
+## Optional PDF export (only on explicit request)
+
+Generate PDF **only when explicitly requested**. A request to share with family does not imply PDF. Do not initiate conversion or present it as mandatory.
+
+For an explicitly requested PDF, reuse the finished HTML:
+
+```bash
+python3 "/path/to/installed-skill/scripts/build_pdf.py" --html "/path/to/case/report.html" --out "/path/to/case/report.pdf"
+```
+
+Check PDF legibility and pagination. If the exporter is unavailable, try another available tool or deliver the HTML and state that PDF is pending while research continues.

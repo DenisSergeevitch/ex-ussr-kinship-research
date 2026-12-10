@@ -387,6 +387,146 @@ class GwarTests(unittest.TestCase):
                                    capture_output=True, encoding="utf-8")
             self.assertEqual(audit.returncode, 0, audit.stdout + audit.stderr)
 
+    def test_blank_query_values_are_rejected_before_any_request(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for argv in (["documents", "--query", "  ", "--out", str(Path(tmp) / "docs.json")],
+                         ["documents", "--query", " ", "--fond", "\t", "--out", str(Path(tmp) / "docs.json")],
+                         ["search", "--surname", " ", "--out", str(Path(tmp) / "people.json")]):
+                with patch.object(gwar, "source_client", side_effect=AssertionError("must fail before client")), \
+                        patch("sys.stderr", new_callable=io.StringIO):
+                    self.assertEqual(gwar.main(argv), 1, argv)
+        client = FakeClient(lambda path, body, as_json:
+                            "public page" if not as_json else {"hits": {"total": 0, "hits": []}})
+        with tempfile.TemporaryDirectory() as tmp:
+            with patch.object(gwar, "source_client", return_value=client):
+                self.assertEqual(gwar.main(["documents", "--query", "  Условный приказ ", "--fond", " ",
+                                            "--out", str(Path(tmp) / "docs.json")]), 0)
+            self.assertEqual(client.calls[-1][1]["queryFields"], {"document_name": "Условный приказ"})
+
+    def test_reindexed_document_reuses_artifact_only_for_same_content(self):
+        def doc(index, name="Условный приказ по полку"):
+            return {"_index": index, "_type": "document", "_id": "990001",
+                    "_source": {"document_name": name, "fund_num": "9999", "deal_num": "1"}}
+
+        def capture(path, hit):
+            common.save_json(path, {"source": "gwar", "builder": "Documents", "captured_at": "2026-12-10T00:00:00+00:00",
+                                    "hits": [hit], "coverage": {"complete": True}, "query": {"fund": "9999"}})
+
+        with tempfile.TemporaryDirectory() as tmp:
+            case_dir = Path(tmp) / "case"
+            subprocess.run([sys.executable, str(SCRIPTS / "init_case.py"), "--case-dir", str(case_dir),
+                            "--research-question", "Найти условный приказ"], check=True, capture_output=True)
+            first, moved, edited = (Path(tmp) / name for name in ("a.json", "b.json", "c.json"))
+            capture(first, doc("gwar_document_2023_08_16"))
+            capture(moved, doc("gwar_document_2027_01_05"))
+            capture(edited, doc("gwar_document_2027_01_05", "Условный приказ по полку, исправленный"))
+            original = register_search.register(case_dir, first, "Первый импорт")
+            self.assertEqual(original["added_artifacts"], 1)
+            again = register_search.register(case_dir, moved, "После переиндексации")
+            self.assertEqual((again["added_artifacts"], again["artifact_ids"]), (0, original["artifact_ids"]))
+            with (case_dir / "artifact-register.csv").open(encoding="utf-8-sig") as handle:
+                reused, = list(csv.DictReader(handle))
+            self.assertIn("reindexed_as=gwar_document_2027_01_05|document|990001", reused["access_notes"])
+            (case_dir / reused["access_notes"].split("snapshot=")[1].split(";")[0]).unlink()
+            rerun = register_search.register(case_dir, moved, "Повтор по ключу")
+            self.assertEqual((rerun["added_artifacts"], rerun["artifact_ids"]), (0, original["artifact_ids"]))
+            changed = register_search.register(case_dir, edited, "Изменённое описание")
+            self.assertEqual(changed["added_artifacts"], 1)
+            with (case_dir / "artifact-register.csv").open(encoding="utf-8-sig") as handle:
+                self.assertEqual(len(list(csv.DictReader(handle))), 2)
+
+    def test_reindexed_document_lookup_rejects_unsafe_or_ambiguous_snapshots(self):
+        def hit(index):
+            return {"_index": index, "_type": "document", "_id": "990002",
+                    "_source": {"document_name": "Условная ведомость", "fund_num": "9998"}}
+
+        def capture(path, value):
+            common.save_json(path, {"source": "gwar", "builder": "Documents", "captured_at": "2026-12-10T00:00:00+00:00",
+                                    "hits": [value], "coverage": {"complete": True}, "query": {"fund": "9998"}})
+
+        def rows(case_dir):
+            with (case_dir / "artifact-register.csv").open(encoding="utf-8-sig") as handle:
+                return list(csv.DictReader(handle))
+
+        def rewrite(case_dir, rows_):
+            with (case_dir / "artifact-register.csv").open("w", encoding="utf-8-sig", newline="") as handle:
+                writer = csv.DictWriter(handle, fieldnames=list(rows_[0]))
+                writer.writeheader()
+                writer.writerows(rows_)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            first, second, third = (Path(tmp) / name for name in ("a.json", "b.json", "c.json"))
+            capture(first, hit("gwar_document_2023_08_16"))
+            capture(second, hit("gwar_document_2025_02_01"))
+            capture(third, hit("gwar_document_2027_01_05"))
+            for label, tamper in (("outside", "outside"), ("edited", "edited"), ("different_record", "different_record"), ("ambiguous", None)):
+                case_dir = Path(tmp) / label
+                subprocess.run([sys.executable, str(SCRIPTS / "init_case.py"), "--case-dir", str(case_dir),
+                                "--research-question", "Найти условную ведомость"], check=True, capture_output=True)
+                register_search.register(case_dir, first, "Первый импорт")
+                if tamper == "outside":
+                    row, = rows(case_dir)
+                    stored = row["access_notes"].split("snapshot=")[1].split(";")[0]
+                    copy = Path(tmp) / f"{label}-outside.json"
+                    copy.write_bytes((case_dir / stored).read_bytes())
+                    row["access_notes"] = row["access_notes"].replace("snapshot=" + stored, "snapshot=../" + copy.name)
+                    rewrite(case_dir, [row])
+                elif tamper == "edited":
+                    row, = rows(case_dir)
+                    stored = case_dir / row["access_notes"].split("snapshot=")[1].split(";")[0]
+                    stored.write_text(stored.read_text(encoding="utf-8") + "\n", encoding="utf-8")
+                elif tamper == "different_record":
+                    row, = rows(case_dir)
+                    stored = case_dir / row["access_notes"].split("snapshot=")[1].split(";")[0]
+                    snapshot = common.read_json(stored)
+                    earlier = snapshot["record"]
+                    earlier["_id"] = "990003"
+                    snapshot["source_record_id"] = gwar.hit_key(earlier)
+                    common.save_json(stored, snapshot)
+                    row["sha256"] = register_search.sha256_file(stored)
+                    rewrite(case_dir, [row])
+                else:
+                    # Two earlier artifacts of one document, as registered before this check existed.
+                    with patch.object(register_search, "previous_gwar_document", return_value=[]):
+                        register_search.register(case_dir, second, "Второй импорт без проверки")
+                result = register_search.register(case_dir, third, "После переиндексации")
+                self.assertEqual(result["added_artifacts"], 1, label)
+                if tamper is None:
+                    newest = rows(case_dir)[-1]
+                    self.assertIn("A-0001, A-0002", newest["reliability_notes"])
+                    self.assertIn("not merged automatically", newest["reliability_notes"])
+
+    def test_blank_volost_and_legacy_checkpoint_resume(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with patch.object(gwar, "source_client", side_effect=AssertionError("must fail before client")), \
+                    patch("sys.stderr", new_callable=io.StringIO):
+                self.assertEqual(gwar.main(["volost", "--volost", " ", "--gubernia", "Условная",
+                                            "--out", str(Path(tmp) / "v.json")]), 1)
+
+        def handler(path, body, as_json):
+            if not as_json:
+                return "public page"
+            start, size = body["from"], body["size"]
+            hits = [{"_index": "gwar_document_2023_08_16", "_type": "document", "_id": str(i),
+                     "_source": {"document_name": f"Приказ {i}"}} for i in range(start, min(2, start + size))]
+            return {"hits": {"total": 2, "hits": hits}}
+
+        client = FakeClient(handler)
+        with tempfile.TemporaryDirectory() as tmp:
+            checkpoint = Path(tmp) / "docs.json"
+            # A checkpoint started by an earlier version with the untrimmed value.
+            gwar.collect(client, {"document_name": " Приказ "}, ["document"], 1, checkpoint, builder="Documents")
+            with patch.object(gwar, "source_client", return_value=client):
+                self.assertEqual(gwar.main(["documents", "--query", " Приказ ", "--max-records", "2",
+                                            "--out", str(checkpoint)]), 0)
+            saved = common.read_json(checkpoint)
+            self.assertTrue(saved["coverage"]["complete"])
+            self.assertEqual(saved["query"], {"document_name": " Приказ "})
+            self.assertEqual(client.calls[-1][1]["queryFields"], {"document_name": " Приказ "})
+            with patch.object(gwar, "source_client", return_value=client), \
+                    patch("sys.stderr", new_callable=io.StringIO):
+                self.assertEqual(gwar.main(["documents", "--query", "Другой", "--out", str(checkpoint)]), 1)
+
     def test_documents_checkpoint_resumes_and_rejects_builder_mismatch(self):
         def make_doc(number):
             return {"_index": "gwar_document_2023_08_16", "_type": "document", "_id": str(number),

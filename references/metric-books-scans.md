@@ -42,6 +42,8 @@ Evaluate website AI readings the same way. To assess a tool or suspected error, 
 
 When the user asks to share a machine-read index, label the recognition method and describe the checks actually performed, such as verified rows or page coverage. Note unresolved recognition errors and preserve the source locator. Describe manual transcription or review only for the portion checked.
 
+When the user authorizes sharing with an indexing group, use its visible coordination notes to check for overlapping work. If someone is transcribing the same material, identify the machine-read index as a draft for comparison and respect the group's coordination rules.
+
 `scripts/htr_search.py` searches existing local PAGE XML, ALTO, JSON or UTF-8 TXT recognition. Each file represents one page. Directory input is nonrecursive. JSON accepts a string array or `{"lines": [...]}` with strings or objects containing `text`. For other fields use `--json-field`.
 
 ```bash

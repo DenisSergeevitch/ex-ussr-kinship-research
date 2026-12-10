@@ -1,5 +1,14 @@
 # Release history
 
+## 1.73.0 — 2026-12-11
+
+- Document dated locality and jurisdiction evidence for migration, group coordination when sharing or correcting transcriptions, and focused lookup in existing local case files. ([#488](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/488), [#490](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/490), [#491](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/491), [#492](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/492))
+- Clarify child counts, resettlement plot locators, and uneven prewar court holdings. Add regional guides for St. Petersburg maritime research and Russian Mennonite and German family lines, with source and access qualifications. ([#486](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/486), [#493](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/493), [#494](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/494), [#499](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/499))
+- Accept an optional explicit GEDCOM-to-register ID map and show the register rows and recorded sources behind discrepancies. ([#489](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/489))
+- Audit selected branch reports and search-log parts while preserving default paths. Provide an optional register append helper that shares ID allocation and locking with source-search registration. ([#478](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/issues/478), [#495](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/495), [#500](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/500))
+- Move report rendering details into a linked reference and add an offline synthetic exercise for resuming a case. ([#409](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/issues/409), [#497](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/497), [#498](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/498))
+- Reject blank GWAR queries, preserve older checkpoints, and reuse a registered document after reindexing when an unchanged local snapshot verifies the original identity and matches the new document fields. ([#501](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/501))
+
 ## 1.72.0 — 2026-12-10
 
 - Search the public GWAR document catalogue by title and call number. Register results as leads with the catalogue locator, and keep existing card checkpoints compatible. ([#470](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/470))
