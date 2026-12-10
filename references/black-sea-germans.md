@@ -1,6 +1,6 @@
 # Black Sea German colonies
 
-Use for Lutheran and Reformed German colonists of Kherson Governorate and neighbouring Black Sea areas, including later emigration. Mennonite, Volga German and Catholic parish routes are outside this guide's coverage. Source descriptions and current verification limits remain in the AHSGR, odessa3, BSGR, GRHS, ДАМО and HFDO rows of `seed-sources.md`.
+Use for Lutheran and Reformed German colonists of Kherson Governorate and neighbouring Black Sea areas, including later emigration. Mennonite routes: `mennonites-russian-germans.md`. Volga German and Catholic parish routes are outside this guide's coverage. Source descriptions and current verification limits remain in the AHSGR, odessa3, BSGR, GRHS, ДАМО and HFDO rows of `seed-sources.md`.
 
 ## Choose the parish and copy
 
