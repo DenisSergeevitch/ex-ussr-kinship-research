@@ -62,12 +62,12 @@ General rules for reading directories are in `source-strategy.md`, "City directo
 
 - Issue indexes: `https://nlr.ru/cont/v_p/<year>.php` (1894–1917) and `https://nlr.ru/cont/v_l/<year>.php` (1922–1935). On an issue page, links lead to sections and letters of the alphabetical list of residents in the Vivaldi viewer: `https://vivaldi.nlr.ru/<bx…>/view#page=<N>`. In pre-revolutionary issues letters recur in several sections; the residents' list is usually the third block of letters.
 - **Combined residents' index for 1922–1935:** `https://nlr.ru/cont/v_l/oglav.php` gives, for each letter group (А, Ал, … Ни, …), links to the start of that group in every issue. The 1932 issue is missing from the index.
-- A page image without the viewer interface: `https://vivaldi.nlr.ru/<bx…>/page/<N>/image/<scale>` (JPEG; scale 100–200, 150 is enough for OCR of small Soviet type). These issues have no text layer.
+- A page image without the viewer interface: `https://vivaldi.nlr.ru/<bx…>/page/<N>/image/<scale>` (JPEG; the server accepted scales 100–400 on 10 December 2026; 150 is enough for OCR of small Soviet type). These issues have no text layer.
 - Local OCR: tesseract with `rus` gives usable surnames if the page is cut into columns (2–3 for Soviet issues, 3–4 for pre-revolutionary ones) with `--psm 6`. Include endings and spelling variants in the regular expression (e.g. male and female forms, -ов/-овъ, е/ѣ) and typical misreadings of abbreviations («Аздр» for «Алдр» = Александр).
 - **Verification:** crop each OCR hit by the word's coordinates (tesseract `tsv`) and read it by eye. Register the line as read, not the OCR. Until then it is only a lead.
 - Coverage: the residents' list did not include everyone. Young people without their own housing, hostel residents and some workers could be missing, and the lists of 1933–1935 are shorter. A missing surname does not disprove residence. A corner house number could be printed differently (5, 7, 5–7).
 - Load: download only the pages needed, with pauses; do not bulk-download issues.
-- **Pre-revolutionary issues** use smaller type: scale 150 gives about 960×1510 and unreadable OCR; use 300. Running heads (e.g. «Абрамовъ … Агаповъ») are not present in every year (1903 has page numbers only); find the page for a surname by the first surnames at the top of the columns. A letter in the issue summary leads to the start of the group; the surname sought can be 10–15 pages further on.
+- **Pre-revolutionary issues** use smaller type: scale 100 gives about 960×1510 and unreadable OCR; use 300–400. Running heads (e.g. «Абрамовъ … Агаповъ») are not present in every year (1903 has page numbers only); find the page for a surname by the first surnames at the top of the columns. A letter in the issue summary leads to the start of the group; the surname sought can be 10–15 pages further on.
 - **Case.** On large images surnames are recognized in capitals («АГАФОНОВЪ»), in Soviet issues in lower case. Search case-insensitively and with variants for ъ/ь and ѣ.
 - **Temporary files for tesseract** belong in the case or task folder. In some sandboxed environments tesseract cannot read files in `/tmp`, and empty output looks like "nothing found". Test recognition on a page with a known entry before a long run.
 
@@ -86,15 +86,15 @@ Method: the person's address is known (medal card, directory, house register). A
 
 - A matching house and age give a hypothesis, not a link. Spouses can share a patronymic, and the same patronymic does not rule out a brother and sister.
 - Flat numbers are confused in handwriting and transcription (3 and 5, 1 and 7). Note a differing number but do not treat it as disproof; resolve it from the house register or family testimony.
-- Record a relative's confirmation in chat as a separate artifact (`evidence-protocol.md`) with its own independence group.
+- Record a relative's confirmation in chat as a separate `user statement` artifact (`evidence-protocol.md`). Give it the informant's `FAMILY-ORAL-<informant>` group only if it rests on the relative's own knowledge; if the relative is reading or retelling a document already in the case (e.g. the same medal card), use that document's group, so one source is not counted twice.
 
 ## 7. The 75-year restriction in practice
 
 For the rule see `russia-records-access.md` §2, item 7. In practice:
 
 - the period runs from the creation date of each document, but archives usually decide on releasing a whole file by its **latest** date: a personnel file covering 1950–1962 stays restricted until 2037, although its first sheets are older than 75 years;
-- heirs of a deceased person and people with that person's written permission get access earlier, with documents proving kinship (a chain of birth certificates, a death certificate);
-- a researcher hired by the family to photograph a file needs a notarized power of attorney and copies of those documents;
+- the person concerned, people with their written permission and, after their death, heirs with documents proving kinship (a chain of birth certificates, a death certificate) get access earlier;
+- a researcher hired by the family to photograph a file needs the written permission of the person concerned if they are alive, or after their death a notarized power of attorney from an heir and copies of those documents;
 - files whose documents are all older than 75 years (e.g. from the 1920s–1940s) need no power of attorney on this ground, absent other restrictions.
 
 ## 8. Neighbouring regions

@@ -108,7 +108,7 @@ When many files are needed and the archive charges hundreds of roubles per copie
   - photography terms: each page whole, with the cover and the certification sheet, margins uncropped, readable resolution, files named by reference and sheet number;
   - what to do if a file is not issued (poor condition, access restriction): report the reason rather than choosing a substitute;
   - delivery format and deadline.
-- **The 75-year restriction.** For files with documents younger than 75 years the researcher needs a notarized power of attorney from an heir and copies of the kinship documents (`russia-records-access.md` §2, item 7). Pass the user's passport details only for the power of attorney.
+- **The 75-year restriction.** For files with documents younger than 75 years the researcher needs the written permission of the person concerned if they are alive, or after their death a notarized power of attorney from an heir and copies of the kinship documents (`russia-records-access.md` §2, item 7). Passport details go only to the notary and into the power of attorney; the agent does not collect or pass them on.
 - **Pay in stages**, e.g. after the first visit and the photographs received.
 - **Requests already filed** with the same archive for the same files go into the plan, so the work is not paid for twice.
 - **Photographs received** are artifacts: researcher, date of photography, reference, sheets, and file checksums (`scripts/hash_artifact.py`).

@@ -47,7 +47,7 @@ Run a long automatic pass (downloading pages, OCR, paging through results) in th
 
 - Set up monitoring so the user receives **findings and the outcome**, not a line for every processed year or page. Report progress without findings as a summary in a substantive reply or on request.
 - Errors and unexpected exits must reach you too: the notification filter includes failure signs, not only success.
-- Copy working scripts and results out of a temporary folder at once, into the case (results) or the skill (a reusable tool with a test): a temporary folder may be cleared.
+- Copy working scripts and results out of a temporary folder at once, into the case: a temporary folder may be cleared. Keep case scripts with names, addresses or case paths out of the skill folder; offer a cleaned-up, case-free tool with a test for the skill only if the user asks.
 - Report a finding from an automatic pass (OCR, an index) as a lead until it is checked visually.
 
 ## Extended scan reading
