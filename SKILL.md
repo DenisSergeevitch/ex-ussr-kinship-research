@@ -133,7 +133,7 @@ Use `references/evidence-protocol.md` for assessment. If a tree and research not
 7. Select variants relevant to language, place and period. Expand when coverage or findings justify it. Consider е/ё, -ев/-ов/-ёв, full, contracted and missing patronymics (Данилович/Даниилович), gendered endings (-ова/-ов, -ская/-ский, -ина/-ин), and **maiden and all married surnames**. Include Polish, Yiddish, German, Romanian and Latin spellings and ecclesiastical or familiar forms such as Евдокия/Авдотья, Иоанн/Иван and Мордух/Мордко/Марк.
 8. In exact-field searches test justified combinations of given name, patronymic and surname. Keep patronymic variants and historically confused names as separate search hypotheses (section 4 of `references/ex-ussr-locale-guide.md`).
 
-Consult `references/ex-ussr-locale-guide.md` when boundaries, language or script changes, or ambiguous or distorted place-names arise. Resolve an unidentified place against several entries in the same archival unit (section 1), beyond phonetic resemblance. Choose the relevant regional guide:
+Consult `references/ex-ussr-locale-guide.md` when boundaries, language or script changes, or ambiguous or distorted place-names arise. Resolve an unidentified place against several entries in the same archival unit (section 1), beyond phonetic resemblance. For a migration, trace and check dated places and possible records at each stop under section 8. Choose the relevant regional guide:
 
 - Galicia or Bukovina — `references/habsburg-galicia-bukovina.md`.
 - Bessarabia, Moldova or the Moldavian ASSR — `references/bessarabia-moldova.md`.
