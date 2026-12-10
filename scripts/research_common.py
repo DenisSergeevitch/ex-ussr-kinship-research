@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import csv
 import hashlib
 import http.client
 import http.cookiejar
+import io
 import json
 import os
 import re
@@ -224,6 +226,17 @@ def outside_skill(path):
     return path
 
 
+# All writers of case registers take this one lock, so two helpers cannot assign the
+# same ID or drop each other's rows. The name predates register_add.py and is kept so
+# a running older register_search.py still excludes newer writers.
+REGISTER_LOCK = ".register-search.lock"
+
+
+def register_lock(case):
+    """Exclusive lock for writing any register of a case."""
+    return state_lock(Path(case) / REGISTER_LOCK)
+
+
 @contextmanager
 def state_lock(path):
     """Exclude concurrent writers. Stale locks need an explicit local check."""
@@ -340,3 +353,35 @@ class SourceClient:
             return json.loads(content)
         except ValueError as exc:
             raise SourceError("Источник вернул не JSON: возможен вход, CAPTCHA или изменение API.") from exc
+
+
+def read_register(path, id_field):
+    with path.open(encoding="utf-8-sig", newline="") as handle:
+        reader = csv.DictReader(handle)
+        fields = reader.fieldnames
+        if not fields or id_field not in fields:
+            raise SourceError(f"Некорректный реестр {path.name}.")
+        rows = list(reader)
+    if any(None in row or any(value is None for value in row.values()) for row in rows):
+        raise SourceError(f"Повреждена строка CSV: {path.name}.")
+    ids = [row[id_field] for row in rows]
+    if any(not value for value in ids) or len(set(ids)) != len(ids):
+        raise SourceError(f"Пустые или повторные ID в {path.name}.")
+    return fields, rows
+
+
+def save_register(path, fields, rows):
+    stream = io.StringIO(newline="")
+    writer = csv.DictWriter(stream, fieldnames=fields)
+    writer.writeheader()
+    writer.writerows(rows)
+    atomic_bytes(path, stream.getvalue().encode("utf-8"))
+
+
+def next_id(rows, field, prefix):
+    numbers = [int(match.group(1)) for row in rows if (match := re.fullmatch(re.escape(prefix) + r"(\d+)", row[field]))]
+    # Ширина номера берётся из реестра: в деле могут быть A-001…A-242 (3 знака),
+    # в шаблоне навыка — A-0001 (4 знака). Новый ID продолжает местную нумерацию.
+    width = max((len(match.group(1)) for row in rows
+                 if (match := re.fullmatch(re.escape(prefix) + r"(\d+)", row[field]))), default=4)
+    return f"{prefix}{max(numbers, default=0) + 1:0{width}d}"

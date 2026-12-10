@@ -4,9 +4,7 @@
 from __future__ import annotations
 
 import argparse
-import csv
 import hashlib
-import io
 import json
 import re
 import sys
@@ -15,41 +13,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # `python -I` omits the script folder
 
-from research_common import (configure_utf8_stdio, SourceError, atomic_bytes, fingerprint, outside_skill,
-                             output_json, state_lock, timestamp)
+from research_common import (configure_utf8_stdio, SourceError, atomic_bytes, fingerprint, next_id,
+                             outside_skill, output_json, read_register, register_lock, save_register, timestamp)
 from hash_artifact import sha256_file
-
-
-def read_register(path, id_field):
-    with path.open(encoding="utf-8-sig", newline="") as handle:
-        reader = csv.DictReader(handle)
-        fields = reader.fieldnames
-        if not fields or id_field not in fields:
-            raise SourceError(f"Некорректный реестр {path.name}.")
-        rows = list(reader)
-    if any(None in row or any(value is None for value in row.values()) for row in rows):
-        raise SourceError(f"Повреждена строка CSV: {path.name}.")
-    ids = [row[id_field] for row in rows]
-    if any(not value for value in ids) or len(set(ids)) != len(ids):
-        raise SourceError(f"Пустые или повторные ID в {path.name}.")
-    return fields, rows
-
-
-def save_register(path, fields, rows):
-    stream = io.StringIO(newline="")
-    writer = csv.DictWriter(stream, fieldnames=fields)
-    writer.writeheader()
-    writer.writerows(rows)
-    atomic_bytes(path, stream.getvalue().encode("utf-8"))
-
-
-def next_id(rows, field, prefix):
-    numbers = [int(match.group(1)) for row in rows if (match := re.fullmatch(re.escape(prefix) + r"(\d+)", row[field]))]
-    # Ширина номера берётся из реестра: в деле могут быть A-001…A-242 (3 знака),
-    # в шаблоне навыка — A-0001 (4 знака). Новый ID продолжает местную нумерацию.
-    width = max((len(match.group(1)) for row in rows
-                 if (match := re.fullmatch(re.escape(prefix) + r"(\d+)", row[field]))), default=4)
-    return f"{prefix}{max(numbers, default=0) + 1:0{width}d}"
 
 
 def encode(value):
@@ -422,7 +388,7 @@ def register(case, input_path, goal):
     for name in ("person-register.csv", "claims-register.csv", "relationship-register.csv", "case-intake.yaml"):
         if not (case / name).is_file():
             raise SourceError("Сначала создайте дело через init_case.py.")
-    with state_lock(case / ".register-search.lock"):
+    with register_lock(case):
         artifact_path, log_path = case / "artifact-register.csv", case / "search-log.csv"
         artifact_fields, artifacts = read_register(artifact_path, "artifact_id")
         log_fields, logs = read_register(log_path, "search_id")
