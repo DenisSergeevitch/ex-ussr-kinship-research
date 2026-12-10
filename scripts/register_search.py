@@ -353,6 +353,45 @@ def previous_fs_capture(artifacts, item):
     return match
 
 
+def previous_gwar_document(case, artifacts, item):
+    """Find an earlier artifact of the same GWAR document after the catalogue was reindexed.
+
+    The identity keeps the dated index (gwar_document_YYYY_MM_DD) so registered keys stay
+    valid. A new index alone does not make a new document: reuse the earlier artifact
+    when type, id and the saved document fields agree.
+    """
+    hit = item["snapshot"]
+    if not str(hit.get("_index") or "").startswith("gwar_document"):
+        return None
+    suffix = "|" + "|".join(str(hit.get(field, "")) for field in ("_type", "_id"))
+    match = None
+    for previous in artifacts:
+        try:
+            reference = json.loads(previous.get("archival_reference", ""))
+        except ValueError:
+            continue  # A reference written by hand.
+        card = reference.get("card") if isinstance(reference, dict) else None
+        if (not isinstance(card, str) or card == item["id"] or not card.startswith("gwar_document")
+                or not card.endswith(suffix) or "|" in card[:-len(suffix)]):
+            continue
+        located = re.search(r"(?:^|; )snapshot=([^;]+)", previous.get("access_notes", ""))
+        if not located:
+            continue
+        try:
+            path = outside_skill(case / located.group(1))
+            if case not in path.parents:
+                continue  # Read only snapshots saved inside this case.
+            saved = json.loads(path.read_text(encoding="utf-8")).get("record")
+        except (SourceError, OSError, ValueError, AttributeError):
+            continue
+        if not isinstance(saved, dict) or saved.get("_source") != hit.get("_source"):
+            continue  # Changed catalogue content is a new observation, not a silent merge.
+        if match is not None:
+            return None  # Several earlier artifacts: leave the choice to the researcher.
+        match = previous
+    return match
+
+
 def merge_fs_locations(previous, item):
     reference = generated_fs_reference(previous, item)
     if reference is None:
@@ -438,6 +477,8 @@ def register(case, input_path, goal):
             previous = existing_keys.get(key) or next((row for row in artifacts if marker in row.get("access_notes", "")), None)
             if previous is None and source == "familysearch":
                 previous = previous_fs_capture(artifacts, item)
+            if previous is None and source == "gwar":
+                previous = previous_gwar_document(case, artifacts, item)
             if previous:
                 if source == "familysearch":
                     merge_fs_locations(previous, item)

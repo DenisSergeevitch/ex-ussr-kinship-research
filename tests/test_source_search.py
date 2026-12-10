@@ -387,6 +387,48 @@ class GwarTests(unittest.TestCase):
                                    capture_output=True, encoding="utf-8")
             self.assertEqual(audit.returncode, 0, audit.stdout + audit.stderr)
 
+    def test_blank_query_values_are_rejected_before_any_request(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for argv in (["documents", "--query", "  ", "--out", str(Path(tmp) / "docs.json")],
+                         ["documents", "--query", " ", "--fond", "\t", "--out", str(Path(tmp) / "docs.json")],
+                         ["search", "--surname", " ", "--out", str(Path(tmp) / "people.json")]):
+                with patch.object(gwar, "source_client", side_effect=AssertionError("must fail before client")), \
+                        patch("sys.stderr", new_callable=io.StringIO):
+                    self.assertEqual(gwar.main(argv), 1, argv)
+        client = FakeClient(lambda path, body, as_json:
+                            "public page" if not as_json else {"hits": {"total": 0, "hits": []}})
+        with tempfile.TemporaryDirectory() as tmp:
+            with patch.object(gwar, "source_client", return_value=client):
+                self.assertEqual(gwar.main(["documents", "--query", "  Условный приказ ", "--fond", " ",
+                                            "--out", str(Path(tmp) / "docs.json")]), 0)
+            self.assertEqual(client.calls[-1][1]["queryFields"], {"document_name": "Условный приказ"})
+
+    def test_reindexed_document_reuses_artifact_only_for_same_content(self):
+        def doc(index, name="Условный приказ по полку"):
+            return {"_index": index, "_type": "document", "_id": "990001",
+                    "_source": {"document_name": name, "fund_num": "9999", "deal_num": "1"}}
+
+        def capture(path, hit):
+            common.save_json(path, {"source": "gwar", "builder": "Documents", "captured_at": "2026-12-10T00:00:00+00:00",
+                                    "hits": [hit], "coverage": {"complete": True}, "query": {"fund": "9999"}})
+
+        with tempfile.TemporaryDirectory() as tmp:
+            case_dir = Path(tmp) / "case"
+            subprocess.run([sys.executable, str(SCRIPTS / "init_case.py"), "--case-dir", str(case_dir),
+                            "--research-question", "Найти условный приказ"], check=True, capture_output=True)
+            first, moved, edited = (Path(tmp) / name for name in ("a.json", "b.json", "c.json"))
+            capture(first, doc("gwar_document_2023_08_16"))
+            capture(moved, doc("gwar_document_2027_01_05"))
+            capture(edited, doc("gwar_document_2027_01_05", "Условный приказ по полку, исправленный"))
+            original = register_search.register(case_dir, first, "Первый импорт")
+            self.assertEqual(original["added_artifacts"], 1)
+            again = register_search.register(case_dir, moved, "После переиндексации")
+            self.assertEqual((again["added_artifacts"], again["artifact_ids"]), (0, original["artifact_ids"]))
+            changed = register_search.register(case_dir, edited, "Изменённое описание")
+            self.assertEqual(changed["added_artifacts"], 1)
+            with (case_dir / "artifact-register.csv").open(encoding="utf-8-sig") as handle:
+                self.assertEqual(len(list(csv.DictReader(handle))), 2)
+
     def test_documents_checkpoint_resumes_and_rejects_builder_mismatch(self):
         def make_doc(number):
             return {"_index": "gwar_document_2023_08_16", "_type": "document", "_id": str(number),

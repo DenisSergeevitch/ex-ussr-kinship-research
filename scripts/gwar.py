@@ -336,9 +336,15 @@ def exit_code(result):
     return 3
 
 
+def query_fields(args, mapping):
+    """Map filled arguments to query fields; a blank value must not query the whole catalogue."""
+    values = {field: str(getattr(args, key) or "").strip() for key, field in mapping.items()}
+    return {field: value for field, value in values.items() if value}
+
+
 def document_fields(args):
     mapping = {"query": "document_name", "fond": "fund", "opis": "opis", "delo": "box"}
-    fields = {field: getattr(args, key) for key, field in mapping.items() if getattr(args, key)}
+    fields = query_fields(args, mapping)
     if not fields:
         raise SourceError("Укажите --query, --fond, --opis или --delo.")
     return fields
@@ -374,7 +380,7 @@ def main(argv=None):
                 mapping = {"surname": "last_name", "given": "first_name", "patronymic": "middle_name",
                            "event_place": "event_place", "regiment": "military_unit_name",
                            "birth_place": "birth_place", "gubernia": "birth_place_gubernia"}
-                fields = {field: getattr(args, key) for key, field in mapping.items() if getattr(args, key)}
+                fields = query_fields(args, mapping)
                 if not fields:
                     raise SourceError("Укажите имя, местность или воинскую часть.")
             kinds = list(KINDS) if "all" in args.kind else list(dict.fromkeys(args.kind))
