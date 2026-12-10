@@ -557,7 +557,7 @@ class AuditCase(unittest.TestCase):
         report.write_text("<p>Source [A-0099].</p>", encoding="utf-8")
         errors = self.audit("--report", "../branch.html")["errors"]
         self.assertEqual(len(errors), 1, errors)
-        self.assertIn(str(report), errors[0])
+        self.assertIn(str(report.resolve()), errors[0])
         self.assertIn("A-0099", errors[0])
 
     def test_repeated_report_and_log_aliases_are_read_once(self):
