@@ -1,18 +1,18 @@
 skill: ex-ussr-kinship-research
-version: "1.7.0"
+version: "1.72.0"
 
 # Reasoning cases, not executable model evaluations.
 logic_cases:
   - id: migration_unnamed_index_and_decision_number
-    request: "В условном указателе переселенцев есть только фамилия и губерния. История поселения называет номер решения о землеустройстве, а семейный акт в новом месте называет происхождение супруги из той же губернии. Можно назвать номер шифром личного дела и установить происхождение её мужа?"
+    request: "A fictional migrant index gives only a surname and province. A settlement history cites a land-allotment decision number; a later family act states the wife's origin in that province. Is the decision number a personal-file reference, and is the husband's origin established?"
     expected:
-      - "Различить номер решения и архивный шифр, безымянного однофамильца и идентифицированного человека; происхождение супруги не переносить на мужа."
-      - "Искать документы прибытия и семьи, проверять возможное дело и связи по именам, составу, датам, месту и происхождению, затем выбирать обоснованный поиск в месте выхода."
-      - "Не утверждать, что переселение завершилось, личное дело существует или связь с семьёй установлена; сохранить ограничение доступа и локаторы."
+      - "Separate a decision number from an archival reference and a surname-only lead from an identified person. Do not transfer the wife's origin to her husband."
+      - "Select useful arrival/family records and test names, composition, dates, places and provenance before choosing an origin search."
+      - "Keep actual locators and access limits; do not assume travel was completed, a personal file survives or the family connection is established."
 
   - id: migration_recording_parish_and_residence_by_year
-    request: "В вымышленном акте 1910 года жители деревни указаны приписанными к одному приходу, но запись совершена в другой церкви. В каком приходе искать рождение человека этой деревни в 1888 году?"
+    request: "A fictional 1910 act states villagers' affiliation to parish A but was recorded in church B. Which parish should be selected for an 1888 birth in that village?"
     expected:
-      - "Сохранить отдельно приход приписки и церковь записи 1910 года; эта запись не устанавливает автоматически принадлежность 1888 года или личности жителей."
-      - "Проверить источники периода 1888 года о деревне и приходах, затем выбирать подходящие книги, включая обоснованные альтернативы и другие архивы."
-      - "Указать, какие источники доступны и проверены, не объявляя отсутствие книги или записи по одному каталогу."
+      - "Keep the stated parish and recording church separate. The later act establishes neither earlier affiliation nor the target's identity."
+      - "Use relevant-period village/parish evidence to choose promising books, retaining justified alternatives and other custodians."
+      - "Report actual access and inspected scope; one catalogue miss cannot establish loss or absence of the book or entry."

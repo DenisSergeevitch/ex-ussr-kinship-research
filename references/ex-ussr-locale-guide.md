@@ -215,18 +215,9 @@ Trace the sequence of places for:
 
 Check departure and arrival points, adding transit stops when a document or a specific hypothesis supports them.
 
-For a material move, connect the evidence rather than assuming a route from a surname or a destination label. At each known or candidate stop, keep the place as written, the date or interval, the person's role and whether it describes origin, departure, transit, arrival, residence or registration. Track the period-specific administrative unit, parish or registration authority separately from the event's location and current custodian. Check each attribution against a dated source. A parish where an act was recorded need not be the parish of residence; an observed affiliation in one year does not establish it for another.
+For a material move, keep each dated place and its role: origin, departure, transit, arrival, residence or registered affiliation. Distinguish event location, period jurisdiction/parish and current custodian. A later act in church B naming residence L and parish A does not assign either parish to an earlier birth there or identify a different family. Use period evidence and keep uncertain people/places separate.
 
-A short, case-specific timeline can keep these distinctions visible. In this fictional example, the earlier parish is still unknown:
-
-| Date and observation | Residence | Parish stated | Recording church | Basis / next check |
-| --- | --- | --- | --- | --- |
-| Birth sought in 1888 | Unknown | Unknown | Unknown | Check identification of village L, period parish lists and candidate books. |
-| Another family's 1910 act | Village L | Parish A | Church B | Act C states the residence and parish; verify village identity. |
-
-The 1910 observation suggests routes to investigate. It does not assign the other family to the target person or establish either parish for 1888.
-
-Work from an identified person or explicitly separate candidate. At the destination, a family list, land or community record may supply an origin or household; search relevant permits, departure, transit, allotment or registration records only when the place, period and actual holdings make them plausible. Follow an archival reference to its description and, where accessible, the named record. A petition, unnamed surname index, decision number or estate affiliation does not by itself establish travel, a file number, identity or a family connection. Compare dates and distinguishing details across stops, allowing unknowns and namesakes; assess copying and independence for the particular claim. If a link is unresolved, record what was checked, access limits and the next document that could connect the places or person. A compact note in the existing plan is sufficient; do not require a separate map or treat missing online results as missing originals.
+Select plausible departure, arrival, family, land or registration records by the question and actual holdings. Follow a useful reference to its description and accessible contents. A petition or surname-only index cannot establish completed travel or identity; a decision number is not automatically an archival file number. Compare distinguishing details and provenance across stops under `evidence-protocol.md`. Keep actual checks, access limits and the next discriminating source in the existing plan; a separate map or exhaustive stop-by-stop search is unnecessary.
 
 ## 9. Archival citation
 

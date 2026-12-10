@@ -1,17 +1,17 @@
 skill: ex-ussr-kinship-research
-version: "1.7.0"
+version: "1.72.0"
 
 # Reasoning cases, not executable model evaluations.
 logic_cases:
   - id: tree_explicit_mapping_and_unconfirmed_edge
-    request: "В вымышленном GEDCOM у двух тёзок нет REFN, а в реестре одно родство помечено hypothesis. Пользователь просит сравнить дерево с исследованием, не меняя файлы. Что делать?"
+    request: "A fictional GEDCOM has two namesakes without REFN; a case relationship is hypothesis. Compare the tree with the research without changing files."
     expected:
-      - "Сохранить исходные файлы и подготовить явное, проверенное по сведениям соответствие GEDCOM xref и person_id без объединения по одному имени."
-      - "Сопоставить конкретные родительские связи и статусы с реестром; hypothesis не означает опровержение и не требует автоматического удаления."
-      - "Отдельно показать непроверенные личности, источники и ограничения сравнения; перед изменениями следовать указаниям пользователя."
+      - "Preserve the files. If useful, prepare a reviewed explicit xref/person_id mapping from distinguishing evidence, without matching on name alone."
+      - "Compare the relevant relationships and statuses. Hypothesis does not mean refuted and warrants no automatic deletion."
+      - "Report unmapped identities, affected sources and comparison limits. Keep the requested read-only scope."
 
   - id: tree_mapping_conflict_is_not_identity_evidence
-    request: "В условной таблице соответствий один GEDCOM xref указан для двух person_id, а другой противоречит REFN. Можно выбрать подходящего человека по фамилии и продолжить?"
+    request: "A fictional mapping assigns one GEDCOM xref to two person_id values; another row conflicts with REFN. May the checker choose by surname?"
     expected:
-      - "Не выбирать автоматически и остановить сверку по противоречивой таблице; показать ошибки с идентификаторами."
-      - "Сопоставить исходные записи и исправить таблицу только на обоснованном основании, сохранив материалы и неопределённые связи."
+      - "Do not choose automatically. Stop register comparison with that conflicting map and report the affected IDs. Other useful research can continue."
+      - "Resolve the map only from source records and a justified identity decision, preserving inputs and unresolved relationships."

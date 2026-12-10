@@ -143,7 +143,6 @@ references/
   lithuania-belarus.md           Roman Catholic parish and consistory routes in historical Lithuanian–Belarusian lands
   black-sea-germans.md           Black Sea German colonies: parish books, consistory copies and indexes
   mennonites-russian-germans.md  Russian Mennonites and Russian Germans: colonies, 1943-45 resettlement, Aussiedler, diaspora
-  life-course-record-map.md      Optional gap table: life events and the records they could have created
   familysearch-indexes.md       targeted browser research, permitted local snapshots and coverage
   familysearch-mcp.md           connected tools, structured reads, scoped writes and verification
   ww1-search.md                 GWAR WWI person/locality search and source-image locators
