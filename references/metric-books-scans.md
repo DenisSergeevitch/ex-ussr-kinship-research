@@ -24,6 +24,8 @@ For a permitted local, nonrecursive image series whose filename numbering and ex
 
 ## Searching a register
 
+Reuse a suitable transcription or index when available, applying relevant name, role and date variants. For permitted local page text, `scripts/htr_search.py` can shortlist pages from a transcription using the formats below. When a hit matches several names, check act boundaries and each person’s role before combining them into a family. Verify material details on the image when accessible and preserve the locator and actual search coverage under `search-result-validation.md`.
+
 Use the title page, reference frames and book structure to choose sections, years and fields relevant to the question. Retain material candidates in scope, including as-yet unresolved namesakes. A contact sheet or OCR can identify frames for checking. Verify significant finds on the full image with relevant context. For preserving images and using overview strips see `field-lessons.md` §1.
 
 In consistory copies the parish may be in another archival unit for the same year. Additional acts may follow the certification entry, and filming may switch from single pages to double-page openings. When indicated, establish boundaries from the particular volume under `field-lessons.md`, “Order of parts in a composite volume”.

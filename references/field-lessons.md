@@ -336,6 +336,10 @@ End a cycle only after useful accessible alternatives within scope have been che
 
 ### Institutional files along settlers' routes
 
+Compare plot descriptions and settlement names against the place and date of each record. A missing plot in a later list is a change in observed coverage. Check whether the lists have the same purpose and boundaries before drawing conclusions about availability. Establish household arrival from records of the family’s move or residence. See the Tobolsk and Tomsk publications in `seed-sources.md` for starting points.
+
+When a civil act names a declarant, preserve the role and any stated relationship separately from the child’s and parents’ fields. A shared patronymic can suggest a search for a sibling or another relative. Test the connection in an appropriate record.
+
 A file on issuing or repaying loans records a particular transaction. Use headings, forms and contents to establish whom it counted. A family's absence applies only to that operation and the material read. For travel seek movement or registration records if those series survive. If correspondence says a list was sent to the destination authority, check incoming papers at the recipient.
 
 For vaguely titled subject files, incoming registers and internal inventories may help. Check what the register recorded during the period and where the number appears. If the inventory number matches earlier internal numbering, use it to reach the folio. Sampled frames establish only the areas inspected. Describe coverage and verify derivative indexes per `search-result-validation.md` and `evidence-protocol.md` on negative results.
