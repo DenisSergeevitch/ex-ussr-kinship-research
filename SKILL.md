@@ -106,6 +106,12 @@ Fill these as research progresses. Keep unknowns explicit.
 - `photos/` — photographs and their descriptions in `README.md` (step 6a).
 - `report.pdf` — optional export only on explicit request (step 12).
 
+Optionally append register rows with the helper below when shared ID allocation and reference checks are useful. Ordinary agent tools can also maintain the CSVs under the existing write coordination. The helper shares `register_search.py`'s lock, assigns IDs and checks references and declared group backing. Unassessed artifacts may keep an empty group and default to `lead-only`; pending claim references are reported. These checks do not assess evidence or raise status. Use step 10 for the audit.
+
+```bash
+python3 "/path/to/installed-skill/scripts/register_add.py" --case-dir "/path/to/case" --register artifact|claim|person|relationship|search --json "<file.json|->"
+```
+
 Hash a local artifact with:
 
 ```bash
@@ -239,7 +245,7 @@ Use explainable statuses without numeric “truth percentages”:
 python3 "/path/to/installed-skill/scripts/audit_evidence.py" --case-dir "/path/to/case"
 ```
 
-Check links between registers and report, independence and grounds for statuses. The script checks registers, ID references in existing `final-report.md` and `report.html`, and explicit Markdown status fields. It warns about possible discrepancies for common status/confidence wording near IDs in prose and HTML tables. Read warnings in context, since historical or quoted statuses may differ from current ones. Spot checks do not certify the whole report or impose a format. Manually reconcile dates, conclusions, differently formatted statuses and obsolete “still unchecked” notes. No Markdown copy is needed for audit. Fix broken references. Investigate warnings against the sources and preserve open questions. Never promote a status to pass. `single-source`, `hypothesis` and `unresolved` are valid results. Check GEDCOM separately against registers under `references/gedcom.md`.
+Check links between registers and report, independence and grounds for statuses. The script checks registers, ID references in existing `final-report.md` and `report.html` (or reports named with `--report`), and explicit Markdown status fields. It warns about possible discrepancies for common status/confidence wording near IDs in prose and HTML tables. Read warnings in context, since historical or quoted statuses may differ from current ones. Spot checks do not certify the whole report or impose a format. Manually reconcile dates, conclusions, differently formatted statuses and obsolete “still unchecked” notes. No Markdown copy is needed for audit. Fix broken references. Investigate warnings against the sources and preserve open questions. Never promote a status to pass. `single-source`, `hypothesis` and `unresolved` are valid results. Check GEDCOM separately against registers under `references/gedcom.md`.
 
 Before delivery, verify that material conclusions cite sources, contradictions are visible, coverage is accurate and unnecessary living-person data are excluded. State incomplete coverage while reporting established findings and continuing research.
 

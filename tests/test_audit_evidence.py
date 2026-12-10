@@ -21,7 +21,8 @@ from scripts.audit_evidence import (
 
 SCRIPTS = Path(__file__).resolve().parent.parent / "scripts"
 CLI_SCRIPTS = ("audit_evidence.py", "build_pdf.py", "check_gedcom.py", "familysearch.py", "gwar.py",
-               "hash_artifact.py", "init_case.py", "register_search.py", "kinship_charts.py")
+               "hash_artifact.py", "init_case.py", "register_search.py", "kinship_charts.py",
+               "register_add.py")
 
 ARTIFACT = "{id},,title,url,,,,,,,P-0001,,,,direct,image-of-original,{group},clear,,,{claims},,"
 CLAIM = "{id},text,P-0001,birth,{artifacts},{groups},,{status},moderate,rationale,"
@@ -505,6 +506,90 @@ class AuditCase(unittest.TestCase):
         self.assertTrue(any(e.startswith("report.html:2: C-0001") for e in warnings), warnings)
         self.assertTrue(any(e.startswith("report.html:8: C-0001") for e in warnings), warnings)
         self.assertFalse(any(e.startswith(("report.html:3:", "report.html:10:")) for e in warnings), warnings)
+
+    def test_selected_reports_are_audited_under_their_own_names(self):
+        self.two_artifacts()
+        reports = self.case / "reports"
+        reports.mkdir()
+        (reports / "branch-a.html").write_text("<p>Источник [A-0001].</p>", encoding="utf-8")
+        (reports / "branch-b.html").write_text("<p>Источник [A-0077].</p>", encoding="utf-8")
+        (reports / "notes.md").write_text("См. C-0042.\n", encoding="utf-8")
+        (self.case / "report.html").write_text("<p>Источник [A-0055].</p>", encoding="utf-8")
+        result = self.audit("--report", "reports/branch-a.html", "--report", "reports/branch-b.html",
+                            "--report", str(reports / "notes.md"))
+        errors = result["errors"]
+        self.assertTrue(any(e.startswith("reports/branch-b.html: ссылка на A-0077") for e in errors), errors)
+        self.assertTrue(any(e.startswith("reports/notes.md: ссылка на C-0042") for e in errors), errors)
+        self.assertFalse(any("branch-a.html" in e or "A-0055" in e for e in errors), errors)
+        # Без --report проверяются только корневые отчёты, как раньше.
+        self.assertEqual([e for e in self.audit()["errors"] if "ссылка" in e],
+                         ["report.html: ссылка на A-0055, которого нет в реестрах"])
+
+    def test_explicit_report_outside_the_case_and_missing_report(self):
+        outside = Path(self.tmp.name) / "site" / "branch.html"
+        outside.parent.mkdir()
+        outside.write_text("<p>Источник [A-0099].</p>", encoding="utf-8")
+        errors = self.audit("--report", str(outside), "--report", "reports/absent.html")["errors"]
+        self.assertTrue(any(e.startswith(f"{outside}: ссылка на A-0099") for e in errors), errors)
+        self.assertIn("reports/absent.html: отчёт не найден", errors)
+        self.assertTrue(any("неизвестный вид отчёта" in e
+                            for e in self.audit("--report", "notes.txt")["errors"]))
+        self.assertEqual(self.audit()["errors"], [])
+
+    def test_search_log_parts_are_combined_and_ids_must_be_unique(self):
+        header = (self.case / "search-log.csv").read_text(encoding="utf-8").splitlines()[0]
+        parts = self.case / "search-log"
+        parts.mkdir()
+        (parts / "2026-11.csv").write_text(header + "\nS-0001,,,,,,,,not-found,,,,\n", encoding="utf-8")
+        (parts / "2026-12.csv").write_text(header + "\nS-0002,,P-9999,,,,,,not-found,,,,\n", encoding="utf-8")
+        result = self.audit("--search-log", "search-log/2026-11.csv", "--search-log", "search-log/2026-12.csv")
+        self.assertEqual(result["errors"], [])
+        self.assertEqual(result["counts"]["searches"], 2)
+        self.assertTrue(any("S-0002" in w and "P-9999" in w for w in result["warnings"]), result["warnings"])
+
+        with (parts / "2026-12.csv").open("a", encoding="utf-8") as handle:
+            handle.write("S-0001,,,,,,,,not-found,,,,\n")
+        errors = self.audit("--search-log", "search-log/2026-11.csv", "--search-log", "search-log/2026-12.csv")["errors"]
+        self.assertIn("Дублирующийся ID поиска S-0001: search-log/2026-11.csv, search-log/2026-12.csv", errors)
+
+    def test_external_relative_report_is_relative_to_the_case(self):
+        report = self.case.parent / "branch.html"
+        report.write_text("<p>Source [A-0099].</p>", encoding="utf-8")
+        errors = self.audit("--report", "../branch.html")["errors"]
+        self.assertEqual(len(errors), 1, errors)
+        self.assertIn(str(report), errors[0])
+        self.assertIn("A-0099", errors[0])
+
+    def test_repeated_report_and_log_aliases_are_read_once(self):
+        report = self.case / "report.html"
+        report.write_text("<p>[illegible] Source [A-0099].</p>", encoding="utf-8")
+        self.append("search-log.csv", "S-0001,,,,,,,,not-found,,,,")
+        result = self.audit("--report", "report.html", "--report", str(report),
+                            "--search-log", "search-log.csv", "--search-log", str(self.case / "search-log.csv"))
+        self.assertEqual(len(result["errors"]), 1, result["errors"])
+        self.assertEqual(result["counts"]["searches"], 1)
+        self.assertEqual(result["summary"]["report_markers"].get("неразборчиво"), 1)
+
+    def test_search_log_part_must_exist_and_stay_in_the_case(self):
+        outside = Path(self.tmp.name) / "other.csv"
+        outside.write_text((self.case / "search-log.csv").read_text(encoding="utf-8"), encoding="utf-8")
+        errors = self.audit("--search-log", "search-log/absent.csv", "--search-log", "../other.csv",
+                            "--search-log", str(outside))["errors"]
+        self.assertIn("search-log/absent.csv: журнал поиска не найден", errors)
+        self.assertIn("--search-log ../other.csv: путь вне папки дела", errors)
+        self.assertIn(f"--search-log {outside}: путь вне папки дела", errors)
+
+    def test_duplicate_search_id_in_the_default_log_and_linked_part(self):
+        self.append("search-log.csv", "S-0001,,,,,,,,not-found,,,,", "S-0001,,,,,,,,not-found,,,,")
+        self.assertIn("Дублирующийся ID поиска S-0001: search-log.csv", self.audit()["errors"])
+        outside = Path(self.tmp.name) / "other.csv"
+        outside.write_text("search_id,result_status,artifact_ids\n", encoding="utf-8")
+        try:
+            os.symlink(outside, self.case / "linked.csv")
+        except (OSError, NotImplementedError) as exc:
+            self.skipTest(f"symbolic links unavailable: {exc}")
+        self.assertIn("linked.csv: журнал поиска ведёт за пределы папки дела",
+                      self.audit("--search-log", "linked.csv")["errors"])
 
     def test_historical_inline_status_does_not_fail_default_audit(self):
         self.two_artifacts()

@@ -76,5 +76,22 @@
   "{where}: several record links for one person": "{where}: у одного лица несколько ссылок на запись",
   "{where}: {end} does not name a person of this record": "{where}: {end} не указывает на лицо этой записи",
   "persons: the same id is used for two people": "persons: один id у двух лиц",
-  "output must not replace a saved input or configuration file": "результат не должен заменять сохранённый входной файл или файл конфигурации"
+  "output must not replace a saved input or configuration file": "результат не должен заменять сохранённый входной файл или файл конфигурации",
+  "No register {name} in case {case}.": "Нет реестра {name} в деле {case}.",
+  "Pass a JSON object or a list of objects with register fields.": "Передайте JSON-объект или список объектов с полями реестра.",
+  "row {number}": "строка {number}",
+  "{label}: unknown fields {fields} (header of {name})": "{label}: неизвестные поля {fields} (заголовок {name})",
+  "{label}: value of {field} must be a string": "{label}: значение {field} должно быть строкой",
+  "{label}: value of {field} contains a NUL byte": "{label}: значение {field} содержит нулевой байт",
+  "{label}: ID must start with {prefix}": "{label}: ID должен начинаться с {prefix}",
+  "{label}: ID already exists in {name}": "{label}: ID уже есть в {name}",
+  "{label}: {field} refers to missing {ref}": "{label}: {field} ссылается на несуществующий {ref}",
+  "{label}: independence_group must hold one group": "{label}: independence_group должен содержать одну группу",
+  "{label}: invalid status {value}": "{label}: недопустимый status {value}",
+  "{label}: invalid confidence {value}": "{label}: недопустимая confidence {value}",
+  "{label}: group {group} belongs to none of {field}": "{label}: группа {group} не относится ни к одному из {field}",
+  "JSON file (object or list) or '-' for stdin": "Файл JSON (объект или список) или '-' для stdin",
+  "Only check and show IDs; do not write": "Только проверить и показать ID, не записывать",
+  "{label}: {field} has a malformed ID {ref}": "{label}: в {field} некорректный ID {ref}",
+  "These claims do not exist yet; the audit reports them until they are added.": "Этих утверждений ещё нет; аудит будет сообщать о них, пока их не добавят."
 }
