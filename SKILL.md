@@ -139,6 +139,7 @@ Consult `references/ex-ussr-locale-guide.md` when boundaries, language or script
 - Bessarabia, Moldova or the Moldavian ASSR — `references/bessarabia-moldova.md`.
 - Roman Catholic parishes of historical Vilna, Grodno, Minsk or Mogilev governorates — `references/lithuania-belarus.md`.
 - Lutheran and Reformed German colonies of the Black Sea area — `references/black-sea-germans.md`.
+- Russian Mennonite colonies, the 1943–45 resettlement of Russian Germans to the Warthegau, later admission to Germany and the Mennonite diaspora — `references/mennonites-russian-germans.md`.
 - Armenian families or South Caucasus searches — `references/armenia-south-caucasus.md`.
 - Orenburg Cossack Host or Chelyabinsk and Verkhneuralsk districts of Orenburg Governorate — `references/orenburg-chelyabinsk-verkhneuralsk.md`.
 - Chechen families, the 1944 deportation and special settlements in Kazakhstan or Kyrgyzstan — `references/chechnya-deportation.md`.
@@ -151,7 +152,7 @@ Consult `references/ex-ussr-locale-guide.md` when boundaries, language or script
 3. Select sources by question, coverage and access. Follow index or family-page leads to the cited original and assess the evidence there.
 4. Record material hypotheses and the checks that could distinguish them as they arise.
 5. Construct queries using name variants, places, year ranges, relatives, occupation, military unit and archival reference.
-6. Plan by question, place and period using section 12 of `references/source-strategy.md` and relevant catalogue entries. Log searches actually performed and their limits. Keep outstanding useful checks in the plan.
+6. Plan by question, place and period using section 12 of `references/source-strategy.md` and relevant catalogue entries. For many events and gaps, an optional event-by-record table is in `references/life-course-record-map.md`. Log searches actually performed and their limits. Keep outstanding useful checks in the plan.
 7. For biographical and family research, check family publications and photos where useful. Scope narrow questions accordingly.
 8. For a female line obscured by surname changes, follow the gravestone → candidate relative → military record route (section 4 of `references/field-lessons.md`). For Soviet civilian lives, check employment, awards and evacuation records at the event location (section 9). Regional examples can apply elsewhere in the former USSR. If a child's surname or patronymic conflicts with the father named in family accounts, keep alternatives separate and test under section 10.
 
