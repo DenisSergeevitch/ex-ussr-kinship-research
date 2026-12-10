@@ -86,7 +86,7 @@ Method: the person's address is known (medal card, directory, house register). A
 
 - A matching house and age give a hypothesis, not a link. Spouses can share a patronymic, and the same patronymic does not rule out a brother and sister.
 - Flat numbers are confused in handwriting and transcription (3 and 5, 1 and 7). Note a differing number but do not treat it as disproof; resolve it from the house register or family testimony.
-- Record a relative's confirmation in chat as a separate `user statement` artifact (`evidence-protocol.md`). Give it the informant's `FAMILY-ORAL-<informant>` group only if it rests on the relative's own knowledge; if the relative is reading or retelling a document already in the case (e.g. the same medal card), use that document's group, so one source is not counted twice.
+- Record a relative's confirmation in chat as a separate artifact (`evidence-protocol.md`; SKILL.md, step 2). Give it the informant's `FAMILY-ORAL-<informant>` group only if it rests on the relative's own knowledge; if the relative is reading or retelling a document already in the case (e.g. the same medal card), use that document's group, so one source is not counted twice.
 
 ## 7. The 75-year restriction in practice
 

@@ -106,6 +106,8 @@ Fill these as research progresses. Keep unknowns explicit.
 - `photos/` — photographs and their descriptions in `README.md` (step 6a).
 - `report.pdf` — optional export only on explicit request (step 12).
 
+Record a statement in chat by the user or a relative that matters for a conclusion (identity, address, kinship) as its own artifact, without unnecessary personal data. Give it the informant's `FAMILY-ORAL-<informant>` group when it rests on their own knowledge; when they read or retell a document already in the case, use that document's group. A family confirmation does not become a document (`references/evidence-protocol.md`).
+
 Hash a local artifact with:
 
 ```bash
