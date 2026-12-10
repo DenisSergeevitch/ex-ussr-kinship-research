@@ -146,6 +146,7 @@ references/
   familysearch-mcp.md           connected tools, structured reads, scoped writes and verification
   ww1-search.md                 GWAR WWI person/locality search and source-image locators
   gedcom.md                     portable family-tree exports with sources and evidence notes
+  reporting.md                  standalone HTML layout, SVG kinship charts and optional PDF export
 assets/                          case intake, CSV registers, final report template,
                                  photos README template, research-state template, HTML report template (report.template.html)
 scripts/                         init_case.py, hash_artifact.py, audit_evidence.py, build_pdf.py
