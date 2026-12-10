@@ -389,7 +389,18 @@ def read_register(path: Path, required: set[str], errors: list[str]) -> list[dic
     return rows
 
 
-def check_registers(records: list[Node], case_dir: Path, errors: list[str], warnings: list[str]) -> None:
+def relation_details(rows: list[dict[str, str]]) -> str:
+    """List register identifiers and cited artifacts without assessing their content."""
+    return "; ".join(
+        f"{row.get('relationship_id') or 'без ID'} ({row.get('status') or 'без статуса'}; "
+        f"источники: {row.get('supporting_artifact_ids') or 'не указаны'}; "
+        f"противоречащие: {row.get('contradicting_artifact_ids') or 'не указаны'})"
+        for row in rows
+    )
+
+
+def check_registers(records: list[Node], case_dir: Path, errors: list[str], warnings: list[str],
+                    id_map: Path | None = None) -> None:
     register_errors: list[str] = []
     person_rows = read_register(case_dir / "person-register.csv", {"person_id"}, register_errors)
     relations = read_register(case_dir / "relationship-register.csv",
@@ -405,6 +416,50 @@ def check_registers(records: list[Node], case_dir: Path, errors: list[str], warn
         return
     people = {row["person_id"]: row for row in person_rows if row.get("person_id")}
     indi_by_xref = {record.xref: record for record in records if record.tag == "INDI" and record.xref}
+    mapped: dict[str, str] = {}
+    map_errors: list[str] = []
+    if id_map is not None:
+        try:
+            with id_map.open(encoding="utf-8-sig", newline="") as handle:
+                header = next(csv.reader(handle), [])
+            if len(header) != len(set(header)):
+                map_errors.append(f"{id_map.name}: повторяющиеся названия колонок")
+        except (OSError, UnicodeError, csv.Error) as exc:
+            map_errors.append(f"{id_map.name}: ошибка заголовка CSV: {exc}")
+        rows = read_register(id_map, {"xref", "person_id"}, map_errors)
+        used_people: set[str] = set()
+        for index, row in enumerate(rows, 2):
+            xref, person_id = row.get("xref", ""), row.get("person_id", "")
+            if not xref or not person_id:
+                map_errors.append(f"{id_map.name}: запись {index}: нужны xref и person_id")
+            elif xref not in indi_by_xref:
+                map_errors.append(f"{id_map.name}: запись {index}: INDI {xref} не найдена")
+            elif person_id not in people:
+                map_errors.append(f"{id_map.name}: запись {index}: person_id {person_id} не найден")
+            elif xref in mapped or person_id in used_people:
+                map_errors.append(f"{id_map.name}: запись {index}: повтор xref или person_id")
+            else:
+                mapped[xref] = person_id
+                used_people.add(person_id)
+        effective: dict[str, str] = {}
+        for xref, record in indi_by_xref.items():
+            refs = {value for value in record.values("REFN") if value in people}
+            if len(refs) > 1:
+                map_errors.append(f"{xref}: несколько REFN соответствуют разным person_id")
+                continue
+            ref = next(iter(refs), None)
+            if xref in mapped and ref and mapped[xref] != ref:
+                map_errors.append(f"{xref}: REFN {ref} противоречит таблице соответствий {mapped[xref]}")
+                continue
+            person_id = mapped.get(xref) or ref
+            if person_id and person_id in effective:
+                map_errors.append(f"{xref}: person_id {person_id} уже связан с {effective[person_id]}")
+            elif person_id:
+                effective[person_id] = xref
+        if map_errors:
+            errors.extend(map_errors)
+            warnings.append("сверка с реестрами пропущена из-за ошибок таблицы соответствий")
+            return
     person_of: dict[str, str] = {}
     unmatched = []
     for record in records:
@@ -414,6 +469,8 @@ def check_registers(records: list[Node], case_dir: Path, errors: list[str], warn
         if len(ids) > 1:
             errors.append(f"{record.xref}: несколько REFN соответствуют разным person_id: {', '.join(ids)}")
             continue
+        if record.xref in mapped:
+            ids = [mapped[record.xref]]
         if not ids:
             unmatched.append(record.xref)
             continue
@@ -421,11 +478,11 @@ def check_registers(records: list[Node], case_dir: Path, errors: list[str], warn
             errors.append(f"{record.xref}: person_id {ids[0]} уже связан с другой INDI")
         person_of[record.xref] = ids[0]
     if not person_of:
-        warnings.append("ни у одной INDI нет REFN с person_id из реестра; сверка с реестрами пропущена")
+        warnings.append("нет соответствий INDI с person_id по REFN или таблице; сверка с реестрами пропущена")
         return
     if unmatched:
         more = f" и ещё {len(unmatched) - 20}" if len(unmatched) > 20 else ""
-        warnings.append(f"INDI без REFN с person_id из реестра, не сверены: {', '.join(unmatched[:20])}{more}")
+        warnings.append(f"INDI без соответствия person_id, не сверены: {', '.join(unmatched[:20])}{more}")
 
     exported = set()
     for record in records:
@@ -446,7 +503,11 @@ def check_registers(records: list[Node], case_dir: Path, errors: list[str], warn
                 warnings.append(warning)
             elif not any(r["status"] in ESTABLISHED for r in found):
                 errors.append(f"{record.xref}: пара {parents[0]} и {parents[1]} в реестре со статусом "
-                              f"{', '.join(sorted({r['status'] for r in found}))}, ниже single-source")
+                              f"{', '.join(sorted({r['status'] for r in found}))}, ниже single-source. "
+                              f"Записи: {relation_details(found)}")
+            elif any(r["status"] == "contradicted" for r in found):
+                warnings.append(f"{record.xref}: пара {parents[0]} и {parents[1]}: есть установленная "
+                                f"и опровергнутая строки. Сверьте записи: {relation_details(found)}")
         for child in record.values("CHIL"):
             if child not in person_of:
                 continue
@@ -471,11 +532,13 @@ def check_registers(records: list[Node], case_dir: Path, errors: list[str], warn
                     errors.append(f"{record.xref}: {parent} parent-of {person_of[child]} нет в relationship-register.csv")
                 elif not any(r["status"] in ESTABLISHED for r in found):
                     errors.append(f"{record.xref}: {parent} parent-of {person_of[child]} в реестре со статусом "
-                                  f"{', '.join(sorted({r['status'] for r in found}))}, ниже single-source")
+                                  f"{', '.join(sorted({r['status'] for r in found}))}, ниже single-source. "
+                                  f"Записи: {relation_details(found)}")
                 elif any(r["status"] == "contradicted" for r in found):
                     rows = ", ".join(f"{r['relationship_id'] or 'без ID'} ({r['status']})" for r in found)
                     warnings.append(f"{record.xref}: {parent} parent-of {person_of[child]}: "
-                                    f"есть установленная и опровергнутая строки. Сверьте записи: {rows}.")
+                                    f"есть установленная и опровергнутая строки. Сверьте записи: {rows}. "
+                                    f"Источники по реестру: {relation_details(found)}")
     in_tree = set(person_of.values())
     for r in relations:
         key = (r["person_a_id"], r["person_b_id"])
@@ -495,9 +558,12 @@ def check_registers(records: list[Node], case_dir: Path, errors: list[str], warn
                     warnings.append(f"строка {event.line}: {record.xref} {event.tag} с датой или местом без SOUR")
 
 
-def check_file(path: Path, case_dir: Path | None = None) -> dict:
+def check_file(path: Path, case_dir: Path | None = None, id_map: Path | None = None) -> dict:
     errors: list[str] = []
     warnings: list[str] = []
+    if id_map is not None and case_dir is None:
+        return {"file": str(path), "version": None, "counts": {}, "warnings": [],
+                "errors": ["--id-map требует --case-dir"]}
     try:
         raw = path.read_bytes()
     except OSError as exc:
@@ -531,7 +597,7 @@ def check_file(path: Path, case_dir: Path | None = None) -> dict:
     check_syntax(nodes, lines, version, errors, warnings, set(joined))
     check_links(records, version, errors)
     if case_dir is not None:
-        check_registers(records, case_dir, errors, warnings)
+        check_registers(records, case_dir, errors, warnings, id_map)
     counts = {tag: sum(1 for r in records if r.tag == tag) for tag in ("INDI", "FAM", "SOUR")}
     return {"file": str(path), "version": version, "counts": counts, "errors": errors, "warnings": warnings}
 
@@ -541,12 +607,16 @@ def parse_args() -> argparse.Namespace:
         description="Проверяет отдельные правила GEDCOM 5.5.1/7 в UTF-8 и, по желанию, связи по реестрам; не полная валидация.")
     parser.add_argument("path", help="Путь к файлу .ged")
     parser.add_argument("--case-dir", help="Директория дела: сверить людей (REFN = person_id) и связи с реестрами")
+    parser.add_argument("--id-map", help="CSV с явными соответствиями xref,person_id; требует --case-dir")
     parser.add_argument("--json", action="store_true", help="Вывести JSON")
     return parser.parse_args()
 
 
 def main() -> int:
     args = parse_args()
+    if args.id_map and not args.case_dir:
+        print("Ошибка: --id-map требует --case-dir", file=sys.stderr)
+        return 2
     path = Path(args.path).expanduser().resolve()
     if not path.is_file():
         print(f"Ошибка: файл не найден: {path}", file=sys.stderr)
@@ -558,7 +628,7 @@ def main() -> int:
             if not (case_dir / name).is_file():
                 print(f"Ошибка: в деле нет {name}: {case_dir}", file=sys.stderr)
                 return 2
-    result = check_file(path, case_dir)
+    result = check_file(path, case_dir, Path(args.id_map).expanduser() if args.id_map else None)
     if args.json:
         print(json.dumps(result, ensure_ascii=False, indent=2))
     else:
