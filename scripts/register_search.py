@@ -15,9 +15,11 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # `python -I` omits the script folder
 
-from research_common import (configure_utf8_stdio, SourceError, atomic_bytes, fingerprint, outside_skill,
-                             output_json, state_lock, timestamp)
+from gwar import DOCUMENT_ENTITY, hit_key, is_document_index
 from hash_artifact import sha256_file
+from research_common import (MAX_RESPONSE_BYTES, SourceError, atomic_bytes, bounded_file_bytes,
+                             checked_directory, configure_utf8_stdio, fingerprint, outside_skill,
+                             output_json, state_lock, timestamp)
 
 
 def read_register(path, id_field):
@@ -126,8 +128,8 @@ GWAR_CARD_PAGES = ("chelovek_donesenie", "chelovek_gospital", "chelovek_plen")
 
 def is_gwar_document(data, hit):
     return (data.get("builder") == "Documents"
-            or hit.get("_type") == "document"
-            or str(hit.get("_index") or "").startswith("gwar_document"))
+            or hit.get("_type") == DOCUMENT_ENTITY
+            or is_document_index(hit.get("_index")))
 
 
 def gwar_document_item(hit, identity, captured_at):
@@ -166,7 +168,7 @@ def gwar_items(data):
         if not isinstance(hit, dict) or not is_record_id(hit.get("_id")) or not isinstance(hit.get("_source"), dict):
             raise SourceError(f"Некорректная карточка GWAR {number}: нужны объект с _id и _source.")
         source = hit["_source"]
-        identity = "|".join(str(hit.get(field, "")) for field in ("_index", "_type", "_id"))
+        identity = hit_key(hit)
         if is_gwar_document(data, hit):
             yield gwar_document_item(hit, identity, data.get("captured_at") or "")
             continue
@@ -353,6 +355,57 @@ def previous_fs_capture(artifacts, item):
     return match
 
 
+def previous_gwar_document(case, artifacts, item):
+    """Find earlier artifacts of the same GWAR document after the catalogue was reindexed.
+
+    The identity keeps the dated index (gwar_document_YYYY_MM_DD) so registered keys stay
+    valid. A new index alone does not make a new document: an earlier artifact matches when
+    type and id agree and its saved snapshot, unchanged since registration, has exactly the
+    same document fields. Changed content is a new observation and is not merged.
+    Returns the matching artifact rows.
+    """
+    hit = item["snapshot"]
+    if not is_document_index(hit.get("_index")):
+        return []
+    suffix = "|" + "|".join(str(hit.get(field, "")) for field in ("_type", "_id"))
+    needle = encode(suffix)[1:-1]
+    matches = []
+    for previous in artifacts:
+        reference_text = previous.get("archival_reference", "")
+        if needle not in reference_text:
+            continue  # Cheap filter before parsing every row of a large register.
+        try:
+            reference = json.loads(reference_text)
+        except ValueError:
+            continue  # A reference written by hand.
+        card = reference.get("card") if isinstance(reference, dict) else None
+        if (not isinstance(card, str) or card == item["id"] or not card.endswith(suffix)
+                or not is_document_index(card[:-len(suffix)]) or "|" in card[:-len(suffix)]):
+            continue
+        notes = previous.get("access_notes", "")
+        located = re.search(r"(?:^|; )snapshot=([^;]+)", notes)
+        relative = Path(located.group(1)) if located else None
+        if (relative is None or relative.parent != Path("sources/gwar")
+                or not re.fullmatch(r"[a-f0-9]{64}\.json", relative.name)
+                or "sha256_of=snapshot" not in notes.split("; ")):
+            continue
+        try:
+            with checked_directory(case / relative.parent, case_roots=(case,)) as (directory, descriptor):
+                path = directory / relative.name if descriptor is None else relative.name
+                raw = bounded_file_bytes(path, MAX_RESPONSE_BYTES, dir_fd=descriptor, label="snapshot")
+            if raw is None or hashlib.sha256(raw).hexdigest() != previous.get("sha256"):
+                continue
+            snapshot = json.loads(raw)
+        except (OSError, ValueError):
+            continue
+        if not isinstance(snapshot, dict) or snapshot.get("source") != "gwar" or snapshot.get("source_record_id") != card:
+            continue
+        saved = snapshot.get("record")
+        if isinstance(saved, dict) and hit_key(saved) == card and saved.get("_source") == hit["_source"]:
+            matches.append(previous)
+    return matches
+
+
 def merge_fs_locations(previous, item):
     reference = generated_fs_reference(previous, item)
     if reference is None:
@@ -438,6 +491,14 @@ def register(case, input_path, goal):
             previous = existing_keys.get(key) or next((row for row in artifacts if marker in row.get("access_notes", "")), None)
             if previous is None and source == "familysearch":
                 previous = previous_fs_capture(artifacts, item)
+            reindexed_candidates = []
+            if previous is None and source == "gwar":
+                reindexed_candidates = previous_gwar_document(case, artifacts, item)
+                if len(reindexed_candidates) == 1:
+                    previous = reindexed_candidates[0]
+                    # Record the current index so later reruns match by key.
+                    previous["access_notes"] += f"; {marker}; reindexed_as={item['id']}"
+                    existing_keys[key] = previous
             if previous:
                 if source == "familysearch":
                     merge_fs_locations(previous, item)
@@ -487,7 +548,9 @@ def register(case, input_path, goal):
                         "reliability_notes": "Совпадение — кандидат. Происхождение и группу исходного документа проверить по источнику."
                         + (" Локальная копия недоступна для хеширования; её sha256 не установлен, снимок заметки сохранён отдельно." if local and not digest else "")
                         + (" Дата исходного получения неизвестна; captured_at — дата регистрации." if not item["captured_at"] else "")
-                        + same_record_note(source, artifacts, item)})
+                        + same_record_note(source, artifacts, item)
+                        + (f" Same GWAR document under an earlier index as {', '.join(row['artifact_id'] for row in reindexed_candidates)};"
+                           " not merged automatically, choose the artifact to keep." if len(reindexed_candidates) > 1 else "")})
             artifacts.append(row)
             existing_keys[key] = row
             artifact_ids.append(artifact_id)
