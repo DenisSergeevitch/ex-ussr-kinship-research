@@ -41,6 +41,8 @@ Reuse working browser pages and close your unused tabs after each check or batch
 
 After an interruption, resume from current registers and user decisions using the resumption section of `references/research-coordination.md`. For corrections and membership of the connected family tree, use `references/evidence-protocol.md`.
 
+For relevant prior findings scattered across local case files, the resumption section also describes optional cross-file lookup and its coverage limits.
+
 When several researchers share a case or administration grows faster than useful results, consult `references/research-coordination.md` for write coordination, handoffs and proportionate processing. These conditional procedures do not require extra agents or a change of storage.
 
 # Family trees and GEDCOM
