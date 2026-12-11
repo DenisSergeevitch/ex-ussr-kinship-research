@@ -9,10 +9,10 @@ on:
 permissions:
   contents: read
 
-# A newer push to the same pull request replaces its queued and running jobs.
-# Other runs get a group of their own, so runs on main are neither queued nor cancelled.
+# A new PR run replaces older queued or running work for the same PR.
+# Pushes to main and manual runs each get their own group.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.run_id }}
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:

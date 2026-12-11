@@ -20,7 +20,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from contextlib import ExitStack, contextmanager
+from contextlib import ExitStack, contextmanager, suppress
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -311,8 +311,9 @@ class SourceClient:
             except urllib.error.HTTPError as exc:
                 # Release the error response's connection; code and headers stay available.
                 # Python 3.8–3.9 cannot close an HTTPError created without a response body.
-                if getattr(exc, "fp", None) is not None:
-                    exc.close()
+                if exc.fp is not None:
+                    with suppress(OSError):  # Preserve the HTTP status if closing the connection fails.
+                        exc.close()
                 if exc.code in (401, 403, 429):
                     raise SourceError(f"HTTP {exc.code}: запросы остановлены; проверьте доступ или лимит.", exc.code) from exc
                 if exc.code not in (500, 502, 503, 504) or attempt == 2:
