@@ -12,7 +12,7 @@ Describe a suspected gap in the particular copy: filename-number gap, unloaded o
 
 When resolving the gap matters, choose a promising alternative digitization or surviving copy under `field-lessons.md` §8. Check its own headings, neighboring content and provenance. Map filenames, frames and folios by verified anchors rather than a fixed offset; establish changed call numbers from a catalogue or concordance. Save the alternative locator, actual coverage, access limits and next useful check. Copies of one record do not independently corroborate it (`evidence-protocol.md`).
 
-For a permitted local, nonrecursive image series whose filename numbering and expected bounds are known, optionally run `python3 "/path/to/installed-skill/scripts/scan_montage.py" <folder> --audit-only --first N --last M`. This reports missing *filename numbers*, duplicate numbers and unnumbered images as JSON without requiring Pillow or opening images. It does not check image contents, download completeness or the original book. Confirm any suspected gap in the viewer or actual pages using the anchors above; filenames can follow another numbering scheme or intentionally omit numbers.
+For a permitted local, nonrecursive image series whose filename numbering and expected bounds are known, optionally run `python3 "/path/to/installed-skill/scripts/scan_montage.py" "/path/to/frames" --audit-only --first N --last M`. This reports missing *filename numbers*, duplicate numbers and unnumbered images as JSON without requiring Pillow or opening images. It does not check image contents, download completeness or the original book. Confirm any suspected gap in the viewer or actual pages using the anchors above; filenames can follow another numbering scheme or intentionally omit numbers.
 
 ## Reading a page or entry
 
@@ -47,7 +47,7 @@ When the user authorizes sharing with an indexing group, use its visible coordin
 `scripts/htr_search.py` searches existing local PAGE XML, ALTO, JSON or UTF-8 TXT recognition. Each file represents one page. Directory input is nonrecursive. JSON accepts a string array or `{"lines": [...]}` with strings or objects containing `text`. For other fields use `--json-field`.
 
 ```bash
-python3 "/path/to/installed-skill/scripts/htr_search.py" <case>/sources/recognized --term "Фамилия|Вариант" --term "Имя" --json
+python3 "/path/to/installed-skill/scripts/htr_search.py" "/path/to/case/sources/recognized" --term "Фамилия|Вариант" --term "Имя" --json
 ```
 
 Latin-script terms (Polish, German, Lithuanian) match a Latin representation without diacritics, Cyrillic terms a Cyrillic one. Latin searches retain other scripts embedded in the line and account for compatible Unicode forms and decomposed accents. Mixed Cyrillic terms with known Latin lookalikes retain the Cyrillic path. When either script is plausible, supply both, e.g. `--term "Визе|Wiese"`.

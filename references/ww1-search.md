@@ -7,10 +7,10 @@ Use for «Память героев Великой войны 1914–1918» (GWA
 Start with distinguishing personal features. If the surname is distorted or the family circle needs checking, search a bounded historical locality within source rules. Volosts can share names and scribes made mistakes. Server-side filters cannot establish that every result belongs to the intended place.
 
 ```bash
-python3 "/path/to/installed-skill/scripts/gwar.py" search --surname "Иванов" --given "Пётр" --gubernia "Название губернии" --out <case>/sources/gwar-person.json
-python3 "/path/to/installed-skill/scripts/gwar.py" search --birth-place "Название села" --gubernia "Название губернии" --out <case>/sources/gwar-village.json
-python3 "/path/to/installed-skill/scripts/gwar.py" volost --volost "Название волости" --gubernia "Название губернии" --max-records 5000 --out <case>/sources/gwar-volost.json
-python3 "/path/to/installed-skill/scripts/gwar.py" documents --query "Реляция о бое 2-й Гренадерской дивизии под Тарнавкой" --fond "2325" --opis "2" --delo "334" --out <case>/sources/gwar-docs.json
+python3 "/path/to/installed-skill/scripts/gwar.py" search --surname "Иванов" --given "Пётр" --gubernia "Название губернии" --out "/path/to/case/sources/gwar-person.json"
+python3 "/path/to/installed-skill/scripts/gwar.py" search --birth-place "Название села" --gubernia "Название губернии" --out "/path/to/case/sources/gwar-village.json"
+python3 "/path/to/installed-skill/scripts/gwar.py" volost --volost "Название волости" --gubernia "Название губернии" --max-records 5000 --out "/path/to/case/sources/gwar-volost.json"
+python3 "/path/to/installed-skill/scripts/gwar.py" documents --query "Реляция о бое 2-й Гренадерской дивизии под Тарнавкой" --fond "2325" --opis "2" --delo "334" --out "/path/to/case/sources/gwar-docs.json"
 ```
 
 Run from the skill folder or use the script's absolute path. Store the case outside the skill. Python 3 and the standard library suffice. No account is required, but check actual access in the response. Inaccessibility cannot establish a person's absence.
@@ -43,7 +43,7 @@ Sequential pages contain at most 1000 records and are separated by pauses. A rep
 For an unidentified village, compare spellings in saved searches by surname, volost or neighboring villages. This command reads only local files:
 
 ```bash
-python3 "/path/to/installed-skill/scripts/gwar.py" places --input <case>/sources/gwar-person.json <case>/sources/gwar-volost.json --target "Название как в карточке" --out <case>/sources/gwar-places.json
+python3 "/path/to/installed-skill/scripts/gwar.py" places --input "/path/to/case/sources/gwar-person.json" "/path/to/case/sources/gwar-volost.json" --target "Название как в карточке" --out "/path/to/case/sources/gwar-places.json"
 ```
 
 Cards are grouped by governorate, uezd and volost. Each spelling gives a count, IDs and full keys (`_index|_type|_id`) to distinguish duplicate IDs across record types. Compare conflicting card versions in their input files. Keep the original results. `--target` ranks spellings by letter and consonant-skeleton similarity for review. It cannot establish place identity. Fields are split on commas and settlement types (“с.”, “д.”, “селение”) ignored in comparison. If a field uses another format, inspect the original card. Incomplete input returns exit 3 and `coverage.complete: false`. Use section 1 of `ex-ussr-locale-guide.md` on distorted or unidentified places to test candidates.
@@ -53,7 +53,7 @@ Cards are grouped by governorate, uezd and volost. Each spelling gives a count, 
 Group saved local `search` and `volost` results by locality when a surname reading is disputed.
 
 ```bash
-python3 "/path/to/installed-skill/scripts/gwar.py" surnames --input <case>/sources/gwar-volost.json <case>/sources/gwar-village.json --target "Фамилия как в документах семьи" --out <case>/sources/gwar-surnames.json
+python3 "/path/to/installed-skill/scripts/gwar.py" surnames --input "/path/to/case/sources/gwar-volost.json" "/path/to/case/sources/gwar-village.json" --target "Фамилия как в документах семьи" --out "/path/to/case/sources/gwar-surnames.json"
 ```
 
 Each spelling has a card count. Given name, patronymic and locality fields remain with their original card's full key. Interpret `birth_place*` fields from the record as above. Empty surnames get their own group. `--target` orders variants by letter and consonant similarity. Test identity and kinship against the source under `evidence-protocol.md`. Count repeated cards with identical source fields once. Compare saved versions when fields change. Incomplete inputs still yield usable results with exit 3 and `coverage.complete: false`. Keep this working list in the case.
@@ -63,7 +63,7 @@ Each spelling has a card count. Given name, patronymic and locality fields remai
 Locate `documents_pages.pages_id` on the card, then run:
 
 ```bash
-python3 "/path/to/installed-skill/scripts/gwar.py" page --pages 10063712 10063713 --out <case>/sources/gwar-pages.json
+python3 "/path/to/installed-skill/scripts/gwar.py" page --pages 10063712 10063713 --out "/path/to/case/sources/gwar-pages.json"
 ```
 
 The response gives `image_url`, `zones` coordinates on the source scan, and the original `obraz_s_oblastyami`. A URL alone does not establish download or reading. When saving is permitted use normal browser navigation, record the archival reference, and check the row, surrounding rows and reverse. If page context is required, open the page normally.
@@ -84,8 +84,8 @@ GWAR has a separate РГВИА “Картотека военнопленных�
 ## Register findings
 
 ```bash
-python3 "/path/to/installed-skill/scripts/register_search.py" --case-dir <case> --input <case>/sources/gwar-person.json --research-goal "Check the candidate's service and recorded locality"
-python3 "/path/to/installed-skill/scripts/audit_evidence.py" --case-dir <case>
+python3 "/path/to/installed-skill/scripts/register_search.py" --case-dir "/path/to/case" --input "/path/to/case/sources/gwar-person.json" --research-goal "Check the candidate's service and recorded locality"
+python3 "/path/to/installed-skill/scripts/audit_evidence.py" --case-dir "/path/to/case"
 ```
 
 Registration imports cards as `index` / `lead-only` with original fields, IDs, SHA-256 local snapshots and logged search coverage. Card counts are not person counts, and matching full names are not merged. Establish identities, relationships, informant and independence after reading the records (steps 7–10). Until assessed, leave `independence_group` empty and retain the audit warning as a pending check. For repeat imports see the case-import section of `familysearch-indexes.md`.
