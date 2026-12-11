@@ -1,5 +1,12 @@
 # Release history
 
+## 1.74.0 — 2026-12-11
+
+- Add the Kuzbass parish-book collection as a research route and clarify grouped catalog searches and coverage in Krasnoyarsk, Tomsk and Yandex. ([#504](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/504), [#505](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/505))
+- Preserve existing register line endings and UTF-8 BOMs when appending or rewriting CSV. Keep case templates LF across Git checkouts and read piped JSON as UTF-8 in the optional register append helper. ([#506](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/506), [#507](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/507))
+- Correct reference headings, make installed-script examples easier to run from other folders, and update the English README layout. ([#508](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/508))
+- Cancel superseded PR test runs, bound job runtime and test optional packages on Windows. Close HTTP error responses while retaining status and retry behavior. ([#509](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/509))
+
 ## 1.73.0 — 2026-12-11
 
 - Document dated locality and jurisdiction evidence for migration, group coordination when sharing or correcting transcriptions, and focused lookup in existing local case files. ([#488](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/488), [#490](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/490), [#491](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/491), [#492](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/492))

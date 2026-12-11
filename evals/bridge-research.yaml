@@ -1,5 +1,5 @@
 skill: ex-ussr-kinship-research
-version: "1.73.0"
+version: "1.74.0"
 
 logic_cases:
   - id: bridge_family_known_but_child_not_linked

@@ -170,7 +170,7 @@ scripts/                         init_case.py, hash_artifact.py, audit_evidence.
                                  check_gedcom.py (optional GEDCOM lint), and shared local analysis modules
 scripts/locales/                 message translations (ru.json)
 scripts/ca/                      root and intermediate certificates used only by gwar.py
-evals/*.yaml                     trigger cases and reasoning/logic scenarios (discovery-and-logic.yaml and 17 thematic files)
+evals/*.yaml                     trigger cases and reasoning/logic scenarios (discovery-and-logic.yaml and thematic files)
 evals/behavior/                  offline research exercises and reviewer rubrics
 tests/                           unit tests (python3 -m unittest discover -s tests)
 ```
