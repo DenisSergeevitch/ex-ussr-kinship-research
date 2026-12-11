@@ -42,7 +42,7 @@ With `--case-dir`, the helper maps INDI to `person-register.csv` using `REFN` eq
 Warnings about possibly living people or selected dated/located events without `SOUR` flag review without blocking authorized local export or requiring renewed consent. The helper does not compare citations, notes, sources or evidence sufficiency. Omit `--case-dir` for format-only conversions preserving unverified relationships under §2. Passing does not establish compatibility or successful import into a particular application.
 
 ```bash
-python scripts/check_gedcom.py <case>/tree.ged --case-dir <case>
+python3 "/path/to/installed-skill/scripts/check_gedcom.py" <case>/tree.ged --case-dir <case>
 ```
 
 ## 4. When a selected importer rejects a file
