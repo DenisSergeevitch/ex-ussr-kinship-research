@@ -228,5 +228,27 @@ class AuditAgreement(CaseMixin, unittest.TestCase):
         self.assertIn("C-00O1", " ".join(out["problems"]))
 
 
+class StdinInput(CaseMixin, unittest.TestCase):
+    def add_bytes(self, data: bytes, **env: str):
+        return subprocess.run([sys.executable, str(SCRIPTS / "register_add.py"), "--case-dir", str(self.case),
+                               "--register", "person", "--json", "-"],
+                              input=data, capture_output=True, env={**os.environ, "KINSHIP_LANG": "en", **env})
+
+    def test_stdin_is_utf8_with_or_without_bom_whatever_the_console_encoding(self) -> None:
+        payload = json.dumps({"preferred_label": "Иван"}, ensure_ascii=False).encode("utf-8")
+        for data, env in [(b"\xef\xbb\xbf" + payload, {}), (payload, {"PYTHONIOENCODING": "cp1251"})]:
+            with self.subTest(bom=data.startswith(b"\xef"), env=env):
+                proc = self.add_bytes(data, **env)
+                self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertEqual([r["preferred_label"] for r in self.rows("person-register.csv")], ["Иван", "Иван"])
+
+    def test_stdin_that_is_not_utf8_is_an_error_without_writing(self) -> None:
+        before = (self.case / "person-register.csv").read_bytes()
+        proc = self.add_bytes(json.dumps({"preferred_label": "Иван"}, ensure_ascii=False).encode("cp1251"))
+        self.assertEqual(proc.returncode, 2)
+        self.assertNotIn(b"Traceback", proc.stderr)
+        self.assertEqual((self.case / "person-register.csv").read_bytes(), before)
+
+
 if __name__ == "__main__":
     unittest.main()
