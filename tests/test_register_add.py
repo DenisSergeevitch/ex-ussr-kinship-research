@@ -122,6 +122,39 @@ class RegisterAddCase(CaseMixin, unittest.TestCase):
 
 
 
+class RegisterFormat(CaseMixin, unittest.TestCase):
+    def test_writes_keep_the_register_line_endings_and_bom(self) -> None:
+        path = self.case / "person-register.csv"
+        # Start from an LF register whatever the checkout's line-ending settings.
+        template = path.read_bytes().replace(b"\r\n", b"\n")
+        path.write_bytes(template)
+        code, _, err = self.add("person", {"preferred_label": "A"})
+        self.assertEqual(code, 0, err)
+        data = path.read_bytes()
+        self.assertNotIn(b"\r", data)
+        self.assertTrue(data.startswith(template), "the header and earlier lines must stay byte-identical")
+
+        # A register saved by a spreadsheet keeps CRLF and its BOM.
+        path.write_bytes(b"\xef\xbb\xbf" + data.replace(b"\n", b"\r\n"))
+        code, _, err = self.add("person", {"preferred_label": "B"})
+        self.assertEqual(code, 0, err)
+        data = path.read_bytes()
+        self.assertTrue(data.startswith(b"\xef\xbb\xbf"))
+        self.assertEqual(data.count(b"\n"), data.count(b"\r\n"))
+        self.assertEqual([r["person_id"] for r in self.rows("person-register.csv")], ["P-0001", "P-0002"])
+
+    def test_save_register_keeps_lf_registers(self) -> None:
+        artifacts, log = self.case / "artifact-register.csv", self.case / "search-log.csv"
+        for path in (artifacts, log):
+            path.write_bytes(path.read_bytes().replace(b"\r\n", b"\n"))
+        fields, rows = research_common.read_register(artifacts, "artifact_id")
+        research_common.save_register(artifacts, fields, rows)
+        fields, rows = research_common.read_register(log, "search_id")
+        research_common.save_register(log, fields, rows)
+        self.assertNotIn(b"\r", artifacts.read_bytes())
+        self.assertNotIn(b"\r", log.read_bytes())
+
+
 class SharedRegisterLock(CaseMixin, unittest.TestCase):
     """register_add.py and register_search.py must exclude each other."""
 

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import codecs
 import csv
 import hashlib
 import http.client
@@ -382,12 +383,26 @@ def read_register(path, id_field):
     return fields, rows
 
 
+def register_format(path):
+    """Line ending and BOM of an existing register; LF without BOM, as in the templates, otherwise."""
+    try:
+        with path.open("rb") as handle:
+            head = handle.read(64 * 1024)
+    except FileNotFoundError:
+        return "\n", b""
+    bom = codecs.BOM_UTF8 if head.startswith(codecs.BOM_UTF8) else b""
+    end = head.find(b"\n")
+    return ("\r\n" if end > 0 and head[end - 1:end] == b"\r" else "\n"), bom
+
+
 def save_register(path, fields, rows):
+    # Keep the file's own format: rewriting every line ending would show the whole register as changed.
+    line_end, bom = register_format(path)
     stream = io.StringIO(newline="")
-    writer = csv.DictWriter(stream, fieldnames=fields)
+    writer = csv.DictWriter(stream, fieldnames=fields, lineterminator=line_end)
     writer.writeheader()
     writer.writerows(rows)
-    content = stream.getvalue().encode("utf-8")
+    content = bom + stream.getvalue().encode("utf-8")
     with checked_directory(path.parent, case_roots=(path.parent,)) as (directory, descriptor):
         destination = directory / path.name if descriptor is None else path.name
         private_bytes(destination, content, dir_fd=descriptor, overwrite=True)
