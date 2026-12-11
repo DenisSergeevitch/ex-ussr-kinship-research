@@ -61,7 +61,12 @@ def load(case, kind):
 
 
 def read_input(value):
-    text = sys.stdin.read() if value == "-" else Path(value).expanduser().read_text(encoding="utf-8-sig")
+    if value == "-":
+        # Decode bytes as for a file: the console encoding (e.g. cp1251) and a BOM must not alter the JSON.
+        stream = getattr(sys.stdin, "buffer", None)
+        text = stream.read().decode("utf-8-sig") if stream is not None else sys.stdin.read().lstrip("\ufeff")
+    else:
+        text = Path(value).expanduser().read_text(encoding="utf-8-sig")
     data = json.loads(text)
     if isinstance(data, dict):
         data = [data]
