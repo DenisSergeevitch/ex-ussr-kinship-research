@@ -23,7 +23,7 @@ On request, create a separate local `.ged` in the user’s chosen folder or case
 
 `audit_evidence.py` checks registers and report. Check GEDCOM version compliance, resolution of person/family/source pointers, and agreement of exported relationships, citations and notes with the registers using available tools. Report path, version and material transfer limits. Claim success in a third-party application only after checking the import. Missing applications or connectors do not block research or local delivery.
 
-When a supplied GEDCOM lacks case `person_id` values in `REFN`, the optional read-only check accepts a reviewed UTF-8 CSV with headers `xref,person_id`, e.g. `@I1@,P-0001`: `python3 "/path/to/installed-skill/scripts/check_gedcom.py" <tree.ged> --case-dir <case> --id-map <mapping.csv> --json`. Establish each one-to-one match from provenance and distinguishing details. Unknown/duplicate IDs or conflicts with `REFN` stop register comparison; unmapped people remain unchecked. The helper infers no identity and edits no files. Diagnostics include affected relationship and supporting/contradicting artifact IDs; inspect the sources before revising a conclusion. A register discrepancy neither refutes a hypothesis nor authorizes deleting a person. See the selected comparison rules and omissions below; this is not a full notes, media, citation or evidence audit.
+When a supplied GEDCOM lacks case `person_id` values in `REFN`, the optional read-only check accepts a reviewed UTF-8 CSV with headers `xref,person_id`, e.g. `@I1@,P-0001`: `python3 "/path/to/installed-skill/scripts/check_gedcom.py" <tree.ged> --case-dir "/path/to/case" --id-map <mapping.csv> --json`. Establish each one-to-one match from provenance and distinguishing details. Unknown/duplicate IDs or conflicts with `REFN` stop register comparison; unmapped people remain unchecked. The helper infers no identity and edits no files. Diagnostics include affected relationship and supporting/contradicting artifact IDs; inspect the sources before revising a conclusion. A register discrepancy neither refutes a hypothesis nor authorizes deleting a person. See the selected comparison rules and omissions below; this is not a full notes, media, citation or evidence audit.
 
 On 15 November 2026 the author of [#284](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/284) reported that MyHeritage imported GEDCOM 5.5.1 without an error but left event dates marked `@#DJULIAN@` empty. FamilySearch Genealogies displayed dates from the same file. Current importer support is independently unverified.
 
@@ -42,7 +42,7 @@ With `--case-dir`, the helper maps INDI to `person-register.csv` using `REFN` eq
 Warnings about possibly living people or selected dated/located events without `SOUR` flag review without blocking authorized local export or requiring renewed consent. The helper does not compare citations, notes, sources or evidence sufficiency. Omit `--case-dir` for format-only conversions preserving unverified relationships under §2. Passing does not establish compatibility or successful import into a particular application.
 
 ```bash
-python scripts/check_gedcom.py <case>/tree.ged --case-dir <case>
+python3 "/path/to/installed-skill/scripts/check_gedcom.py" "/path/to/case/tree.ged" --case-dir "/path/to/case"
 ```
 
 ## 4. When a selected importer rejects a file

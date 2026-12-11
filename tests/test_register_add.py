@@ -122,6 +122,54 @@ class RegisterAddCase(CaseMixin, unittest.TestCase):
 
 
 
+class RegisterFormat(CaseMixin, unittest.TestCase):
+    def test_writes_keep_the_register_line_endings_and_bom(self) -> None:
+        path = self.case / "person-register.csv"
+        # Start from an LF register whatever the checkout's line-ending settings.
+        template = path.read_bytes().replace(b"\r\n", b"\n")
+        path.write_bytes(template)
+        code, _, err = self.add("person", {"preferred_label": "A"})
+        self.assertEqual(code, 0, err)
+        data = path.read_bytes()
+        self.assertNotIn(b"\r", data)
+        self.assertTrue(data.startswith(template), "the header and earlier lines must stay byte-identical")
+
+        # A register saved by a spreadsheet keeps CRLF and its BOM.
+        path.write_bytes(b"\xef\xbb\xbf" + data.replace(b"\n", b"\r\n"))
+        code, _, err = self.add("person", {"preferred_label": "B"})
+        self.assertEqual(code, 0, err)
+        data = path.read_bytes()
+        self.assertTrue(data.startswith(b"\xef\xbb\xbf"))
+        self.assertEqual(data.count(b"\n"), data.count(b"\r\n"))
+        self.assertEqual([r["person_id"] for r in self.rows("person-register.csv")], ["P-0001", "P-0002"])
+
+    def test_embedded_line_endings_survive_register_rewrites(self) -> None:
+        path = self.case / "person-register.csv"
+        header = path.read_bytes().rstrip(b"\r\n")
+        label = "One\rTwo\nThree\r\nFour"
+        for ending in (b"\n", b"\r\n", b"\r"):
+            with self.subTest(ending=ending):
+                path.write_bytes(header + ending)
+                code, _, err = self.add("person", {"preferred_label": label})
+                self.assertEqual(code, 0, err)
+                code, _, err = self.add("person", {"preferred_label": "Later"})
+                self.assertEqual(code, 0, err)
+                self.assertTrue(path.read_bytes().endswith(ending))
+                labels = [r["preferred_label"] for r in self.rows("person-register.csv")]
+                self.assertEqual(labels, [label, "Later"])
+
+    def test_save_register_keeps_lf_registers(self) -> None:
+        artifacts, log = self.case / "artifact-register.csv", self.case / "search-log.csv"
+        for path in (artifacts, log):
+            path.write_bytes(path.read_bytes().replace(b"\r\n", b"\n"))
+        fields, rows = research_common.read_register(artifacts, "artifact_id")
+        research_common.save_register(artifacts, fields, rows)
+        fields, rows = research_common.read_register(log, "search_id")
+        research_common.save_register(log, fields, rows)
+        self.assertNotIn(b"\r", artifacts.read_bytes())
+        self.assertNotIn(b"\r", log.read_bytes())
+
+
 class SharedRegisterLock(CaseMixin, unittest.TestCase):
     """register_add.py and register_search.py must exclude each other."""
 
@@ -226,6 +274,28 @@ class AuditAgreement(CaseMixin, unittest.TestCase):
         code, out, _ = self.add("artifact", [{"source_title": "w", "independence_group": "K", "related_claim_ids": "C-00O1"}])
         self.assertEqual(code, 1)
         self.assertIn("C-00O1", " ".join(out["problems"]))
+
+
+class StdinInput(CaseMixin, unittest.TestCase):
+    def add_bytes(self, data: bytes, **env: str):
+        return subprocess.run([sys.executable, str(SCRIPTS / "register_add.py"), "--case-dir", str(self.case),
+                               "--register", "person", "--json", "-"],
+                              input=data, capture_output=True, env={**os.environ, "KINSHIP_LANG": "en", **env})
+
+    def test_stdin_is_utf8_with_or_without_bom_whatever_the_console_encoding(self) -> None:
+        payload = json.dumps({"preferred_label": "Иван"}, ensure_ascii=False).encode("utf-8")
+        for data, env in [(b"\xef\xbb\xbf" + payload, {}), (payload, {"PYTHONIOENCODING": "cp1251"})]:
+            with self.subTest(bom=data.startswith(b"\xef"), env=env):
+                proc = self.add_bytes(data, **env)
+                self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertEqual([r["preferred_label"] for r in self.rows("person-register.csv")], ["Иван", "Иван"])
+
+    def test_stdin_that_is_not_utf8_is_an_error_without_writing(self) -> None:
+        before = (self.case / "person-register.csv").read_bytes()
+        proc = self.add_bytes(json.dumps({"preferred_label": "Иван"}, ensure_ascii=False).encode("cp1251"))
+        self.assertEqual(proc.returncode, 2)
+        self.assertNotIn(b"Traceback", proc.stderr)
+        self.assertEqual((self.case / "person-register.csv").read_bytes(), before)
 
 
 if __name__ == "__main__":

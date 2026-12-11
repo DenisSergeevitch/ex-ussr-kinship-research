@@ -12,7 +12,7 @@ Describe a suspected gap in the particular copy: filename-number gap, unloaded o
 
 When resolving the gap matters, choose a promising alternative digitization or surviving copy under `field-lessons.md` §8. Check its own headings, neighboring content and provenance. Map filenames, frames and folios by verified anchors rather than a fixed offset; establish changed call numbers from a catalogue or concordance. Save the alternative locator, actual coverage, access limits and next useful check. Copies of one record do not independently corroborate it (`evidence-protocol.md`).
 
-For a permitted local, nonrecursive image series whose filename numbering and expected bounds are known, optionally run `python scripts/scan_montage.py <folder> --audit-only --first N --last M`. This reports missing *filename numbers*, duplicate numbers and unnumbered images as JSON without requiring Pillow or opening images. It does not check image contents, download completeness or the original book. Confirm any suspected gap in the viewer or actual pages using the anchors above; filenames can follow another numbering scheme or intentionally omit numbers.
+For a permitted local, nonrecursive image series whose filename numbering and expected bounds are known, optionally run `python3 "/path/to/installed-skill/scripts/scan_montage.py" "/path/to/frames" --audit-only --first N --last M`. This reports missing *filename numbers*, duplicate numbers and unnumbered images as JSON without requiring Pillow or opening images. It does not check image contents, download completeness or the original book. Confirm any suspected gap in the viewer or actual pages using the anchors above; filenames can follow another numbering scheme or intentionally omit numbers.
 
 ## Reading a page or entry
 
@@ -28,9 +28,9 @@ Reuse a suitable transcription or index when available, applying relevant name, 
 
 Use the title page, reference frames and book structure to choose sections, years and fields relevant to the question. Retain material candidates in scope, including as-yet unresolved namesakes. A contact sheet or OCR can identify frames for checking. Verify significant finds on the full image with relevant context. For preserving images and using overview strips see `field-lessons.md` §1.
 
-In consistory copies the parish may be in another archival unit for the same year. Additional acts may follow the certification entry, and filming may switch from single pages to double-page openings. When indicated, establish boundaries from the particular volume under `field-lessons.md`, “Order of parts in a composite volume”.
+In consistory copies the parish may be in another archival unit for the same year. Additional acts may follow the certification entry, and filming may switch from single pages to double-page openings. When indicated, establish boundaries from the particular volume under `field-lessons.md`, “Order within a composite volume”.
 
-If thumbnails, contact sheets or OCR miss a narrow, well-supported window, consider where the first pass could have missed an entry. Zoom pale rows and unfamiliar parental formulas such as a mother named only as someone’s wife. Check section boundaries from the book’s structure. Births may appear in the next section by baptism date (`field-lessons.md` §1 on separating dates). If other children’s births anchor the window, check the relevant entries under §8. Choose between close reading and widening the search by likely benefit and access.
+If thumbnails, contact sheets or OCR miss a narrow, well-supported window, consider where the first pass could have missed an entry. Zoom pale rows and unfamiliar parental formulas such as a mother named only as someone’s wife. Check section boundaries from the book’s structure. Births may appear in the next section by baptism date (`field-lessons.md` §1 on separating dates). If other children’s births anchor the window, check the relevant entries under `field-lessons.md` §8, “Event missing from the expected parish”. Choose between close reading and widening the search by likely benefit and access.
 
 Distinguish quick selection, close reading and gaps. Give actual sections, frames, fields and illegible areas. For extended searches save the next section in the existing plan. For coverage and negative results see `research-coordination.md`, “Extended scan reading”, and `evidence-protocol.md`, “Negative findings”.
 
@@ -47,7 +47,7 @@ When the user authorizes sharing with an indexing group, use its visible coordin
 `scripts/htr_search.py` searches existing local PAGE XML, ALTO, JSON or UTF-8 TXT recognition. Each file represents one page. Directory input is nonrecursive. JSON accepts a string array or `{"lines": [...]}` with strings or objects containing `text`. For other fields use `--json-field`.
 
 ```bash
-python scripts/htr_search.py <case>/sources/recognized --term "Фамилия|Вариант" --term "Имя" --json
+python3 "/path/to/installed-skill/scripts/htr_search.py" "/path/to/case/sources/recognized" --term "Фамилия|Вариант" --term "Имя" --json
 ```
 
 Latin-script terms (Polish, German, Lithuanian) match a Latin representation without diacritics, Cyrillic terms a Cyrillic one. Latin searches retain other scripts embedded in the line and account for compatible Unicode forms and decomposed accents. Mixed Cyrillic terms with known Latin lookalikes retain the Cyrillic path. When either script is plausible, supply both, e.g. `--term "Визе|Wiese"`.
