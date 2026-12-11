@@ -143,6 +143,21 @@ class RegisterFormat(CaseMixin, unittest.TestCase):
         self.assertEqual(data.count(b"\n"), data.count(b"\r\n"))
         self.assertEqual([r["person_id"] for r in self.rows("person-register.csv")], ["P-0001", "P-0002"])
 
+    def test_embedded_line_endings_survive_register_rewrites(self) -> None:
+        path = self.case / "person-register.csv"
+        header = path.read_bytes().rstrip(b"\r\n")
+        label = "One\rTwo\nThree\r\nFour"
+        for ending in (b"\n", b"\r\n", b"\r"):
+            with self.subTest(ending=ending):
+                path.write_bytes(header + ending)
+                code, _, err = self.add("person", {"preferred_label": label})
+                self.assertEqual(code, 0, err)
+                code, _, err = self.add("person", {"preferred_label": "Later"})
+                self.assertEqual(code, 0, err)
+                self.assertTrue(path.read_bytes().endswith(ending))
+                labels = [r["preferred_label"] for r in self.rows("person-register.csv")]
+                self.assertEqual(labels, [label, "Later"])
+
     def test_save_register_keeps_lf_registers(self) -> None:
         artifacts, log = self.case / "artifact-register.csv", self.case / "search-log.csv"
         for path in (artifacts, log):
