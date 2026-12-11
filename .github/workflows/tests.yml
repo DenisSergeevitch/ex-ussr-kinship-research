@@ -9,10 +9,17 @@ on:
 permissions:
   contents: read
 
+# A newer push to the same pull request replaces its queued and running jobs.
+# Other runs get a group of their own, so runs on main are neither queued nor cancelled.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   unittest:
     name: ${{ matrix.os }}, Python ${{ matrix.python }}${{ matrix.extras && ', optional packages' || '' }}
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -26,8 +33,11 @@ jobs:
         include:
           - os: ubuntu-24.04
             python: "3.8"
-          # One job also runs the tests that need optional packages.
+          # Tests that need optional packages also run on Windows, where paths and encodings differ.
           - os: ubuntu-latest
+            python: "3.x"
+            extras: true
+          - os: windows-latest
             python: "3.x"
             extras: true
     steps:

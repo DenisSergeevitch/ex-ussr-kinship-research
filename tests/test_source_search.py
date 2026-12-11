@@ -1054,6 +1054,15 @@ class HttpAndCliTests(unittest.TestCase):
                 self.assertEqual(opened.call_count, 1)
                 self.assertNotIn("synthetic-secret", str(caught.exception))
 
+    def test_error_responses_are_closed(self):
+        client = common.SourceClient(gwar.BASE, interval=0)
+        body = io.BytesIO(b"error page")
+        error = urllib.error.HTTPError(gwar.BASE, 404, "missing", {}, body)
+        with patch.object(client.opener, "open", side_effect=error):
+            with self.assertRaises(common.SourceError):
+                client.request("/test")
+        self.assertTrue(body.closed)
+
     def test_transport_failures_give_clear_errors(self):
         class Response:
             def __init__(self, data=b"{}", error=None):

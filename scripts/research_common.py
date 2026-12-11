@@ -309,6 +309,10 @@ class SourceClient:
                     if len(raw) <= MAX_RESPONSE_BYTES and isinstance(remaining, int) and remaining > 0:
                         raise http.client.IncompleteRead(raw, remaining)
             except urllib.error.HTTPError as exc:
+                # Release the error response's connection; code and headers stay available.
+                # Python 3.8–3.9 cannot close an HTTPError created without a response body.
+                if getattr(exc, "fp", None) is not None:
+                    exc.close()
                 if exc.code in (401, 403, 429):
                     raise SourceError(f"HTTP {exc.code}: запросы остановлены; проверьте доступ или лимит.", exc.code) from exc
                 if exc.code not in (500, 502, 503, 504) or attempt == 2:
