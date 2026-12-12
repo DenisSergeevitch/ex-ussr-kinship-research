@@ -4,6 +4,7 @@
 
 - Query private CSV registers across cases with an optional SQLite snapshot. Trace supporting and conflicting evidence, missing links and Cyrillic text. Preserve concurrent first writes and refuse hard-linked databases or sidecars. Rebuilds restore private permissions on POSIX and use directory access controls on Windows. ([#480](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/480))
 - Compare overlapping parish registers entry by entry and report a range when an unresolved match affects the event count. ([#511](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/511))
+- Test whether correcting a parish book’s dates reopens unsearched years while preserving prior transcriptions and independent checks. ([#512](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/512))
 
 ## 1.74.0 — 2026-12-11
 
