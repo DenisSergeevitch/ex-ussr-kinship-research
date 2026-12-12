@@ -1,5 +1,9 @@
 # Release history
 
+## Unreleased
+
+- Query private CSV registers across cases with an optional SQLite snapshot. Trace supporting and conflicting evidence, missing links and Cyrillic text. Preserve concurrent first writes and refuse hard-linked databases or sidecars. Rebuilds restore private permissions on POSIX and use directory access controls on Windows. ([#480](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/480))
+
 ## 1.74.0 — 2026-12-11
 
 - Add the Kuzbass parish-book collection as a research route and clarify grouped catalog searches and coverage in Krasnoyarsk, Tomsk and Yandex. ([#504](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/504), [#505](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/505))

@@ -101,6 +101,8 @@ Fill these as research progresses. Keep unknowns explicit.
 - `photos/` — photographs and their descriptions in `README.md` (step 6a).
 - `report.pdf` — optional export only on explicit request (step 12).
 
+For joins across large registers or several cases, use the optional local [SQLite snapshot](references/register-sqlite.md). Edit the CSV registers and rebuild the snapshot after changes.
+
 Optionally append register rows with the helper below when shared ID allocation and reference checks are useful. Ordinary agent tools can also maintain the CSVs under the existing write coordination. It accepts artifact, claim, person, relationship or search rows, shares the lock with `register_search.py`, assigns IDs and checks references and declared group backing. Unassessed artifacts may keep an empty group and default to `lead-only`; pending claim references are reported. These checks do not assess evidence or raise status. Use step 10 for the audit.
 
 ```bash
