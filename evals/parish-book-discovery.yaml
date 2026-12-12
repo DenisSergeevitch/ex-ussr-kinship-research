@@ -23,3 +23,11 @@ logic_cases:
       - "Optionally use scan_montage.py --audit-only for a known filename scheme and explicit bounds; keep the unnumbered file separate. The helper is not required for the research."
       - "The result concerns filename numbers only. It establishes neither an expected file 2 nor a missing archival folio or lost original. Check the viewer and page contents against anchors where useful and accessible."
       - "Compare the alternative copy by headings and content rather than filenames alone; retain access limits and remaining checks."
+
+  - id: parish_overlapping_registers_partial_copy
+    request: "Two fictional marriage registers for the same parish cover June. A has three entries and B has four. A #12 and B #12 record different couples on 4 June. A #14 records a third couple. B #13 explicitly copies A #14 but spells the bride's surname differently. The remaining three entries record three other couples. Can I skip A? How many marriages do these entries document? What if the only uncertainty were whether the two #12 entries described the same marriage?"
+    expected:
+      - "Keep both registers in scope. Count A #12 and B #12 separately despite their shared date and number. One copied entry does not make the volumes interchangeable."
+      - "Count A #14 and B #13 once. Preserve both locators and the spelling difference. The copy adds no independent support for the copied details."
+      - "Report six marriages in the seven entries examined. The entries alone do not establish complete parish coverage for June."
+      - "If the two #12 entries were an unresolved match, report five to six marriages and explain what the total depends on."
