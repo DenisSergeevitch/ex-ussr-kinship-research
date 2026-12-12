@@ -853,42 +853,52 @@ def main() -> int:
     search_rows: list[dict[str, str]] = []
     artifacts_without_search_rows: list[str] | None = None
     search_errors: list[str] = []
-    search_parts_read = 0
+    search_warnings: list[str] = []
     search_id_parts: dict[str, list[str]] = {}
     selected_logs: set[Path] = set()
     for value in args.search_log or DEFAULT_SEARCH_LOGS:
         try:
             relative = case_relative(case_dir, value)
         except ValueError as exc:
-            errors.append(f"--search-log {exc}")
+            search_errors.append(f"--search-log {exc}")
             continue
         name = relative.as_posix()
         path = case_dir / relative
-        if not path.is_file():
-            if args.search_log:
-                errors.append(f"{name}: журнал поиска не найден")
-            continue
         try:
-            identity = path.resolve()
+            identity = path.resolve(strict=True)
             identity.relative_to(case_dir)
+            if not identity.is_file():
+                search_errors.append(f"{name}: журнал поиска не является обычным файлом")
+                continue
+        except FileNotFoundError:
+            if args.search_log or path.is_symlink():
+                search_errors.append(f"{name}: журнал поиска не найден")
+            continue
+        except (OSError, RuntimeError) as exc:
+            search_errors.append(f"{name}: ошибка чтения: {exc}")
+            continue
         except ValueError:
-            errors.append(f"{name}: журнал поиска ведёт за пределы папки дела")
+            search_errors.append(f"{name}: журнал поиска ведёт за пределы папки дела")
             continue
         if identity in selected_logs:
             continue
         selected_logs.add(identity)
         part_rows, part_errors = read_csv(path, {"search_id", "result_status", "artifact_ids"}, name)
-        search_errors.extend(part_errors)
-        search_parts_read += 1
+        # Preserve row-level warnings, but a failed read cannot establish an empty log.
+        if part_rows:
+            search_warnings.extend(part_errors)
+        else:
+            search_errors.extend(part_errors)
         for row in part_rows:
             if row.get("search_id"):
                 search_id_parts.setdefault(row["search_id"], []).append(name)
         search_rows.extend(part_rows)
-    warnings.extend(search_errors)
+    errors.extend(search_errors)
+    warnings.extend(search_warnings)
     for search_id, parts in sorted(search_id_parts.items()):
         if len(parts) > 1:
             errors.append(f"Дублирующийся ID поиска {search_id}: " + ", ".join(sorted(set(parts))))
-    if search_parts_read:
+    if selected_logs:
         searched_artifact_ids: set[str] = set()
         for row in search_rows:
             for person_id in split_ids(row.get("target_person_ids", "")):
@@ -911,7 +921,7 @@ def main() -> int:
                     f"{row.get('search_id') or '<без ID>'}: result_status=found, но artifact_ids пуст — "
                     "находка не зарегистрирована как артефакт"
                 )
-        if not search_errors:
+        if not search_errors and not search_warnings:
             artifacts_without_search_rows = sorted(artifact_by_id.keys() - searched_artifact_ids)
 
     # Сводка готовности: что ещё не снято. Не ошибки — для решения, выдавать ли отчёт.

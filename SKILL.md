@@ -3,7 +3,7 @@ name: ex-ussr-kinship-research
 description: Research family history and test kinship claims in the former USSR, USSR and Russian Empire. Use personal records, parish registers, civil, military, migration, deportation and repression records, and unindexed scans to distinguish namesakes, build evidence chains and report findings. Read existing trees as leads and export source-cited GEDCOM on request. Reply in the user's language. Excludes tracking living people, finding current contacts or addresses, accessing closed records, bypassing protections and asserting biological kinship without independent confirmation.
 compatibility: Works with Codex, Claude Code and other Agent Skills runtimes. An in-app browser or web search, PDF/DOCX/image reading and file creation are useful. Use available search, catalogues/APIs and local materials. If one tool is unavailable, continue other checks.
 metadata:
-  version: "1.74.0"
+  version: "1.75.0"
   language: "en"
   reply_language: "user"
   region: "ex-USSR"
@@ -94,12 +94,14 @@ Fill these as research progresses. Keep unknowns explicit.
 - `artifact-register.csv` — each document, web result, image or record.
 - `claims-register.csv` — testable claims from artifacts.
 - `relationship-register.csv` — proposed links between `person_id` values.
-- `search-log.csv` — queries, filters, failures, CAPTCHA and next steps.
+- `search-log.csv` — queries, filters, failures, CAPTCHA and next steps. For a search without specific people, leave `target_person_ids` blank and describe the scope in `research_goal` and `filters`.
 - Existing working plan, e.g. `research-state.md` — outstanding checks and blockers. An optional template is in `assets/`.
 - `final-report.md` — working research text from the optional template.
 - `report.html` — standalone final report, created as results take shape (step 12).
 - `photos/` — photographs and their descriptions in `README.md` (step 6a).
 - `report.pdf` — optional export only on explicit request (step 12).
+
+For joins across large registers or several cases, use the optional local [SQLite snapshot](references/register-sqlite.md). Edit the CSV registers and rebuild the snapshot after changes.
 
 Optionally append register rows with the helper below when shared ID allocation and reference checks are useful. Ordinary agent tools can also maintain the CSVs under the existing write coordination. It accepts artifact, claim, person, relationship or search rows, shares the lock with `register_search.py`, assigns IDs and checks references and declared group backing. Unassessed artifacts may keep an empty group and default to `lead-only`; pending claim references are reported. These checks do not assess evidence or raise status. Use step 10 for the audit.
 

@@ -21,6 +21,7 @@ The skill uses English instructions to save tokens. **The agent replies and writ
 - **Source strategy.** Originals first, then official catalogs, indexes, published document collections, and only then trees and forums as leads.
 - **Evidence protocol.** Claims get explainable statuses, not percentages: `hypothesis`, `single-source`, `corroborated`, `strongly-corroborated`, `contradicted`, `unresolved`. Copies and mirrors of one record share an `independence_group`, so they never count as independent proof.
 - **Identity resolution.** Namesakes stay separate `person_id`s until distinguishing evidence appears: house number, parents, godparents, exact birth date or military unit.
+- **Optional SQLite snapshot.** Query a person's claims, trace supporting and contradicting records, or find unresolved links across several case folders. Edit the CSV registers and rebuild the private snapshot when needed. [Schema and SQL examples](references/register-sqlite.md).
 - **Audit script.** It checks referential integrity and flags weak corroboration before you write conclusions. An independence group counts only when a cited artifact belongs to it, so corroboration cannot be declared into existence. It also checks IDs and statuses in the working Markdown report, if present; the agent checks the delivered HTML against the registers. A summary shows what is still uncorroborated or marked illegible.
 - **Institutional requests.** Draft and, when authorized, send focused requests to archives, libraries, universities and museums using available email or official web tools. If needed, offer a supported mail integration or a ready-to-send letter. Record the outcome, avoid duplicate sends and treat replies as evidence. See [correspondence guidance](references/correspondence.md).
 - **Archive request form.** An anonymized [CANO vital-record request template](assets/cano-vital-record-request.template.docx) preserves the supplied form's layout for an editable case copy. Verify the archive's current form and submission requirements before use.
@@ -163,6 +164,7 @@ assets/                          case intake, CSV registers, final report templa
                                  example ЦАНО vital-record request (cano-vital-record-request.template.docx)
 scripts/                         init_case.py, hash_artifact.py, audit_evidence.py, build_pdf.py
                                  register_add.py (append register rows with next free ID and reference checks)
+                                 build_register_db.py (optional private SQLite snapshot of case registers)
                                  familysearch.py, gwar.py, register_search.py, scan_montage.py (needs Pillow)
                                  htr_search.py (fuzzy name search in recognized page text)
                                  table_index.py (search and group rows in local CSV/XLSX/JSON indexes)
@@ -187,7 +189,7 @@ tests/                           unit tests (python3 -m unittest discover -s tes
 
 New sources are welcome in `references/seed-sources.md`. Record verified owner, jurisdiction, collection, provenance, IDs, access, restrictions and check date where known; mark gaps instead of guessing. Keep personal data out of examples.
 
-When a readable search log is present, the audit summary lists artifact IDs without a search-log reference. Use the list to check unlinked finds. User-supplied material may appear there without any action needed.
+The default search log is optional. If an existing or explicitly selected log cannot be read, the audit returns an error. When all selected logs parse cleanly, the summary lists artifact IDs without a search-log reference. Use the list to check unlinked finds. User-supplied material may appear there without any action needed.
 
 Source-search helpers use Python's standard library and the existing case registers. Run `python3 -m unittest discover -s tests` to check local parsing, GWAR checkpoints, access failures, unresolved coverage and evidence registration against synthetic data. FamilySearch discovery and targeted viewing use the existing lawful browser session; its Python helpers analyze saved fragments. Keep private research files outside this checkout.
 
