@@ -201,11 +201,44 @@ def populate(db, cases):
                   FROM artifact_persons AS b JOIN artifacts AS a ON a.case_id = b.case_id AND a.artifact_id = b.src_id""")
 
 
+def check_snapshot(db, output):
+    if db.execute("PRAGMA application_id").fetchone()[0] != APPLICATION_ID:
+        raise ValueError(tr("Existing file is not a register snapshot: {path}", path=output))
+
+
+def sidecars(output):
+    return [output.with_name(output.name + suffix) for suffix in ("-wal", "-shm", "-journal")]
+
+
+def restrict_existing(path):
+    try:
+        info = path.lstat()
+    except FileNotFoundError:
+        return
+    if common.is_link_stat(info) or not stat.S_ISREG(info.st_mode):
+        raise ValueError(tr("Expected a regular snapshot file: {path}", path=path))
+    # Windows inherits the private directory's ACL. chmod there only changes the read-only flag.
+    if os.name == "posix" and stat.S_IMODE(info.st_mode) != 0o600:
+        if info.st_nlink != 1:
+            raise ValueError(tr("Expected a regular snapshot file: {path}", path=path))
+        # Change the path in the trusted output directory without opening/closing another
+        # descriptor. Closing a descriptor could release a reader's POSIX SQLite locks.
+        if os.chmod in os.supports_follow_symlinks:
+            os.chmod(path, 0o600, follow_symlinks=False)
+        else:
+            os.chmod(path, 0o600)
+
+
 def update_snapshot(snapshot, output):
+    # The helper stamps its ID before first publication. An immutable read checks the
+    # main file without creating sidecars or recovering an unrelated database's journal.
+    with closing(sqlite3.connect(output.as_uri() + "?mode=ro&immutable=1", uri=True)) as probe:
+        check_snapshot(probe, output)
+    restrict_existing(output)
+    for path in sidecars(output):
+        restrict_existing(path)
     with closing(sqlite3.connect(output.as_uri() + "?mode=rw", uri=True, timeout=0.1)) as dest:
-        if dest.execute("PRAGMA application_id").fetchone()[0] != APPLICATION_ID:
-            raise ValueError(tr("Existing file is not a register snapshot: {path}", path=output))
-        restrict_existing(output)
+        check_snapshot(dest, output)
         deadline = time.monotonic() + PUBLISH_TIMEOUT
 
         def check_lock(status, remaining, total):
@@ -216,21 +249,6 @@ def update_snapshot(snapshot, output):
         # SQLite publishes all pages in a transaction, including for readers in WAL mode.
         with closing(sqlite3.connect(snapshot)) as source:
             source.backup(dest, progress=check_lock, sleep=0.1)
-
-
-def restrict_existing(output):
-    """Restore owner-only permissions on the regular file being rebuilt, without following a link."""
-    common.check_private_output(output, overwrite=True)
-    fd = os.open(output, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_BINARY", 0))
-    try:
-        if not stat.S_ISREG(os.fstat(fd).st_mode):
-            raise ValueError(tr("Existing file is not a register snapshot: {path}", path=output))
-        if hasattr(os, "fchmod"):
-            os.fchmod(fd, 0o600)
-        else:
-            os.chmod(output, stat.S_IREAD | stat.S_IWRITE)
-    finally:
-        os.close(fd)
 
 
 def create_exclusive(snapshot, output):
@@ -262,6 +280,9 @@ def publish(snapshot, output):
     # Serialize publishers that honour the lock; other writers are handled below.
     with common.state_lock(output.with_suffix(output.suffix + ".lock")):
         common.check_private_output(output, overwrite=True)
+        if not output.exists():
+            for path in sidecars(output):
+                common.check_private_output(path)  # Preserve orphan sidecars and refuse this basename.
         snapshot.chmod(0o600)
         if not create_exclusive(snapshot, output):
             update_snapshot(snapshot, output)

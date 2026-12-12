@@ -82,6 +82,7 @@
   "Invalid CSV field count or NUL byte.": "В строке CSV неверное число полей или нулевой байт.",
   "Empty register ID.": "В реестре пустой идентификатор.",
   "Expected a regular register file: {path}": "Реестр должен быть обычным файлом: {path}",
+  "Expected a regular snapshot file: {path}": "Ожидается обычный файл снимка: {path}",
   "Register changed while opening: {path}": "Файл реестра изменился при открытии: {path}",
   "No case registers found in {path}.": "В каталоге {path} не найдены реестры дела.",
   "Existing file is not a register snapshot: {path}": "Существующий файл не является снимком реестров: {path}",

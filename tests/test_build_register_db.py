@@ -194,6 +194,40 @@ class RegisterSnapshot(unittest.TestCase):
         self.assertEqual(self.output.stat().st_mode & 0o777, 0o600)
         self.assertEqual(self.query("SELECT person_id FROM persons"), [("P2",)])
 
+    def test_orphan_sidecar_preserved_before_first_publication(self):
+        self.write(self.east, "person-register.csv", ["person_id"], ["P1"])
+        for path in export.sidecars(self.output):
+            with self.subTest(path=path):
+                path.write_bytes(b"existing")
+                with self.assertRaises(FileExistsError):
+                    export.build([self.east], self.output)
+                self.assertEqual(path.read_bytes(), b"existing")
+                self.assertFalse(self.output.exists())
+                path.unlink()
+
+    @unittest.skipUnless(os.name == "posix", "POSIX permission bits")
+    def test_new_wal_files_private_at_first_write_connection(self):
+        self.write(self.east, "person-register.csv", ["person_id"], ["P1"])
+        export.build([self.east], self.output)
+        with closing(sqlite3.connect(self.output)) as db:
+            db.execute("PRAGMA journal_mode=WAL")
+        self.output.chmod(0o644)
+        wal, shm, _ = export.sidecars(self.output)
+        self.assertFalse(wal.exists() or shm.exists())
+        connect = sqlite3.connect
+        modes = []
+
+        def observe(database, **options):
+            db = connect(database, **options)
+            if database == self.output.as_uri() + "?mode=rw":
+                db.execute("SELECT COUNT(*) FROM persons").fetchone()
+                modes.extend(path.stat().st_mode & 0o777 for path in (self.output, wal, shm))
+            return db
+
+        with patch.object(export.sqlite3, "connect", observe):
+            export.build([self.east], self.output)
+        self.assertEqual(modes, [0o600, 0o600, 0o600])
+
     def test_snapshot_rebuild_with_open_wal_reader(self):
         self.write(self.east, "person-register.csv", ["person_id"], ["P1"])
         export.build([self.east], self.output)
@@ -201,11 +235,32 @@ class RegisterSnapshot(unittest.TestCase):
             reader.execute("PRAGMA journal_mode=WAL")
             reader.execute("BEGIN")
             self.assertEqual(reader.execute("SELECT person_id FROM persons").fetchone(), ("P1",))
+            wal, shm, _ = export.sidecars(self.output)
+            if os.name == "posix":
+                for path in (wal, shm):
+                    path.chmod(0o644)
             self.write(self.east, "person-register.csv", ["person_id"], ["P2"])
             export.build([self.east], self.output)
             self.assertEqual(reader.execute("SELECT person_id FROM persons").fetchone(), ("P1",))
+            if os.name == "posix":
+                for path in (wal, shm):
+                    self.assertEqual(path.stat().st_mode & 0o777, 0o600)
             reader.rollback()
             self.assertEqual(reader.execute("SELECT person_id FROM persons").fetchone(), ("P2",))
+
+    @unittest.skipUnless(os.name == "posix", "POSIX permission bits")
+    def test_busy_rollback_journal_is_private_and_writer_keeps_its_lock(self):
+        self.write(self.east, "person-register.csv", ["person_id"], ["P1"])
+        export.build([self.east], self.output)
+        journal = self.output.with_name(self.output.name + "-journal")
+        with closing(sqlite3.connect(self.output)) as writer, patch.object(export, "PUBLISH_TIMEOUT", 0):
+            writer.execute("UPDATE persons SET notes = 'pending'")
+            journal.chmod(0o644)
+            with self.assertRaises(ValueError):
+                export.build([self.east], self.output)
+            self.assertEqual(journal.stat().st_mode & 0o777, 0o600)
+            writer.rollback()
+        self.assertEqual(self.query("SELECT person_id FROM persons"), [("P1",)])
 
     def test_busy_database_remains_usable_after_retry(self):
         self.write(self.east, "person-register.csv", ["person_id"], ["P1"])

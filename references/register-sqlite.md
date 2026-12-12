@@ -74,3 +74,5 @@ A missing target can indicate a typo, an omitted register or an intentional refe
 ## Rebuilding
 
 Finish saving the source registers before building. The command stages a complete snapshot before publishing it. A malformed CSV row or duplicate key aborts the build and preserves the previous snapshot. Reusing the output path replaces the contents of a snapshot made by this helper, including any manual SQL edits. An unrelated database is refused. Repeating the command with fewer cases exports just those cases.
+
+Keep the output in a directory accessible only to the researcher. On POSIX a rebuild sets the snapshot and any existing WAL, shared-memory or rollback-journal files to mode `0600` before opening the database for writing. New journals inherit the private database permissions. On Windows, restrict access through the directory ACL. If only sidecar files remain at the requested basename, choose another output name.
