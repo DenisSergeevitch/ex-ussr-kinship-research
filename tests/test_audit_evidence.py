@@ -552,6 +552,34 @@ class AuditCase(unittest.TestCase):
         errors = self.audit("--search-log", "search-log/2026-11.csv", "--search-log", "search-log/2026-12.csv")["errors"]
         self.assertIn("Дублирующийся ID поиска S-0001: search-log/2026-11.csv, search-log/2026-12.csv", errors)
 
+    def test_optional_search_log_may_be_absent_but_must_be_readable_if_present(self):
+        path = self.case / "search-log.csv"
+        self.write_bytes_register("search-log.csv", b"S-0001,,,,\xff,,,,not-found,,,,\n")
+        proc = self.run_script("audit_evidence.py", "--json")
+        self.assertEqual(proc.returncode, 1)
+        result = json.loads(proc.stdout)
+        self.assertTrue(any("search-log.csv: не удалось прочитать как UTF-8" in e for e in result["errors"]))
+        self.assertNotIn("artifacts_without_search_rows", result["summary"])
+        path.unlink()
+        self.assertEqual(self.run_script("audit_evidence.py", "--json").returncode, 0)
+        path.mkdir()
+        self.assertEqual(self.run_script("audit_evidence.py", "--json").returncode, 1)
+
+    def test_partial_log_selection_checks_readable_rows_without_claiming_missing_links(self):
+        self.append("artifact-register.csv", ARTIFACT.format(id="A-0001", group="G1", claims=""))
+        self.append("search-log.csv", "S-0001,,,,q,,,,not-found,,,,")
+        (self.case / "bad.csv").write_bytes(b"search_id,result_status,artifact_ids\nS-0002,found,\xff\n")
+        for part in ("bad.csv", "missing.csv", "../outside.csv"):
+            with self.subTest(part=part):
+                proc = self.run_script("audit_evidence.py", "--json", "--search-log", "search-log.csv",
+                                       "--search-log", part)
+                self.assertEqual(proc.returncode, 1)
+                result = json.loads(proc.stdout)
+                self.assertTrue(any(part in e for e in result["errors"]))
+                self.assertEqual(result["counts"]["searches"], 1)
+                self.assertEqual(result["warnings"], [])
+                self.assertNotIn("artifacts_without_search_rows", result["summary"])
+
     def test_external_relative_report_is_relative_to_the_case(self):
         report = self.case.parent / "branch.html"
         report.write_text("<p>Source [A-0099].</p>", encoding="utf-8")

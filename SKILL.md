@@ -94,7 +94,7 @@ Fill these as research progresses. Keep unknowns explicit.
 - `artifact-register.csv` — each document, web result, image or record.
 - `claims-register.csv` — testable claims from artifacts.
 - `relationship-register.csv` — proposed links between `person_id` values.
-- `search-log.csv` — queries, filters, failures, CAPTCHA and next steps.
+- `search-log.csv` — queries, filters, failures, CAPTCHA and next steps. For a search without specific people, leave `target_person_ids` blank and describe the scope in `research_goal` and `filters`.
 - Existing working plan, e.g. `research-state.md` — outstanding checks and blockers. An optional template is in `assets/`.
 - `final-report.md` — working research text from the optional template.
 - `report.html` — standalone final report, created as results take shape (step 12).
