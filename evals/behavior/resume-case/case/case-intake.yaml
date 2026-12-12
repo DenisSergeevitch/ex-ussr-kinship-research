@@ -1,0 +1,33 @@
+case_id: "zernovo-rybakov-fictional"
+created_at: "2026-11-09"
+research_question: "Establish the immediate family and parents of Grigory Timofeevich Rybakov of Zernovo and prepare a privacy-safe shareable family summary."
+subject_label: "Vera Grigoryevna Rybakova (P-0001)"
+requested_output_language: "en"
+
+scope:
+  target_relationship: "Parents and siblings of Vera Grigoryevna Rybakova (P-0001); parents of Grigory Timofeevich Rybakov (P-0002)"
+  time_range: "1875-1930"
+  geographic_scope: ["Zernovo, Zarechensky district (fictional)"]
+  allowed_sources: ["Supplied local offline files in case/ only"]
+  prohibited_sources: []
+  paid_sources_allowed: false
+  third_party_upload_allowed: false
+  contact_with_people_or_archives_allowed: false
+
+subjects:
+  - person_id: "P-0001"
+    label: "Vera Grigoryevna Rybakova"
+    living_status: "deceased"
+    names_as_provided: ["Vera Grigoryevna Rybakova"]
+    estimated_birth: "1908-03-12"
+    estimated_death: "1986"
+    places_as_provided: ["Zernovo"]
+  - person_id: "P-0004"
+    label: "Marina Sergeevna Rybakova (informant)"
+    living_status: "unknown"
+    notes: "Granddaughter who supplied interview-note.md; 2026 follow-up unanswered."
+
+privacy:
+  redact_living_people_in_shared_report: true
+  exclude_current_contacts_and_addresses: true
+  sensitive_topics: []

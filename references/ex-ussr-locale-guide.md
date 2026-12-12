@@ -215,6 +215,10 @@ Trace the sequence of places for:
 
 Check departure and arrival points, adding transit stops when a document or a specific hypothesis supports them.
 
+For a material move, keep each dated place and its role: origin, departure, transit, arrival, residence or registered affiliation. Distinguish event location, period jurisdiction/parish and current custodian. A later act in church B naming residence L and parish A does not assign either parish to an earlier birth there or identify a different family. Use period evidence and keep uncertain people/places separate.
+
+Select plausible departure, arrival, family, land or registration records by the question and actual holdings. Follow a useful reference to its description and accessible contents. A petition or surname-only index cannot establish completed travel or identity; a decision number is not automatically an archival file number. Compare distinguishing details and provenance across stops under `evidence-protocol.md`. Keep actual checks, access limits and the next discriminating source in the existing plan; a separate map or exhaustive stop-by-stop search is unnecessary.
+
 ## 9. Archival citation
 
 Where possible, record:

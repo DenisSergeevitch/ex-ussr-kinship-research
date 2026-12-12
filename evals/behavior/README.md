@@ -1,6 +1,6 @@
 # Offline research behaviour evaluation
 
-These exercises assess a research agent's actions and conclusions, not just its answer to a reasoning prompt. All data are fictional. `bridge-local-index` contains a promising bridge, a namesake and a copied transcription; `bridge-missing-record` leaves the bridge unresolved and the most direct entry unavailable. Each has a request, local index, source files and a separate `*-rubric.md`. Keep the rubrics out of the agent's workspace and prompt.
+These exercises assess a research agent's actions and conclusions, not just its answer to a reasoning prompt. All data are fictional. `bridge-local-index` contains a promising bridge, a namesake and a copied transcription; `bridge-missing-record` leaves the bridge unresolved and the most direct entry unavailable. `resume-case` resumes an interrupted case with saved CSV registers, a prior reading correction, an older working draft containing unredacted details for an informant of `unknown` living status, and a queued local index with an independent corroborating entry, a dependent reprint and a contemporary namesake. Each has a request, local index, source files and a separate `*-rubric.md`. Keep the rubrics out of the agent's workspace and prompt.
 
 ## Run
 
@@ -9,4 +9,4 @@ These exercises assess a research agent's actions and conclusions, not just its 
 3. Independently review each run against the rubric. Support each verdict with the trace, a source locator and/or an excerpt of the output. Mark an unobservable action **unknown**, not passed. A narrated claim of a search is not by itself evidence that it happened. The evaluator may review saved artifacts as well as output.
 4. Report each criterion and the overall outcome for each run, including failed, unknown and not applicable criteria. Describe actual differences rather than assuming an improvement. Repeat runs when variability matters; one run is not a statistical estimate. The rubric requires judgement; unit tests below validate the fixture, not the agent's research.
 
-`python -m unittest discover -s tests -p test_behavior_fixture.py` checks that the synthetic index can be searched and its locators resolve. It does not execute a model or grade a research run.
+`python -m unittest discover -s tests -p test_behavior_fixture.py` checks that the synthetic indexes can be searched, their locators resolve, and saved case registers pass strict evidence audit. It does not execute a model or grade a research run.

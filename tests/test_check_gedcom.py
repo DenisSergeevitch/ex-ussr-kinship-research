@@ -349,6 +349,91 @@ class RegisterTest(GedcomCase):
         self.add("relationship-register.csv", relationship_id=rel_id, person_a_id=a,
                  relationship_type=kind, person_b_id=b, status=status)
 
+    def mapped_check(self, text: str, csv_text: str) -> dict:
+        tree = self.dir / "tree.ged"
+        mapping = self.dir / "identities.csv"
+        tree.write_text(text, encoding="utf-8")
+        mapping.write_text(csv_text, encoding="utf-8")
+        before_tree, before_map = tree.read_bytes(), mapping.read_bytes()
+        result = check_file(tree, self.case, mapping)
+        self.assertEqual(tree.read_bytes(), before_tree)
+        self.assertEqual(mapping.read_bytes(), before_map)
+        return result
+
+    def test_explicit_map_reconciles_export_without_refn(self) -> None:
+        self.relation("R-0001", "P-0001", "spouse-of", "P-0002", "single-source")
+        self.add("relationship-register.csv", relationship_id="R-0002", person_a_id="P-0001",
+                 relationship_type="parent-of", person_b_id="P-0003", status="hypothesis",
+                 supporting_artifact_ids="A-0001", contradicting_artifact_ids="A-0002")
+        self.relation("R-0003", "P-0002", "parent-of", "P-0003", "single-source")
+        body = FAMILY
+        for person in ("P-0001", "P-0002", "P-0003"):
+            body = body.replace(f"1 REFN {person}\n", "")
+        result = self.mapped_check(gedcom(body), "xref,person_id\n@I1@,P-0001\n@I2@,P-0002\n@I3@,P-0003\n")
+        self.assertTrue(any("P-0001 parent-of P-0003" in e and "hypothesis" in e
+                            for e in result["errors"]), result)
+        self.assertTrue(any("R-0002" in e for e in result["errors"]), result)
+        self.assertTrue(any("A-0001" in e and "A-0002" in e for e in result["errors"]), result)
+        self.assertFalse(any("P-0002 parent-of P-0003" in e for e in result["errors"]), result)
+
+    def test_invalid_map_stops_register_reconciliation(self) -> None:
+        invalid = ("xref,person_id\n@I1@,P-0001\n@I1@,P-0002\n",
+                   "xref,person_id\n@I1@,P-0001\n@I2@,P-0001\n",
+                   "xref,person_id\n@I9@,P-0001\n",
+                   "xref,person_id\n@I1@,P-9999\n",
+                   "xref,xref,person_id\n@I1@,@I2@,P-0001\n")
+        for mapping in invalid:
+            with self.subTest(mapping=mapping):
+                result = self.mapped_check(gedcom(), mapping)
+                self.assertTrue(result["errors"], result)
+                self.assertTrue(any("сверка с реестрами пропущена" in w for w in result["warnings"]), result)
+                self.assertFalse(any("parent-of" in e for e in result["errors"]), result)
+
+    def test_map_conflicting_with_refn_is_not_silently_preferred(self) -> None:
+        result = self.mapped_check(gedcom(), "xref,person_id\n@I1@,P-0002\n")
+        self.assertTrue(any("противоречит таблице" in e for e in result["errors"]), result)
+        self.assertTrue(any("сверка с реестрами пропущена" in w for w in result["warnings"]), result)
+
+    def test_partial_map_does_not_match_unmapped_names(self) -> None:
+        body = FAMILY.replace("1 REFN P-0002\n", "").replace("1 REFN P-0003\n", "")
+        result = self.mapped_check(gedcom(body), "xref,person_id\n@I1@,P-0001\n")
+        self.assertTrue(any("@I2@" in w and "@I3@" in w for w in result["warnings"]), result)
+        self.assertFalse(any("parent-of" in e for e in result["errors"]), result)
+
+    def test_map_without_case_dir_is_rejected(self) -> None:
+        path = self.dir / "tree.ged"
+        path.write_text(gedcom(), encoding="utf-8")
+        result = check_file(path, None, self.dir / "map.csv")
+        self.assertIn("--id-map требует --case-dir", result["errors"])
+
+    def test_cli_map_reports_hypothesis_without_changing_tree(self) -> None:
+        self.relation("R-0001", "P-0001", "spouse-of", "P-0002", "single-source")
+        self.relation("R-0002", "P-0001", "parent-of", "P-0003", "hypothesis")
+        self.relation("R-0003", "P-0002", "parent-of", "P-0003", "single-source")
+        body = FAMILY
+        for person in ("P-0001", "P-0002", "P-0003"):
+            body = body.replace(f"1 REFN {person}\n", "")
+        tree, mapping = self.dir / "tree.ged", self.dir / "map.csv"
+        tree.write_text(gedcom(body), encoding="utf-8")
+        mapping.write_text("xref,person_id\n@I1@,P-0001\n@I2@,P-0002\n@I3@,P-0003\n", encoding="utf-8")
+        before = tree.read_bytes()
+        run = subprocess.run([sys.executable, str(SCRIPTS / "check_gedcom.py"), str(tree),
+                              "--case-dir", str(self.case), "--id-map", str(mapping), "--json"],
+                             capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(run.returncode, 1, run.stderr)
+        result = json.loads(run.stdout)
+        self.assertTrue(any("R-0002" in e and "hypothesis" in e for e in result["errors"]), result)
+        self.assertEqual(tree.read_bytes(), before)
+
+    def test_conflicting_spouse_statuses_are_visible(self) -> None:
+        self.relation("R-0001", "P-0001", "spouse-of", "P-0002", "single-source")
+        self.relation("R-0004", "P-0001", "spouse-of", "P-0002", "contradicted")
+        self.relation("R-0002", "P-0001", "parent-of", "P-0003", "single-source")
+        self.relation("R-0003", "P-0002", "parent-of", "P-0003", "single-source")
+        result = self.check(gedcom(), case_dir=self.case)
+        self.assertTrue(any("R-0001" in w and "R-0004" in w and "contradicted" in w
+                            for w in result["warnings"]), result)
+
     def test_established_links_pass(self) -> None:
         self.relation("R-0001", "P-0001", "spouse-of", "P-0002", "single-source")
         self.relation("R-0002", "P-0001", "parent-of", "P-0003", "corroborated")

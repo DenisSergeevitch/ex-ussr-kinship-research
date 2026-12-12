@@ -1,0 +1,2 @@
+# Case templates and fixtures stay LF on every platform; scripts keep a register's own line endings.
+*.csv text eol=lf

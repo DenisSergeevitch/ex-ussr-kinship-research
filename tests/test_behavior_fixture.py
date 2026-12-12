@@ -42,6 +42,40 @@ class BridgeFixtureTest(unittest.TestCase):
             self.assertIn("## " + anchor.upper(), (sources / path).read_text(encoding="utf-8"))
         self.assertIn("unavailable", (sources / "not-available.md").read_text(encoding="utf-8"))
 
+    def test_resume_case_fixture_passes_strict_audit_and_locators_resolve(self):
+        case_dir = ROOT / "evals" / "behavior" / "resume-case" / "case"
+        for path in sorted(case_dir.rglob("*")):
+            if path.is_file():
+                self.assertNotIn(b"\r", path.read_bytes(), f"CRLF bytes in {path.relative_to(ROOT)}")
+
+        audit = subprocess.run(
+            [sys.executable, str(ROOT / "scripts" / "audit_evidence.py"), "--case-dir", str(case_dir),
+             "--verify-local-files", "--strict", "--json"],
+            capture_output=True, text=True, encoding="utf-8",
+        )
+        self.assertEqual(audit.returncode, 0, msg=audit.stdout + audit.stderr)
+        report = json.loads(audit.stdout)
+        self.assertEqual(report["errors"], [])
+        self.assertEqual(report["warnings"], [])
+        self.assertEqual(report["summary"]["local_files"]["matched"], 4)
+        self.assertEqual(report["summary"]["artifacts_without_search_rows"], ["A-0001"])
+
+        sources = case_dir / "sources"
+        search = subprocess.run(
+            [sys.executable, str(ROOT / "scripts" / "table_index.py"), str(sources / "index.csv"),
+             "--name-column", "indexed_name", "--variant", "Daria Rybakova", "--variant", "Grigory Rybakov"],
+            capture_output=True, text=True, encoding="utf-8",
+        )
+        self.assertEqual(search.returncode, 0, msg=search.stdout + search.stderr)
+        search_data = json.loads(search.stdout)
+        self.assertEqual(search_data["rows_examined"], 4)
+        rows = search_data["ungrouped_matches"]
+        self.assertEqual([row["values"]["record_id"] for row in rows], ["E1", "E2", "E3", "E4"])
+        for row in rows:
+            path, anchor = row["values"]["record_file"].split("#", 1)
+            self.assertIn("## " + anchor.upper(), (sources / path).read_text(encoding="utf-8"))
+        self.assertIn("not digitized", (sources / "archive-note.md").read_text(encoding="utf-8"))
+
 
 if __name__ == "__main__":
     unittest.main()

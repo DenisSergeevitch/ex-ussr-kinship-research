@@ -1,0 +1,5 @@
+relationship_id,person_a_id,relationship_type,person_b_id,biological_legal_household,claim_ids,supporting_artifact_ids,contradicting_artifact_ids,independence_groups,status,confidence,rationale
+R-0001,P-0002,parent-of,P-0001,biological-or-legal-as-recorded,C-0001,A-0001;A-0002,,IG-FAMILY-NOTE;IG-ZERNOVO-HH-1924,corroborated,moderate,Independent family recollection and 1924 household transcription agree.
+R-0002,P-0003,parent-of,P-0001,biological-or-legal-as-recorded,C-0001,A-0001;A-0002,,IG-FAMILY-NOTE;IG-ZERNOVO-HH-1924,corroborated,moderate,Independent family recollection and 1924 household transcription agree.
+R-0003,P-0002,parent-of,P-0005,biological-or-legal-as-recorded,C-0002,A-0003;A-0004,,IG-ZERNOVO-1905-BAPT-22,single-source,moderate,Supported so far by one 1905 baptism record chain (IG-ZERNOVO-1905-BAPT-22).
+R-0004,P-0003,parent-of,P-0005,biological-or-legal-as-recorded,C-0002,A-0003;A-0004,,IG-ZERNOVO-1905-BAPT-22,single-source,moderate,Supported so far by one 1905 baptism record chain (IG-ZERNOVO-1905-BAPT-22).

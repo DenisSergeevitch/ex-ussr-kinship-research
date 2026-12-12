@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import codecs
+import csv
 import hashlib
 import http.client
 import http.cookiejar
+import io
 import json
 import os
 import re
@@ -18,9 +21,10 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from contextlib import ExitStack, contextmanager
+from contextlib import ExitStack, contextmanager, suppress
 from datetime import datetime, timezone
 from pathlib import Path
+from types import SimpleNamespace
 
 MAX_RESPONSE_BYTES = 20 * 1024 * 1024  # larger answers are not search pages; stop instead of filling memory
 MAX_RETRY_AFTER = 30  # seconds; a longer pause requested by the source ends the run with a saved state
@@ -93,34 +97,39 @@ def is_link_stat(info):
     return stat.S_ISLNK(info.st_mode) or bool(attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT)
 
 
-def bounded_report_text(path, max_bytes, *, dir_fd=None):
-    """Read one optional regular report from its descriptor, with a byte bound."""
+def bounded_file_bytes(path, max_bytes, *, dir_fd=None, label="file", prefix_only=False):
+    """Read an optional regular file, or only its bounded prefix when requested."""
     try:
         before = os.stat(path, dir_fd=dir_fd, follow_symlinks=False)
     except FileNotFoundError:
         return None
     if is_link_stat(before) or not stat.S_ISREG(before.st_mode):
-        raise ValueError("report must be a regular file, not a link or special file")
-    if before.st_size > max_bytes:
-        raise ValueError(f"report exceeds the {max_bytes}-byte audit limit")
+        raise ValueError(f"{label} must be a regular file, not a link or special file")
+    if not prefix_only and before.st_size > max_bytes:
+        raise ValueError(f"{label} exceeds the {max_bytes}-byte audit limit")
     flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
     descriptor = os.open(path, flags, dir_fd=dir_fd)
     try:
         actual = os.fstat(descriptor)
         if (not stat.S_ISREG(actual.st_mode) or is_link_stat(actual)
                 or (actual.st_dev, actual.st_ino) != (before.st_dev, before.st_ino)):
-            raise ValueError("report changed while opening; retry with a stable regular file")
-        if actual.st_size > max_bytes:
-            raise ValueError(f"report exceeds the {max_bytes}-byte audit limit")
+            raise ValueError(f"{label} changed while opening; retry with a stable regular file")
+        if not prefix_only and actual.st_size > max_bytes:
+            raise ValueError(f"{label} exceeds the {max_bytes}-byte audit limit")
         with os.fdopen(descriptor, "rb") as source:
             descriptor = None
-            data = source.read(max_bytes + 1)
+            data = source.read(max_bytes if prefix_only else max_bytes + 1)
     finally:
         if descriptor is not None:
             os.close(descriptor)
     if len(data) > max_bytes:
-        raise ValueError(f"report exceeds the {max_bytes}-byte audit limit")
-    return data.decode("utf-8-sig")
+        raise ValueError(f"{label} exceeds the {max_bytes}-byte audit limit")
+    return data
+
+
+def bounded_report_text(path, max_bytes, *, dir_fd=None):
+    data = bounded_file_bytes(path, max_bytes, dir_fd=dir_fd, label="report")
+    return None if data is None else data.decode("utf-8-sig")
 
 
 @contextmanager
@@ -224,6 +233,17 @@ def outside_skill(path):
     return path
 
 
+# All writers of case registers take this one lock, so two helpers cannot assign the
+# same ID or drop each other's rows. The name predates register_add.py and is kept so
+# a running older register_search.py still excludes newer writers.
+REGISTER_LOCK = ".register-search.lock"
+
+
+def register_lock(case):
+    """Exclusive lock for writing any register of a case."""
+    return state_lock(Path(case) / REGISTER_LOCK)
+
+
 @contextmanager
 def state_lock(path):
     """Exclude concurrent writers. Stale locks need an explicit local check."""
@@ -291,6 +311,11 @@ class SourceClient:
                     if len(raw) <= MAX_RESPONSE_BYTES and isinstance(remaining, int) and remaining > 0:
                         raise http.client.IncompleteRead(raw, remaining)
             except urllib.error.HTTPError as exc:
+                # Release the error response's connection; code and headers stay available.
+                # Python 3.8–3.9 cannot close an HTTPError created without a response body.
+                if exc.fp is not None:
+                    with suppress(OSError):  # Preserve the HTTP status if closing the connection fails.
+                        exc.close()
                 if exc.code in (401, 403, 429):
                     raise SourceError(f"HTTP {exc.code}: запросы остановлены; проверьте доступ или лимит.", exc.code) from exc
                 if exc.code not in (500, 502, 503, 504) or attempt == 2:
@@ -340,3 +365,60 @@ class SourceClient:
             return json.loads(content)
         except ValueError as exc:
             raise SourceError("Источник вернул не JSON: возможен вход, CAPTCHA или изменение API.") from exc
+
+
+def read_register(path, id_field):
+    info = path.lstat()
+    if not stat.S_ISREG(info.st_mode) or is_link_stat(info):
+        raise SourceError(f"Реестр {path.name} должен быть обычным файлом в папке дела.")
+    try:
+        with path.open(encoding="utf-8-sig", newline="") as handle:
+            reader = csv.DictReader(handle, strict=True)
+            fields = reader.fieldnames
+            if (not fields or id_field not in fields or len(set(fields)) != len(fields)
+                    or any(not field or "\0" in field for field in fields)):
+                raise SourceError(f"Некорректный реестр {path.name}.")
+            rows = list(reader)
+    except csv.Error as exc:
+        raise SourceError(f"Повреждена строка CSV: {path.name}.") from exc
+    if any(None in row or any(value is None or "\0" in value for value in row.values()) for row in rows):
+        raise SourceError(f"Повреждена строка CSV: {path.name}.")
+    ids = [row[id_field] for row in rows]
+    if any(not value for value in ids) or len(set(ids)) != len(ids):
+        raise SourceError(f"Пустые или повторные ID в {path.name}.")
+    return fields, rows
+
+
+def register_format(path, *, dir_fd=None):
+    """Read the first physical line ending and UTF-8 BOM, using LF for new files."""
+    head = bounded_file_bytes(path, 64 * 1024, dir_fd=dir_fd, label="register", prefix_only=True) or b""
+    bom = codecs.BOM_UTF8 if head.startswith(codecs.BOM_UTF8) else b""
+    ending = re.search(rb"\r\n|\n|\r", head)
+    return (ending.group().decode("ascii") if ending else "\n"), bom
+
+
+def save_register(path, fields, rows):
+    with checked_directory(path.parent, case_roots=(path.parent,)) as (directory, descriptor):
+        destination = directory / path.name if descriptor is None else path.name
+        line_end, bom = register_format(destination, dir_fd=descriptor)
+        stream = io.StringIO(newline="")
+
+        def write_row(line):
+            # CRLF in the CSV writer quotes both CR and LF inside fields.
+            # Replace only the record terminator, leaving quoted field data intact.
+            return stream.write(line[:-2] + line_end)
+
+        writer = csv.DictWriter(SimpleNamespace(write=write_row), fieldnames=fields, lineterminator="\r\n")
+        writer.writeheader()
+        writer.writerows(rows)
+        content = bom + stream.getvalue().encode("utf-8")
+        private_bytes(destination, content, dir_fd=descriptor, overwrite=True)
+
+
+def next_id(rows, field, prefix):
+    numbers = [int(match.group(1)) for row in rows if (match := re.fullmatch(re.escape(prefix) + r"(\d+)", row[field]))]
+    # Ширина номера берётся из реестра: в деле могут быть A-001…A-242 (3 знака),
+    # в шаблоне навыка — A-0001 (4 знака). Новый ID продолжает местную нумерацию.
+    width = max((len(match.group(1)) for row in rows
+                 if (match := re.fullmatch(re.escape(prefix) + r"(\d+)", row[field]))), default=4)
+    return f"{prefix}{max(numbers, default=0) + 1:0{width}d}"
