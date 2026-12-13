@@ -1,5 +1,9 @@
 # Release history
 
+## Unreleased
+
+- Review selected, contextual and unassigned searches across private CSV logs. Keep UTF-8 output on Windows and distinguish leads from verified coverage. ([#523](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/523))
+
 ## 1.75.0 — 2026-12-12
 
 - Query private CSV registers across cases with an optional SQLite snapshot. Trace supporting and conflicting evidence, missing links and Cyrillic text. Preserve concurrent first writes and refuse hard-linked databases or sidecars. Rebuilds restore private permissions on POSIX and use directory access controls on Windows. ([#480](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/480))

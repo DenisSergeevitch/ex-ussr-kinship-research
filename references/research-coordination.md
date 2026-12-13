@@ -12,6 +12,10 @@ For a multibranch task prioritize by user goal, material contradictions, likely 
 
 For a significant question compare relevant sources with actual coverage in the existing plan or log. Include supplied links, expressly assigned platforms and relevant local material. Search each assigned source for the question or record a specific obstacle or reason it does not apply. Opening a homepage alone is insufficient. Distinguish coverage assessment, filtered search, record reading and comparison with an original. Checking one surname, branch or period does not cover the others. Choose useful next steps without a mandatory separate matrix or mechanical catalog sweep.
 
+For split or older logs, optionally run `python3 "/path/to/installed-skill/scripts/coverage_view.py" "/path/to/case/search-log.csv" --person P-0001`. Supply one or more regular CSVs up to 32 MiB each. Duplicate search IDs are rejected within a case. Use `--separate-cases` for one log per independent case. Matching person IDs across cases establish no identity. Keep the UTF-8 JSON private. It preserves rows, paths, hashes and ending line numbers and lists missing fields.
+
+Repeat `--term` for alternatives. With a person ID, inspect `selected` matches, `context` for other targeted rows such as corrections, `unassigned` for missing targets, and `related` for other people's rows mentioning the ID or a term. Terms alone exclude nonmatches. Check leads against the plan, original logs and artifacts before attributing a search or drawing conclusions about coverage.
+
 Timestamp completed checks and plan updates using the available system clock, including known time zone or UTC offset. Never infer time from amount of work. If exact time is unavailable, record known date and precision. Preserve message, file and historical event times separately with provenance and original precision. Leave unknown zones unknown.
 
 For an apparently future timestamp, check field meaning, zone and possible clock differences. File modification time is a supplementary clue subject to copy provenance. Correct established errors from verified data, preserving previous value and reason.

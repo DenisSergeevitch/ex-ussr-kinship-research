@@ -1,0 +1,7 @@
+search_id,timestamp,target_person_ids,research_goal,query,language_locale,source_or_domain,filters,result_status,artifact_ids,blocker,captcha_attempts,next_step
+S-1,2026-01-01,P-1,parents,birth 1888,en,archive catalog,parish Alpha,found,A-1,,,locate images
+S-2,2026-01-02,P-1,parents,surname variants,en,transcription index,1887-1889; incompleteness unknown,not-found,,,,check book independently
+S-3,2026-01-03,P-1,parents,original book,en,viewer,copy A frames 20-30; frame 25 missing,partial,A-2,,,find another copy
+S-4,2026-01-04,P-1,parents,alternate copy,en,viewer B,frame 25,blocked,,sign-in,,try authorized access
+S-5,2026-01-05,,parents,1888,en,working notes,question target not recorded,partial,,,,identify target
+S-6,2026-01-06,P-10,parents,unrelated family,en,other archive,1888,not-found,,,,continue
