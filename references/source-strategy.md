@@ -122,11 +122,11 @@ An official indexed description confirms the Archiwum Sanguszków fond at the Na
 
 ### Янка / Janka
 
-Where place and period fit, consider [project search](https://artemray.github.io/Janka/poisk.html) and the parish or village page. The project's README describes searches across parishes with spelling variants. Establish coverage by document, year and record type. This optional private index covers selected material in Minsk uyezd and Belarus. Refine name and place for the question. A hit may name a different participant in an act.
+Where place and period fit, consider [project search](https://jankaby.com/poisk.html) and the parish or village page. Establish coverage by document, year and record type. This optional private index covers selected material in Minsk uyezd and Belarus. Refine name and place for the question, considering applicable spelling variants. A hit may name a different participant in an act.
 
-On 30.11.2026 the author of [#368](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/368) reported JavaScript loading and guests seeing only the first portion of results. This was not independently reproduced. Assume neither a numerical limit nor a fixed order. Record loading state and actual coverage per `search-result-validation.md`. A blocked or still-loading interface is not a zero result. For login and restrictions use `browser-and-captcha.md`. Respect barriers and continue other sources.
+A page with only the search form leaves results unchecked. Use a rendered browser if available. The [#526 contributor](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/526) saw five rows of a larger guest result on 13 December 2026. Record the visible portion and loading state without assuming a fixed guest limit or ordering. If blocked, record the gap and continue elsewhere.
 
-The contributor noted that a row may cite only file and folio. Resolve abbreviations against the parish's «Источники» table if available. Save the stated archive, fond, inventory, file and folio, leaving gaps open. Look for an original or copy link and check access to the individual image. Without the original, save the index lead and unresolved reading. Apply `evidence-protocol.md` to dependence and the limits of an empty search. The unchecked portion remains open.
+If a row cites only file and folio, resolve abbreviations against the parish's «Источники» table if available. Save the stated archive, fond, inventory, file and folio, leaving gaps open. Look for an original or copy link and check access to the individual image. Without the original, save the index lead and unresolved reading. Apply `evidence-protocol.md` to dependence and the limits of an empty search. The unchecked portion remains open.
 
 ### Жніво / Zhnivo
 
