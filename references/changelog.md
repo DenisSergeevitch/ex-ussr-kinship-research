@@ -5,6 +5,7 @@
 - Review selected, contextual and unassigned searches across private CSV logs. Keep UTF-8 output on Windows and distinguish leads from verified coverage. ([#523](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/523))
 - Put catalogue-wide verification notes under their own heading so they apply beyond quarantined sources. ([#519](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/519))
 - Shorten the core instructions and link specialized procedures from the reference map. Restore the plan and registers after context compaction. ([#520](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/520))
+- Recover broken Periodika links through phrase searches and publication filters, then verify the article on the scan. ([#522](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/522))
 
 ## 1.75.0 — 2026-12-12
 
