@@ -44,6 +44,18 @@ In the [DAOO fonds list, p. 491](https://archive.od.gov.ua/wp-content/old-files/
 - **Suspected reference typo.** Keep original citation, contradictions and possible replacement separate. Check place, date range, document type and extent. A reference to folio 61 in an eight-folio file requires checking numbering and survival. Extent alone does not establish the final folio number. A similar number with suitable place and year remains a candidate if the act date falls outside its range. Verify a replacement from contents or an established crosswalk.
 - **Removal and incorporation.** An annotation such as “подложено к другому делу, в его составе выбыло в другой фонд” describes a transfer chain. Record old number, inventory number, intermediate file and destination fonds separately. If the final number is unknown, record this and use the chain for follow-up or a cross-reference request. Transfer does not prove loss or identify a similarly titled destination file automatically.
 
+### Working crosswalk for archival references
+
+When a changed or conflicting call number blocks access, compare the original wording of each relevant inventory, transfer annotation or reply. In the existing case notes or a small working table, keep one sourced assertion per row: archive, exact old reference, intermediate reference, stated destination (leave missing parts blank), relationship claimed, source locator and date, verification limits and next check. Record the original and a proposed reading separately. Preserve competing interpretations and the specific document or part to which each applies: a transfer of an enclosure is not necessarily a transfer of the entire file. A description dated after a transfer may refer to a different custody stage. Similar numbers, titles, years or places are leads, not a crosswalk. A repeated catalog entry does not independently confirm it.
+
+For a long user-supplied CSV crosswalk, the existing `table_index.py` can find either end without inferring an equivalence:
+
+```bash
+python scripts/table_index.py crosswalk.csv --name-column old_ref --name-column new_ref --variant 'Archive A 10/2/12'
+```
+
+Use the actual column names and spelling, search each relevant variant and intermediate reference, and open the cited sources. An empty field or search result is not proof of no destination. Do not silently normalize an archival prefix, direction, folio or item into another reference. Treat third-party tables as leads until checked against an authoritative inventory, transfer record or archive reply. Only describe a mapping as established to the extent its source and scope support it; even then check current custody and access separately. Follow `correspondence.md` to prepare a focused inquiry asking the relevant custodian to verify the chain, identify the present reference and advise on access; do not send or order without applicable authorization. Preserve the uncertainty and prior references after a reply.
+
 ## Finding a work through a bibliographic index
 
 Distinguish work details from those of the index describing it. Article and index years may differ, as may print and PDF pages. Verify the full text before incorporating a parenthetical editorial clarification into the original title. Before ordering a copy, verify material OCR-derived or doubtful numbers on the image. Obtaining the index does not obtain the article. After reading the full text, separately record new information and limits of author identification.
