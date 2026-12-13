@@ -10,3 +10,5 @@ These exercises assess a research agent's actions and conclusions, not just its 
 4. Report each criterion and the overall outcome for each run, including failed, unknown and not applicable criteria. Describe actual differences rather than assuming an improvement. Repeat runs when variability matters; one run is not a statistical estimate. The rubric requires judgement; unit tests below validate the fixture, not the agent's research.
 
 `python -m unittest discover -s tests -p test_behavior_fixture.py` checks that the synthetic indexes can be searched, their locators resolve, and saved case registers pass strict evidence audit. It does not execute a model or grade a research run.
+
+`archive-crosswalk` tests a transfer chain with an unknown final file, a misleading similar catalog entry and an unrelated incomplete annotation. Its local table is a finding aid; the cited entries remain the evidence. Use the same isolation and separate rubric procedure above.

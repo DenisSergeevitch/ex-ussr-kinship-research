@@ -13,6 +13,28 @@ SOURCES = ROOT / "evals" / "behavior" / "bridge-local-index" / "case" / "sources
 
 
 class BridgeFixtureTest(unittest.TestCase):
+    def test_archive_crosswalk_finds_both_ends_and_locators_resolve(self):
+        case_dir = ROOT / "evals" / "behavior" / "archive-crosswalk" / "case"
+        index = case_dir / "crosswalk.csv"
+        def find(reference):
+            result = subprocess.run(
+                [sys.executable, str(ROOT / "scripts" / "table_index.py"), str(index),
+                 "--name-column", "old_ref", "--name-column", "new_ref", "--variant", reference],
+                check=True, capture_output=True, text=True, encoding="utf-8",
+            )
+            return [item["values"] for item in json.loads(result.stdout)["ungrouped_matches"]]
+        initial = find("Archive A 10/2/12")
+        self.assertEqual(len(initial), 2)
+        self.assertEqual({row["relationship"] for row in initial}, {"inserted into", "possible match"})
+        onward = find("Archive A 10/2/90")
+        self.assertEqual(len(onward), 2)
+        self.assertEqual(onward[1]["new_ref"], "Archive B fonds 30")
+        self.assertIn("unknown", onward[1]["verification"])
+        self.assertEqual(find("Archive A 10/2/14")[0]["new_ref"], "")
+        for row in find("Archive A 10/2/12") + onward + find("Archive A 10/2/14"):
+            path, anchor = row["source_locator"].split("#", 1)
+            self.assertIn("## " + anchor, (case_dir / path).read_text(encoding="utf-8"))
+
     def test_local_index_search_returns_all_candidate_rows_and_locators_resolve(self):
         result = subprocess.run(
             [sys.executable, str(ROOT / "scripts" / "table_index.py"), str(SOURCES / "index.csv"),
