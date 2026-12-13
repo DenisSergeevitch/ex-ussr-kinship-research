@@ -599,6 +599,8 @@ For residence, medical treatment or death of a Russian imperial subject in Germa
 | Q | Публичные папки облачных дисков с метриками | — | Do not publish active links to collections of unclear provenance. First establish the archive, fond, provenance and lawfulness of the copy. |
 | Q | i-nventory.ru | http://i-nventory.ru/index.php?id=979 | Неясная provenance; Use only as a lead to an official archival reference. |
 
+## Verification and review notes
+
 Строки о FamilySearch, Duck Inspector, «Нескореной Буковине», укр. «Відкритому списку», Verlustlisten, Книге пам'яті, Nominatim и Find a Grave добавлены в версии 1.1.0 по опыту реального исследования (проверены в октябре 2026 года).
 
 The class in each table describes the site as a whole. Assess each item separately. A scan on an amateur or family site can have `originality: image-of-original` with its own provenance. A retelling on an official portal remains a retelling.
