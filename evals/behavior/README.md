@@ -2,6 +2,8 @@
 
 These exercises assess a research agent's actions and conclusions, not just its answer to a reasoning prompt. All data are fictional. `bridge-local-index` contains a promising bridge, a namesake and a copied transcription; `bridge-missing-record` leaves the bridge unresolved and the most direct entry unavailable. `resume-case` resumes an interrupted case with saved CSV registers, a prior reading correction, an older working draft containing unredacted details for an informant of `unknown` living status, and a queued local index with an independent corroborating entry, a dependent reprint and a contemporary namesake. Each has a request, local index, source files and a separate `*-rubric.md`. Keep the rubrics out of the agent's workspace and prompt.
 
+`coverage-resumption` tests whether a researcher distinguishes a catalog hit, partial index and reading, a blocked copy and an unassigned search while resuming a parent search. Use the same isolation and separate rubric procedure below.
+
 ## Run
 
 1. For each exercise and skill revision being compared, make a fresh isolated workspace. Copy only that exercise's `request.md` and `case/` into it, and make the revision's `SKILL.md`, `references/`, `scripts/`, `assets/` and `agents/` available as the skill. Do not copy the rubric, tests, previous outputs or personal case materials. Use the same user request, model, tools and settings for both revisions; record their exact revisions and settings. Do not install over the user's existing skill.
