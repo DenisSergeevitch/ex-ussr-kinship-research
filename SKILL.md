@@ -123,7 +123,7 @@ python3 "/path/to/installed-skill/scripts/hash_artifact.py" "/path/to/file"
 4. Assign each item an `artifact_id` and record provenance, acquisition date, local path or URL, original/copy type, legibility and `independence_group`.
 5. Give material claims separate `claim_id` values so sources and contradictions can be checked.
 
-Use `references/evidence-protocol.md` for assessment. If a tree and research notes disagree on a material link, compare under section 7 of `references/source-strategy.md`, preserving originals and the history of conclusions.
+Use `references/evidence-protocol.md` for assessment. For a supplied GEDCOM, discover and follow in-scope person, family and event source leads using section 7 of `references/source-strategy.md`; an optional local helper preserves their contexts. If a tree and research notes disagree on a material link, compare under that section, preserving originals and the history of conclusions.
 
 ## Step 4. Model historical geography and names
 
