@@ -6,6 +6,7 @@
 - Put catalogue-wide verification notes under their own heading so they apply beyond quarantined sources. ([#519](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/519))
 - Shorten the core instructions and link specialized procedures from the reference map. Restore the plan and registers after context compaction. ([#520](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/520))
 - Recover broken Periodika links through phrase searches and publication filters, then verify the article on the scan. ([#522](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/522))
+- Trace old and new archive references separately for a file and its enclosures. Test a partial transfer in a fictional case. ([#524](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/524))
 
 ## 1.75.0 — 2026-12-12
 

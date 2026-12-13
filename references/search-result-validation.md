@@ -42,7 +42,18 @@ In the [DAOO fonds list, p. 491](https://archive.od.gov.ua/wp-content/old-files/
 
 - **Census label, land-assessment rows.** For example, an inventory may group a “population census” with land assessment, while the opening shows columns for landholder, plot, area and valuation. Record the inventory label, the inspected folio or frame, and the actual columns. Count that opening as land evidence, not coverage of a search for named household members. If a separate schedule lists named people by household, check whether it records their relationships to the head; grouping alone does not establish kinship. Leave uninspected sections open.
 - **Suspected reference typo.** Keep original citation, contradictions and possible replacement separate. Check place, date range, document type and extent. A reference to folio 61 in an eight-folio file requires checking numbering and survival. Extent alone does not establish the final folio number. A similar number with suitable place and year remains a candidate if the act date falls outside its range. Verify a replacement from contents or an established crosswalk.
-- **Removal and incorporation.** An annotation such as “подложено к другому делу, в его составе выбыло в другой фонд” describes a transfer chain. Record old number, inventory number, intermediate file and destination fonds separately. If the final number is unknown, record this and use the chain for follow-up or a cross-reference request. Transfer does not prove loss or identify a similarly titled destination file automatically.
+
+### Working crosswalk for archival references
+
+For a changed or disputed call number, trace each step in existing notes or a working table. An annotation such as «подложено к другому делу, в его составе выбыло в другой фонд» can describe an insertion followed by a transfer. For each step keep the archive, exact references and prefixes, wording, source locator and date, claimed relationship and scope. Distinguish an enclosure from the whole file. Keep competing readings separate and missing destination details unknown. A transfer alone does not establish loss. Similar titles, numbers or dates suggest candidates. Repeated copies of an entry add no independent support.
+
+For a large local crosswalk, search either end of the chain with the actual column names and useful variants, including intermediate references (see `table-indexes.md`).
+
+```bash
+python3 "/path/to/installed-skill/scripts/table_index.py" "/path/to/case/crosswalk.csv" --name-column old_ref --name-column new_ref --variant 'Archive A 10/2/12'
+```
+
+Check each material mapping against the cited inventory, transfer record or archive reply. An empty search or field leaves the destination open. A verified correspondence establishes only its stated scope and custody stage. For an inquiry under `correspondence.md` §3, ask which record or concordance establishes each unresolved mapping, its reference, date and folio or entry if known, and whether it covers the relevant part. Cite an already inspected, sufficient concordance and focus on remaining questions about current custody, contents and access. A cited but unread record remains unverified. Drafting alone authorizes neither sending nor ordering.
 
 ## Finding a work through a bibliographic index
 

@@ -2,7 +2,7 @@
 
 These exercises assess a research agent's actions and conclusions, not just its answer to a reasoning prompt. All data are fictional. `bridge-local-index` contains a promising bridge, a namesake and a copied transcription; `bridge-missing-record` leaves the bridge unresolved and the most direct entry unavailable. `resume-case` resumes an interrupted case with saved CSV registers, a prior reading correction, an older working draft containing unredacted details for an informant of `unknown` living status, and a queued local index with an independent corroborating entry, a dependent reprint and a contemporary namesake. Each has a request, local index, source files and a separate `*-rubric.md`. Keep the rubrics out of the agent's workspace and prompt.
 
-`coverage-resumption` tests whether a researcher distinguishes a catalog hit, partial index and reading, a blocked copy and an unassigned search while resuming a parent search. Use the same isolation and separate rubric procedure below.
+The `coverage-resumption` exercise asks which frames still need inspection after a logged search. In `archive-crosswalk`, distinguish a transferred enclosure from the records retained by the original custodian.
 
 ## Run
 
