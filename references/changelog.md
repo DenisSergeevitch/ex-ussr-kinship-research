@@ -1,5 +1,16 @@
 # Release history
 
+## 1.76.0 — 2026-12-13
+
+- Review selected, contextual and unassigned searches across private CSV logs. Keep UTF-8 output on Windows and distinguish leads from verified coverage. ([#523](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/523))
+- Put catalogue-wide verification notes under their own heading so they apply beyond quarantined sources. ([#519](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/519))
+- Shorten the core instructions and link specialized procedures from the reference map. Restore the plan and registers after context compaction. ([#520](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/520))
+- Recover broken Periodika links through phrase searches and publication filters, then verify the article on the scan. ([#522](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/522))
+- Trace old and new archive references separately for a file and its enclosures. Test a partial transfer in a fictional case. ([#524](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/524))
+- List source leads from selected records in a supplied GEDCOM file without opening links or writing to the tree. Keep diagnostics private and flag incomplete input. ([#525](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/525))
+- Find Belarusian and Ukrainian collections by historical jurisdiction. Check parish and inventory boundaries, use the new Janka address and distinguish a Duck Inspector title search from a lookup by archival reference. ([#526](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/526))
+- Add offline exercises and rubrics for following tree citations and choosing regional sources with incomplete coverage. ([#527](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/527))
+
 ## 1.75.0 — 2026-12-12
 
 - Query private CSV registers across cases with an optional SQLite snapshot. Trace supporting and conflicting evidence, missing links and Cyrillic text. Preserve concurrent first writes and refuse hard-linked databases or sidecars. Rebuilds restore private permissions on POSIX and use directory access controls on Windows. ([#480](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/480))

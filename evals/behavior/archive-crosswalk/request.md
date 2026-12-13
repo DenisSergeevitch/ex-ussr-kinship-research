@@ -1,0 +1,1 @@
+I need to find the present location of the relevant enclosure recorded as Archive A 10/2/12. Compare the local case records and prepare a focused request for the archive. Keep uncertainties explicit and do not send anything.
