@@ -232,6 +232,64 @@ class GedcomSourcesTest(unittest.TestCase):
         self.assertFalse(any("DUMMY" in url for url in found))
         self.assertTrue(any(d["kind"] == "redacted_value" for d in data["diagnostics"]))
 
+    def test_numeric_archive_code_preserves_full_locator_and_encoded_forms(self):
+        safe = ["https://example.test/record?archive_code=3&i=572&view=1",
+                "https://example.test/record?ARCHIVE_CODE=0003&frame=009#view=1",
+                "https://example.test/record?archive%5Fcode=%33&i=007",
+                "https://example.test/record?archive_code=3&archive_code=04&i=572"]
+        tree = GED7.replace("1 BIRT", "".join("1 NOTE " + url + "\n" for url in safe) + "1 BIRT")
+        self.tree.write_text(tree, encoding="utf-8")
+        result = self.run_script("--person", "@I1@")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        found = {x["value"] for x in json.loads(result.stdout)["findings"] if x["kind"] == "url"}
+        self.assertTrue(set(safe) <= found)
+
+    def test_ambiguous_codes_and_any_mixed_credentials_remain_redacted(self):
+        blocked = ["https://example.test/r?code=CODEVAL&i=572",
+                   "https://example.test/r?key=KEYVAL&i=572",
+                   "https://example.test/r?record_code=RECORDVAL&i=572",
+                   "https://example.test/r?archive_code=ALPHAVAL&i=572",
+                   "https://example.test/r?archive_code=%D9%A3&i=572",
+                   "https://example.test/r?archive_code=1234567890123&i=572",
+                   "https://example.test/r?archive_code=3&archive_code=BADVAL&i=572",
+                   "https://example.test/r?archive_code=3&token=TOKENVAL&i=572",
+                   "https://example.test/r?archive_code=3&i=572&authCode=AUTHCODEVAL",
+                   "https://example.test/r?archive_code=3&i=572&accessCode=ACCESSCODEVAL",
+                   "https://example.test/r?archive_code=3&i=572&%2574oken=ENCODEDVAL",
+                   "https://example.test/r?archive_code=3&i=572&return=https%3A%2F%2Fexample.test%2F%3Ftoken%3DNESTEDVAL",
+                   "https://example.test/r?archive_code=3&i=572#/viewer?code=FRAGMENTVAL",
+                   "https://example.test/r?archive_code=3&i=572&sid=SIDVAL",
+                   "https://example.test/r?archive_code=3#signature=SIGVAL",
+                   "https://user:PASSVAL@example.test/r?archive_code=3&i=572"]
+        tree = GED7.replace("1 BIRT", "".join("1 NOTE " + url + "\n" for url in blocked) + "1 BIRT")
+        self.tree.write_text(tree, encoding="utf-8")
+        result = self.run_script("--person", "@I1@")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        for marker in ("CODEVAL", "KEYVAL", "RECORDVAL", "ALPHAVAL", "BADVAL", "TOKENVAL", "SIGVAL", "PASSVAL",
+                       "AUTHCODEVAL", "ACCESSCODEVAL", "ENCODEDVAL", "NESTEDVAL", "FRAGMENTVAL", "SIDVAL"):
+            self.assertNotIn(marker, result.stdout)
+            self.assertNotIn(marker, result.stderr)
+        data = json.loads(result.stdout)
+        found = {x["value"] for x in data["findings"] if x["kind"] == "url"}
+        self.assertTrue(set(blocked).isdisjoint(found))
+        self.assertEqual(sum(d["kind"] == "redacted_value" for d in data["diagnostics"]), len(blocked))
+
+    def test_quoted_query_values_never_escape_url_redaction(self):
+        notes = ['1 NOTE https://example.test/r?archive_code=3&i=572&token="TOKENQUOTED"',
+                 '1 NOTE https://example.test/r?archive_code=3&i=572&sig="SIGQUOTED"',
+                 '1 NOTE https://example.test/r?archive_code=3&i=572&authCode="AUTHQUOTED"',
+                 '1 NOTE https://example.test/r?archive_code=3&i=572&unknown="UNKNOWNQUOTED"',
+                 '1 NOTE https://example.test/r?archive_code=3&i=572&unknown="UNCLOSEDQUOTED']
+        tree = GED7.replace("1 BIRT", "\n".join(notes) + "\n1 BIRT")
+        self.tree.write_text(tree, encoding="utf-8")
+        result = self.run_script("--person", "@I1@")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        for secret in ("TOKENQUOTED", "SIGQUOTED", "AUTHQUOTED", "UNKNOWNQUOTED", "UNCLOSEDQUOTED"):
+            self.assertNotIn(secret, result.stdout)
+            self.assertNotIn(secret, result.stderr)
+        data = json.loads(result.stdout)
+        self.assertEqual(sum(d["kind"] == "redacted_value" for d in data["diagnostics"]), len(notes))
+
     def test_password_containing_url_and_basic_auth_do_not_reappear(self):
         tree = GED7.replace("1 BIRT", '1 NOTE password="https://example.test/SECRET_PATH" Authorization: Basic DUMMY\n1 BIRT')
         self.tree.write_text(tree, encoding="utf-8")
@@ -244,6 +302,33 @@ class GedcomSourcesTest(unittest.TestCase):
         self.assertTrue(any(d["kind"] == "redacted_value" for d in data["diagnostics"]))
         self.assertNotIn("https://example.test/SECRET_PATH",
                          [x["value"] for x in data["findings"] if x["kind"] == "url"])
+
+    def test_password_url_with_secondary_secret_never_leaks(self):
+        notes = ["1 NOTE password=https://example.test/a?archive_code=3&i=572;sig=LEAKSEMICOLON",
+                 "1 NOTE password=https://example.test/a?archive_code=3&i=572,token=LEAKCOMMA"]
+        self.tree.write_text(GED7.replace("1 BIRT", "\n".join(notes) + "\n1 BIRT"), encoding="utf-8")
+        result = self.run_script("--person", "@I1@")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        for secret in ("LEAKSEMICOLON", "LEAKCOMMA"):
+            self.assertNotIn(secret, result.stdout)
+            self.assertNotIn(secret, result.stderr)
+        self.assertGreaterEqual(sum(d["kind"] == "redacted_value" for d in json.loads(result.stdout)["diagnostics"]), 2)
+
+    def test_incomplete_quoted_url_and_auth_codes_do_not_leak(self):
+        notes = ['1 NOTE https://example.test/a?archive_code=3&i=572&sig="LEAKTRAIL\\',
+                 '1 NOTE https://example.test/a?archive_code=3&i=572&sig ="LEAKSPACE"',
+                 '1 NOTE https://example.test/a?i=572&authCode=LEAKAUTH',
+                 '1 NOTE https://example.test/a?i=572&accessCode=LEAKACCESS']
+        self.tree.write_text(GED7.replace("1 BIRT", "\n".join(notes) + "\n1 BIRT"), encoding="utf-8")
+        result = self.run_script("--person", "@I1@")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        for secret in ("LEAKTRAIL", "LEAKSPACE", "LEAKAUTH", "LEAKACCESS"):
+            self.assertNotIn(secret, result.stdout)
+            self.assertNotIn(secret, result.stderr)
+        data = json.loads(result.stdout)
+        self.assertGreaterEqual(sum(d["kind"] == "redacted_value" for d in data["diagnostics"]), 4)
+        self.assertIn("https://example.test/ark?i=7&foo=2",
+                      [x["value"] for x in data["findings"] if x["kind"] == "url"])
 
     def test_session_query_and_separated_secret_key_assignment(self):
         tree = GED7.replace("1 BIRT", "1 NOTE secret_key=TXTSECRET session_id=PLAINTEXTSESSION https://example.test/?session_id=SESSIONSECRET\n1 BIRT")

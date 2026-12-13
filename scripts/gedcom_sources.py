@@ -33,8 +33,13 @@ POINTER = re.compile(r"^@[^@\s]+@$")
 SECRET_KEY_PART = re.compile(r"(?i)(?:^|[_-])(?:token|secret|password|passwd|pass|credential|signature|sig|authorization|auth|session|api[_-]?key|key|code)(?:$|[_-])")
 SECRET_ASSIGNMENT = re.compile(
     r"(?i)(?<![\w-])(password|passwd|пароль|(?:access|refresh|id|auth)[_-]?token|token|"
-    r"api[_-]?key|(?:client[_-]?)?secret(?:[_-]?key)?|session[_-]?id|authorization)\s*[:=]\s*"
-    r'''(?:(?:bearer|basic)[ \t\r\n]+[^\s,;]+|"(?:\\.|[^"\\])*(?:"|$)|'(?:\\.|[^'\\])*(?:'|$)|[^\s,;]+)''')
+    r"api[_-]?key|(?:client[_-]?)?secret(?:[_-]?key)?|session[_-]?id|(?:auth|access)[_-]?code|sig|authorization)\s*[:=]\s*"
+    r'''(?:(?:bearer|basic)[ \t\r\n]+[^\s,;]+|"(?:\\.|\\(?=$)|[^"\\])*(?:"|$)|'(?:\\.|\\(?=$)|[^'\\])*(?:'|$)|[^\s,;]+)''')
+# Quotes terminate URL matching below. Mask a quoted query/fragment value first,
+# including unknown names, so its trailing text cannot escape with the URL prefix.
+QUOTED_URL_PARAMETER = re.compile(
+    r'''([?&#;][^\s"'=]{1,256}\s*=)\s*("(?:\\.|\\(?=$)|[^"\\])*(?:"|$)|'(?:\\.|\\(?=$)|[^'\\])*(?:'|$))''')
+PUBLIC_ARCHIVE_KEYS = {"archive_code", "i", "frame", "view", "page"}
 
 
 def secret_key(key):
@@ -44,7 +49,7 @@ def secret_key(key):
     key = re.sub(r"[^a-z0-9]", "", key.casefold())
     return key in {"password", "passwd", "pass", "token", "key", "code", "auth", "sig", "authorization"} or any(
         part in key for part in ("token", "secret", "password", "passwd", "credential", "signature",
-                                "apikey", "accesskey", "privatekey", "authorization", "sessionid"))
+                                "apikey", "accesskey", "privatekey", "authorization", "sessionid", "authcode", "accesscode"))
 
 
 def private_url(url):
@@ -54,6 +59,12 @@ def private_url(url):
             return True
         fields = parse_qsl(parts.query.replace(";", "&"), keep_blank_values=True)
         fields += parse_qsl(parts.fragment.replace(";", "&"), keep_blank_values=True)
+        # Permit the ambiguous archive_code only when every parameter of the
+        # complete URL is a recognized short numeric locator. This heuristic
+        # does not establish that these values are public or non-sensitive.
+        if any(key.casefold() == "archive_code" for key, _ in fields):
+            return not all(key.casefold() in PUBLIC_ARCHIVE_KEYS and
+                           re.fullmatch(r"[0-9]{1,12}", value) for key, value in fields)
         return any(secret_key(key) for key, _ in fields)
     except ValueError:
         return True
@@ -61,7 +72,8 @@ def private_url(url):
 
 def clean(value):
     """Suppress common secrets; this is not a complete personal-data filter."""
-    cleaned = URL.sub(lambda m: "[REDACTED_SENSITIVE_URL]" if private_url(m.group()) else m.group(), value)
+    cleaned = QUOTED_URL_PARAMETER.sub(lambda m: m.group(1) + "[REDACTED]", value)
+    cleaned = URL.sub(lambda m: "[REDACTED_SENSITIVE_URL]" if private_url(m.group()) else m.group(), cleaned)
     return SECRET_ASSIGNMENT.sub(lambda m: m.group(1) + "=[REDACTED]", cleaned)
 
 
