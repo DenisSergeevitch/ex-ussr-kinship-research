@@ -102,7 +102,7 @@ python3 "/path/to/installed-skill/scripts/hash_artifact.py" "/path/to/file"
 3. Preserve `names_as_written`, `place_as_written` and original dates; never silently normalize or correct them.
 4. Assign each item an `artifact_id` (with provenance, acquisition date, path/URL, original/copy type, legibility, `independence_group`) and give material claims separate `claim_id` values.
 
-Assess under `references/evidence-protocol.md`. When a tree and notes disagree, compare them under `references/source-strategy.md` §7, preserving originals and conclusion history.
+Assess under `references/evidence-protocol.md`. For supplied GEDCOM, follow relevant person, family and event citations under `references/source-strategy.md` §7 (optional local helper). Compare conflicting trees and notes there, preserving originals and conclusion history.
 
 ## Step 4. Model historical geography and names
 

@@ -220,6 +220,20 @@ Keep them `lead-only` until sources are found. Check:
 
 Use available readers and existing registers. A dedicated converter is optional. Retain original names, dates, places, source person IDs and their mapping to `person_id` in notes or a small table. Preserve existing candidates, separate namesakes, and keep unresolved references and unsupported fields for review. Cite the tree in `source_artifact_ids`. Enter relationships as `hypothesis` with provenance in `rationale`. Import alone cannot earn `single-source`. Assess living status conservatively: a missing death date or arbitrary age threshold cannot prove death. Apply `privacy-and-safety.md` §2 to potentially living people. Research the parsed portion even after an incomplete import. Record actual coverage and remaining work in the plan.
 
+**Source leads in an existing GEDCOM.** Inspect in-scope person, family and event citations, shared notes, archival references and media. For a regular UTF-8 GEDCOM 5.5.1 or 7 file up to 64 MiB, optionally use the local read-only inventory:
+
+```bash
+python3 "/path/to/installed-skill/scripts/gedcom_sources.py" "/path/to/case/tree.ged" --person '@I1@' --person '@I2@' --family '@F3@'
+```
+
+Select each relevant ancestor by XREF. Selecting a child includes linked families in either direction and their member IDs, but leaves the parents’ individual records unread. Restrict collateral details to the task. Use `--all` alone only for a whole-tree request. Check reported `FAMC` qualifiers (`PEDI`, `STAT`) before interpreting links. Family membership alone cannot establish biological or legal parentage.
+
+The helper follows `SOUR`, `NOTE`/`SNOTE`, `OBJE` and `REPO` pointers, including extensions targeting those types. Review diagnostics for broken links, cycles, traversal limits and unvisited records. Unsupported encodings or tags may hide leads. The helper never opens links or changes the tree.
+
+Keep output private. Common credentials and secret assignments are masked, but other sensitive data may remain. A URL containing `archive_code` is retained only with short numeric locator parameters from `archive_code`, `i`, `frame`, `view` and `page`. Redaction can hide ordinary links. Check each URL against its original context (`context_id`, tag path, line and file hash) for stray punctuation and access restrictions.
+
+Link useful citations to the person, event and research question in the existing plan. Follow accessible documents and record actual pages, frames, gaps and blockers. Preserve distinct locators without assuming independence. A parent named in a document is a statement about its subject. If only name, patronymic and approximate age match the tree person, keep the proposed link as a hypothesis and seek distinguishing evidence under `evidence-protocol.md`.
+
 **Reconciling research versions.** For a material discrepancy between tree, export and research summary, compare the specific claim and participant IDs to the existing case. Save version provenance and known dates. Distinguish unsupported from refuted. Assess documents and dependence per `evidence-protocol.md`; choose an available check that can distinguish the versions. Reimport alone does not overturn an evaluated relationship or reinstate a rejected claim. Preserve grounds for rejection and any evidence-based revision history. Keep the original file intact. Note material unresolved discrepancies in plan and report. A simple format conversion preserves the source assertions per `gedcom.md` §2.
 
 For an existing GEDCOM and case registers, `gedcom.md` describes an optional read-only relationship check using existing `REFN` or a reviewed explicit ID mapping; it identifies selected discrepancies and limits without deciding identities or making edits.
