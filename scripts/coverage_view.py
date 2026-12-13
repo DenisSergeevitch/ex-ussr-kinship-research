@@ -6,22 +6,31 @@ import csv
 import hashlib
 import io
 import json
+import re
 import sys
 from pathlib import Path
 
 
-REQUIRED = {"search_id", "target_person_ids", "research_goal", "query",
-            "source_or_domain", "filters", "result_status", "artifact_ids",
-            "blocker", "next_step"}
+REQUIRED = {"search_id"}
+EXPECTED = {"target_person_ids", "research_goal", "query", "source_or_domain", "filters",
+            "result_status", "artifact_ids", "blocker", "next_step"}
 
 
-def build_view(paths, person=None, terms=()):
-    result = {"selection": {"person": person, "terms": list(terms)},
-              "inputs": [], "selected": [], "unassigned": [],
+def build_view(paths, person=None, terms=(), separate_cases=False):
+    result = {"selection": {"person": person, "terms": list(terms), "separate_cases": separate_cases},
+              "inputs": [], "selected": [], "context": [], "unassigned": [], "related": [],
               "limitations": ["Selections contain only supplied search logs; inspect plans, artifacts, corrections and omitted rows.",
+                              "Context and related matches are leads, not established identities or relationships. Review selected-person context and unassigned rows even when filtering by terms.",
+                              "Matching IDs in separate cases do not establish that the people are identical.",
                               "A row or status does not establish full source coverage or absence of a record."]}
     seen = set()
+    seen_paths = set()
+    person_pattern = re.compile(r"(?<![\w-])" + re.escape(person) + r"(?![\w-])", re.IGNORECASE) if person else None
     for path in paths:
+        resolved = str(Path(path).resolve())
+        if resolved in seen_paths:
+            raise ValueError(f"{path}: same input path supplied more than once")
+        seen_paths.add(resolved)
         raw = Path(path).read_bytes()
         if b"\x00" in raw:
             raise ValueError(f"{path}: NUL byte in CSV")
@@ -30,6 +39,7 @@ def build_view(paths, person=None, terms=()):
         if not fields or len(fields) != len(set(fields)) or not REQUIRED.issubset(fields):
             raise ValueError(f"{path}: missing required or duplicate CSV columns")
         stats = {"path": str(path), "sha256": hashlib.sha256(raw).hexdigest(),
+                 "missing_columns": sorted(EXPECTED.difference(fields)),
                  "rows": 0, "excluded_other_person": 0, "excluded_terms": 0}
         result["inputs"].append(stats)
         for row in reader:
@@ -37,19 +47,32 @@ def build_view(paths, person=None, terms=()):
                 raise ValueError(f"{path}:{reader.line_num}: malformed CSV row")
             stats["rows"] += 1
             search_id = row["search_id"].strip()
-            if not search_id or search_id in seen:
+            scoped_id = (resolved if separate_cases else None, search_id)
+            if not search_id or scoped_id in seen:
                 raise ValueError(f"{path}:{reader.line_num}: missing or duplicate search_id {search_id!r}")
-            seen.add(search_id)
-            ids = {x.strip() for x in row["target_person_ids"].replace(",", ";").split(";") if x.strip()}
-            if person and ids and person not in ids:
-                stats["excluded_other_person"] += 1
-                continue
+            seen.add(scoped_id)
+            ids = {x.strip() for x in row.get("target_person_ids", "").replace(",", ";").split(";") if x.strip()}
             haystack = "\n".join(row.values()).casefold()
-            if terms and not any(term.casefold() in haystack for term in terms):
-                stats["excluded_terms"] += 1
-                continue
-            entry = {"log": str(path), "ending_line": reader.line_num, "row": row}
-            result["unassigned" if person and not ids else "selected"].append(entry)
+            matches_term = bool(terms) and any(term.casefold() in haystack for term in terms)
+            entry = {"log": str(path), "ending_line": reader.line_num, "row": row,
+                     "matches_terms": matches_term if terms else None}
+            if person and not ids:
+                result["unassigned"].append(entry)
+            elif person and person not in ids:
+                non_target = "\n".join(value for key, value in row.items() if key != "target_person_ids")
+                mentions_person = bool(person_pattern.search(non_target))
+                if mentions_person or matches_term:
+                    entry["match_reasons"] = (["person_id_in_text"] if mentions_person else []) + (["term"] if matches_term else [])
+                    result["related"].append(entry)
+                else:
+                    stats["excluded_other_person"] += 1
+            elif terms and not matches_term:
+                if person:
+                    result["context"].append(entry)
+                else:
+                    stats["excluded_terms"] += 1
+            else:
+                result["selected"].append(entry)
     return result
 
 
@@ -58,13 +81,14 @@ def main(argv=None):
     parser.add_argument("logs", nargs="+", help="existing search-log CSV files")
     parser.add_argument("--person", help="exact target_person_id")
     parser.add_argument("--term", action="append", default=[], help="literal case-insensitive term; repeat for alternatives")
+    parser.add_argument("--separate-cases", action="store_true", help="each input log is an independent case with its own IDs")
     args = parser.parse_args(argv)
     if not args.person and not args.term:
         parser.error("supply --person and/or --term")
     if (args.person is not None and not args.person.strip()) or any(not t.strip() for t in args.term):
         parser.error("person and terms cannot be empty")
     try:
-        data = build_view(args.logs, args.person, args.term)
+        data = build_view(args.logs, args.person, args.term, args.separate_cases)
     except (OSError, UnicodeError, csv.Error, ValueError) as exc:
         print(f"coverage_view: {exc}", file=sys.stderr)
         return 2

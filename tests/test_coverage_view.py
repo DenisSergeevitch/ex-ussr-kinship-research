@@ -52,6 +52,59 @@ class CoverageViewTest(unittest.TestCase):
         narrowed = json.loads(self.run_view("--person", "P-1", "--term", "alternate", "--term", "notes").stdout)
         self.assertEqual([x["row"]["search_id"] for x in narrowed["selected"]], ["S-3"])
         self.assertEqual(narrowed["unassigned"][0]["row"]["search_id"], "S-4")
+        self.assertEqual([x["row"]["search_id"] for x in narrowed["context"]], ["S-1", "S-2"])
+
+    def test_short_old_log_preserves_missing_columns_and_unknown_targets(self):
+        with self.path.open("w", encoding="utf-8", newline="") as handle:
+            writer = csv.DictWriter(handle, fieldnames=["search_id", "target_person_ids", "query", "result_status"])
+            writer.writeheader()
+            writer.writerow({"search_id": "S-1", "target_person_ids": "P-1", "query": "old index", "result_status": "not-found"})
+        run = self.run_view("--person", "P-1")
+        self.assertEqual(run.returncode, 0, run.stderr)
+        view = json.loads(run.stdout)
+        self.assertIn("filters", view["inputs"][0]["missing_columns"])
+        self.assertNotIn("filters", view["selected"][0]["row"])
+        self.path.write_text("search_id,query\nS-1,old record\n", encoding="utf-8")
+        view = json.loads(self.run_view("--person", "P-1").stdout)
+        self.assertIn("target_person_ids", view["inputs"][0]["missing_columns"])
+        self.assertEqual(view["selected"], [])
+        self.assertEqual(view["unassigned"][0]["row"]["search_id"], "S-1")
+
+    def test_time_filter_retains_corrections_and_other_person_mentions(self):
+        self.write([
+            {"search_id": "S-1", "target_person_ids": "P-1", "query": "catalog 1887–1889"},
+            {"search_id": "S-2", "target_person_ids": "P-1", "query": "1888 indexed names"},
+            {"search_id": "S-3", "target_person_ids": "P-1", "query": "correction to S-2"},
+            {"search_id": "S-4", "target_person_ids": "P-2", "query": "P-1 is named as parent"},
+            {"search_id": "S-5", "target_person_ids": "P-2", "query": "P-10 and other family"},
+            {"search_id": "S-6", "target_person_ids": "P-3", "query": "1888 alternate parish"},
+            {"search_id": "S-7", "query": "untargeted correction"},
+        ])
+        view = json.loads(self.run_view("--person", "P-1", "--term", "1888").stdout)
+        self.assertEqual([x["row"]["search_id"] for x in view["selected"]], ["S-2"])
+        self.assertEqual([x["row"]["search_id"] for x in view["context"]], ["S-1", "S-3"])
+        self.assertEqual([x["row"]["search_id"] for x in view["related"]], ["S-4", "S-6"])
+        self.assertEqual(view["related"][0]["match_reasons"], ["person_id_in_text"])
+        self.assertEqual(view["related"][1]["match_reasons"], ["term"])
+        self.assertEqual([x["row"]["search_id"] for x in view["unassigned"]], ["S-7"])
+        self.assertEqual(view["inputs"][0]["excluded_other_person"], 1)
+
+    def test_separate_cases_allow_duplicate_ids_but_not_duplicate_within_a_log(self):
+        self.write([{"search_id": "S-1", "target_person_ids": "P-1", "query": "case one"}])
+        second = Path(self.temp.name) / "other.csv"
+        with second.open("w", encoding="utf-8", newline="") as handle:
+            writer = csv.DictWriter(handle, fieldnames=FIELDS)
+            writer.writeheader()
+            writer.writerow({"search_id": "S-1", "target_person_ids": "P-1", "query": "case two"})
+        args = [sys.executable, str(SCRIPT), str(self.path), str(second), "--person", "P-1"]
+        self.assertNotEqual(subprocess.run(args, capture_output=True).returncode, 0)
+        run = subprocess.run(args + ["--separate-cases"], capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(run.returncode, 0, run.stderr)
+        view = json.loads(run.stdout)
+        self.assertEqual([x["row"]["query"] for x in view["selected"]], ["case one", "case two"])
+        self.assertNotEqual(view["selected"][0]["log"], view["selected"][1]["log"])
+        self.write([{"search_id": "S-1"}, {"search_id": "S-1"}])
+        self.assertNotEqual(self.run_view("--person", "P-1", "--separate-cases").returncode, 0)
 
     def test_rejects_malformed_and_duplicate_rows_without_partial_output(self):
         self.write([{"search_id": "S-1"}, {"search_id": "S-1"}])
