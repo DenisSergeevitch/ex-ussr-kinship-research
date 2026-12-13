@@ -6,7 +6,6 @@ import csv
 import hashlib
 import io
 import json
-import re
 import sys
 from pathlib import Path
 
@@ -24,6 +23,8 @@ def build_view(paths, person=None, terms=()):
     seen = set()
     for path in paths:
         raw = Path(path).read_bytes()
+        if b"\x00" in raw:
+            raise ValueError(f"{path}: NUL byte in CSV")
         reader = csv.DictReader(io.StringIO(raw.decode("utf-8-sig"), newline=""), strict=True)
         fields = reader.fieldnames
         if not fields or len(fields) != len(set(fields)) or not REQUIRED.issubset(fields):
@@ -39,7 +40,7 @@ def build_view(paths, person=None, terms=()):
             if not search_id or search_id in seen:
                 raise ValueError(f"{path}:{reader.line_num}: missing or duplicate search_id {search_id!r}")
             seen.add(search_id)
-            ids = {x for x in re.split(r"[;,|\s]+", row["target_person_ids"].strip()) if x}
+            ids = {x.strip() for x in row["target_person_ids"].replace(",", ";").split(";") if x.strip()}
             if person and ids and person not in ids:
                 stats["excluded_other_person"] += 1
                 continue

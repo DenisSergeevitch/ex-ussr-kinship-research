@@ -63,14 +63,14 @@ class CoverageViewTest(unittest.TestCase):
         self.assertNotEqual(self.run_view("--term", "row").returncode, 0)
 
     def test_multiple_logs_unicode_multiline_and_search_alternatives(self):
-        self.write([{"search_id": "S-1", "target_person_ids": "P-1", "query": "Сытник\nЛутай"}])
+        self.write([{"search_id": "S-1", "target_person_ids": "P-1", "query": "Коваленко\nЛевчук"}])
         second = Path(self.temp.name) / "second.csv"
         with second.open("w", encoding="utf-8-sig", newline="") as handle:
             writer = csv.DictWriter(handle, fieldnames=FIELDS)
             writer.writeheader()
-            writer.writerow({"search_id": "S-2", "target_person_ids": "P-1|P-2", "query": "Коптево"})
+            writer.writerow({"search_id": "S-2", "target_person_ids": "P-1, P-2", "query": "Ясное"})
         run = subprocess.run([sys.executable, str(SCRIPT), str(self.path), str(second),
-                              "--person", "P-1", "--term", "лутай", "--term", "коптево"],
+                              "--person", "P-1", "--term", "левчук", "--term", "ясное"],
                              capture_output=True, text=True, encoding="utf-8")
         self.assertEqual(run.returncode, 0, run.stderr)
         view = json.loads(run.stdout)
@@ -86,6 +86,14 @@ class CoverageViewTest(unittest.TestCase):
         self.write([{"search_id": "S-1"}])
         self.assertNotEqual(self.run_view().returncode, 0)
         self.assertNotEqual(self.run_view("--term", " ").returncode, 0)
+        self.path.write_bytes(self.path.read_bytes() + b"\x00")
+        self.assertNotEqual(self.run_view("--person", "P-1").returncode, 0)
+
+    def test_id_separator_rules_match_case_registers(self):
+        self.write([{"search_id": "S-1", "target_person_ids": "P-1|P-2"},
+                    {"search_id": "S-2", "target_person_ids": "P-1; P-2"}])
+        view = json.loads(self.run_view("--person", "P-1").stdout)
+        self.assertEqual([x["row"]["search_id"] for x in view["selected"]], ["S-2"])
 
     def test_resumption_fixture_keeps_actual_scopes_and_unassigned(self):
         fixture = SCRIPT.parent.parent / "evals" / "behavior" / "coverage-resumption" / "case" / "search-log.csv"
