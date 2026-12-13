@@ -1,0 +1,46 @@
+0 HEAD
+1 SOUR FictionalTree
+1 GEDC
+2 VERS 7.0
+0 @I1@ INDI
+1 NAME Лев /Ветров/
+1 FAMC @F1@
+0 @I2@ INDI
+1 NAME Иван /Ветров/
+1 FAMS @F1@
+1 BIRT
+2 DATE ABT 1880
+2 SOUR @S1@
+3 PAGE Entry 14
+0 @I3@ INDI
+1 NAME Мария /Калинина/
+1 FAMS @F1@
+1 SNOTE @N1@
+0 @I4@ INDI
+1 NAME Николай /Ветров/
+1 BIRT
+2 SOUR @S3@
+0 @F1@ FAM
+1 HUSB @I2@
+1 WIFE @I3@
+1 CHIL @I1@
+1 MARR
+2 SOUR @S2@
+3 PAGE Entry 6
+0 @S1@ SOUR
+1 TITL Birth transcript
+1 NOTE Local transcript: sources/birth.txt
+2 CONT Source image unavailable.
+0 @S2@ SOUR
+1 TITL Marriage transcript
+1 OBJE @M1@
+0 @S3@ SOUR
+1 TITL Unrelated person's record
+1 NOTE Local transcript: sources/decoy.txt
+0 @N1@ SNOTE Local index: sources/maternal-index.txt
+1 CONT Compiler and publication date unknown.
+0 @M1@ OBJE
+1 FILE sources/marriage.txt
+2 FORM text/plain
+2 TITL Marriage transcript, not the original
+0 TRLR
