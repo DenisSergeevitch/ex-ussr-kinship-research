@@ -276,6 +276,8 @@ Always check current requirements and turnaround times on the official site.
 
 Select items by place, period and question to identify gaps and promising next checks. Log searches and actual scope, grouping related variants when useful. Note reasons for inaccessible or inapplicable items. Interim results can be delivered as work proceeds. State actual coverage and remaining limitations in the final result.
 
+For significant questions, reconcile supplied links, expressly assigned platforms and relevant local material with actual checks on the first pass and before claiming completion, using the existing plan/log and `research-coordination.md`. A route omitted from a journal is not automatically checked; a search for one person, branch, year, role or record type does not cover others. For historical Belarus or Ukraine, use `regional-source-routes.md` to find catalogue entries scattered across sections; choose by dated jurisdiction, place and question, also considering other relevant territories and user-specified sources outside the index.
+
 Check addresses and search formats marked unverified before use. Verify changing archive access procedures on official sites.
 
 ### General checks
