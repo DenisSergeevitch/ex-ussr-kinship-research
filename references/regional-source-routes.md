@@ -4,6 +4,10 @@ Use this small navigation index when the event location or a plausible historica
 
 Start with the event's dated place, record type, denomination, jurisdiction and custodian; leave uncertain affiliations as alternatives. Select routes relevant to the specific question. An individual source may cover only some localities, parishes, years, social groups or record types. A tool for parish acts does not automatically cover a census, and a collection's claimed date range does not establish a particular parish or page. The same place or family can appear in several present-day countries' holdings. Follow user-supplied links and expressly assigned platforms even when absent from this index, checking the assigned question or recording the concrete barrier or inapplicability in the existing plan/log under `research-coordination.md`.
 
+When a directory determines which parish to search, check the exact locality row, parish heading and ditto conventions on the original page if available. Leave an unexplained blank or unreadable cell unresolved. A later directory alone cannot establish affiliation at the event date; see `ex-ussr-locale-guide.md` §1 and `field-lessons.md` on preserving layout.
+
+If an inventory search finds only adjacent years, search the parish name and target year separately, including relevant name variants. A file can contain several parishes and years: expand each relevant entry from its file number to the next, then check the year against the specific parish. A truncated search preview is not a complete list or evidence that another matching file is absent.
+
 For a cited source, including a tree citation (see `source-strategy.md` §7), carry its custodian, call number, event place, date and record type into searches of the full catalogue as well as this index. A citation may lead to a local, thematic or cross-border holding outside the regional list. Keep the citation associated with its person and event; a catalogue match or another copy is a lead until its provenance and contents are checked.
 
 ## Historical Belarus: find custodian, parish and surviving records

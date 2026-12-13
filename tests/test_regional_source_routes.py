@@ -3,12 +3,29 @@
 import re
 import unittest
 from pathlib import Path
+from urllib.parse import urlparse
 
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 class RegionalSourceRoutesTest(unittest.TestCase):
+    def test_janka_catalogue_and_search_use_current_host(self):
+        catalogue = (ROOT / "references" / "seed-sources.md").read_text(encoding="utf-8")
+        rows = [line.split("|") for line in catalogue.splitlines() if line.lstrip().startswith("|")]
+        row = next(fields for fields in rows if len(fields) >= 5 and fields[2].strip() == "Янка / Janka")
+        catalogue_url = urlparse(row[3].strip())
+        self.assertEqual((catalogue_url.scheme, catalogue_url.hostname), ("https", "jankaby.com"))
+        self.assertIn(catalogue_url.path, ("", "/"))
+
+        guide = (ROOT / "references" / "source-strategy.md").read_text(encoding="utf-8")
+        self.assertIn("### Янка / Janka", guide)
+        section = guide.split("### Янка / Janka", 1)[1].split("\n### ", 1)[0]
+        links = [urlparse(url) for url in re.findall(r"\[[^]]+\]\((https://[^)]+)\)", section)]
+        self.assertTrue(any((url.scheme, url.hostname, url.path) ==
+                            ("https", catalogue_url.hostname, "/poisk.html") for url in links),
+                        "Janka search link missing or stale")
+
     def test_all_navigation_labels_resolve_to_exact_catalogue_rows(self):
         catalogue = (ROOT / "references" / "seed-sources.md").read_text(encoding="utf-8")
         available = {}
