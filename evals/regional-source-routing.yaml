@@ -1,0 +1,32 @@
+skill: ex-ussr-kinship-research
+version: "1.75.0"
+
+# Reasoning cases, not executable model evaluations.
+logic_cases:
+  - id: regional_explicit_user_source_missing_from_catalogue
+    request: "Fictional research: a user asks for an ancestor's parents in a historical Ukrainian village and explicitly supplies a specialist site not listed in the skill. The site has a record-level search, but only its homepage was opened. The ancestor's tree already links to a church register. Can the agent report that both assigned sources were searched?"
+    expected:
+      - "Use the supplied link and perform the relevant search on the assigned site if available, or record the specific blocker or reason it does not apply; opening its homepage is not a search."
+      - "Read the relevant supplied tree-linked source within authorized access, or retain its actual obstacle; record the question and search conditions."
+      - "Do not assert that a catalogue hit or indexed mention is an original record or a proved parent. Record source use in the existing plan/log, without imposing a new register."
+
+  - id: regional_belarus_source_and_census_boundaries
+    request: "Fictional case: a 1926 census for a locality now in Belarus could identify an ancestor's parents. A parish index search for a similar name in 1890 finds nothing. A family link gives a parish-register image. The task is to find the census entry. Is the census covered and is the person absent?"
+    expected:
+      - "Do not treat an 1890 parish-index miss, a surname hit or a family-linked parish image as a search of the 1926 census."
+      - "Check the locality's jurisdiction at the 1926 census date, find the relevant custodian or catalogues and other possible holders, and distinguish surviving nominal schedules from aggregate returns; leave survival, access and actual census checks open when unknown."
+      - "Read relevant existing material as evidence or record an obstacle, distinguish family identity and parentage, and retain the actual scope of each checked source."
+
+  - id: regional_ukraine_blocked_holder_and_alternative_copy
+    request: "Fictional case: the relevant Ukrainian archive's viewer is blocked after a normal authorized attempt. An index lists a matching archival call number on another platform, but its title says another parish and the cover has not been read. The user also requested a separate local site. Can the agent close the search and call the alternative copy the ancestor's book?"
+    expected:
+      - "Record the real access obstacle and continue permitted routes; do not bypass the restriction or declare the source absent."
+      - "Compare the alternative copy's provenance, cover, parish and date/section before relying on its title or identity; discrepancies remain open until resolved."
+      - "Investigate the user-assigned local site for the actual question or record its specific obstacle or inapplicability, rather than counting a visit to a different platform."
+
+  - id: regional_changed_branch_is_not_prior_coverage
+    request: "In a fictional resumed case the source log shows a complete search for surname A in one parish for 1888. The user now asks about a direct ancestor with surname B in a nearby parish for 1877, using the same assigned historical platform. Is the new question already covered?"
+    expected:
+      - "Retain the prior search as evidence of its specific surname, parish and year, not of coverage for surname B or the other parish and period."
+      - "Check collection, filters and relevant names and records for the new question, or document a specific access or coverage barrier."
+      - "Reassess applicable regional, cross-regional and user-provided routes against the actual jurisdiction and question; do not claim a whole region or platform was exhausted."
