@@ -1,6 +1,7 @@
 """Check selection and boundaries on a realistic interrupted research log."""
 import csv
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -130,6 +131,13 @@ class CoverageViewTest(unittest.TestCase):
         self.assertEqual([x["row"]["search_id"] for x in view["selected"]], ["S-1", "S-2"])
         self.assertEqual(view["selected"][0]["ending_line"], 3)
         self.assertEqual(len(view["inputs"]), 2)
+
+    def test_legacy_pipe_encodes_json_as_utf8(self):
+        self.write([{"search_id": "S-1", "query": "Київ 1887–1889"}])
+        run = subprocess.run([sys.executable, str(SCRIPT), str(self.path), "--term", "1887"],
+                             capture_output=True, env=dict(os.environ, PYTHONIOENCODING="cp1252"))
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertEqual(json.loads(run.stdout.decode("utf-8"))["selected"][0]["row"]["query"], "Київ 1887–1889")
 
     def test_malformed_header_or_empty_selection_rejected(self):
         self.path.write_text("search_id,search_id\n1,2\n", encoding="utf-8")

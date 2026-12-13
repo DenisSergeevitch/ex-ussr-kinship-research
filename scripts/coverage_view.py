@@ -11,6 +11,15 @@ import sys
 from pathlib import Path
 
 
+if __package__:
+    from .audit_evidence import split_ids
+    from .research_common import bounded_file_bytes, configure_utf8_stdio
+else:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from audit_evidence import split_ids
+    from research_common import bounded_file_bytes, configure_utf8_stdio
+
+MAX_LOG_BYTES = 32 * 1024 * 1024
 REQUIRED = {"search_id"}
 EXPECTED = {"target_person_ids", "research_goal", "query", "source_or_domain", "filters",
             "result_status", "artifact_ids", "blocker", "next_step"}
@@ -31,7 +40,9 @@ def build_view(paths, person=None, terms=(), separate_cases=False):
         if resolved in seen_paths:
             raise ValueError(f"{path}: same input path supplied more than once")
         seen_paths.add(resolved)
-        raw = Path(path).read_bytes()
+        raw = bounded_file_bytes(path, MAX_LOG_BYTES, label=str(path))
+        if raw is None:
+            raise FileNotFoundError(f"{path}: missing search log")
         if b"\x00" in raw:
             raise ValueError(f"{path}: NUL byte in CSV")
         reader = csv.DictReader(io.StringIO(raw.decode("utf-8-sig"), newline=""), strict=True)
@@ -51,7 +62,7 @@ def build_view(paths, person=None, terms=(), separate_cases=False):
             if not search_id or scoped_id in seen:
                 raise ValueError(f"{path}:{reader.line_num}: missing or duplicate search_id {search_id!r}")
             seen.add(scoped_id)
-            ids = {x.strip() for x in row.get("target_person_ids", "").replace(",", ";").split(";") if x.strip()}
+            ids = set(split_ids(row.get("target_person_ids", "")))
             haystack = "\n".join(row.values()).casefold()
             matches_term = bool(terms) and any(term.casefold() in haystack for term in terms)
             entry = {"log": str(path), "ending_line": reader.line_num, "row": row,
@@ -77,6 +88,7 @@ def build_view(paths, person=None, terms=(), separate_cases=False):
 
 
 def main(argv=None):
+    configure_utf8_stdio()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("logs", nargs="+", help="existing search-log CSV files")
     parser.add_argument("--person", help="exact target_person_id")
