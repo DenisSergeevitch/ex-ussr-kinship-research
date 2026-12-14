@@ -1,6 +1,6 @@
 # Release history
 
-## Unreleased
+## 1.77.0 — 2026-12-14
 
 - Search several catalogue routes together, exclude quarantined entries and rank leads by record type or year. Preserve gaps, competing identities and differences between copies in concise reports. Offer compact GEDCOM inventory JSON. ([#532](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/532))
 - Match complete archival references in search logs with `--exact-reference`. Keep substring searches and person-specific context available. ([#529](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/529))
