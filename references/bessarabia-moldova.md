@@ -152,3 +152,21 @@ On 07.11.2026 the official descriptions of all four fonds and selected extracted
 | Moldova Suverană and «Независимая Молдова» | 1990–2010 and 1994–2010 respectively according to ANA. | [ANA](https://arhiva.gov.md/450-mii-pagini-de-ziare-pentru-perioada-1874-2010-in-acces-online/) |
 
 ANA reports free Arcanum access in its Chișinău reading room (ул. Георге Асаки, 67B). Check terms for access elsewhere. Search historical person and place variants (sections 3–4) alongside an institution or occupation. Verify an OCR hit against the page, column and photo caption. Evaluate the report's provenance, including in official or party publications, under `evidence-protocol.md`. Save issue link and actual coverage under `search-result-validation.md`.
+
+## 10. Interwar Romanian citizenship in official gazettes
+
+For Bessarabian residents in 1918–1940, notices in *Monitorul Oficial* (Partea I and II) and *Buletinul Oficial al Basarabiei* can show residence and Romanian citizenship. Look for:
+
+- company formation acts and court notices naming founders or parties as «cetățean român, domiciliat în …», often with street and house number;
+- appointments and licences, e.g. authorized brokers at a town's grain market, which tie a person to a place and year;
+- Ministry of Justice decisions of 1939–1940 under the 1924 nationality law as amended by decree-law no. 3772/1939, with lists of residents «înscriși în registrele de naționalitate» by town hall. Each decision cites the town hall's letter number and lists names with father's initial, year and place of birth.
+
+These lists cover only people added on application in that period, not the whole town register. Absence from them does not show absence of citizenship. Decree-law no. 169/1938 ordered a review of Jewish residents' entries; removals were reported in the press, and the review files are held by courts and town halls, not in the gazette.
+
+Search routes:
+
+- Arcanum (section 9) holds both gazettes. On 14.12.2026 a contributor reported that free search returned snippets with issue date, issue number and volume page, while page images required a subscription or an institutional access point. A snippet is an OCR lead: cite it as such and obtain the page before relying on the wording.
+- Wikimedia Commons holds some *Monitorul Oficial* issues, grouped by month (e.g. "Category:Monitorul Oficial February 1940"). Coverage of 1939–1940 was partial when checked. For rate limits see `browser-and-captcha.md`.
+- Libraries holding full runs can supply copies, possibly certified, for a citizenship file. Quote issue number, date, part and page from the snippet in the request.
+
+Identify the person by name, town, occupation and age across several notices. A namesake in the same town is possible. Assess relationships only from records naming relatives, under `evidence-protocol.md`.
