@@ -152,3 +152,13 @@ On 07.11.2026 the official descriptions of all four fonds and selected extracted
 | Moldova Suverană and «Независимая Молдова» | 1990–2010 and 1994–2010 respectively according to ANA. | [ANA](https://arhiva.gov.md/450-mii-pagini-de-ziare-pentru-perioada-1874-2010-in-acces-online/) |
 
 ANA reports free Arcanum access in its Chișinău reading room (ул. Георге Асаки, 67B). Check terms for access elsewhere. Search historical person and place variants (sections 3–4) alongside an institution or occupation. Verify an OCR hit against the page, column and photo caption. Evaluate the report's provenance, including in official or party publications, under `evidence-protocol.md`. Save issue link and actual coverage under `search-result-validation.md`.
+
+## 10. Interwar Romanian citizenship in official gazettes
+
+For Bessarabia in 1918–1940, search *Monitorul Oficial* (parts I and II) by town and name variants. Try `cetățean român`, `domiciliat în` and `registrele de naționalitate`. Distinguish an explicit citizenship statement in a court or company notice from a licence or appointment that may establish only a place, role and date.
+
+On 14 December 2026 the scan of [*Monitorul Oficial*, part I, no. 8, 10 January 1940, p. 68](https://upload.wikimedia.org/wikipedia/commons/c/cc/Monitorul_Oficial_al_Rom%C3%A2niei._Partea_1_1940-01-10%2C_nr._008.pdf#page=4) showed Justice Ministry decision 686 of 4 January. It cites decree-law 3.772/1939 and directs registration of listed Chișinău applicants. Check the decision, municipality and attached list together. The list covers this decision only. Absence from the list cannot establish lack of citizenship. Compare birth details and other identifiers to distinguish namesakes. Separate the order from evidence that registration occurred or status persisted.
+
+The [International Commission on the Holocaust in Romania](https://www.inshr-ew.ro/ro/files/Raport%20Final/Raport_final.pdf.pdf#page=40) describes the discriminatory review of Jewish citizenship under decree-law 169/1938. Seek the individual outcome in surviving municipal or court records. Verify custody and avoid inferring an individual's status from the policy.
+
+Check the issue and page in [Commons monthly collections](https://commons.wikimedia.org/wiki/Category:Monitorul_Oficial_February_1940) or library copies. Moldova’s [National Book Chamber](https://www.bookchamber.md/publicatii/colectia-basarabiana/) lists *Buletinul Oficial al Basarabiei*, including no. 20 of 1921. Check dates and contents separately for that title. [#534](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/534) reports Arcanum snippets for both titles. Apply §9 to access and OCR. Copies of one issue share a source.
