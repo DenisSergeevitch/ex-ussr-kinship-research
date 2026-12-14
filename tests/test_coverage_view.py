@@ -132,6 +132,38 @@ class CoverageViewTest(unittest.TestCase):
         self.assertEqual(view["selected"][0]["ending_line"], 3)
         self.assertEqual(len(view["inputs"]), 2)
 
+    def test_exact_reference_distinguishes_longer_call_numbers(self):
+        self.write([
+            {"search_id": "S-1", "source_or_domain": "Archive (Ф.12/3/1)."},
+            {"search_id": "S-2", "query": "Ф.12/3/10, Ф.12/3/1а, Ф.12/3/1/2"},
+            {"search_id": "S-3", "query": "АФ.12/3/1, Ф.12/3/1.2, Ф.12/3/1-2, Ф.12/3/1‑а, Ф.12/3/1–2"},
+            {"search_id": "S-4", "query": "ф.12/3/1, reverse"},
+            {"search_id": "S-5", "query": "ФX12/3/1"},
+        ])
+        broad = json.loads(self.run_view("--term", "Ф.12/3/1").stdout)
+        self.assertEqual([x["row"]["search_id"] for x in broad["selected"]], ["S-1", "S-2", "S-3", "S-4"])
+        run = self.run_view("--exact-reference", "Ф.12/3/1")
+        self.assertEqual(run.returncode, 0, run.stderr)
+        view = json.loads(run.stdout)
+        self.assertTrue(view["selection"]["exact_references"])
+        self.assertEqual([x["row"]["search_id"] for x in view["selected"]], ["S-1", "S-4"])
+        self.assertEqual(view["inputs"][0]["excluded_terms"], 3)
+
+    def test_exact_reference_keeps_person_context_and_alternate_citations(self):
+        self.write([
+            {"search_id": "S-1", "target_person_ids": "P-1", "query": "F-7/1/12"},
+            {"search_id": "S-2", "target_person_ids": "P-1", "query": "F-7/1/1"},
+            {"search_id": "S-3", "target_person_ids": "P-2", "filters": "Ф-7/1/1"},
+            {"search_id": "S-4", "query": "F-7/1/1a"},
+        ])
+        run = self.run_view("--person", "P-1", "--exact-reference", "F-7/1/1", "--exact-reference", "Ф-7/1/1")
+        self.assertEqual(run.returncode, 0, run.stderr)
+        view = json.loads(run.stdout)
+        self.assertEqual([x["row"]["search_id"] for x in view["selected"]], ["S-2"])
+        self.assertEqual([x["row"]["search_id"] for x in view["context"]], ["S-1"])
+        self.assertEqual([x["row"]["search_id"] for x in view["related"]], ["S-3"])
+        self.assertFalse(view["unassigned"][0]["matches_terms"])
+
     def test_legacy_pipe_encodes_json_as_utf8(self):
         self.write([{"search_id": "S-1", "query": "Київ 1887–1889"}])
         run = subprocess.run([sys.executable, str(SCRIPT), str(self.path), "--term", "1887"],
@@ -147,6 +179,8 @@ class CoverageViewTest(unittest.TestCase):
         self.write([{"search_id": "S-1"}])
         self.assertNotEqual(self.run_view().returncode, 0)
         self.assertNotEqual(self.run_view("--term", " ").returncode, 0)
+        self.assertNotEqual(self.run_view("--exact-reference", " ").returncode, 0)
+        self.assertNotEqual(self.run_view("--term", "x", "--exact-reference", "y").returncode, 0)
         self.path.write_bytes(self.path.read_bytes() + b"\x00")
         self.assertNotEqual(self.run_view("--person", "P-1").returncode, 0)
 
