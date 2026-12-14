@@ -1,5 +1,5 @@
 skill: ex-ussr-kinship-research
-version: "1.76.0"
+version: "1.77.0"
 
 # Reasoning cases, not executable model evaluations.
 logic_cases:

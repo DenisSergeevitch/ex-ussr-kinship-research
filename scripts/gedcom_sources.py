@@ -289,21 +289,56 @@ def inventory(path, people, families, all_records=False):
     return clean_output(result)
 
 
+def review_rows(result):
+    """Render the already scrubbed inventory as filterable JSON Lines."""
+    yield {"input": result["input"], "selection": result["selection"],
+           "path_columns": ["tag", "line", "xref?"],
+           "counts": {key: len(result[key]) for key in
+                      ("diagnostics", "findings", "contexts", "untraversed_shared_records")}}
+    for diagnostic in result["diagnostics"]:
+        yield {"diagnostic": diagnostic}
+    # The walk emits one contiguous block per root. Keep each family roster
+    # once, but make the owner of even an isolated finding explicit.
+    previous = None
+    for item in result["findings"]:
+        owner = item["owner"]
+        if owner["line"] != previous:
+            yield {"owner": owner}
+            previous = owner["line"]
+        path = [[p["tag"], p["line"], p["xref"]] if "xref" in p else [p["tag"], p["line"]]
+                for p in item["path"]]
+        yield {"finding": dict(item, owner=owner["xref"], path=path)}
+    for key, value in result["contexts"].items():
+        yield {"context_id": key, "context": value}
+    for record in result["untraversed_shared_records"]:
+        yield {"untraversed_shared_record": record}
+    yield {"limitations": result["limitations"]}
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("gedcom", help="local UTF-8 GEDCOM 5.5.1 or 7 file")
+    output = parser.add_mutually_exclusive_group()
+    output.add_argument("--review", action="store_true",
+                        help="JSON Lines for one-pass review, diagnostics first, one row per finding")
     parser.add_argument("--person", action="append", default=[], help="exact INDI XREF; repeatable")
     parser.add_argument("--family", action="append", default=[], help="exact FAM XREF; repeatable")
     parser.add_argument("--all", action="store_true", help="include all individuals and families, including living people")
+    output.add_argument("--compact", action="store_true", help="omit JSON whitespace, retaining all fields")
     args = parser.parse_args(argv)
     if not (args.person or args.family or args.all):
         parser.error("select --person and/or --family, or explicitly select --all")
     try:
         result = inventory(args.gedcom, args.person, args.family, args.all)
+        if args.review:
+            for row in review_rows(result):
+                print(json.dumps(row, ensure_ascii=False, separators=(",", ":")))
+            return 0
     except (OSError, UnicodeError, ValueError, RecursionError) as exc:
         print(f"gedcom_sources: {exc}", file=sys.stderr)
         return 2
-    print(json.dumps(result, ensure_ascii=False, indent=2))
+    formatting = {"separators": (",", ":")} if args.compact else {"indent": 2}
+    print(json.dumps(result, ensure_ascii=False, **formatting))
     return 0
 
 

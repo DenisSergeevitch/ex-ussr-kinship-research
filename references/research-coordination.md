@@ -14,7 +14,9 @@ For a significant question compare relevant sources with actual coverage in the 
 
 For split or older logs, optionally run `python3 "/path/to/installed-skill/scripts/coverage_view.py" "/path/to/case/search-log.csv" --person P-0001`. Supply one or more regular CSVs up to 32 MiB each. Duplicate search IDs are rejected within a case. Use `--separate-cases` for one log per independent case. Matching person IDs across cases establish no identity. Keep the UTF-8 JSON private. It preserves rows, paths, hashes and ending line numbers and lists missing fields.
 
-Repeat `--term` for alternatives. With a person ID, inspect `selected` matches, `context` for other targeted rows such as corrections, `unassigned` for missing targets, and `related` for other people's rows mentioning the ID or a term. Terms alone exclude nonmatches. Check leads against the plan, original logs and artifacts before attributing a search or drawing conclusions about coverage.
+Use `--term` for a substring or `--exact-reference F-123/4/1` for a complete reference in any field. The latter matches `(F-123/4/1)` in a query and skips `F-123/4/10`, `F-123/4/1a` and `F-123/4/1/2`. Attached dashes and dotted numbers also continue a reference. Both options ignore case. Repeat the same option for alternate spellings. Check ranges and shorthand separately.
+
+With a person ID, inspect `selected` matches, `context` for other targeted rows such as corrections, `unassigned` for missing targets, and `related` for other people's rows mentioning the ID or a term. Terms alone exclude nonmatches. Check leads against the plan, original logs and artifacts before attributing a search or drawing conclusions about coverage.
 
 Timestamp completed checks and plan updates using the available system clock, including known time zone or UTC offset. Never infer time from amount of work. If exact time is unavailable, record known date and precision. Preserve message, file and historical event times separately with provenance and original precision. Leave unknown zones unknown.
 

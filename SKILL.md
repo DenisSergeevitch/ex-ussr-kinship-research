@@ -3,7 +3,7 @@ name: ex-ussr-kinship-research
 description: Research family history and test kinship claims in the former USSR, USSR and Russian Empire. Use personal records, parish registers, civil, military, migration, deportation and repression records, and unindexed scans to distinguish namesakes, build evidence chains and report findings. Read existing trees as leads and export source-cited GEDCOM on request. Reply in the user's language. Excludes tracking living people, finding current contacts or addresses, accessing closed records, bypassing protections and asserting biological kinship without independent confirmation.
 compatibility: Works with Codex, Claude Code and other Agent Skills runtimes. An in-app browser or web search, PDF/DOCX/image reading and file creation are useful. Use available search, catalogues/APIs and local materials. If one tool is unavailable, continue other checks.
 metadata:
-  version: "1.76.0"
+  version: "1.77.0"
   language: "en"
   reply_language: "user"
   region: "ex-USSR"
@@ -36,6 +36,7 @@ Work independently for hours while useful checks remain. Do not ask whether to c
 3. For CAPTCHA and login follow `references/browser-and-captcha.md` §§5–5a (open the tab if possible when user action is needed, mark pending and continue other sources, name variants, branches and obtained material); for working-tab reuse, post-batch cleanup and pre-delivery or early-termination tab checks (if you still control the browser), follow §9.
 4. Save findings in CSV registers and remaining checks/blockers in the case plan (e.g. `research-state.md`) without duplicating register contents. Stop only when scope is covered, available routes are exhausted, the user stops work or an environment limit intervenes (save progress and results first). A single inaccessible site, unanswered question or missing reply leaves other work available.
 5. After interruption or context compaction, resume from the current plan, relevant registers, latest checkpoint and user decisions under `references/research-coordination.md`. Use it for shared writes, handoffs or growing overhead. No additional agents or storage changes required. See `references/evidence-protocol.md` for corrections and connected-tree membership.
+6. When preparing or maintaining interview questions, update the working list as evidence changes (`references/relatives-interview.md`).
 
 # Trees, GEDCOM and connected MCP tools
 
@@ -116,12 +117,14 @@ Use `references/ex-ussr-locale-guide.md` for boundary or language shifts, distor
 
 ## Step 5. Plan the search
 
-1. Work backward from the most recent reliably established event, one link at a time. Test origin against records — burial place alone cannot establish it; for 20th-century urban lives, employer or residence often points to the next source.
-2. For each gap select records by question, place, period, coverage and access (`references/source-strategy.md` §12). Record hypotheses and distinguishing checks as they arise. Build queries with variants, places, year ranges, relatives, occupation, unit and call numbers.
-3. Follow index or family-page leads to cited originals; include family publications/photos where useful; log performed searches/limits and keep open checks in the case plan.
-4. Use `references/field-lessons.md` §4 for female lines with surname changes (gravestone → candidate relative → military record), §9 for Soviet civilian employment, awards and evacuation at the event location, and §10 to test conflicting surname or patronymic evidence about a named father. Keep alternatives separate. Apply regional examples elsewhere only when relevant.
+1. Work back one link at a time from the latest reliable event. Burial alone cannot establish origin. For 20th-century urban lives try employers or addresses.
+2. Select records by question, place, period, coverage and access. Use the general checks and relevant topics in `references/source-strategy.md` §12. Revisit as clues change.
+3. For historical Belarus or Ukraine consult `references/regional-source-routes.md` for relevant jurisdictions, including cross-border routes. Look beyond the list as needed. For any region check full matching rows and verification notes in `references/seed-sources.md` for provenance and currency.
+4. Build queries with variants, places, year ranges, relatives, occupation, unit and call numbers. Follow index and family-page leads to originals, including useful family publications/photos. Log searches and limits. Track hypotheses, distinguishing checks and gaps in the case plan.
 
-Use `references/source-strategy.md` §2 to bridge an unknown parent or candidate family. Reuse supplied records and local indexes. Treat hits and named participants as leads until source and identity are checked. Seek a distinguishing record. For complex lives, optionally organize gaps in the existing plan. Search relevant headings and rows in `references/seed-sources.md`, including trailing verification notes. Read full rows and check currency and provenance. Choose scan, access and institutional guides from the Reference map.
+For unknown parents or candidate families use `references/source-strategy.md` §2. Reuse supplied records and local indexes. Treat hits and participants as leads pending source and identity checks. Seek a distinguishing record.
+
+Use `references/field-lessons.md` §4 for female surname changes (gravestone → candidate relative → military record), §9 for Soviet civilian employment, awards and evacuation at the event location, §10 for conflicting evidence about a named father or patronymic. Keep alternatives separate. Apply regional examples only where relevant. Select scan, access and institutional guides from the Reference map.
 
 ## Step 6. Search with available tools
 
@@ -163,7 +166,7 @@ Use explainable statuses without numeric “truth percentages”:
 ## Step 8. Resolve identities
 
 1. Compare names with dates, places, relatives, occupations, addresses, estate/status, denomination, witnesses, military unit and migration route. For namesakes, expand the relevant cluster to distinguish candidates or test a link (spouses, parents, children, siblings, godparents, witnesses, neighbors).
-2. Keep competing candidates separate until distinguishing evidence emerges, and record grounds for each `person_id` merge or split.
+2. Keep competing candidates separate. Cite details linking both sides and explain what distinguishes the namesake (a shared spouse’s given name may fit both). Leave unresolved choices open. Record grounds for each `person_id` merge or split.
 3. Sharing a household does not establish biological kinship.
 
 ## Step 9. Test the kinship chain
@@ -185,9 +188,11 @@ Add `--verify-local-files` when a local checksum check is warranted (`references
 
 ## Step 11. Write up findings
 
-Adapt `assets/final-report.template.md` (omit inapplicable sections; keep unknowns explicit). Short answers state conclusion, sources, uncertainty and next useful step; detailed reports add chronology, kinship tests, contradictions and coverage. Cite factual conclusions as `[A-0001; A-0007]`, distinguish pages/entries actually read from catalogue titles/descriptions (giving archival references if known), use `search-log.csv` as the resumption baseline explaining material repeats (`references/research-coordination.md`), and attribute family recollections (`references/evidence-protocol.md`).
+Adapt `assets/final-report.template.md` to scope, omitting inapplicable sections and marking unknowns. Give conclusions, sources, uncertainty and next useful steps. Add chronology, kinship tests, contradictions and coverage for detailed reports. Cite claims as `[A-0001; A-0007]` and attribute testimony (`references/evidence-protocol.md`).
 
-Keep reports current as findings develop. Describe substantive checks and results with links and known call numbers. When useful at an update or handoff, order next checks by value, effort and dependencies. Include relevant questions or edges, sources, verified or unknown access, actor, dependencies and known or unknown costs and timing. Continue available checks independently and maintain the case plan. For authorized interviews ask about family documents and preserve testimony with provenance and weight (`references/evidence-protocol.md`). Follow `references/research-coordination.md` for agreed parallel work.
+Keep decisive comparisons even in brief answers. For a missed entry, distinguish the years searched from the index’s coverage and gaps relative to the target year. Distinguish catalogue descriptions from pages actually read. For alternative copies, pair each known call number with its own title, inspected sections and access gaps. For namesakes, preserve the Step 8 distinction and its limits.
+
+Keep reports current with substantive checks, results, links and known call numbers. Resume from `search-log.csv` and explain material repeats. When useful, prioritize next checks by value, effort and dependencies. Include relevant questions or edges, sources, actor, access, cost and timing, marking unknowns. Continue available checks independently and maintain the case plan (`references/research-coordination.md`, including agreed parallel work). In authorized interviews ask about family documents and preserve testimony with provenance and weight.
 
 ## Step 12. Deliver HTML by default and PDF on explicit request
 
@@ -208,9 +213,9 @@ Explain reliability plainly throughout, including summaries. Distinguish corrobo
 
 # Reference map
 
-Open **only** guides needed for the current task, source type and output format — skip scan-viewer, external-catalogue, regional, interview or HTML/PDF guides otherwise. Search `seed-sources.md` by targeted headings/rows rather than reading it whole.
+Open **only** sections relevant to the task, source and output. Search `seed-sources.md` by heading or row.
 
 - **Core protocol, privacy & coordination:** `evidence-protocol.md` (grading, statuses, identity, edges, DNA, conflicts, negative findings, connected tree); `privacy-and-safety.md` (living/`unknown`, user files, sharing redaction); `research-coordination.md` (resuming/saving, parallel writes, scan batching); `register-sqlite.md` (optional SQLite register snapshot); `ex-ussr-locale-guide.md` (jurisdictions, names, calendars, record types).
-- **Sources, scans & search helpers:** `source-strategy.md` (hierarchy, bridging, catalogs, checklists); `seed-sources.md` (targeted headings and rows), `regional-source-routes.md` (historical Belarus and Ukraine); `field-lessons.md` (unindexed scans, revisions, repression, deportation, occupation, military, vanished hamlets, civilian records, exhausted routes); `metric-books-scans.md` (parish books, gaps, `htr_search.py`, `scan_montage.py`); `search-result-validation.md` (coverage, secondary sources, citations, transfers); `browser-and-captcha.md` (viewers, login, 1 CAPTCHA attempt, rate limits, tabs); `table-indexes.md` (`table_index.py`); `familysearch-indexes.md` (`familysearch.py`, DGS); `familysearch-mcp.md` (FamilySearch MCP); `uaroots.md` (UaRoots catalog/mentions); `ww1-search.md` (`gwar.py`); `photo-search.md` (historical photos).
+- **Sources, scans & search helpers:** `source-strategy.md` (hierarchy, bridging, catalogs, checklists); `seed-sources.md` (targeted rows, optional bulk lookup in `source-strategy.md` §4), `regional-source-routes.md` (historical Belarus and Ukraine); `field-lessons.md` (unindexed scans, revisions, repression, deportation, occupation, military, vanished hamlets, civilian records, exhausted routes); `metric-books-scans.md` (parish books, gaps, `htr_search.py`, `scan_montage.py`); `search-result-validation.md` (coverage, secondary sources, citations, transfers); `browser-and-captcha.md` (viewers, login, 1 CAPTCHA attempt, rate limits, tabs); `table-indexes.md` (`table_index.py`); `familysearch-indexes.md` (`familysearch.py`, DGS); `familysearch-mcp.md` (FamilySearch MCP); `uaroots.md` (UaRoots catalog/mentions); `ww1-search.md` (`gwar.py`); `photo-search.md` (historical photos).
 - **Regional & topic routes:** `habsburg-galicia-bukovina.md`; `bessarabia-moldova.md` (Bessarabia, Moldavian ASSR); `lithuania-belarus.md` (Vilna/Grodno/Minsk/Mogilev RC parishes); `black-sea-germans.md` (Lutheran/Reformed colonies); `mennonites-russian-germans.md` (colonies, EWZ, displacement, German admission and diaspora); `armenia-south-caucasus.md`; `orenburg-chelyabinsk-verkhneuralsk.md` (Orenburg Cossacks, Chelyabinsk, Verkhneuralsk); `saint-petersburg-leningrad.md` (St Petersburg/Petrograd/Leningrad: 20th-c. residence, work, burial, repression, maritime); `regional-routes-mari-pavlodar-uzbekistan.md` (Mari El, Pavlodar personnel, Uzbekistan evacuees); `russia-records-access.md` (RF civil-registry/ЗАГС, certificates with additional particulars, rehabilitation/repression, disenfranchisement, kulak/cemetery); `chechnya-deportation.md` (1944 deportation, special settlements in Kazakhstan/Kyrgyzstan); `germany-forced-labour.md` (1941–1945 Ostarbeiter, Soviet citizens registered or deceased in Germany, Arolsen); `orphans-guardianship-adoption.md` (institutions, homelessness, former names, labor reserves/FZO, guardianship, adoption).
 - **Interviews, requests & delivery:** `relatives-interview.md` (family interviews); `correspondence.md` (archive/institution requests); `government-portals.md` (state portals); `reporting.md` (`report.html`, `kinship_charts.py`, `report.pdf`); `gedcom.md` (`.ged` export, `check_gedcom.py`).

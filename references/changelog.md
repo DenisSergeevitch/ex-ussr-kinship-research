@@ -1,5 +1,14 @@
 # Release history
 
+## 1.77.0 — 2026-12-14
+
+- Search several catalogue routes together, exclude quarantined entries and rank leads by record type or year. Preserve gaps, competing identities and differences between copies in concise reports. Offer compact GEDCOM inventory JSON. ([#532](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/532))
+- Match complete archival references in search logs with `--exact-reference`. Keep substring searches and person-specific context available. ([#529](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/529))
+- Update interview questions as evidence arrives. Prioritize questions that distinguish competing families, keep unanswered parts and preserve testimony separately. ([#530](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/530))
+- Read selected coverage checklists together with their general guidance. Consider historical Belarusian, Ukrainian and cross-border routes when choosing records. ([#531](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/531))
+- Batch GEDCOM source checks with `--review` for JSON Lines. Check counts and limitations before reusing a complete result for unchanged input and scope. ([#533](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/533))
+- Trace interwar Bessarabian leads in Romanian gazettes. Check local macOS OCR against page images and document permitted Commons previews as derivatives. ([#534](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/534))
+
 ## 1.76.0 — 2026-12-13
 
 - Review selected, contextual and unassigned searches across private CSV logs. Keep UTF-8 output on Windows and distinguish leads from verified coverage. ([#523](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/523))

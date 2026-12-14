@@ -170,6 +170,8 @@ scripts/                         init_case.py, hash_artifact.py, audit_evidence.
                                  htr_search.py (fuzzy name search in recognized page text)
                                  table_index.py (search and group rows in local CSV/XLSX/JSON indexes)
                                  kinship_charts.py (optional SVG charts from the registers)
+                                 coverage_checklist.py (select coverage topics with shared guidance)
+                                 find_sources.py (search the local catalogue by region or text)
                                  coverage_view.py (review prior searches in private CSV logs)
                                  gedcom_sources.py (list source leads in a supplied tree)
                                  check_gedcom.py (optional GEDCOM lint), and shared local analysis modules
