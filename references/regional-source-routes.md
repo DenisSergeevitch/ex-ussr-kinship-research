@@ -4,7 +4,9 @@ Use these catalogue labels to find sources across sections of `seed-sources.md`.
 
 To list these routes with URLs, run `python3 scripts/find_sources.py --region belarus` (or `ukraine`, repeat `--region` for both) from the skill root. For searches beyond this list see `source-strategy.md` §4. Search a useful label literally, e.g. `rg -F -- 'ЦДІАК (Киев)' references/seed-sources.md`. Read the full row for provenance, access limits and links. Verify the specific locality, period and document type against the inventory and available records. For assigned sources including those outside this index and the scope of actual checks, see `research-coordination.md`.
 
-When using a parish directory, check the exact locality row, headings and ditto marks on the page. Leave unexplained blanks open. A later directory alone cannot establish an earlier affiliation. See `ex-ussr-locale-guide.md` §1.
+Check a parish directory's locality row, headings, ditto marks and effective dates. Report undated or later assignments as leads for earlier events. Leave unexplained blanks open (`ex-ussr-locale-guide.md` §1).
+
+Keep the comparison compact. For example, “Searched 1902 in a 1900–03 index. The 1904 marriage is outside its scope.” For each possible copy pair its identifier with the parish on its own title and the section or acts inspected. A conflicting catalogue label cannot substitute for either. When distinguishing namesakes, quote the shared identifier or relationship from the connecting record and the prior source. If neither candidate can be linked, keep both open.
 
 If an inventory search returns only adjacent years, try the parish name and target year separately. Inspect each relevant entry through the next file boundary. A preview can omit parishes, and the years listed for one parish may differ from another's.
 

@@ -163,7 +163,7 @@ Use explainable statuses without numeric “truth percentages”:
 ## Step 8. Resolve identities
 
 1. Compare names with dates, places, relatives, occupations, addresses, estate/status, denomination, witnesses, military unit and migration route. For namesakes, expand the relevant cluster to distinguish candidates or test a link (spouses, parents, children, siblings, godparents, witnesses, neighbors).
-2. Keep competing candidates separate until distinguishing evidence emerges, and record grounds for each `person_id` merge or split.
+2. Keep candidates separate. Before preferring a namesake, cite the connecting record and the matching detail on both sides (e.g. the same spouse in testimony and a marriage entry). Explain what distinguishes the alternatives or leave the choice open. Record grounds for each `person_id` merge or split.
 3. Sharing a household does not establish biological kinship.
 
 ## Step 9. Test the kinship chain
@@ -185,9 +185,15 @@ Add `--verify-local-files` when a local checksum check is warranted (`references
 
 ## Step 11. Write up findings
 
-Adapt `assets/final-report.template.md` (omit inapplicable sections; keep unknowns explicit). Short answers state conclusion, sources, uncertainty and next useful step; detailed reports add chronology, kinship tests, contradictions and coverage. Cite factual conclusions as `[A-0001; A-0007]`, distinguish pages/entries actually read from catalogue titles/descriptions (giving archival references if known), use `search-log.csv` as the resumption baseline explaining material repeats (`references/research-coordination.md`), and attribute family recollections (`references/evidence-protocol.md`).
+Adapt `assets/final-report.template.md` to scope. Give conclusions, sources, uncertainty and next steps. Add chronology, kinship tests, contradictions and coverage for detailed reports. Cite claims as `[A-0001; A-0007]` and attribute testimony (`references/evidence-protocol.md`).
 
-Keep reports current as findings develop. Describe substantive checks and results with links and known call numbers. When useful at an update or handoff, order next checks by value, effort and dependencies. Include relevant questions or edges, sources, verified or unknown access, actor, dependencies and known or unknown costs and timing. Continue available checks independently and maintain the case plan. For authorized interviews ask about family documents and preserve testimony with provenance and weight (`references/evidence-protocol.md`). Follow `references/research-coordination.md` for agreed parallel work.
+Even in brief answers preserve decisive comparisons where relevant:
+
+- **Index miss:** give years searched **and** years covered by that index, marking unknowns. Say whether it includes the target year.
+- **Alternative copies:** for each call number contrast the catalogue with its own title (name the parish) and entries actually read. Flag undated parish assignments and inaccessible parts.
+- **Namesakes:** show the Step 8 link and its limits, including conflicting roles or dependent copies.
+
+Keep reports current with links and known call numbers. Resume from `search-log.csv` and explain material repeats. Prioritize handoff checks by value, effort and dependencies. Include questions or edges, sources, access, actor, dependencies, cost and timing, marking unknowns. Continue available checks and maintain the case plan (`references/research-coordination.md`, including agreed parallel work). In authorized interviews ask about family documents and preserve testimony with provenance and weight.
 
 ## Step 12. Deliver HTML by default and PDF on explicit request
 
