@@ -57,14 +57,14 @@ For local discovery from the skill root, try:
 
 ```bash
 python3 scripts/find_sources.py --region belarus --record parish --year 1888
-python3 scripts/find_sources.py --region ukraine --record parish --year 1903
+python3 scripts/find_sources.py --region belarus --region ukraine --record parish
 python3 scripts/find_sources.py --full 'Duck Inspector'
 python3 scripts/find_sources.py --full 'НИАБ' 'ревиз'
 ```
 
-With no text, the helper lists the chosen and shared routes in `regional-source-routes.md`. Text searches **all** non-quarantined catalogue rows for every literal term together, ignoring case. Region then only affects order. Try variants and other custodians. Record keywords and explicit years/ranges in titles are sorting hints only. Publication dates can differ from coverage.
+Start with the shortlist. Repeat `--region` to combine routes from `regional-source-routes.md` without rereading shared entries. Use `--lines` followed by selected numbers from this run for full rows. Recheck labels as lines can move. Text searches **all** non-quarantined catalogue rows for every literal term together, ignoring case. Region then only affects order. Try variants and other custodians. Record keywords and explicit years/ranges in titles are sorting hints only. Publication dates can differ from coverage.
 
-Check full matching rows (`--full` or displayed line numbers in `seed-sources.md`), trailing review notes and applicable §5 instructions. If unavailable, search the Markdown directly. Record actual checks separately. A catalogue match is a lead and a miss leaves the search open.
+Check relevant full rows in `seed-sources.md` (`--full` for narrow searches), trailing review notes and applicable §5 instructions. If unavailable, search the Markdown directly. Record actual checks separately. A catalogue match is a lead and a miss leaves the search open.
 
 - Start with the record creator and administrative jurisdiction.
 - Check the file's inclusive dates and what survives.

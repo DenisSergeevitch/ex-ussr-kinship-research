@@ -40,6 +40,20 @@ class FindSourcesTest(unittest.TestCase):
                 self.assertEqual(ids, {r.line for r in self.rows if r.label in labels})
                 self.assertEqual(len(lines), len(ids))
 
+    def test_combined_shortlist_and_selected_details(self):
+        args = ["--region", "belarus", "--region", "ukraine"]
+        lines = self.run_cli(*args)[1:]
+        labels = set.union(*(finder.regional_labels(self.routes, r) for r in finder.REGIONS))
+        self.assertCountEqual([line.split("|")[1].strip() for line in lines], labels)
+        numbers = [line.split(":")[0] for line in lines if "Janka" in line or "UaRoots" in line]
+        self.assertEqual(len(numbers), 2)
+        details = self.run_cli("--lines", *numbers, numbers[0])[1:]
+        self.assertEqual(details, [n + ": " + self.catalogue.splitlines()[int(n) - 1] for n in numbers])
+        quarantine = next(i for i, line in enumerate(self.catalogue.splitlines(), 1)
+                          if line.startswith("| B/Q"))
+        for bad in ([str(quarantine)], ["0"], ["--region", "belarus"]):
+            self.assertEqual(self.run_cli("--lines", *numbers, *bad, status=2), [])
+
     def test_literal_search_beyond_routes_preserves_full_rows(self):
         lines = self.run_cli("--region", "belarus", "--full", "ниаб", "1781")[1:]
         actual = [line.split(": ", 1)[1] for line in lines]

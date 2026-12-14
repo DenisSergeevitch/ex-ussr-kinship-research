@@ -2,7 +2,7 @@
 
 Use these catalogue labels to find sources across sections of `seed-sources.md`. Choose by the event’s dated jurisdiction, place, denomination and record type. Keep uncertain boundaries open and consider other custodians. For a tree citation, follow its person and event to the named collection under `source-strategy.md` §7.
 
-To list these routes with URLs, run `python3 scripts/find_sources.py --region belarus` (or `ukraine`) from the skill root. For searches beyond this list see `source-strategy.md` §4. Search a useful label literally, e.g. `rg -F -- 'ЦДІАК (Киев)' references/seed-sources.md`. Read the full row for provenance, access limits and links. Verify the specific locality, period and document type against the inventory and available records. For assigned sources including those outside this index and the scope of actual checks, see `research-coordination.md`.
+To list these routes with URLs, run `python3 scripts/find_sources.py --region belarus` (or `ukraine`, repeat `--region` for both) from the skill root. For searches beyond this list see `source-strategy.md` §4. Search a useful label literally, e.g. `rg -F -- 'ЦДІАК (Киев)' references/seed-sources.md`. Read the full row for provenance, access limits and links. Verify the specific locality, period and document type against the inventory and available records. For assigned sources including those outside this index and the scope of actual checks, see `research-coordination.md`.
 
 When using a parish directory, check the exact locality row, headings and ditto marks on the page. Leave unexplained blanks open. A later directory alone cannot establish an earlier affiliation. See `ex-ussr-locale-guide.md` §1.
 

@@ -63,7 +63,6 @@ def priority(row, record, year):
 
 def search(rows, terms, record=None, year=None, labels=None):
     labels = labels or set()
-    rows = list(rows)
     if labels and not labels <= {row.label for row in rows}:
         raise ValueError("unresolved route labels. Check regional-source-routes.md and seed-sources.md")
     if terms:
@@ -75,32 +74,46 @@ def search(rows, terms, record=None, year=None, labels=None):
     return sorted(hits, key=lambda row: (row.label in labels, priority(row, record, year)), reverse=True)
 
 
+def lookup(args):
+    rows = list(catalogue((REFERENCES / "seed-sources.md").read_text(encoding="utf-8")))
+    if args.lines:
+        if args.terms or args.region or args.year or args.record:
+            raise ValueError("use --lines alone with line numbers from the current shortlist")
+        by_line = {r.line: r for r in rows}
+        if not set(args.lines) <= by_line.keys():
+            raise ValueError("unavailable line. Refresh the shortlist and check labels")
+        return "Selected rows", [by_line[n] for n in dict.fromkeys(args.lines)]
+    labels = set()
+    if args.region:
+        routes = (REFERENCES / "regional-source-routes.md").read_text(encoding="utf-8")
+        for region in args.region:
+            labels.update(regional_labels(routes, region))
+    scope = "Catalogue text" if args.terms else ", ".join(args.region) + " + shared routes only"
+    return scope, search(rows, args.terms, args.record, args.year, labels)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("terms", nargs="*", help="literal substrings required in the same row, ignoring case")
-    parser.add_argument("--region", choices=REGIONS, help="show regional and shared routes, or prioritize them in text searches")
+    parser.add_argument("--region", choices=REGIONS, action="append",
+                        help="repeat to combine regional and shared routes, or prioritize them in text searches")
     parser.add_argument("--record", choices=HINTS, help="rank keyword matches first")
     parser.add_argument("--year", type=int, help="prefer dated titles mentioning this year or a containing range")
+    parser.add_argument("--lines", type=int, nargs="+", help="read full rows by current shortlist line numbers")
     parser.add_argument("--full", action="store_true", help="include full catalogue rows with caveats and links")
     args = parser.parse_args()
-    if not (args.region or args.terms) or any(not term.strip() for term in args.terms):
-        parser.error("supply a region or nonempty search terms")
+    if not (args.lines or args.region or args.terms) or any(not term.strip() for term in args.terms):
+        parser.error("supply line numbers, a region or nonempty search terms")
     if args.year is not None and not 1000 <= args.year <= 2999:
         parser.error("expected a four-digit year from 1000 to 2999")
     try:
-        labels = None
-        if args.region:
-            routes = (REFERENCES / "regional-source-routes.md").read_text(encoding="utf-8")
-            labels = regional_labels(routes, args.region)
-        rows = catalogue((REFERENCES / "seed-sources.md").read_text(encoding="utf-8"))
-        hits = search(rows, args.terms, args.record, args.year, labels)
+        scope, hits = lookup(args)
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
-    scope = "Catalogue text" if args.terms else f"{args.region} + shared routes only"
     print(f"{scope}: {len(hits)} leads (Q excluded). Record/year affect order only. "
           "Check full rows, verification notes and actual coverage. A miss cannot establish absence.")
     for row in hits:
-        value = row.raw if args.full else f"{row.grade} | {row.label} | {row.url}"
+        value = row.raw if args.full or args.lines else f"{row.grade} | {row.label} | {row.url}"
         print(f"{row.line}: {value}")
 
 
