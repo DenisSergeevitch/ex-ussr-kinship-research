@@ -37,7 +37,7 @@ class ChecklistTest(unittest.TestCase):
 
     def test_from_case_directory(self):
         with tempfile.TemporaryDirectory() as case:
-            cmd = [sys.executable, str(Path(checklist.__file__).resolve()), "Parish"]
+            cmd = [sys.executable, "-I", str(Path(checklist.__file__).resolve()), "Parish"]
             result = subprocess.run(cmd, cwd=case, capture_output=True, check=True)
             selected = result.stdout.decode("utf-8").replace("\r\n", "\n")
             self.assertIn("### General checks", selected)

@@ -3,11 +3,13 @@
 
 import argparse
 import re
+import sys
 from pathlib import Path
 
 if __package__:
     from .research_common import configure_utf8_stdio
 else:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
     from research_common import configure_utf8_stdio
 
 GUIDE = Path(__file__).resolve().parents[1] / "references" / "source-strategy.md"
