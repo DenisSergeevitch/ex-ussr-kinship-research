@@ -25,8 +25,18 @@ EXPECTED = {"target_person_ids", "research_goal", "query", "source_or_domain", "
             "result_status", "artifact_ids", "blocker", "next_step"}
 
 
-def build_view(paths, person=None, terms=(), separate_cases=False):
-    result = {"selection": {"person": person, "terms": list(terms), "separate_cases": separate_cases},
+def matches_terms(row, terms, reference_pattern):
+    if not terms:
+        return None
+    if reference_pattern:
+        return any(reference_pattern.search(value.casefold()) for value in row.values())
+    haystack = "\n".join(row.values()).casefold()
+    return any(term in haystack for term in terms)
+
+
+def build_view(paths, person=None, terms=(), separate_cases=False, *, exact_references=False):
+    terms = list(terms)
+    result = {"selection": {"person": person, "terms": terms, "separate_cases": separate_cases},
               "inputs": [], "selected": [], "context": [], "unassigned": [], "related": [],
               "limitations": ["Selections contain only supplied search logs; inspect plans, artifacts, corrections and omitted rows.",
                               "Context and related matches are leads, not established identities or relationships. Review selected-person context and unassigned rows even when filtering by terms.",
@@ -35,6 +45,14 @@ def build_view(paths, person=None, terms=(), separate_cases=False):
     seen = set()
     seen_paths = set()
     person_pattern = re.compile(r"(?<![\w-])" + re.escape(person) + r"(?![\w-])", re.IGNORECASE) if person else None
+    folded_terms = [term.casefold() for term in terms]
+    reference_pattern = None
+    if exact_references and folded_terms:
+        result["selection"]["exact_references"] = True
+        alternatives = "|".join(map(re.escape, folded_terms))
+        # Attached slashes and dashes continue a reference. A final period can end a sentence.
+        part = r"[\w/\u2010-\u2014-]"
+        reference_pattern = re.compile(rf"(?<!{part})(?<!\d\.)(?:{alternatives})(?!{part}|\.\d)")
     for path in paths:
         resolved = str(Path(path).resolve())
         if resolved in seen_paths:
@@ -63,10 +81,9 @@ def build_view(paths, person=None, terms=(), separate_cases=False):
                 raise ValueError(f"{path}:{reader.line_num}: missing or duplicate search_id {search_id!r}")
             seen.add(scoped_id)
             ids = set(split_ids(row.get("target_person_ids", "")))
-            haystack = "\n".join(row.values()).casefold()
-            matches_term = bool(terms) and any(term.casefold() in haystack for term in terms)
+            matches_term = matches_terms(row, folded_terms, reference_pattern)
             entry = {"log": str(path), "ending_line": reader.line_num, "row": row,
-                     "matches_terms": matches_term if terms else None}
+                     "matches_terms": matches_term}
             if person and not ids:
                 result["unassigned"].append(entry)
             elif person and person not in ids:
@@ -92,15 +109,20 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("logs", nargs="+", help="existing search-log CSV files")
     parser.add_argument("--person", help="exact target_person_id")
-    parser.add_argument("--term", action="append", default=[], help="literal case-insensitive term; repeat for alternatives")
+    filters = parser.add_mutually_exclusive_group()
+    filters.add_argument("--term", action="append", default=[], help="literal case-insensitive term; repeat for alternatives")
+    filters.add_argument("--exact-reference", action="append", default=[], metavar="REF",
+                         help="match a complete archival reference in any field; repeat for alternatives")
     parser.add_argument("--separate-cases", action="store_true", help="each input log is an independent case with its own IDs")
     args = parser.parse_args(argv)
-    if not args.person and not args.term:
-        parser.error("supply --person and/or --term")
-    if (args.person is not None and not args.person.strip()) or any(not t.strip() for t in args.term):
+    terms = args.term or args.exact_reference
+    if not args.person and not terms:
+        parser.error("supply --person, --term or --exact-reference")
+    if (args.person is not None and not args.person.strip()) or any(not t.strip() for t in terms):
         parser.error("person and terms cannot be empty")
     try:
-        data = build_view(args.logs, args.person, args.term, args.separate_cases)
+        data = build_view(args.logs, args.person, terms, args.separate_cases,
+                          exact_references=bool(args.exact_reference))
     except (OSError, UnicodeError, csv.Error, ValueError) as exc:
         print(f"coverage_view: {exc}", file=sys.stderr)
         return 2
