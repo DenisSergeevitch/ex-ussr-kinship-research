@@ -228,6 +228,10 @@ python3 "/path/to/installed-skill/scripts/gedcom_sources.py" "/path/to/case/tree
 
 Select each relevant ancestor by XREF. Selecting a child includes linked families in either direction and their member IDs, but leaves the parents’ individual records unread. Restrict collateral details to the task. Use `--all` alone only for a whole-tree request. Check reported `FAMC` qualifiers (`PEDI`, `STAT`) before interpreting links. Family membership alone cannot establish biological or legal parentage.
 
+For interactive review add `--review` to the selection. This emits JSON Lines with scope, counts and diagnostics first. Each owner precedes its findings. Paths use `[tag,line,xref?]`. Match URLs to contexts by ID. Check counts and the final limitations row for truncation. Default JSON remains available for scripts.
+
+Batch known XREFs. Avoid piping through `head` and rerunning for omitted evidence. For large results, inspect one complete private local capture in sections if permitted, or filter in memory and flag gaps. Reuse only for the same file hash, scope and coverage. Follow newly discovered people within scope, recover missing output and recheck changed inputs as needed.
+
 The helper follows `SOUR`, `NOTE`/`SNOTE`, `OBJE` and `REPO` pointers, including extensions targeting those types. Review diagnostics for broken links, cycles, traversal limits and unvisited records. Unsupported encodings or tags may hide leads. The helper never opens links or changes the tree.
 
 Keep output private. Common credentials and secret assignments are masked, but other sensitive data may remain. A URL containing `archive_code` is retained only with short numeric locator parameters from `archive_code`, `i`, `frame`, `view` and `page`. Redaction can hide ordinary links. Check each URL against its original context (`context_id`, tag path, line and file hash) for stray punctuation and access restrictions.
