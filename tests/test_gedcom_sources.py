@@ -77,6 +77,22 @@ class GedcomSourcesTest(unittest.TestCase):
         return subprocess.run([sys.executable, "-I", str(SCRIPT), str(self.tree), *args],
                               capture_output=True, text=True, encoding="utf-8")
 
+    def test_compact_preserves_all_fields_and_scope(self):
+        for tree in (GED551, GED7):
+            self.tree.write_text(tree, encoding="utf-8")
+            for scope in (("--person", "@I1@"), ("--all",)):
+                with self.subTest(scope=scope, header=tree[:35]):
+                    normal = self.run_script(*scope)
+                    compact = self.run_script(*scope, "--compact")
+                    self.assertEqual(normal.returncode, 0, normal.stderr)
+                    self.assertEqual(compact.returncode, 0, compact.stderr)
+                    data = json.loads(normal.stdout)
+                    self.assertEqual(normal.stdout, json.dumps(data, ensure_ascii=False, indent=2) + "\n")
+                    self.assertEqual(json.loads(compact.stdout), data)
+                    self.assertLess(len(compact.stdout), len(normal.stdout))
+                    self.assertEqual(compact.stdout.count("\n"), 1)
+        self.assertEqual(self.run_script("--compact").returncode, 2)
+
     def test_selected_person_and_linked_family_preserve_source_context(self):
         self.tree.write_text(GED551, encoding="utf-8")
         before = self.tree.read_bytes()

@@ -223,8 +223,10 @@ Use available readers and existing registers. A dedicated converter is optional.
 **Source leads in an existing GEDCOM.** Inspect in-scope person, family and event citations, shared notes, archival references and media. For a regular UTF-8 GEDCOM 5.5.1 or 7 file up to 64 MiB, optionally use the local read-only inventory:
 
 ```bash
-python3 "/path/to/installed-skill/scripts/gedcom_sources.py" "/path/to/case/tree.ged" --person '@I1@' --person '@I2@' --family '@F3@'
+python3 "/path/to/installed-skill/scripts/gedcom_sources.py" "/path/to/case/tree.ged" --person '@I1@' --person '@I2@' --family '@F3@' --compact
 ```
+
+`--compact` removes JSON formatting whitespace only. Omit it for indented output. For long results capture the full file locally and inspect it in parts.
 
 Select each relevant ancestor by XREF. Selecting a child includes linked families in either direction and their member IDs, but leaves the parents’ individual records unread. Restrict collateral details to the task. Use `--all` alone only for a whole-tree request. Check reported `FAMC` qualifiers (`PEDI`, `STAT`) before interpreting links. Family membership alone cannot establish biological or legal parentage.
 
