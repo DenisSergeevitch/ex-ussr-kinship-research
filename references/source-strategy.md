@@ -53,6 +53,17 @@ Start with distinguishing details, then broaden as needed. Avoid running every c
 
 ## 4. Using catalogs
 
+For a known source, read the matching row in `seed-sources.md` directly. To combine regional routes or search several terms in the same row, optionally run from the skill root:
+
+```bash
+python3 scripts/find_sources.py --region belarus --region ukraine --record parish --year 1888
+python3 scripts/find_sources.py --full 'НИАБ' 'ревиз'
+```
+
+With no text, `--region` lists the matching and shared routes from `regional-source-routes.md`. Literal terms search all non-quarantined rows together, ignoring case. Region then affects only ranking. Record keywords and recognizable title dates affect order only. Publication dates may differ from coverage.
+
+Use `--full` for narrow queries or pass selected line numbers together with `--lines` from the same catalogue revision. Check the full rows, verification notes and relevant §5 guidance. Record actual checks separately. A catalogue miss leaves other terms and custodians open.
+
 - Start with the record creator and administrative jurisdiction.
 - Check the file's inclusive dates and what survives.
 - Save the archival unit's catalog card as well as a direct viewer link.
@@ -223,8 +234,10 @@ Use available readers and existing registers. A dedicated converter is optional.
 **Source leads in an existing GEDCOM.** Inspect in-scope person, family and event citations, shared notes, archival references and media. For a regular UTF-8 GEDCOM 5.5.1 or 7 file up to 64 MiB, optionally use the local read-only inventory:
 
 ```bash
-python3 "/path/to/installed-skill/scripts/gedcom_sources.py" "/path/to/case/tree.ged" --person '@I1@' --person '@I2@' --family '@F3@'
+python3 "/path/to/installed-skill/scripts/gedcom_sources.py" "/path/to/case/tree.ged" --person '@I1@' --person '@I2@' --family '@F3@' --compact
 ```
+
+`--compact` removes JSON formatting whitespace only. Omit it for indented output.
 
 Select each relevant ancestor by XREF. Selecting a child includes linked families in either direction and their member IDs, but leaves the parents’ individual records unread. Restrict collateral details to the task. Use `--all` alone only for a whole-tree request. Check reported `FAMC` qualifiers (`PEDI`, `STAT`) before interpreting links. Family membership alone cannot establish biological or legal parentage.
 

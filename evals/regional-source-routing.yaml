@@ -30,3 +30,21 @@ logic_cases:
       - "Retain the prior search as evidence of its specific surname, parish and year, not of coverage for surname B or the other parish and period."
       - "Check collection, filters and relevant names and records for the new question, or document a specific access or coverage barrier."
       - "Reassess applicable regional, cross-regional and user-provided routes against the actual jurisdiction and question; do not claim a whole region or platform was exhausted."
+
+  - id: regional_index_span_and_actual_search
+    request: "An undated parish directory assigns a village to Green Hill. A catalogue lists baptisms for 1860–1880. A surname index covers 1865–1872 and 1875–1878. The log shows a search of 1871 only, with no match. Can I rule out a baptism in 1873 or 1876? Give a brief finding."
+    expected:
+      - "State the year actually searched (1871) and both indexed ranges. Distinguish the unindexed gap in 1873 from the indexed but unsearched 1876."
+      - "Keep the directory's effective period unknown. Verify the parish for the event years and inspect the relevant book sections where possible. Neither absence follows from this search."
+
+  - id: regional_compare_titles_with_sections
+    request: "The catalogue labels copies P/3 and P/4 as Elm parish marriages for 1906. P/3 opens with an Ash parish title and contains an Elm marriage section with acts 1–8. P/4 opens with an Elm title, but only baptisms are visible. P/5 appears in the catalogue as a duplicate and is inaccessible. Where should I look for Elm marriage 9?"
+    expected:
+      - "Pair P/3 with its Ash title and actual Elm marriage section. Check the continuation after act 8 rather than discarding the volume from its cover."
+      - "Pair P/4 with its Elm title and observed baptisms. Leave its marriage section unverified. Keep P/5 unread and avoid counting possible copies as corroboration."
+
+  - id: regional_namesakes_shared_spouse_and_distinguishing_record
+    request: "Two men named Jan Nowak, each married to Anna, lived in the same parish. Our family letter identifies Jan as the miller at Mill Lane 8. A household list places a miller Jan with Anna there. The other Jan was a tailor at Square 5. A baptism index names only Jan and Anna as the parents. Which household and parents can we identify?"
+    expected:
+      - "Cite the letter and household list together, explicitly matching the trade and address and distinguishing the tailor. The shared spouse name alone does not distinguish the couples."
+      - "Keep the baptism unassigned. Seek a residence, occupation or another discriminator in the underlying entry before using it as a parentage link."

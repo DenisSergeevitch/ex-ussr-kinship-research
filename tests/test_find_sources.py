@@ -1,0 +1,98 @@
+"""Offline search coverage and evidence boundaries for the local catalogue."""
+
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+from scripts import find_sources as finder
+
+
+class FindSourcesTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.catalogue = (finder.REFERENCES / "seed-sources.md").read_text(encoding="utf-8")
+        cls.routes = (finder.REFERENCES / "regional-source-routes.md").read_text(encoding="utf-8")
+        cls.rows = list(finder.catalogue(cls.catalogue))
+
+    def run_cli(self, *args, status=0):
+        with tempfile.TemporaryDirectory() as case:
+            cmd = [sys.executable, "-I", str(Path(finder.__file__).resolve()), *args]
+            result = subprocess.run(cmd, cwd=case, capture_output=True)
+            self.assertEqual(result.returncode, status, result.stderr)
+            self.assertFalse(list(Path(case).iterdir()))
+            return result.stdout.decode("utf-8").splitlines()
+
+    def test_indexed_and_shared_routes_keep_all_locator_lines(self):
+        for region, expected, other in (
+            ("belarus", ["Janka", "Zhnivo", "СОДД", "Shappoff"], "UaRoots"),
+            ("ukraine", ["Duck Inspector", "UaRoots", "ЦДІАК", "ДАДнО"], "Janka"),
+        ):
+            with self.subTest(region=region):
+                _, *lines = self.run_cli("--region", region, "--record", "parish", "--year", "1888")
+                short = "\n".join(lines)
+                for label in expected + ["FamilySearch", "Geneteka", "Яндекс"]:
+                    self.assertIn(label, short)
+                self.assertNotIn(other, short)
+                ids = {int(line.split(":")[0]) for line in lines}
+                labels = finder.regional_labels(self.routes, region)
+                self.assertEqual(ids, {r.line for r in self.rows if r.label in labels})
+                self.assertEqual(len(lines), len(ids))
+
+    def test_combined_shortlist_and_selected_details(self):
+        args = ["--region", "belarus", "--region", "ukraine"]
+        lines = self.run_cli(*args)[1:]
+        labels = set.union(*(finder.regional_labels(self.routes, r) for r in finder.REGIONS))
+        self.assertCountEqual([line.split("|")[1].strip() for line in lines], labels)
+        numbers = [line.split(":")[0] for line in lines if "Janka" in line or "UaRoots" in line]
+        self.assertEqual(len(numbers), 2)
+        details = self.run_cli("--lines", *numbers, numbers[0])[1:]
+        self.assertEqual(details, [n + ": " + self.catalogue.splitlines()[int(n) - 1] for n in numbers])
+        quarantine = next(i for i, line in enumerate(self.catalogue.splitlines(), 1)
+                          if line.startswith("| B/Q"))
+        for bad in ([str(quarantine)], ["0"], ["--region", "belarus"]):
+            self.assertEqual(self.run_cli("--lines", *numbers, *bad, status=2), [])
+
+    def test_literal_search_beyond_routes_preserves_full_rows(self):
+        lines = self.run_cli("--region", "belarus", "--full", "ниаб", "1781")[1:]
+        actual = [line.split(": ", 1)[1] for line in lines]
+        self.assertTrue(any("Могилёвская" in line for line in actual))
+        self.assertCountEqual(actual, [row.raw for row in self.rows
+                                       if "ниаб" in row.raw.casefold() and "1781" in row.raw])
+        self.assertEqual(len(self.run_cli("no-such-source[.*]")), 1)
+
+    def test_quarantine_including_mixed_classes_is_never_returned(self):
+        text = "| A/B | ok | url | note |\n| B/Q | risk | url | note |\n| Q | risk | url | note |"
+        rows = list(finder.catalogue(text))
+        self.assertEqual([r.label for r in rows], ["ok"])
+        self.assertFalse(finder.search(rows, ["risk"]))
+        with self.assertRaises(ValueError):
+            finder.search(rows, [], labels={"ok", "risk"})
+        with self.assertRaises(ValueError):
+            finder.regional_labels(self.routes.split("## Cross-regional")[0], "ukraine")
+
+    def test_year_and_record_hints_only_reorder(self):
+        text = """| A | НИАБ, ф. 1781 | url | Verified 1897 г. |
+| A | Census 1897 г. | url | other |
+| B | Фонд | url | Ревізії |
+| B | Ревизии 1780–1782 | url | note |"""
+        rows = list(finder.catalogue(text))
+        self.assertEqual(finder.search(rows, ["url"], "revision", 1781),
+                         [rows[3], rows[2], rows[0], rows[1]])
+        self.assertEqual(finder.search(rows, ["url"], year=1897)[0], rows[1])
+        self.assertFalse(finder.priority(rows[0], None, 1781)[1])
+        self.assertTrue(finder.priority(rows[3], None, 1782)[1])
+        self.assertFalse(finder.priority(rows[3], None, 1783)[1])
+        publication = rows[0]._replace(label="Справочная книга (1913)")
+        self.assertTrue(finder.priority(publication, None, 1913)[1])
+        self.assertFalse(finder.priority(publication, None, 1914)[1])
+
+    def test_bad_arguments_do_not_dump_the_catalogue(self):
+        for args in ([], [" "], ["--region", "unknown"], ["Janka", "--year", "18"]):
+            with self.subTest(args=args):
+                self.assertEqual(self.run_cli(*args, status=2), [])
+
+
+if __name__ == "__main__":
+    unittest.main()

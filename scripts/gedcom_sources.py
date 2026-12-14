@@ -295,6 +295,7 @@ def main(argv=None):
     parser.add_argument("--person", action="append", default=[], help="exact INDI XREF; repeatable")
     parser.add_argument("--family", action="append", default=[], help="exact FAM XREF; repeatable")
     parser.add_argument("--all", action="store_true", help="include all individuals and families, including living people")
+    parser.add_argument("--compact", action="store_true", help="omit JSON whitespace, retaining all fields")
     args = parser.parse_args(argv)
     if not (args.person or args.family or args.all):
         parser.error("select --person and/or --family, or explicitly select --all")
@@ -303,7 +304,8 @@ def main(argv=None):
     except (OSError, UnicodeError, ValueError, RecursionError) as exc:
         print(f"gedcom_sources: {exc}", file=sys.stderr)
         return 2
-    print(json.dumps(result, ensure_ascii=False, indent=2))
+    formatting = {"separators": (",", ":")} if args.compact else {"indent": 2}
+    print(json.dumps(result, ensure_ascii=False, **formatting))
     return 0
 
 
