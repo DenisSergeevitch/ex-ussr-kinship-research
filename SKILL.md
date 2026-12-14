@@ -36,6 +36,7 @@ Work independently for hours while useful checks remain. Do not ask whether to c
 3. For CAPTCHA and login follow `references/browser-and-captcha.md` §§5–5a (open the tab if possible when user action is needed, mark pending and continue other sources, name variants, branches and obtained material); for working-tab reuse, post-batch cleanup and pre-delivery or early-termination tab checks (if you still control the browser), follow §9.
 4. Save findings in CSV registers and remaining checks/blockers in the case plan (e.g. `research-state.md`) without duplicating register contents. Stop only when scope is covered, available routes are exhausted, the user stops work or an environment limit intervenes (save progress and results first). A single inaccessible site, unanswered question or missing reply leaves other work available.
 5. After interruption or context compaction, resume from the current plan, relevant registers, latest checkpoint and user decisions under `references/research-coordination.md`. Use it for shared writes, handoffs or growing overhead. No additional agents or storage changes required. See `references/evidence-protocol.md` for corrections and connected-tree membership.
+6. When preparing or maintaining interview questions, update the working list as evidence changes (`references/relatives-interview.md`).
 
 # Trees, GEDCOM and connected MCP tools
 

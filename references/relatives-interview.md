@@ -20,3 +20,9 @@ Record the interview date, source of the account and context of significant answ
 **Kinship terms in testimony.** Establish whose “mother”, “father”, “aunt” or other relative is meant for a significant claim: the speaker’s, a quoted person’s or the subject’s. Preserve the wording and context with the extract. Link the mention to an existing person when established. If unclear, leave it open and continue with available information. Assess knowledge event by event. Someone may know their spouse’s relatives firsthand.
 
 For open questions and prompting effects, see `field-lessons.md` §6. For provenance, dependence and claim status, see `evidence-protocol.md`. For living people, sensitive discoveries and external correspondence, see `privacy-and-safety.md`.
+
+## Maintaining family questions
+
+Update the case’s working list in the requested language as records and replies arrive. Reuse its format, or use `family-questions.md` for a new list. Preserve original submissions and testimony separately. Remove answered or obsolete questions from the working list, merge duplicates and ask only what remains open. Lack of independent confirmation alone is no reason to repeat a question.
+
+Group short, neutral questions by topic. Put the most useful first. For example, use P1 for questions that distinguish candidates or unblock research, P2 for other important gaps and P3 for memories and traditions. Adjust priorities to the goal. Keep hypotheses and private notes out of the recipient’s copy. Preparing questions does not authorize contact.
