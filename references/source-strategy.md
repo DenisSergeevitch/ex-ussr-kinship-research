@@ -301,6 +301,8 @@ Always check current requirements and turnaround times on the official site.
 
 ## 12. Coverage checklists by task
 
+Read relevant topics below or list them from the skill root with `python3 scripts/coverage_checklist.py`. Supply unique heading prefixes together (e.g. `parish revision`) to include shared guidance once.
+
 Select items by place, period and question to identify gaps and promising next checks. Log searches and actual scope, grouping related variants when useful. Note reasons for inaccessible or inapplicable items. Interim results can be delivered as work proceeds. State actual coverage and remaining limitations in the final result.
 
 Check addresses and search formats marked unverified before use. Verify changing archive access procedures on official sites.
