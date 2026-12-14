@@ -116,12 +116,14 @@ Use `references/ex-ussr-locale-guide.md` for boundary or language shifts, distor
 
 ## Step 5. Plan the search
 
-1. Work backward from the most recent reliably established event, one link at a time. Test origin against records — burial place alone cannot establish it; for 20th-century urban lives, employer or residence often points to the next source.
-2. For each gap select records by question, place, period, coverage and access (`references/source-strategy.md` §12). Record hypotheses and distinguishing checks as they arise. Build queries with variants, places, year ranges, relatives, occupation, unit and call numbers.
-3. Follow index or family-page leads to cited originals; include family publications/photos where useful; log performed searches/limits and keep open checks in the case plan.
-4. Use `references/field-lessons.md` §4 for female lines with surname changes (gravestone → candidate relative → military record), §9 for Soviet civilian employment, awards and evacuation at the event location, and §10 to test conflicting surname or patronymic evidence about a named father. Keep alternatives separate. Apply regional examples elsewhere only when relevant.
+1. Work back one link at a time from the latest reliable event. Burial alone cannot establish origin. For 20th-century urban lives try employers or addresses.
+2. Select records by question, place, period, coverage and access. Read the introduction, general checks and relevant topics in `references/source-strategy.md` §12. From the skill root, `python3 scripts/coverage_checklist.py parish revision` selects both by prefix. Omit arguments to list topics. Expand as clues change.
+3. For historical Belarus or Ukraine use `references/regional-source-routes.md` for each applicable jurisdiction, including cross-regional routes. Include relevant sources outside the list. Check full matching rows and verification notes in `references/seed-sources.md` for provenance and currency.
+4. Build queries with variants, places, year ranges, relatives, occupation, unit and call numbers. Follow index and family-page leads to originals, including useful family publications/photos. Log searches and limits. Track hypotheses, distinguishing checks and gaps in the case plan.
 
-Use `references/source-strategy.md` §2 to bridge an unknown parent or candidate family. Reuse supplied records and local indexes. Treat hits and named participants as leads until source and identity are checked. Seek a distinguishing record. For complex lives, optionally organize gaps in the existing plan. Search relevant headings and rows in `references/seed-sources.md`, including trailing verification notes. Read full rows and check currency and provenance. Choose scan, access and institutional guides from the Reference map.
+For unknown parents or candidate families use `references/source-strategy.md` §2. Reuse supplied records and local indexes. Treat hits and participants as leads pending source and identity checks. Seek a distinguishing record.
+
+Use `references/field-lessons.md` §4 for female surname changes (gravestone → candidate relative → military record), §9 for Soviet civilian employment, awards and evacuation at the event location, §10 for conflicting evidence about a named father or patronymic. Keep alternatives separate. Apply regional examples only where relevant. Select scan, access and institutional guides from the Reference map.
 
 ## Step 6. Search with available tools
 
@@ -208,7 +210,7 @@ Explain reliability plainly throughout, including summaries. Distinguish corrobo
 
 # Reference map
 
-Open **only** guides needed for the current task, source type and output format — skip scan-viewer, external-catalogue, regional, interview or HTML/PDF guides otherwise. Search `seed-sources.md` by targeted headings/rows rather than reading it whole.
+Open **only** sections relevant to the task, source and output. Search `seed-sources.md` by heading or row.
 
 - **Core protocol, privacy & coordination:** `evidence-protocol.md` (grading, statuses, identity, edges, DNA, conflicts, negative findings, connected tree); `privacy-and-safety.md` (living/`unknown`, user files, sharing redaction); `research-coordination.md` (resuming/saving, parallel writes, scan batching); `register-sqlite.md` (optional SQLite register snapshot); `ex-ussr-locale-guide.md` (jurisdictions, names, calendars, record types).
 - **Sources, scans & search helpers:** `source-strategy.md` (hierarchy, bridging, catalogs, checklists); `seed-sources.md` (targeted headings and rows), `regional-source-routes.md` (historical Belarus and Ukraine); `field-lessons.md` (unindexed scans, revisions, repression, deportation, occupation, military, vanished hamlets, civilian records, exhausted routes); `metric-books-scans.md` (parish books, gaps, `htr_search.py`, `scan_montage.py`); `search-result-validation.md` (coverage, secondary sources, citations, transfers); `browser-and-captcha.md` (viewers, login, 1 CAPTCHA attempt, rate limits, tabs); `table-indexes.md` (`table_index.py`); `familysearch-indexes.md` (`familysearch.py`, DGS); `familysearch-mcp.md` (FamilySearch MCP); `uaroots.md` (UaRoots catalog/mentions); `ww1-search.md` (`gwar.py`); `photo-search.md` (historical photos).
