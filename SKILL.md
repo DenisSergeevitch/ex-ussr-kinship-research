@@ -104,7 +104,7 @@ On the first pass and before claiming coverage, compare supplied links and assig
 3. Preserve `names_as_written`, `place_as_written` and original dates; never silently normalize or correct them.
 4. Assign each item an `artifact_id` (with provenance, acquisition date, path/URL, original/copy type, legibility, `independence_group`) and give material claims separate `claim_id` values.
 
-Assess under `references/evidence-protocol.md`. For supplied GEDCOM, follow person, family and event citations under `references/source-strategy.md` §7. Batch known in-scope XREFs in one `python3 scripts/gedcom_sources.py tree.ged --review --person '@I1@' --person '@I2@'` call if useful. Read diagnostics and leads together. Reuse complete results for unchanged scope and input. Compare conflicting trees and notes there, preserving originals and conclusion history.
+Assess under `references/evidence-protocol.md`. For GEDCOM, follow person, family and event citations under `references/source-strategy.md` §7. Reuse complete results for unchanged input and scope. If needed, batch known in-scope XREFs with `python3 scripts/gedcom_sources.py tree.ged --review --person '@I1@' --person '@I2@'`. Read through the final limitations row, without `head` or `tail`. For large output filter one pass locally and account for gaps. Compare conflicting trees and notes there, preserving originals and conclusion history.
 
 ## Step 4. Model historical geography and names
 
@@ -138,7 +138,7 @@ Use web search, catalogues/APIs and browser as permitted (for regional histories
 9. For FamilySearch place/DGS searches and permitted local fragments see `references/familysearch-indexes.md`. Follow `references/field-lessons.md` for unindexed scans. For GWAR WWI person and bounded locality searches see `references/ww1-search.md`. Cards can distinguish candidates but cannot prove kinship or enumerate residents.
 10. Register script results in the existing `artifact-register.csv` and `search-log.csv` via `scripts/register_search.py` or by hand. Preserve leads and raw data. Assess identities, claims, links and independence under Steps 7–10 in the same case.
 
-For supplied CSV/XLSX/flat JSON indexes, optionally use `references/table-indexes.md`. Reuse fully inspected rows for the same query. Matches or groups cannot establish identity or kinship. Use `references/search-result-validation.md` for index meaning, search reuse and coverage across files, bibliographic leads, encyclopedias, Wikipedia, obituaries, catalogue conflicts, citation corrections and transfers.
+For supplied CSV/XLSX/flat JSON indexes, optionally use `references/table-indexes.md`. Skip redundant index searches when all relevant rows are already in view. Matches or groups cannot establish identity or kinship. Use `references/search-result-validation.md` for index meaning, search reuse and coverage across files, bibliographic leads, encyclopedias, Wikipedia, obituaries, catalogue conflicts, citation corrections and transfers.
 
 ### 6a. Photographs
 
