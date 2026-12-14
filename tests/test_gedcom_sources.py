@@ -92,6 +92,7 @@ class GedcomSourcesTest(unittest.TestCase):
                     self.assertLess(len(compact.stdout), len(normal.stdout))
                     self.assertEqual(compact.stdout.count("\n"), 1)
         self.assertEqual(self.run_script("--compact").returncode, 2)
+        self.assertEqual(self.run_script("--person", "@I1@", "--compact", "--review").returncode, 2)
 
     def test_selected_person_and_linked_family_preserve_source_context(self):
         self.tree.write_text(GED551, encoding="utf-8")
@@ -434,6 +435,63 @@ class GedcomSourcesTest(unittest.TestCase):
         self.assertNotIn("unrelated private record", result.stdout)
         data = json.loads(result.stdout)
         self.assertTrue(any(x["kind"] == "untraversed_pointer_target" and x["target_type"] == "SUBM" for x in data["diagnostics"]))
+
+    def test_review_round_trips_the_scoped_inventory(self):
+        for tree, scope in [(GED551, ["--person", "@I1@"]), (GED7, ["--all"]),
+                            (GED551, ["--family", "@F1@"]),
+                            (GED551, ["--person", "@I1@", "--person", "@I2@"])]:
+            with self.subTest(scope=scope):
+                self.tree.write_text(tree, encoding="utf-8")
+                normal = self.run_script(*scope)
+                review = self.run_script("--review", *scope)
+                self.assertEqual(normal.returncode, 0, normal.stderr)
+                self.assertEqual(review.returncode, 0, review.stderr)
+                expected = json.loads(normal.stdout)
+                rows = [json.loads(s) for s in review.stdout.splitlines()]
+                header = rows.pop(0)
+                self.assertEqual(header["path_columns"], ["tag", "line", "xref?"])
+                self.assertEqual(header["counts"], {k: len(expected[k]) for k in
+                                 ("diagnostics", "findings", "contexts", "untraversed_shared_records")})
+                actual = {"input": header["input"], "selection": header["selection"],
+                          "limitations": rows.pop()["limitations"], "findings": [],
+                          "diagnostics": [], "contexts": {}, "untraversed_shared_records": []}
+                for _ in expected["diagnostics"]:
+                    actual["diagnostics"].append(rows.pop(0)["diagnostic"])
+                seen = set()
+                owner = None
+                for row in rows:
+                    if "owner" in row:
+                        owner = row["owner"]
+                        self.assertNotIn(owner["line"], seen)
+                        seen.add(owner["line"])
+                    elif "finding" in row:
+                        item = row["finding"]
+                        self.assertEqual(item["owner"], owner["xref"])
+                        item["path"] = [dict(zip(("tag", "line", "xref"), part)) for part in item["path"]]
+                        actual["findings"].append(dict(item, owner=owner))
+                    elif "context_id" in row:
+                        actual["contexts"][row["context_id"]] = row["context"]
+                    else:
+                        actual["untraversed_shared_records"].append(row["untraversed_shared_record"])
+                self.assertEqual(actual, expected)
+                self.assertLess(len(review.stdout), len(normal.stdout))
+                self.assertEqual(self.tree.read_text(encoding="utf-8"), tree)
+                self.assertEqual(list(self.tree.parent.iterdir()), [self.tree])
+
+    def test_review_keeps_scope_redactions_and_qualifiers(self):
+        self.tree.write_text(GED551.replace("1 FAMC @F1@", "1 FAMC @F1@\n2 PEDI adopted\n"
+                                             "1 NOTE https://example.test/x?token=hidden-value"), encoding="utf-8")
+        for args in [(), ("--person", "@I1@", "--all"), ("--person", "@MISSING@")]:
+            failed = self.run_script("--review", *args)
+            self.assertNotEqual(failed.returncode, 0)
+            self.assertEqual(failed.stdout, "")
+        result = self.run_script("--review", "--person", "@I1@")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertNotIn("hidden-value", result.stdout)
+        self.assertNotIn("private.test", result.stdout)
+        self.assertIn("adopted", result.stdout)
+        self.assertIn("redacted_value", result.stdout)
+        self.assertIn("i=757&frame=2", result.stdout)
 
     def test_many_links_share_single_context_without_quadratic_output(self):
         links = " ".join(f"https://example.test/book?i={i}" for i in range(80))
