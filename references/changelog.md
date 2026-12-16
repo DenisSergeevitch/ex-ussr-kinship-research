@@ -1,8 +1,8 @@
 # Release history
 
-## Unreleased
+## 1.78.0 — 2026-12-16
 
-- Search Vilna Commission inventories under estate and folwark headings when a village is missing from the index. Compare households with nearby revision lists and check whether details were copied before counting independent evidence. ([#536](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/536))
+- Search Vilna Commission inventories under estate and folwark headings. Match village names across Polish and Cyrillic spellings before expanding OCR. Compare households with nearby revision lists and check whether details were copied before counting independent evidence. ([#536](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/536))
 
 ## 1.77.0 — 2026-12-14
 
