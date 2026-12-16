@@ -1,5 +1,9 @@
 # Release history
 
+## Unreleased
+
+- Search Vilna Commission inventories under estate and folwark headings when a village is missing from the index. Compare households with nearby revision lists and check whether details were copied before counting independent evidence. ([#536](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/536))
+
 ## 1.77.0 — 2026-12-14
 
 - Search several catalogue routes together, exclude quarantined entries and rank leads by record type or year. Preserve gaps, competing identities and differences between copies in concise reports. Offer compact GEDCOM inventory JSON. ([#532](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/532))
