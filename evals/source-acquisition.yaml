@@ -177,3 +177,10 @@ logic_cases:
     expected:
       - "Для первого рейса сохранить отдельно запись о друге в манифесте и показание о сестре с адресом, назвать информанта, том и страницу. Проверять адрес по независимому документу."
       - "Для второго рейса сверить человека за ссылкой указателя по занятию, родственнику и городу. Зафиксировать расхождения и границы просмотра; число задержанных относится ко всему рейсу."
+
+  - id: acquisition_nyc_address_birth_index
+    request: "Fictional example. A 1907 manifest gives a Manhattan contact only as an initial and the address 24 Bayard Street. The birth index card for that house has two entries. For the first certificate number, the birth and parents' residence fields say 24 Baxter Street. In the second certificate the parents, with another surname, live at 24 Bayard Street. What can be entered in the case and how can the census sheet be found?"
+    expected:
+      - "Save the card frame and certificate links; check borough, year and full number. Record the Bayard / Baxter discrepancy and assign the first family to the address in its certificate."
+      - "Use the second family as a guide to the census sheet for the place and date. Check street, house number and the continuation of the household list on adjacent sheets."
+      - "Leave the contact's name open. The index covers births at the address, and residents could change between the documents' dates."
