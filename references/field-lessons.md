@@ -62,11 +62,17 @@ Check actual years and sections of both church and civil series in inventory and
 
 For hundreds of similar frames and one field (parents or groom in a parish register, or «Фамилия, имя и отчество домохозяина» in a 1917 agricultural census household card), crop the same area of each frame and assemble numbered strips into sheets. Choose a legible batch, e.g. 12–24 frames: `python3 "/path/to/installed-skill/scripts/scan_montage.py" "/path/to/frames" --out "/path/to/sheets" --box x0,y0,x1,y1 [--half auto] [--rotate -90] [--first N --last M] [--contrast 1.4]`. Coordinates are fractions of the rotated image. Test on several frames to avoid cutting off wrapped surnames. Inspect sheets for the selected range. Use this Pillow script if suitable, or existing image tools. Keep originals separately. The script refuses overwrites and reports ambiguous frame numbers as errors. Open candidates in full resolution. Sheets locate records rather than establish readings. Mark obscured/illegible columns and duplicate card images. If the form names only heads of household, missing surnames among heads cannot exclude maternal links or a family's presence when some volumes are undigitized.
 
-File order can cross villages. On 29–30.10.2026 a contributor saw tenth-revision returns (1857–1858) from one uyezd bound by submission date, with villages intermixed and no index. Each return's title gave village, owner and date. Header strips, e.g. every other frame with follow-up where the village changes between samples, can find targeted returns without reading every frame. This sampling may miss short returns. Keep unsampled frames outside coverage.
-
 The script writes each completed sheet path once to stdout and skipped unnumbered image names and resumption guidance to stderr. Completed sheets survive a subsequent failure. If a next frame is given, fix the cause and resume with the indicated `--first` and the same remaining parameters for that series. Sheet names give first and last numbers. Verify individual frames against the source folder. Record actually read ranges per `research-coordination.md`.
 
 For long reviews use small batches and compact results per `research-coordination.md` on extended scan reading. Keep all images out of the main context except those needed.
+
+### Revision returns by settlement
+
+File order can cross villages. On 29–30.10.2026 a contributor saw tenth-revision returns (1857–1858) from one uyezd bound by submission date, with villages intermixed and no index. Each return's title gave village, owner and date. Header strips, e.g. every other frame with follow-up where the village changes between samples, can find targeted returns without reading every frame. This sampling may miss short returns. Keep unsampled frames outside coverage.
+
+Households with the same surname can be separated by unrelated entries. Before claiming to have found all occurrences in a return, read it through, including gaps between matches. For a partial reading, log unopened or illegible frames under “Extended scan reading” in `research-coordination.md` and limit findings to what you read.
+
+If movement notes or household comparisons suggest a split, check both settlements in the same file. Some relatives may have stayed behind. The newer settlement may have no separate return in the earlier revision.
 
 ### Surname-free 18th- and 19th-century revision lists
 
