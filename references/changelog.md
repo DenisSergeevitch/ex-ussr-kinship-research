@@ -1,5 +1,10 @@
 # Release history
 
+## 1.79.0 — 2026-12-17
+
+- Check for separated households with the same surname in revision returns. Record unread frames and follow signs of a family split across settlements. ([#539](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/539))
+- Check which roles a name index includes before drawing conclusions about missing witnesses, godparents or people in marginal notes. ([#540](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/540))
+
 ## 1.78.0 — 2026-12-16
 
 - Search Vilna Commission inventories under estate and folwark headings. Match village names across Polish and Cyrillic spellings before expanding OCR. Compare households with nearby revision lists and check whether details were copied before counting independent evidence. ([#536](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/536))
