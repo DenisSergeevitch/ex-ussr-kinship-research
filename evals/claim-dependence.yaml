@@ -23,6 +23,13 @@ logic_cases:
       - "Во втором варианте отличать установленное соответствие ссылки от происхождения семейной графы. Не объявлять ни доказанное копирование, ни второе независимое подтверждение. Не отождествлять список другого учреждения только по номеру."
       - "Для проверки родства искать отдельно составленный источник о той же связи, например брачную запись, а не ещё один экземпляр списка."
 
+  - id: dependence_census_individual_cards
+    request: "Fictional example. Two census cards share an address and family number. They list a head and his brother in a family of two. A third card at that address with the same number says “wife” and gives a family size of three. The head is recorded as single. His parents’ birthplaces differ between the index and the back of his card. Which links can be recorded?"
+    expected:
+      - "Cite the head and brother cards for a relationship stated in one census. Do not count them as independent confirmations."
+      - "Record the household size and marital status conflicts. Leave the spouse link open pending other evidence."
+      - "Cite the relevant sides of the cards, compare the parents’ birthplaces with the image and retain the discrepancy with the index."
+
   - id: dependence_unknown_origin_and_audit
     request: "Два документа имеют разные independence_group. Откуда второй взял дату рождения, неизвестно. Аудит предупреждает о single-source при нескольких группах. Повысим статус, чтобы проверка была чистой? Если нельзя, остановить всю работу, включая другую ветвь с доступными документами, пока не выясним происхождение даты?"
     expected:
@@ -50,3 +57,10 @@ logic_cases:
     expected:
       - "Сохранить оба исходных написания и неопределённость. Не утверждать, что I43 означает январь: при значении первого квартала 17 марта входит в этот интервал."
       - "Проверить подписи, соседние поля и контекст серии при доступности; не объявлять ни конфликт точных дат, ни его окончательное разрешение до установления смысла. Продолжать другие полезные проверки."
+
+  - id: dependence_us_petition_residence_and_witness_period
+    request: "Fictional example. A May 1910 manifest lists the passenger’s brother in Boston. In July 1916 a candidate petitioned for naturalization, reporting continuous Massachusetts residence since December 1910. The attached certificate records arrival in 1908. The witnesses attest to five years of personal knowledge of his state residence immediately before filing. What does this establish?"
+    expected:
+      - "Attribute arrival to the certificate and continuous state residence to the petitioner. Preserve the witnesses’ duration without inferring a move date."
+      - "An earlier stay in Boston remains possible. Neither the address in May 1910 nor kinship is established for the candidate."
+      - "Seek a contemporary directory or other record of the candidate’s address and separate evidence of kinship."
