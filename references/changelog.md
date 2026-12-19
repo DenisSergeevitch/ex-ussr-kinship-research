@@ -5,6 +5,7 @@
 - Separate emigration, arrival and continuous residence on US naturalization papers. Compare each claim with the period the witnesses could attest. ([#405](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/405))
 - Compare both sides of individual census cards and keep disputed household links separate from stated relationships. ([#412](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/412))
 - Check whether registers for a place and year span several inventories. Limit negative findings to the descriptions searched. ([#542](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/542))
+- Verify the years of both entries when records appear to disagree by a year. Use dated pages within the same section when an entry lacks a year. ([#543](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/543))
 
 ## 1.79.0 — 2026-12-17
 
