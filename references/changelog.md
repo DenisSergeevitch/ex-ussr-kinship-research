@@ -1,5 +1,8 @@
 # Release history
 
+## Unreleased
+- Use New York City birth index cards to find census leads by address. Check the certificate for street discrepancies and distinguish birthplace from residence. ([#403](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/403))
+
 ## 1.79.0 — 2026-12-17
 
 - Check for separated households with the same surname in revision returns. Record unread frames and follow signs of a family split across settlements. ([#539](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/539))
