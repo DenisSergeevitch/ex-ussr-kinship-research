@@ -355,6 +355,7 @@ In its guidance read 09.11.2026 (page revised 08.04.2025), GASO reports that pop
 - [ ] For the 1917 All-Russian Agricultural Census verify regional survival. Returns may give household composition, ages and settlers' origins. For Altai (Tomsk) guberniya use the GAAK index (`seed-sources.md`), then inspect the relevant return in an accessible file or agreed request. Consider neighboring same-surname households where they help identify people or test a link. Ordering every matching surname is optional. For payment and external requests follow `correspondence.md` and existing authorization, continuing other available routes.
 - [ ] Family lists (from the 1870s) and village soviet household registers (from the 1930s, in municipal and district archives) can show household membership, birth years and departures.
 - [ ] Compare actual columns in census cards, staff lists and household registers. One form may give only the head and a count, another names and relationships. A name missing from a form without that field is no evidence of absence.
+- [ ] For individual census cards, compare address, family number where shown, household size and relationship to the head. The [1905 Rhode Island census](https://www.familysearch.org/en/search/collection/1542866) files male and female cards separately. Cite both sides where available and check each indexed field against its image. Keep stated relationships distinct from inferred ones. Resolve conflicting family sizes or marital status before identifying a spouse.
 
 ### Civil registration after 1918
 
