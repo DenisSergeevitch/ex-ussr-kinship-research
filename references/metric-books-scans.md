@@ -22,6 +22,20 @@ For a permitted local, nonrecursive image series whose filename numbering and ex
 - Give the supplied or visible locator: filename, PDF page, folio or frame, act number. Distinguish birth, baptism, death and burial dates. Check the section heading on the image when needed. For a short question extract relevant fields. For a verbatim transcript retain structure and original spelling as far as legibility permits.
 - In Catholic and Uniate registers a surname column may be at the side or written vertically. Match it to the correct row. For language formulas see `field-lessons.md` §2.
 
+### Optional crop helpers for Orthodox metrical books (verso)
+
+For a permitted local series of a printed-form Orthodox metrical book (three parts: births, marriages, deaths), the separate [verso](https://github.com/verso-genealogy/verso) library (Apache-2.0, Python 3.14+) can prepare crops for reading. The skill does not bundle it. `uvx` runs it in its own environment without installing it into the skill's Python; its scan commands read and write local files only. Write output outside the frames folder.
+
+```bash
+uvx --python 3.14 --from verso-ru --with "verso-core[scans]" verso scans spread "/path/to/frames" --folio 12об --band 0.30 0.55 --out "/path/to/case/work/spread-12v.jpg"
+```
+
+- `spread --folio 12об --band Y0 Y1` stacks the same height band of a verso and the facing recto, so a row on top is the same act as the row at that height below. Use it when names (verso) and sponsors, witnesses or sureties (recto) sit in separate image files. It does not replace checking the act number on both halves.
+- `crops --part 1|2|3` crops only the name columns of that part at higher zoom; `--with-count` keeps the act-number column, needed to tie a row to its number. `zoom --folio 12об --part 1 --col godparents --row 3 12` cuts one entry at 6×. Rows are an even division of the writing area. If the band misses, widen `--pad` or give `--box` in page fractions.
+- `headers` makes contact sheets of the running headers to find where each part begins. `rows --part 1 --folio 12об 13об` marks entry starts in the number column for checking act boundaries. `check --first N --last M` lists leaves absent from the filenames, with the same limits as `scan_montage.py --audit-only`.
+- `check` and `spread` need files named by folio (`12.jpg`, `12об.jpg`). `crops`, `zoom`, `rows` and `headers` take `--frames` to number by frame position instead. The column presets assume the standard printed form. Check that a crop contains the needed column, and set `--x0`/`--x1` or `--box` otherwise. Each command prints the leaf and page fractions it used. Record them as the crop bounds.
+- Enlargement creates no new detail. Treat crops as a reading aid, verify consequential readings on the original image and preserve the original (see “Resolution and image association” below and `field-lessons.md` §1 on visual reading checks).
+
 ## Searching a register
 
 Reuse a suitable transcription or index when available, applying relevant name, role and date variants. For permitted local page text, `scripts/htr_search.py` can shortlist pages from a transcription using the formats below. When a hit matches several names, check act boundaries and each person’s role before combining them into a family. Verify material details on the image when accessible and preserve the locator and actual search coverage under `search-result-validation.md`.
