@@ -24,26 +24,20 @@ For a permitted local, nonrecursive image series whose filename numbering and ex
 
 ### Optional crop helpers for Orthodox metrical books (verso)
 
-For a permitted local series of a printed-form Orthodox metrical book (three parts: births, marriages, deaths), the separate [verso](https://github.com/verso-genealogy/verso) library (Apache-2.0, Python 3.14+) can prepare crops for reading. The skill does not bundle it. `uvx` runs it in its own environment without installing it into the skill's Python; its scan commands read and write local files only. Write output outside the frames folder.
-
-A typical pass, from finding the parts to one entry at reading zoom (`uvx` downloads Python 3.14 and the packages on first use):
+For a permitted local series of a printed-form Orthodox metrical book, the separate [verso](https://github.com/verso-genealogy/verso) library (Apache-2.0, alpha, Python 3.14+) can prepare crops for reading. The skill does not bundle it. It needs [uv](https://docs.astral.sh/uv/): `uvx` fetches Python 3.14 and the pinned packages into their own environment on first use. Its scan commands read and write local files only. Work on a copy of the frames and create the output folder first.
 
 ```bash
-uvx --python 3.14 --from "verso-core[scans]" --with verso-ru verso scans check "/path/to/frames" --first 12 --last 40
-uvx --python 3.14 --from "verso-core[scans]" --with verso-ru verso scans headers "/path/to/frames" --out "/path/to/case/work/headers"
-uvx --python 3.14 --from "verso-core[scans]" --with verso-ru verso scans crops "/path/to/frames" --part 1 --from 12 --to 20 --out "/path/to/case/work/crops-part1"
-uvx --python 3.14 --from "verso-core[scans]" --with verso-ru verso scans spread "/path/to/frames" --folio 12об --band 0.30 0.55 --out "/path/to/case/work/spread-12v.jpg"
-uvx --python 3.14 --from "verso-core[scans]" --with verso-ru verso scans zoom "/path/to/frames" --folio 12об --part 1 --col godparents --row 3 12 --out "/path/to/case/work/zoom-12v-3.jpg"
-uvx --python 3.14 --from "verso-core[scans]" --with verso-ru verso scans rows "/path/to/frames" --part 1 --folio 12об 13об --out "/path/to/case/work/rows-12v-13v.jpg"
+uvx --python 3.14 --from "verso-core[scans]==0.1.81" --with "verso-ru==0.1.81" verso scans spread "/path/to/frames-copy" --folio 12об --band 0.30 0.55 --out "/path/to/case/work/spread-12v.jpg"
+uvx --python 3.14 --from "verso-core[scans]==0.1.81" --with "verso-ru==0.1.81" verso scans zoom "/path/to/frames-copy" --folio 12об --part 1 --col parents --row 3 12 --out "/path/to/case/work/zoom-12v-3.jpg"
 ```
 
-`verso scans --help` lists all scan commands, and `verso scans <command> --help` lists each command's options, including the `--col` names per part.
-
-- `spread --folio 12об --band Y0 Y1` stacks the same height band of a verso and the facing recto, so a row on top is the same act as the row at that height below. Use it when names (verso) and sponsors, witnesses or sureties (recto) sit in separate image files. It does not replace checking the act number on both halves.
-- `crops --part 1|2|3` crops only the name columns of that part at higher zoom; `--with-count` keeps the act-number column, needed to tie a row to its number. `zoom --folio 12об --part 1 --col godparents --row 3 12` cuts one entry at 6×. Rows are an even division of the writing area. If the band misses, widen `--pad` or give `--box` in page fractions.
-- `headers` makes contact sheets of the running headers to find where each part begins. `rows --part 1 --folio 12об 13об` marks entry starts in the number column for checking act boundaries. `check --first N --last M` lists leaves absent from the filenames and exits 1 when it finds any, with the same limits as `scan_montage.py --audit-only`.
-- `check` and `spread` need files named by folio (`12.jpg`, `12об.jpg`). `crops`, `zoom`, `rows` and `headers` take `--frames` to number by frame position instead. The column presets assume the standard printed form. Check that a crop contains the needed column, and set `--x0`/`--x1` or `--box` otherwise. Each command prints the leaf and page fractions it used. Record them as the crop bounds.
-- Enlargement creates no new detail. Treat crops as a reading aid, verify consequential readings on the original image and preserve the original (see “Resolution and image association” below and `field-lessons.md` §1 on visual reading checks).
+- `spread --folio 12об --band Y0 Y1` stacks the same height band of a verso and the facing recto, so a row on top is the same act as the row at that height below. Use it when names (verso) and sponsors or sureties (recto) sit in separate image files. Still check the act number on both halves.
+- `zoom` cuts one entry at 6×. `--row N OF` is an even division of the writing area; if it misses, widen `--pad` or give `--box` in leaf fractions. `crops --part 1|2|3 --out DIR` crops the name columns of a part (`--with-count` keeps the act number, `--verso-only` skips rectos). `headers --out DIR` makes contact sheets of running headers to find where each part begins.
+- Column presets were measured on one book's layout. Treat them as a starting box, check that the crop holds the needed column, and set `--x0`/`--x1` or `--box` otherwise. `spread` prints the band and `zoom` the window it cut: record them as the crop bounds.
+- Filenames are read as folios (`12.jpg`, `12об.jpg`). Unless folios were assigned from verified anchors, pass `--frames` (on `crops`, `zoom`, `rows`, `headers`) so numbers mean frame positions. `spread` needs folio names. Make a folio-named copy rather than renaming originals.
+- `check --first N --last M` reports gaps between the first and last leaf present, duplicates and files outside the range, and exits 1 on any. It does not report leaves missing at either end: compare its first and last leaf with the inventory.
+- For `spread`, `zoom` and `rows`, `--out` is a `.jpg` path in an existing folder. Without it they write into the frames folder, where later runs read the output as pages. HEIC frames need `verso-core[scans,heic]`. Do not run `verso scans jpeg` on originals: it replaces each HEIC with a JPEG. On Windows set `PYTHONUTF8=1` so Cyrillic output does not fail on the console encoding.
+- Enlargement creates no new detail. Verify consequential readings on the original image (see “Resolution and image association” below and `field-lessons.md` §1 on visual reading checks).
 
 ## Searching a register
 
