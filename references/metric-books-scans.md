@@ -26,13 +26,22 @@ For a permitted local, nonrecursive image series whose filename numbering and ex
 
 For a permitted local series of a printed-form Orthodox metrical book (three parts: births, marriages, deaths), the separate [verso](https://github.com/verso-genealogy/verso) library (Apache-2.0, Python 3.14+) can prepare crops for reading. The skill does not bundle it. `uvx` runs it in its own environment without installing it into the skill's Python; its scan commands read and write local files only. Write output outside the frames folder.
 
+A typical pass, from finding the parts to one entry at reading zoom (`uvx` downloads Python 3.14 and the packages on first use):
+
 ```bash
-uvx --python 3.14 --from verso-ru --with "verso-core[scans]" verso scans spread "/path/to/frames" --folio 12об --band 0.30 0.55 --out "/path/to/case/work/spread-12v.jpg"
+uvx --python 3.14 --from "verso-core[scans]" --with verso-ru verso scans check "/path/to/frames" --first 12 --last 40
+uvx --python 3.14 --from "verso-core[scans]" --with verso-ru verso scans headers "/path/to/frames" --out "/path/to/case/work/headers"
+uvx --python 3.14 --from "verso-core[scans]" --with verso-ru verso scans crops "/path/to/frames" --part 1 --from 12 --to 20 --out "/path/to/case/work/crops-part1"
+uvx --python 3.14 --from "verso-core[scans]" --with verso-ru verso scans spread "/path/to/frames" --folio 12об --band 0.30 0.55 --out "/path/to/case/work/spread-12v.jpg"
+uvx --python 3.14 --from "verso-core[scans]" --with verso-ru verso scans zoom "/path/to/frames" --folio 12об --part 1 --col godparents --row 3 12 --out "/path/to/case/work/zoom-12v-3.jpg"
+uvx --python 3.14 --from "verso-core[scans]" --with verso-ru verso scans rows "/path/to/frames" --part 1 --folio 12об 13об --out "/path/to/case/work/rows-12v-13v.jpg"
 ```
+
+`verso scans --help` lists all scan commands, and `verso scans <command> --help` lists each command's options, including the `--col` names per part.
 
 - `spread --folio 12об --band Y0 Y1` stacks the same height band of a verso and the facing recto, so a row on top is the same act as the row at that height below. Use it when names (verso) and sponsors, witnesses or sureties (recto) sit in separate image files. It does not replace checking the act number on both halves.
 - `crops --part 1|2|3` crops only the name columns of that part at higher zoom; `--with-count` keeps the act-number column, needed to tie a row to its number. `zoom --folio 12об --part 1 --col godparents --row 3 12` cuts one entry at 6×. Rows are an even division of the writing area. If the band misses, widen `--pad` or give `--box` in page fractions.
-- `headers` makes contact sheets of the running headers to find where each part begins. `rows --part 1 --folio 12об 13об` marks entry starts in the number column for checking act boundaries. `check --first N --last M` lists leaves absent from the filenames, with the same limits as `scan_montage.py --audit-only`.
+- `headers` makes contact sheets of the running headers to find where each part begins. `rows --part 1 --folio 12об 13об` marks entry starts in the number column for checking act boundaries. `check --first N --last M` lists leaves absent from the filenames and exits 1 when it finds any, with the same limits as `scan_montage.py --audit-only`.
 - `check` and `spread` need files named by folio (`12.jpg`, `12об.jpg`). `crops`, `zoom`, `rows` and `headers` take `--frames` to number by frame position instead. The column presets assume the standard printed form. Check that a crop contains the needed column, and set `--x0`/`--x1` or `--box` otherwise. Each command prints the leaf and page fractions it used. Record them as the crop bounds.
 - Enlargement creates no new detail. Treat crops as a reading aid, verify consequential readings on the original image and preserve the original (see “Resolution and image association” below and `field-lessons.md` §1 on visual reading checks).
 
