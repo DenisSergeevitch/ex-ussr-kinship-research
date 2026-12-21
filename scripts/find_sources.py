@@ -84,6 +84,8 @@ def search(rows, terms, record=None, year=None, labels=None):
 # Limited subject vocabulary for finding aids, separate from literal search.
 STEMS = tuple(tuple(group.split()) for group in (
     "метрик метрич метрыч metryk",
+    "лютеран лютэран lutheran luterā",
+    "ранен поранен паранен wounded",
     "приход параф parish parafi",
     "ревиз ревіз рэвіз revision",
     "купец купц купеч merchant",
@@ -119,6 +121,8 @@ PLACES = tuple(tuple(group.split()) for group in (
     "харьков харків kharkiv kharkov",
     "могилев магілеў могильов mogilev mahilio",
     "минск мінск minsk",
+    "гродн гродзен гарадзен grodn hrodn",
+    "полтав палтаў poltav",
     "курск курськ kursk",
     "одесс одеса одеси одесі одеськ odesa odessa",
     "подолия подолии поділл подільськ podoli",
@@ -130,7 +134,7 @@ PLACES = tuple(tuple(group.split()) for group in (
     "днепропетров дніпропетров dnipropetrov",
     "воронеж воронез voronezh",
 ))
-PLACE_KEYS = {group[0] for group in PLACES}
+PLACE_KEYS = {group[0] for group in PLACES} | {"рига"}
 COUNTRY_HINTS = {"вильнюс": "литва", "ташкент": "узбек"}
 VOCABULARY = STEMS + PLACES
 IGNORE = set("для или как где ищу найти искать про год года книги книг кнігі предка архив архивов "
@@ -139,9 +143,11 @@ IGNORE = set("для или как где ищу найти искать про 
 
 def concepts(text):
     text = text.casefold().replace("ё", "е")
+    text = re.sub(r"\b(?:r[iī]gas?|риг[аеуи]|ригой|рижск\w*)\b", "рига", text)
+    text = re.sub(r"\bпамятн\w* книж(?:к\w*|ек)\b", "памятныекнижки", text)
     # Distinguish the governorate from the town of Подольск near Moscow.
     text = re.sub(r"\bподольск\w*\s+губерни\w*", "подолия", text)
-    text = re.sub(r"\bparish (?:registers?|records?|books?)\b", "метрики приход", text)
+    text = re.sub(r"\b(?:parish|baptism(?:al)?) (?:registers?|records?|books?)\b", "метрики приход", text)
     text = re.sub(r"\b(?:пропа(?:л[аи]?|вш\w*) без вести|без вести пропавш\w*|missing in action|зник\w* безвісти)\b",
                   "пропавшие", text)
     text = re.sub(r"\b(?:перв\w* миров\w*|перш\w* світов\w*|world war (?:i|one|1)|wwi|ww1)\b", "пмв", text)
@@ -181,11 +187,11 @@ def suggestions(rows, terms, record, year, labels):
             counts.update(matched)
 
     def score(hit):
-        # A rare place in a description can matter more than a generic title.
         row, matched, title_hits = hit
-        rarity = -min(counts[word] for word in matched)
-        return (len(matched), bool(matched & PLACE_KEYS), rarity, row.label in labels,
-                title_hits, priority(row, record, year))
+        # Give place names a boost without letting a broad country outweigh
+        # a much more specific record type (e.g. lists of wounded soldiers).
+        rarity = -min(counts[word] if word in PLACE_KEYS else 2 * counts[word] for word in matched)
+        return len(matched), rarity, row.label in labels, title_hits, priority(row, record, year)
 
     return [hit[0] for hit in sorted(hits, key=score, reverse=True)]
 

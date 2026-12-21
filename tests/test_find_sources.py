@@ -124,6 +124,11 @@ class FindSourcesTest(unittest.TestCase):
 
     def test_suggestions_for_mixed_languages_and_destinations(self):
         examples = [
+            ("метрычныя кнігі Гродзенскай губерні", "niab-grodno.by"),
+            ("шлюб на Полтавщині", "e-resource.poltava.archives.gov.ua"),
+            ("Lutheran baptism registers in Riga", "raduraksti.arhivi.lv"),
+            ("про купцов в памятных книжках Томска", "nlr.ru/elibrarypro/memo/RA5888/"),
+            ("картки поранених у російській армії", "gwar.mil.ru"),
             ("Evacuation to Tashkent", "evacuation.archive.uz"),
             ("metryki parafii w Wilnie", "epaveldas.lt"),
             ("Купечество в Одессе", "archive.od.gov.ua"),
@@ -139,6 +144,16 @@ class FindSourcesTest(unittest.TestCase):
                 hits = finder.suggestions(self.rows, [query], None, None, set())
                 self.assertTrue(any(domain in r.url for r in hits[:3]), hits[:3])
         self.assertFalse(finder.concepts("Подольск") & finder.concepts("Поділля"))
+
+    def test_specific_records_can_outrank_broad_geography(self):
+        rows = list(finder.catalogue(
+            "| A | Birth records | url | Россия |\n"
+            "| A | Parish books | url | Россия |\n"
+            "| B | Census | url | Россия |\n"
+            "| B | Casualties | url | Списки раненых |\n"
+        ))
+        hits = finder.suggestions(rows, ["wounded soldiers Russia"], None, None, set())
+        self.assertEqual(hits[0], rows[-1])
 
     def test_missing_in_action_is_a_phrase_and_not_a_conflict(self):
         for term in ("зник безвісти", "пропал без вести", "без вести пропавшие", "missing in action"):
