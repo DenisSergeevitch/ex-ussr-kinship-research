@@ -4,7 +4,7 @@ Use for «Память героев Великой войны 1914–1918» (GWA
 
 ## Choose a query
 
-For enlisted casualties, also try the СВРТ surname index in `seed-sources.md` and follow its printed list and page. For a St George Cross check the degree and surname letter. For a known unit try the РГВИА inventory by formation and date. Compare the underlying records with GWAR before treating hits as independent.
+For enlisted casualties, also try the СВРТ surname index in `seed-sources.md` and follow its printed list and page. The СВРТ St George Cross page listed alphabetic sections for classes I and II only at review. Check other classes in award rolls and orders. For a known unit try the РГВИА inventory by formation and date. Compare the underlying records with GWAR before treating hits as independent.
 
 Start with distinguishing personal features. If the surname is distorted or the family circle needs checking, search a bounded historical locality within source rules. Volosts can share names and scribes made mistakes. Server-side filters cannot establish that every result belongs to the intended place.
 

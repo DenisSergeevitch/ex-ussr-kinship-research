@@ -401,6 +401,7 @@ Verification on 29.10.2026 covered the Chamber form and help on its [нотар�
 
 ### Evacuation, 1941–1945
 
+- [ ] Check departure cards alongside arrival lists (e.g. Leningrad and Tomsk in `seed-sources.md`). Follow list, page and entry references on the card. See §4 for an example.
 - [ ] Seek evacuee lists in destination archives (oblast and district archives, executive committees).
 - [ ] Check location and access for the Central Evacuated Population Reference Bureau card index (Buguruslan).
 
@@ -409,6 +410,7 @@ Verification on 29.10.2026 covered the Chamber form and help on its [нотар�
 - [ ] For Arolsen and German civil registers, name forms and reading indexes see `germany-forced-labour.md`.
 - [ ] Arolsen Archives online collections include registration cards, camp lists and forced-labor documents.
 - [ ] Prisoner-of-war cards in ОБД «Мемориал» and camp memorial projects (e.g. Zeithain in `seed-sources.md`).
+- [ ] For camps in Belarus check the 2004 camp guide by number and period. For foreign war graves in Norway compare Krigsgraver person and cemetery records with the original burial and reburial evidence.
 
 **Soviet POW card, 1941–1945 → source list.** If the card cites another document, examine both accessible sides and transcribe the reference verbatim with its position, camp designation and doubtful readings. Save locator and access for each side per `evidence-protocol.md`. Leave unread text open.
 [STSG's Personalkarte I guide](https://www.stsg.de/cms/dokstelle/content/auskuenfte/sowjetische-buerger/kriegsgefangene/dokumententypen/personalkarte-i/personalkarte) helps identify fields on this form. It cannot establish the referenced list's contents.
