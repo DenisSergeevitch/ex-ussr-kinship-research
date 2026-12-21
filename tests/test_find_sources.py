@@ -122,6 +122,41 @@ class FindSourcesTest(unittest.TestCase):
                 self.assertTrue(any(expected in row.url for row in hits[:5]))
         self.assertFalse(finder.search(self.rows, ["из Ленинграда эвакуировали в Томск"]))
 
+    def test_suggestions_for_mixed_languages_and_destinations(self):
+        examples = [
+            ("Evacuation to Tashkent", "evacuation.archive.uz"),
+            ("metryki parafii w Wilnie", "epaveldas.lt"),
+            ("Купечество в Одессе", "archive.od.gov.ua"),
+            ("парафії Поділля", "dahmo.gov.ua"),
+            ("Підпілля та партизани", "memory-book.ua"),
+            ("ревизии Курской губернии", "archive.rkursk.ru"),
+            ("revision lists Minsk", "niab.by"),
+            ("Soviet POWs in German captivity", "stsg.de"),
+            ("Hungarian POW in Soviet custody", "mnl.gov.hu"),
+        ]
+        for query, domain in examples:
+            with self.subTest(query=query):
+                hits = finder.suggestions(self.rows, [query], None, None, set())
+                self.assertTrue(any(domain in r.url for r in hits[:3]), hits[:3])
+        self.assertFalse(finder.concepts("Подольск") & finder.concepts("Поділля"))
+
+    def test_missing_in_action_is_a_phrase_and_not_a_conflict(self):
+        for term in ("зник безвісти", "пропал без вести", "без вести пропавшие", "missing in action"):
+            hits = finder.suggestions(self.rows, [term], None, None, set())
+            urls = [row.url for row in hits[:5]]
+            for site in ("obd-memorial.ru", "pamyat-naroda.ru", "1914.svrt.ru"):
+                self.assertTrue(any(site in url for url in urls), (term, urls))
+        hits = finder.suggestions(self.rows, ["пропала без вести в Первую мировую"], None, None, set())
+        self.assertIn("1914.svrt.ru", hits[0].url)
+
+    def test_suggestions_match_captions_but_not_shared_reference_paths(self):
+        rows = list(finder.catalogue(
+            "| B | Some region | url | See [route](regions-uzbekistan.md) and `other-uzbekistan.md` |\n"
+            "| A | Index | url | [Узбекистан](regions.md) |\n"
+        ))
+        self.assertEqual(finder.suggestions(rows, ["Uzbekistan"], None, None, set()), rows[1:])
+        self.assertEqual(finder.search(rows, ["uzbekistan"]), rows[:1])
+
     def test_suggestions_distinguish_partial_matches_and_expand_original_rows(self):
         args = ["--suggest", "пленные", "Норвегия", "--limit", "2"]
         header, *hits = self.run_cli(*args)

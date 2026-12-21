@@ -83,12 +83,14 @@ def search(rows, terms, record=None, year=None, labels=None):
 
 # Limited subject vocabulary for finding aids, separate from literal search.
 STEMS = tuple(tuple(group.split()) for group in (
-    "метрик метрич метрыч",
-    "приход параф parish",
+    "метрик метрич метрыч metryk",
+    "приход параф parish parafi",
     "ревиз ревіз рэвіз revision",
     "купец купц купеч merchant",
     "эваку еваку evacu",
     "партизан партызан partisan",
+    "подполь підпіл",
+    "советск радянськ савецк soviet",
     "военноплен військовополон ваеннапалон пленн полонен",
     "лагер табор",
     "шталаг шталаґ stalag",
@@ -101,6 +103,10 @@ STEMS = tuple(tuple(group.split()) for group in (
     "ветеран veteran",
     "репресс репрес рэпрэс repression",
     "георгиев георгіїв",
+    "генеалогічн генеалогическ генеалагічн genealogical",
+    "потер втрат casualt losses",
+))
+PLACES = tuple(tuple(group.split()) for group in (
     "беларус белорус білорус belarus",
     "украин україн украін ukrain",
     "росси росій расій russia",
@@ -112,19 +118,32 @@ STEMS = tuple(tuple(group.split()) for group in (
     "норвег норвез norway norwegian",
     "харьков харків kharkiv kharkov",
     "могилев магілеў могильов mogilev mahilio",
+    "минск мінск minsk",
+    "курск курськ kursk",
+    "одесс одеса одеси одесі одеськ odesa odessa",
+    "подолия подолии поділл подільськ podoli",
+    "литва литвы литве литов litwa lithuan",
+    "вильнюс вільнюс vilnius wilno wilnie wilna вильно вильна",
+    "узбек ўзбек uzbek",
+    "ташкент тошкент toshkent tashkent",
     "тульск тула тулы туле тулу tula",
     "днепропетров дніпропетров dnipropetrov",
     "воронеж воронез voronezh",
-    "генеалогічн генеалогическ генеалагічн genealogical",
-    "потер втрат casualt losses",
 ))
+PLACE_KEYS = {group[0] for group in PLACES}
+COUNTRY_HINTS = {"вильнюс": "литва", "ташкент": "узбек"}
+VOCABULARY = STEMS + PLACES
 IGNORE = set("для или как где ищу найти искать про год года книги книг кнігі предка архив архивов "
-             "область области області the for and records".split())
+             "область области області губернии губерния без под году какой the for and records during name unknown".split())
 
 
 def concepts(text):
     text = text.casefold().replace("ё", "е")
+    # Distinguish the governorate from the town of Подольск near Moscow.
+    text = re.sub(r"\bподольск\w*\s+губерни\w*", "подолия", text)
     text = re.sub(r"\bparish (?:registers?|records?|books?)\b", "метрики приход", text)
+    text = re.sub(r"\b(?:пропа(?:л[аи]?|вш\w*) без вести|без вести пропавш\w*|missing in action|зник\w* безвісти)\b",
+                  "пропавшие", text)
     text = re.sub(r"\b(?:перв\w* миров\w*|перш\w* світов\w*|world war (?:i|one|1)|wwi|ww1)\b", "пмв", text)
     text = re.sub(r"\b(?:prisoners? of war|pows?|плен[ауе]?)\b", "военнопленные", text)
     text = re.sub(r"\bcamps?\b", "лагеря", text)
@@ -133,13 +152,21 @@ def concepts(text):
     text = re.sub(r"(?<=\w)(ск|ськ)(?:ий|ій|ого|ому|ом|им|ая|ой|ую|а|ої)\b", r"\1", text)
     text = re.sub(r"(?<=\w)(овк|івк)(?:а|и|е|у|ой|ою)\b", r"\1", text)
     words = set(re.findall(r"[^\W\d_]{3,}", text))
-    return {next((group[0] for group in STEMS if word.startswith(group)), word) for word in words}
+    return {next((group[0] for group in VOCABULARY if word.startswith(group)), word) for word in words}
+
+
+def visible_text(body):
+    """Keep link captions without treating shared file names as place names."""
+    body = re.sub(r"\]\([^)]*\)", "]", body)
+    return re.sub(r"https?://\S+|\S+\.md\b", "", body)
 
 
 def suggestions(rows, terms, record, year, labels):
     """Rank overlapping topics and places, including leads outside the selected regions."""
     check_labels(rows, labels)
     wanted = concepts(" ".join(terms)) - IGNORE
+    # Also look for country-level finding aids. A hit does not establish local coverage.
+    wanted.update(country for city, country in COUNTRY_HINTS.items() if city in wanted)
     if not wanted:
         raise ValueError("supply a topic or place of at least three letters")
 
@@ -147,7 +174,7 @@ def suggestions(rows, terms, record, year, labels):
     counts = Counter()
     for row in rows:
         title = wanted & concepts(row.label)
-        body = re.sub(r"https?://\S+", "", row.raw.split("|", 4)[-1])
+        body = visible_text(row.raw.split("|", 4)[-1])
         matched = title | (wanted & concepts(body))
         if matched:
             hits.append((row, matched, len(title)))
@@ -157,7 +184,8 @@ def suggestions(rows, terms, record, year, labels):
         # A rare place in a description can matter more than a generic title.
         row, matched, title_hits = hit
         rarity = -min(counts[word] for word in matched)
-        return len(matched), rarity, row.label in labels, title_hits, priority(row, record, year)
+        return (len(matched), bool(matched & PLACE_KEYS), rarity, row.label in labels,
+                title_hits, priority(row, record, year))
 
     return [hit[0] for hit in sorted(hits, key=score, reverse=True)]
 
