@@ -58,11 +58,17 @@ For a known source, read the matching row in `seed-sources.md` directly. To comb
 ```bash
 python3 scripts/find_sources.py --region belarus --region ukraine --record parish --year 1888
 python3 scripts/find_sources.py --full 'НИАБ' 'ревиз'
+python3 scripts/find_sources.py --suggest --region ukraine --full 'партизани України'
+python3 scripts/find_sources.py --suggest --limit 5 'эвакуация Ленинград Томск'
 ```
 
 With no text, `--region` lists the matching and shared routes from `regional-source-routes.md`. Literal terms search all non-quarantined rows together, ignoring case. Region then affects only ranking. Record keywords and recognizable title dates affect order only. Publication dates may differ from coverage.
 
-Use `--full` for narrow queries or pass selected line numbers together with `--lines` from the same catalogue revision. Check the full rows, verification notes and relevant §5 guidance. Record actual checks separately. A catalogue miss leaves other terms and custodians open.
+For discovery, `--suggest` takes topic and place words (at least three letters). It uses partial matches, limited multilingual word families and ё/е folding. More matching concepts, rarer terms, regional routes and title hits rank higher. It shows ten rows by default. Try a larger `--limit`, different terms or literal lookup for precise names, dates, call numbers and URLs. Suggestions can miss sources or include unrelated places.
+
+Use `--full` for narrow queries or pass selected line numbers together with `--lines` from the same catalogue revision. Read the full rows, verification notes and relevant §5 guidance. The helper works offline. For each promising route, run the relevant search on the site or browse the applicable inventory, volume or page. Log the query, coverage and result or specific blocker. Keep untried routes pending. A catalogue miss leaves other terms and custodians open.
+
+For example, check a Leningrad evacuation card for relatives travelling together, departure date and destination. If the destination fits, check Tomsk's arrival index under abbreviated names and follow its file reference. Compare the household, dates and route. Establish whether both entries derive from the same list before counting corroboration.
 
 - Start with the record creator and administrative jurisdiction.
 - Check the file's inclusive dates and what survives.

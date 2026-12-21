@@ -3,6 +3,18 @@ version: "1.81.0"
 
 # Reasoning cases, not executable model evaluations.
 logic_cases:
+  - id: evacuation_origin_arrival_and_access
+    request: "Fictional case. A note says a family left besieged Leningrad for Tomsk in 1942. The departure portal times out. The destination index shows a matching surname and abbreviated given name. How can we test the link?"
+    expected:
+      - "Identify both departure and arrival routes. Log the timeout without reporting a negative search. Continue with the Tomsk name index and its referenced file."
+      - "Compare co-travellers, dates, places and other identifiers. Check whether the entries copy the same list before claiming independent support."
+
+  - id: parish_clue_and_missing_locality
+    request: "Fictional case. The family knew a Ukrainian village under a different spelling. A district guide mentions a church, but a literal catalogue search for the modern spelling finds no record. How should the search proceed?"
+    expected:
+      - "Use spelling variants, the historical district, regional holdings and the parish catalogue. Test the guide's church lead against dated parish coverage and the actual book."
+      - "Keep the place and affiliation provisional. A suggestion or an empty catalogue result establishes neither kinship nor record survival."
+
   - id: regional_explicit_user_source_missing_from_catalogue
     request: "Fictional research: a user asks for an ancestor's parents in a historical Ukrainian village and explicitly supplies a specialist site not listed in the skill. The site has a record-level search, but only its homepage was opened. The ancestor's tree already links to a church register. Can the agent report that both assigned sources were searched?"
     expected:
