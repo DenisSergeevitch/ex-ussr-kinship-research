@@ -4,6 +4,7 @@
 import argparse
 import re
 import sys
+from collections import Counter
 from pathlib import Path
 from typing import NamedTuple
 
@@ -63,10 +64,14 @@ def priority(row, record, year):
     return match, dated
 
 
-def search(rows, terms, record=None, year=None, labels=None):
-    labels = labels or set()
+def check_labels(rows, labels):
     if labels and not labels <= {row.label for row in rows}:
         raise ValueError("unresolved route labels. Check regional-source-routes.md and seed-sources.md")
+
+
+def search(rows, terms, record=None, year=None, labels=None):
+    labels = labels or set()
+    check_labels(rows, labels)
     if terms:
         # Keep matches outside the curated routes, including successor archives.
         terms = [term.casefold() for term in terms]
@@ -76,10 +81,83 @@ def search(rows, terms, record=None, year=None, labels=None):
     return sorted(hits, key=lambda row: (row.label in labels, priority(row, record, year)), reverse=True)
 
 
+# Limited subject vocabulary for finding aids, separate from literal search.
+STEMS = tuple(tuple(group.split()) for group in (
+    "метрик метрич метрыч",
+    "приход параф parish",
+    "ревиз ревіз рэвіз revision",
+    "купец купц купеч merchant",
+    "эваку еваку evacu",
+    "партизан партызан partisan",
+    "военноплен військовополон ваеннапалон пленн полонен",
+    "лагер табор",
+    "шталаг шталаґ stalag",
+    "захорон похован пахаван burial grave",
+    "медальон медальйон",
+    "наград нагород узнагарод award",
+    "ветеран veteran",
+    "репресс репрес рэпрэс repression",
+    "георгиев георгіїв",
+    "беларус белорус білорус belarus",
+    "украин україн украін ukrain",
+    "росси росій расій russia",
+    "ленинград ленінград leningrad",
+    "томск томськ tomsk",
+    "москв москов moscow",
+    "мурман murmansk",
+    "норвег норвез norway norwegian",
+    "харьков харків kharkiv kharkov",
+    "могилев магілеў могильов mogilev mahilio",
+    "тульск тула тулы туле тулу tula",
+    "днепропетров дніпропетров dnipropetrov",
+    "воронеж воронез voronezh",
+    "генеалогічн генеалогическ генеалагічн genealogical",
+    "потер втрат casualt losses",
+))
+IGNORE = set("для или как где ищу найти искать про год года книги книг кнігі предка архив архивов "
+             "область области області the for and records".split())
+
+
+def concepts(text):
+    text = text.casefold().replace("ё", "е")
+    text = re.sub(r"\bparish (?:registers?|records?|books?)\b", "метрики приход", text)
+    text = re.sub(r"\b(?:перв\w* миров\w*|перш\w* світов\w*|world war (?:i|one|1)|wwi|ww1)\b", "пмв", text)
+    text = re.sub(r"\b(?:prisoners? of war|pows?|плен[ауе]?)\b", "военнопленные", text)
+    text = re.sub(r"\bcamps?\b", "лагеря", text)
+    words = set(re.findall(r"[^\W\d_]{3,}", text))
+    return {next((group[0] for group in STEMS if word.startswith(group)), word) for word in words}
+
+
+def suggestions(rows, terms, record, year, labels):
+    """Rank overlapping topics and places, including leads outside the selected regions."""
+    check_labels(rows, labels)
+    wanted = concepts(" ".join(terms)) - IGNORE
+    if not wanted:
+        raise ValueError("supply a topic or place of at least three letters")
+
+    hits = []
+    counts = Counter()
+    for row in rows:
+        title = wanted & concepts(row.label)
+        body = re.sub(r"https?://\S+", "", row.raw.split("|", 4)[-1])
+        matched = title | (wanted & concepts(body))
+        if matched:
+            hits.append((row, matched, len(title)))
+            counts.update(matched)
+
+    def score(hit):
+        # A rare place in a description can matter more than a generic title.
+        row, matched, title_hits = hit
+        rarity = -min(counts[word] for word in matched)
+        return len(matched), rarity, row.label in labels, title_hits, priority(row, record, year)
+
+    return [hit[0] for hit in sorted(hits, key=score, reverse=True)]
+
+
 def lookup(args):
     rows = list(catalogue((REFERENCES / "seed-sources.md").read_text(encoding="utf-8")))
     if args.lines:
-        if args.terms or args.region or args.year or args.record:
+        if args.terms or args.region or args.year or args.record or args.suggest:
             raise ValueError("use --lines alone with line numbers from the current shortlist")
         by_line = {r.line: r for r in rows}
         if not set(args.lines) <= by_line.keys():
@@ -90,13 +168,19 @@ def lookup(args):
         routes = (REFERENCES / "regional-source-routes.md").read_text(encoding="utf-8")
         for region in args.region:
             labels.update(regional_labels(routes, region))
+    if args.suggest:
+        hits = suggestions(rows, args.terms, args.record, args.year, labels)
+        limit = args.limit or 10
+        return f"Topic suggestions (partial matches, {len(hits)} candidates before limit)", hits[:limit]
     scope = "Catalogue text" if args.terms else ", ".join(args.region) + " + shared routes only"
     return scope, search(rows, args.terms, args.record, args.year, labels)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("terms", nargs="*", help="literal substrings required in the same row, ignoring case")
+    parser.add_argument("--suggest", action="store_true", help="rank partial topic/place matches with selected word variants")
+    parser.add_argument("--limit", type=int, help="maximum suggestions to show (default 10)")
+    parser.add_argument("terms", nargs="*", help="by default, literal substrings required in the same row, ignoring case")
     parser.add_argument("--region", choices=REGIONS, action="append",
                         help="repeat to combine regional and shared routes, or prioritize them in text searches")
     parser.add_argument("--record", choices=HINTS, help="rank keyword matches first")
@@ -104,6 +188,8 @@ def main():
     parser.add_argument("--lines", type=int, nargs="+", help="read full rows by current shortlist line numbers")
     parser.add_argument("--full", action="store_true", help="include full catalogue rows with caveats and links")
     args = parser.parse_args()
+    if args.limit is not None and (not args.suggest or args.limit < 1):
+        parser.error("--limit requires --suggest and a positive number")
     if not (args.lines or args.region or args.terms) or any(not term.strip() for term in args.terms):
         parser.error("supply line numbers, a region or nonempty search terms")
     if args.year is not None and not 1000 <= args.year <= 2999:
