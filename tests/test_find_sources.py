@@ -109,6 +109,11 @@ class FindSourcesTest(unittest.TestCase):
             ("георгиевский кавалер", None, "1914-4.htm"),
             ("из Ленинграда эвакуировали в Томск", None, "tomica.ru/evacuated"),
             ("из Ленинграда эвакуировали в Томск", None, "evacuation.spbarchives.ru"),
+            ("Село Бабайковка Новомосковского уезда", "ukraine", "otkudarodom.ua"),
+            ("военные моряки описи флота", None, "rgavmf.ru"),
+            ("партизанское движение награждение отряда", None, "nagrady-partizan"),
+            ("картотека эвакуированных", None, "evacuation.spbarchives.ru"),
+            ("эвакуированные Саратов", None, "forum.vgd.ru"),
         ]
         for query, region, expected in examples:
             with self.subTest(query=query, expected=expected):

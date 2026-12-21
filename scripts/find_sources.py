@@ -94,7 +94,10 @@ STEMS = tuple(tuple(group.split()) for group in (
     "шталаг шталаґ stalag",
     "захорон похован пахаван burial grave",
     "медальон медальйон",
-    "наград нагород узнагарод award",
+    "наград награжд нагород узнагарод award",
+    "отряд загін атрад detachment",
+    "моряк флот navy naval sailor",
+    "картотек",
     "ветеран veteran",
     "репресс репрес рэпрэс repression",
     "георгиев георгіїв",
@@ -105,6 +108,7 @@ STEMS = tuple(tuple(group.split()) for group in (
     "томск томськ tomsk",
     "москв москов moscow",
     "мурман murmansk",
+    "саратов saratov",
     "норвег норвез norway norwegian",
     "харьков харків kharkiv kharkov",
     "могилев магілеў могильов mogilev mahilio",
@@ -124,6 +128,10 @@ def concepts(text):
     text = re.sub(r"\b(?:перв\w* миров\w*|перш\w* світов\w*|world war (?:i|one|1)|wwi|ww1)\b", "пмв", text)
     text = re.sub(r"\b(?:prisoners? of war|pows?|плен[ауе]?)\b", "военнопленные", text)
     text = re.sub(r"\bcamps?\b", "лагеря", text)
+    # Match common place forms such as Новомосковского / Новомосковский
+    # and Бабайковке / Бабайковка without changing the displayed spelling.
+    text = re.sub(r"(?<=\w)(ск|ськ)(?:ий|ій|ого|ому|ом|им|ая|ой|ую|а|ої)\b", r"\1", text)
+    text = re.sub(r"(?<=\w)(овк|івк)(?:а|и|е|у|ой|ою)\b", r"\1", text)
     words = set(re.findall(r"[^\W\d_]{3,}", text))
     return {next((group[0] for group in STEMS if word.startswith(group)), word) for word in words}
 
