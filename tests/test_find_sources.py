@@ -125,6 +125,10 @@ class FindSourcesTest(unittest.TestCase):
     def test_suggestions_for_mixed_languages_and_destinations(self):
         examples = [
             ("метрычныя кнігі Гродзенскай губерні", "niab-grodno.by"),
+            ("перапіс насельніцтва Беларусі", "metrics.tilda.ws/perepis1897"),
+            ("Lithuanian Jewish records", "litvaksig.org"),
+            ("погибшие красноармейцы", "obd-memorial.ru"),
+            ("латвийские церковные книги", "raduraksti.arhivi.lv"),
             ("шлюб на Полтавщині", "e-resource.poltava.archives.gov.ua"),
             ("Lutheran baptism registers in Riga", "raduraksti.arhivi.lv"),
             ("про купцов в памятных книжках Томска", "nlr.ru/elibrarypro/memo/RA5888/"),
@@ -144,6 +148,8 @@ class FindSourcesTest(unittest.TestCase):
                 hits = finder.suggestions(self.rows, [query], None, None, set())
                 self.assertTrue(any(domain in r.url for r in hits[:3]), hits[:3])
         self.assertFalse(finder.concepts("Подольск") & finder.concepts("Поділля"))
+        self.assertEqual(finder.concepts("перапіс"), finder.concepts("census"))
+        self.assertFalse(finder.concepts("перапіс") & finder.concepts("переписка"))
 
     def test_specific_records_can_outrank_broad_geography(self):
         rows = list(finder.catalogue(
