@@ -119,7 +119,7 @@ Use `references/ex-ussr-locale-guide.md` for boundary or language shifts, distor
 
 1. Work back one link at a time from the latest reliable event. Burial alone cannot establish origin. For 20th-century urban lives try employers or addresses.
 2. Select records by question, place, period, coverage and access. Use the general checks and relevant topics in `references/source-strategy.md` §12. Revisit as clues change.
-3. For historical Belarus or Ukraine consult `references/regional-source-routes.md` for relevant jurisdictions, including cross-border routes. Look beyond the list as needed. For any region check full matching rows and verification notes in `references/seed-sources.md` for provenance and currency.
+3. Follow supplied citations. For historical Belarus or Ukraine consult `references/regional-source-routes.md`, including cross-border routes. For any region, `references/source-strategy.md` §4 covers optional offline `--suggest` discovery. Read matching `references/seed-sources.md` rows and verification notes. Keep unlisted sources in scope.
 4. Build queries with variants, places, year ranges, relatives, occupation, unit and call numbers. Follow index and family-page leads to originals, including useful family publications/photos. Log searches and limits. Track hypotheses, distinguishing checks and gaps in the case plan.
 
 For unknown parents or candidate families use `references/source-strategy.md` §2. Reuse supplied records and local indexes. Treat hits and participants as leads pending source and identity checks. Seek a distinguishing record.

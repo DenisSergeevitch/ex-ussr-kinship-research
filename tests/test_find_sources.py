@@ -88,8 +88,120 @@ class FindSourcesTest(unittest.TestCase):
         self.assertTrue(finder.priority(publication, None, 1913)[1])
         self.assertFalse(finder.priority(publication, None, 1914)[1])
 
+    def test_suggest_ranks_topics_and_places_without_changing_literal_lookup(self):
+        examples = [
+            ("Россия метрики Воронеж", None, "tilda.ws/russia_am"),
+            ("Россия метрики Тула", None, "tilda.ws/russia_nya"),
+            ("WorldCat библиотеки", None, "search.worldcat.org"),
+            ("ревизские сказки купцов Москвы", None, "svrt.ru/naydenov/"),
+            ("региональные генеалогические общества", None, "r-g-f.ru/contact"),
+            ("метрычныя кнігі Магілёў", "belarus", "tilda.ws/belarus"),
+            ("метричні книги Дніпропетровська область", "ukraine", "tilda.ws/ukraine"),
+            ("Бабайківка парафія", "ukraine", "otkudarodom.ua"),
+            ("архив Мурманска", None, "aisdafmo.gov-murman.ru"),
+            ("партизани України", "ukraine", "memory-book.ua"),
+            ("prisoner of war camps Belarus", "belarus", "Lager%20Belarus_ru.pdf"),
+            ("ветеран Бессмертный полк", None, "polkrf.ru"),
+            ("награды партизан", "belarus", "nagrady-partizan"),
+            ("солдатский медальон", None, "imena-iz-soldatskih-medalonov"),
+            ("військовополонені в Норвегії", None, "krigsgraver.no"),
+            ("WWI losses", None, "1914.svrt.ru"),
+            ("георгиевский кавалер", None, "1914-4.htm"),
+            ("из Ленинграда эвакуировали в Томск", None, "tomica.ru/evacuated"),
+            ("из Ленинграда эвакуировали в Томск", None, "evacuation.spbarchives.ru"),
+            ("Село Бабайковка Новомосковского уезда", "ukraine", "otkudarodom.ua"),
+            ("военные моряки описи флота", None, "rgavmf.ru"),
+            ("партизанское движение награждение отряда", None, "nagrady-partizan"),
+            ("картотека эвакуированных", None, "evacuation.spbarchives.ru"),
+            ("эвакуированные Саратов", None, "forum.vgd.ru"),
+        ]
+        for query, region, expected in examples:
+            with self.subTest(query=query, expected=expected):
+                labels = finder.regional_labels(self.routes, region) if region else set()
+                hits = finder.suggestions(self.rows, [query], None, None, labels)
+                self.assertTrue(any(expected in row.url for row in hits[:5]))
+        self.assertFalse(finder.search(self.rows, ["из Ленинграда эвакуировали в Томск"]))
+
+    def test_suggestions_for_mixed_languages_and_destinations(self):
+        examples = [
+            ("метрычныя кнігі Гродзенскай губерні", "niab-grodno.by"),
+            ("перапіс насельніцтва Беларусі", "metrics.tilda.ws/perepis1897"),
+            ("Lithuanian Jewish records", "litvaksig.org"),
+            ("погибшие красноармейцы", "obd-memorial.ru"),
+            ("латвийские церковные книги", "raduraksti.arhivi.lv"),
+            ("шлюб на Полтавщині", "e-resource.poltava.archives.gov.ua"),
+            ("Lutheran baptism registers in Riga", "raduraksti.arhivi.lv"),
+            ("про купцов в памятных книжках Томска", "nlr.ru/elibrarypro/memo/RA5888/"),
+            ("картки поранених у російській армії", "gwar.mil.ru"),
+            ("Evacuation to Tashkent", "evacuation.archive.uz"),
+            ("metryki parafii w Wilnie", "epaveldas.lt"),
+            ("Купечество в Одессе", "archive.od.gov.ua"),
+            ("парафії Поділля", "dahmo.gov.ua"),
+            ("Підпілля та партизани", "memory-book.ua"),
+            ("ревизии Курской губернии", "archive.rkursk.ru"),
+            ("revision lists Minsk", "niab.by"),
+            ("Soviet POWs in German captivity", "stsg.de"),
+            ("Hungarian POW in Soviet custody", "mnl.gov.hu"),
+        ]
+        for query, domain in examples:
+            with self.subTest(query=query):
+                hits = finder.suggestions(self.rows, [query], None, None, set())
+                self.assertTrue(any(domain in r.url for r in hits[:3]), hits[:3])
+        self.assertFalse(finder.concepts("Подольск") & finder.concepts("Поділля"))
+        self.assertEqual(finder.concepts("перапіс"), finder.concepts("census"))
+        self.assertFalse(finder.concepts("перапіс") & finder.concepts("переписка"))
+
+    def test_specific_records_can_outrank_broad_geography(self):
+        rows = list(finder.catalogue(
+            "| A | Birth records | url | Россия |\n"
+            "| A | Parish books | url | Россия |\n"
+            "| B | Census | url | Россия |\n"
+            "| B | Casualties | url | Списки раненых |\n"
+        ))
+        hits = finder.suggestions(rows, ["wounded soldiers Russia"], None, None, set())
+        self.assertEqual(hits[0], rows[-1])
+
+    def test_missing_in_action_is_a_phrase_and_not_a_conflict(self):
+        for term in ("зник безвісти", "пропал без вести", "без вести пропавшие", "missing in action"):
+            hits = finder.suggestions(self.rows, [term], None, None, set())
+            urls = [row.url for row in hits[:5]]
+            for site in ("obd-memorial.ru", "pamyat-naroda.ru", "1914.svrt.ru"):
+                self.assertTrue(any(site in url for url in urls), (term, urls))
+        hits = finder.suggestions(self.rows, ["пропала без вести в Первую мировую"], None, None, set())
+        self.assertIn("1914.svrt.ru", hits[0].url)
+
+    def test_suggestions_match_captions_but_not_shared_reference_paths(self):
+        rows = list(finder.catalogue(
+            "| B | Some region | url | See [route](regions-uzbekistan.md) and `other-uzbekistan.md` |\n"
+            "| A | Index | url | [Узбекистан](regions.md) |\n"
+        ))
+        self.assertEqual(finder.suggestions(rows, ["Uzbekistan"], None, None, set()), rows[1:])
+        self.assertEqual(finder.search(rows, ["uzbekistan"]), rows[:1])
+
+    def test_suggestions_distinguish_partial_matches_and_expand_original_rows(self):
+        args = ["--suggest", "пленные", "Норвегия", "--limit", "2"]
+        header, *hits = self.run_cli(*args)
+        self.assertIn("partial matches", header)
+        self.assertEqual(len(hits), 2)
+        self.assertIn("krigsgraver.no", hits[0])
+        ids = [line.split(":")[0] for line in hits]
+        self.assertEqual(self.run_cli(*args, "--full")[1:], self.run_cli("--lines", *ids)[1:])
+        self.assertEqual(len(self.run_cli("--suggest", "unmatchedtopichere")), 1)
+
+    def test_suggestions_ignore_urls_and_quarantine(self):
+        text = ("| B | Index | https://example.org/stalag | See https://example.org/stalag |\n"
+                "| B/Q | Stalag | link | note |\n| Q | POW | link | note |\n"
+                "| A | Шталаг | link | note |\n| B | Power | link | note |")
+        rows = list(finder.catalogue(text))
+        hits = finder.suggestions(rows, ["stalag POW POW"], None, None, set())
+        self.assertEqual([r.label for r in hits], ["Шталаг"])
+        with self.assertRaises(ValueError):
+            finder.suggestions(rows, ["stalag"], None, None, {"Stalag"})
+
     def test_bad_arguments_do_not_dump_the_catalogue(self):
-        for args in ([], [" "], ["--region", "unknown"], ["Janka", "--year", "18"]):
+        for args in ([], [" "], ["--region", "unknown"], ["Janka", "--year", "18"],
+                     ["Janka", "--limit", "2"], ["--suggest", "parish", "--limit", "0"],
+                     ["--suggest", "--lines", "16"], ["--suggest", "1941"], ["--suggest", "--region", "ukraine"]):
             with self.subTest(args=args):
                 self.assertEqual(self.run_cli(*args, status=2), [])
 
