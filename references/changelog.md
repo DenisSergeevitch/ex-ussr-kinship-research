@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Compare dates written in figures and words on civil certificates. Preserve conflicts until the evidence resolves them. ([#549](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/549))
+
 - Add Lithuania’s CEMETY search and explain gaps in municipal burial coverage. ([#548](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/548))
 
 - Find sources by topic and place with optional offline `--suggest` matching. Add 19 catalogue entries, update 15 routes and distinguish partial indexes, repeated search forms and shared records from independent evidence. ([#547](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/547))

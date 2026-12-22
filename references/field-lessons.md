@@ -276,6 +276,7 @@ For an interview about a specific question use optional prompts in `relatives-in
   - birthplace as written;
   - «особые отметки» (special marks);
   - children page (only minors as of issue date).
+- **Civil registry certificates and duplicates.** When a certificate gives the same date in figures and words, transcribe both. Distinguish event, registration and issue dates. A birth dated after registration flags a conflict. Agreement with the registration month alone cannot settle it. Use the act number to check the register if available. Preserve unresolved variants under “Handling conflicts” in `evidence-protocol.md`. A duplicate copied from the act provides no independent corroboration for that date.
 - **Children's birth dates and parents' marriage registration date** help reconstruct chronology. Report neutrally.
 - **Recorded oral accounts:**
   - transcribe with timestamps;
