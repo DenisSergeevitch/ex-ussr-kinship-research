@@ -276,6 +276,7 @@ For an interview about a specific question use optional prompts in `relatives-in
   - birthplace as written;
   - «особые отметки» (special marks);
   - children page (only minors as of issue date).
+- **Civil registry certificates and duplicates.** A certificate can give the same date twice, in figures on the form and spelled out in the body, and the two can disagree. Read both. The act number and its registration date bound the event: a registration cannot precede the birth, so a spelled-out month that matches the registration month is better supported than a later figure. Record the discrepancy as a conflict under “Handling conflicts” in `evidence-protocol.md` and resolve it against the register entry where that is reachable. A duplicate issued later is a derivative of the act, not an independent source.
 - **Children's birth dates and parents' marriage registration date** help reconstruct chronology. Report neutrally.
 - **Recorded oral accounts:**
   - transcribe with timestamps;
