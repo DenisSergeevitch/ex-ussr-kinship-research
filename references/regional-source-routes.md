@@ -34,6 +34,8 @@ If an inventory search returns only adjacent years, try the parish name and targ
 | Find cited Ukrainian archival files and candidate copies | `Вікіджерела: указатель «Архів:…»` |
 | Match a Ukrainian archival reference to candidate digital copies | `Duck Inspector («Качиний інспектор»)` |
 | Relevant file catalogue or name/record index | `UaRoots` |
+| Find file references for a place among contributed machine readings | `Супряга (Нишпорка): каталог машинно прочитанных дел` |
+| Find estate inventories bound inside other files | `Inventarium: указатель имений и инвентарей` |
 
 ## Cross-regional routes
 
