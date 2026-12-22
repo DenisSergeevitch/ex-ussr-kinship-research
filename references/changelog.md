@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Use neutral filenames for an unprompted reading. Distinguish finding an entry on a page from transcribing a preselected crop. ([#550](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/550))
+
 - Compare dates written in figures and words on civil certificates. Preserve conflicts until the evidence resolves them. ([#549](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/549))
 
 - Add Lithuania’s CEMETY search and explain gaps in municipal burial coverage. ([#548](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/548))
