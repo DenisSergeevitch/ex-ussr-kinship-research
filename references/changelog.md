@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Read Latin month abbreviations such as *8bris* as October and retain the original notation. ([#551](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/551))
+
 - Use neutral filenames for an unprompted reading. Distinguish finding an entry on a page from transcribing a preselected crop. ([#550](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/550))
 
 - Compare dates written in figures and words on civil certificates. Preserve conflicts until the evidence resolves them. ([#549](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/549))
