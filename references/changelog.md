@@ -2,6 +2,8 @@
 
 ## 1.82.0 — 2026-12-23
 
+- Add AAN refugee lists, Polish newspapers, Lubgens and Zhytomyr volumes. Distinguish refugee origins from addresses in exile and compare regional memory books with underlying records. ([#557](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/557))
+
 - Keep environment guidance in skill metadata so the Codex validator accepts the frontmatter. ([#555](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/555))
 
 - Follow contributed machine readings and bound estate inventories to original records. Check suspect spellings and surname misses against page images. ([#554](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/554))
