@@ -51,6 +51,8 @@ site:официальный-домен "Фамилия" населённый-п�
 
 Start with distinguishing details, then broaden as needed. Avoid running every combination mechanically.
 
+**Regional guides on ВГД.** Search the historical губерния and уезд alongside the modern region and archive. Check subtitles, pinned posts and linked diaries for `алгоритм`, `источники информации`, `приходы` and `описи`. Identify which years and districts an example covers. A directory can offer useful links without describing the research method. Where no guide surfaces, combine a dated settlement index, parish directory and archive inventory. See the [Russian-language VGD guide and place indexes](vgd-regional-guides.md).
+
 ## 4. Using catalogs
 
 For a known source, read the matching row in `seed-sources.md` directly. To combine regional routes or search several terms in the same row, optionally run from the skill root:

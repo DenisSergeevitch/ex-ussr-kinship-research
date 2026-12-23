@@ -118,7 +118,7 @@ Use `references/ex-ussr-locale-guide.md` for boundary or language shifts, distor
 ## Step 5. Plan the search
 
 1. Work back one link at a time from the latest reliable event. Burial alone cannot establish origin. For 20th-century urban lives try employers or addresses.
-2. Select records by question, place, period, coverage and access. Use the general checks and relevant topics in `references/source-strategy.md` §12. Revisit as clues change.
+2. Select records by question, place, period, coverage and access. Use the general checks and relevant topics in `references/source-strategy.md` §12. For ВГД (VGD) or an unclear parish, custodian or record series in the former Russian Empire, see `references/vgd-regional-guides.md` and its place indexes. Verify forum leads against the catalogue and record. Revisit as clues change.
 3. For historical Belarus, Ukraine or Chernihiv Governorate (including places now in Bryansk Oblast), consult `references/regional-source-routes.md` for relevant jurisdictions, including cross-border routes. Look beyond the list as needed. For any region check full matching rows and verification notes in `references/seed-sources.md` for provenance and currency.
 4. Build queries with variants, places, year ranges, relatives, occupation, unit and call numbers. Follow index and family-page leads to originals, including useful family publications/photos. Log searches and limits. Track hypotheses, distinguishing checks and gaps in the case plan.
 
