@@ -1,6 +1,8 @@
 # Release history
 
-## 1.82.0 — 2026-12-22
+## 1.82.0 — 2026-12-23
+
+- Check handwriting search against known pages, separating missed hits from unreadable inputs and matches below the display limit. ([#553](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/553))
 
 - Find sources by topic and place with optional offline `--suggest` matching. Add 19 catalogue entries, update 15 routes and distinguish partial indexes, repeated search forms and shared records from independent evidence. ([#547](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/547))
 - Add Lithuania’s CEMETY search and explain gaps in municipal burial coverage. ([#548](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/548))

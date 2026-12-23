@@ -347,6 +347,63 @@ class Search(unittest.TestCase):
         self.assertEqual(result["terms"][0]["edit_limits"], {"wiese": 0})
         self.assertEqual(result["matches"][0]["terms"]["Ｗｉｅｓｅ"], {"edits": 0, "line": raw})
 
+    def run_known(self, root, *flags):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            status = main([str(root), "--term", "Сидорчук", *flags])
+        return status, out.getvalue()
+
+    def test_known_page_accepts_equivalent_input_paths(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "p1.txt").write_text("Иванъ Сидорчукъ", encoding="utf-8")
+            status, raw = self.run_known(root, "--known-page", str(root) + "/./p1.txt", "--json")
+        self.assertEqual(status, 0)
+        known = json.loads(raw)["known_pages"]
+        self.assertEqual(known["found"], 1)
+        self.assertEqual(known["not_in_input"], [])
+
+    def test_known_pages_separate_search_misses_from_recognition_gaps(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name, text in {"p1": "Иванъ Сидорчукъ", "p2": "Сидорчукъ Петръ", "p3": "Сндрчнх", "p4": ""}.items():
+                (root / f"{name}.txt").write_text(text, encoding="utf-8")
+            labels = ["p1", "p2.txt", str(root / "p1.txt"), "p3", "p4", "p9"]
+            flags = [part for label in labels for part in ("--known-page", label)]
+            status, raw = self.run_known(root, *flags, "--top", "1", "--json")
+            text_status, text = self.run_known(root, *flags, "--top", "1")
+        known = json.loads(raw)["known_pages"]
+        self.assertEqual((status, text_status), (0, 0))
+        self.assertEqual((known["found"], known["searchable"]), (2, 3))
+        self.assertEqual([len(known["shown"]), len(known["below_top"])], [1, 1])
+        self.assertEqual([Path(x).stem for x in known["missed"]], ["p3"])
+        self.assertEqual([Path(x).stem for x in known["no_text"]], ["p4"])
+        self.assertEqual(known["not_in_input"], ["p9"])
+        self.assertIn("найдено 2 из 3", text)
+
+    def test_known_page_control_without_searchable_pages_is_not_zero_recall(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "p1.txt").write_text("Иванъ", encoding="utf-8")
+            _, text = self.run_known(root, "--known-page", "p7")
+            _, plain = self.run_known(root, "--json")
+        self.assertIn("Контроль не состоялся", text)
+        self.assertNotIn("known_pages", json.loads(plain))
+
+    def test_known_page_with_same_name_in_two_folders_needs_a_path(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for folder in ("a", "b"):
+                (root / folder).mkdir()
+                (root / folder / "p1.txt").write_text("Сидорчукъ", encoding="utf-8")
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                main([str(root / "a"), str(root / "b"), "--term", "Сидорчук", "--json",
+                      "--known-page", "p1", "--known-page", str(root / "b" / "p1.txt")])
+        known = json.loads(out.getvalue())["known_pages"]
+        self.assertEqual(known["ambiguous"], ["p1"])
+        self.assertEqual((known["found"], known["searchable"]), (1, 1))
+
     def test_cli_rejects_invalid_numeric_options(self):
         for flags in [["--top", "-1"], ["--min-terms", "0"], ["--min-terms", "2"], ["--max-edits", "-1"]]:
             with self.subTest(flags=flags), contextlib.redirect_stderr(io.StringIO()):
