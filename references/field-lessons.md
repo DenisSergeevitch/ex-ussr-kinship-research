@@ -74,6 +74,8 @@ Households with the same surname can be separated by unrelated entries. Before c
 
 If movement notes or household comparisons suggest a split, check both settlements in the same file. Some relatives may have stayed behind. The newer settlement may have no separate return in the earlier revision.
 
+A zero total under a former owner can reflect a transfer of ownership. Identify the group counted, then compare the other owners' portions of that village and the recipient's return for the same revision. Read the general property note separately from each person's transfer or departure annotation. A change of owner alone leaves residence open.
+
 ### Surname-free 18th- and 19th-century revision lists
 
 Yu. A. Kobyakov gives an example of a peasant without a surname in an 1816 revision list. In a formula such as `имя + отцовская форма + сын`, establish the paternal form's function from grammar, column and neighboring entries. For searches by father's name and later forms see `ex-ussr-locale-guide.md` §3. [«Воронежский вестник архивиста», 2010, no. 8, pp. 83–84](https://arsvo.ru/images/publikacii/vestnik_arhivista_8_dlya_interneta.pdf#page=84).
@@ -88,6 +90,9 @@ On 31.10–01.11.2026 [#130](https://github.com/DenisSergeevitch/ex-ussr-kinship
 - **Alphabetical lists of departures.** At low zoom the locality name may be illegible. Find neighboring «того ж села» entries, establish the applicable heading from index structure, then zoom into the corresponding book entry's heading.
 - **Numbers in indexes.** A number may identify a return rather than a folio. Files can use different columns (e.g. folio and number of souls, or return number and folio). Read column headings and test one entry before navigating by number.
 - **Two age columns.** Where headings explicitly identify one person's ages at the previous and current revision, compare their difference with the elapsed interval. Trace row boundaries across the spread to avoid taking an age from another page/column. A matching difference proves neither reading nor identity. A mismatch may be original. Preserve both written ages and basis of calculation without forcing the expected interval. For targeted reading see visual checks below.
+
+- **Missing return.** Separate the inventory year, the return date and the reference date of each age column. Cite information about a missing revision to the later return that reports it. Compare confession lists on both sides of the gap. Uniform age increments and repeated neighbor order warrant checking for copying. Preserve a conflicting patronymic even when the rest of the household fits.
+- **Unnamed household members.** Compare roles and age gaps across all plausible later households, including married children who moved out. Keep alternative assignments and flag any that use one candidate twice. A gap growing from four to twelve years between supposed brothers cannot be explained by changing the date of the entire list. Recheck columns, ages, deaths and reused names. Several compatible ages in the same two lists share a source. Identify a distinguishing detail, such as a groom's age and origin in a marriage investigation, before choosing the next record.
 
 ### Confession lists
 
@@ -347,6 +352,8 @@ Limit the final conclusion to completed checks. Even when all useful accessible 
 End a cycle only after useful accessible alternatives within scope have been checked. Save outstanding work in the existing plan per `SKILL.md` on autonomous research. An unanswered question or one inaccessible source leaves other checks open. Avoid repeating completed searches without new grounds.
 
 ### Institutional files along settlers' routes
+
+When a destination is hard to locate, trace several distinctive households from the same migration list. Compare place variants, volost, origin and arrival year against named rolls and household cards. Keep exceptions visible and limit an absence in a heads-only list to heads. Check for residence before the proposed move. Neighbors can help locate the settlement while the target household's move remains unverified.
 
 Compare plot descriptions and settlement names against the place and date of each record. A missing plot in a later list is a change in observed coverage. Check whether the lists have the same purpose and boundaries before drawing conclusions about availability. Establish household arrival from records of the family’s move or residence. See the Tobolsk and Tomsk publications in `seed-sources.md` for starting points.
 

@@ -22,6 +22,8 @@ Disambiguate homonymous villages by neighboring places, parish, river, railway s
 
 If a family birthplace conflicts with documents, check when the settlement arose and its earlier names in historical settlement lists, administrative directories and local publications of known provenance. A late official foundation date might reflect renaming or a new status. Absence from one list cannot exclude a settlement. Distinguish birthplace from residence.
 
+Track household continuity, settlement identity and parish affiliation as three separate claims. Children of the same mother recorded under two place names may reflect a move or a change of parish. Look for both settlements on one dated survey sheet or in distinct entries of the same directory. Check each participant's role and place at the event date. A later map showing both places challenges a simple renaming story but cannot establish earlier boundaries.
+
 Select nearby parishes from historical maps and catalogs of the relevant denomination. Modern coordinates or a radius such as 20–30 km can suggest candidates. They cannot establish the historical parish or bound the search. Check adjacent districts and other archives. An empty index at one archive cannot exclude books elsewhere.
 
 [GeoNames](https://www.geonames.org/about.html) provides coordinates and name variants, draws on multiple sources including NGA, and accepts community edits. Treat it as a class C geographic lead. Verify entry provenance and the place's existence in the target year from historical sources. For illegible places in military records, compare a relevant sample of records from the same recruitment office with a historical list. There is no need to download all conscripts.
