@@ -8,7 +8,7 @@ python3 "/path/to/installed-skill/scripts/table_index.py" "/path/to/case/sources
   --group-by 'Отец' --group-by 'Мать' --out <case>/sources/table-search.json
 ```
 
-CSV must use UTF-8, commas and unique, nonempty first-row headers. XLSX needs optional `openpyxl` with `defusedxml` enabled. If unavailable, use other tools or CSV. With multiple sheets specify e.g. `--sheet 'Рождения'`. Search columns and variants are repeatable. Default matching compares the entire field after NFKC, case and whitespace normalization. Use `--contains` for substrings. Normalized matches are leads and may differ in original spelling. Supply transliterations and inflections explicitly.
+CSV must use UTF-8, commas and unique, nonempty first-row headers. XLSX needs optional `openpyxl` with `defusedxml` enabled. If unavailable, use other tools or CSV. With multiple sheets specify e.g. `--sheet 'Рождения'`. Search columns and variants are repeatable. Default matching compares the entire field after NFKC, case and whitespace normalization, with `ё` treated as `е`. Use `--contains` for substrings. Normalized matches are leads and may differ in original spelling. Supply transliterations and inflections explicitly.
 
 For a UTF-8 JSON array of flat record objects, omit `--records-key`. If the array is stored under a top-level object key, specify that exact key after checking the file's structure, for example:
 
