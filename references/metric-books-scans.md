@@ -44,6 +44,10 @@ When a series lacks usable machine text, recognition of selected pages can short
 
 Evaluate website AI readings the same way. To assess a tool or suspected error, compare significant names, places and dates against an entry already read visually, preferably from the same book or hand. If a conclusion depends on a machine-search miss, test the search against known entries in the relevant material. Record how many expected matches it recovers and what the sample covers. A control on one page, script or hand cannot establish completeness across unread pages. Preserve machine reading, correction and basis under `field-lessons.md` §1 on verifying visual readings. The author of [#370](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/370) reported that on 21 November 2026 MyHeritage Scribe AI gave different surnames for both parents and a different village in one nineteenth-century entry. This independently unreplicated example does not rate all service results.
 
+Compare unusual spelling with the image. A scribe may have retained older forms. If a reading adds `ѣ`, `ѳ` or final `ъ` absent from a later Soviet form, check the names against the image or another reading.
+
+A damaged surname root alone cannot exclude a candidate. Check the image or lower its priority. Context may show that a hit is a place or a given name instead. Record the basis for consequential exclusions.
+
 When the user asks to share a machine-read index, label the recognition method and describe the checks actually performed, such as verified rows or page coverage. Note unresolved recognition errors and preserve the source locator. Describe manual transcription or review only for the portion checked.
 
 When the user authorizes sharing with an indexing group, use its visible coordination notes to check for overlapping work. If someone is transcribing the same material, identify the machine-read index as a draft for comparison and respect the group's coordination rules.

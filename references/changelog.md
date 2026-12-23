@@ -2,6 +2,8 @@
 
 ## 1.82.0 — 2026-12-23
 
+- Follow contributed machine readings and bound estate inventories to original records. Check suspect spellings and surname misses against page images. ([#554](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/554))
+
 - Check handwriting search against known pages, separating missed hits from unreadable inputs and matches below the display limit. ([#553](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/553))
 
 - Find sources by topic and place with optional offline `--suggest` matching. Add 19 catalogue entries, update 15 routes and distinguish partial indexes, repeated search forms and shared records from independent evidence. ([#547](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/547))

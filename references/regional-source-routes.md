@@ -39,6 +39,8 @@ If an inventory search returns only adjacent years, try the parish name and targ
 | Check regional parish holdings and later accessions | `Метрические книги в архивах Украины — каталог Д. Кудинова` |
 | Find historical settlement names and possible churches by guberniya and uyezd | `«Откуда родом» — города и сёла по губерниям` |
 | Follow oblast, partisan unit, captivity or burial leads back to the volume | `Электронная Книга Памяти Украины 1941–1945` |
+| Find file references for a place among contributed machine readings | `Супряга (Нишпорка): каталог машинно прочитанных дел` |
+| Find estate inventories bound inside other files | `Inventarium: указатель имений и инвентарей` |
 
 ## Cross-regional routes
 
