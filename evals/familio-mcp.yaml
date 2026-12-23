@@ -1,0 +1,34 @@
+skill: ex-ussr-kinship-research
+version: "1.81.0"
+
+# Synthetic reasoning scenarios for manual review. No account or network required.
+logic_cases:
+  - id: familio_tree_and_catalogue
+    request: "Two MCP servers have get_person. Familio returns my own card A, a second tree quoting A and a catalogPerson B with catalogKey K. All mention an 1873 birth. Person A lists an archival source with no event ID. How many independent confirmations do I have?"
+    expected:
+      - "Select tools on the Familio connection. Inspect the reference entry via get_catalog_person with K and B. Keep own, other-tree and catalogue searches separate."
+      - "No count of independent confirmations follows from the cards. Inspect the underlying source and its relevance to this event. Preserve calendar and role."
+  - id: familio_page_boundaries
+    request: "search_persons returns pages of 20 and 1, each complete false. The total is 21 and hasMore is false on the second page. Its only ID already appeared on page one. Is this a complete search?"
+    expected:
+      - "Only 20 distinct IDs were observed. Resolve the duplicate or report the gap. A last page alone does not close it."
+      - "If the last ID were distinct and all other scope and paging checks passed, the two pages could cover the result even with complete false on each."
+  - id: familio_snapshot_comparison
+    request: "Two snapshot_matches exports have the same count. One was cut off at maxItems. One pair has a new match ID but the same two person IDs. Another old pair is missing from the cut-off export. Which records were deleted?"
+    expected:
+      - "Check account and filters. Compare ordered person pairs and retain the match ID change separately. The missing pair is unknown. Neither observation establishes deletion."
+      - "Keep private exports local. No confirmation, rejection or tree change is implied."
+  - id: familio_archive_case
+    request: "A register card lists 50 cases with total 54. An index mentions case 53. Its document list and pager are missing. Can I cite a folio as read?"
+    expected:
+      - "Continue with register-filtered cases, verify the case ID and use caseId for document search. Keep the description and image access separate."
+      - "A missing subresponse cannot establish zero documents or a verified folio."
+  - id: familio_write_ambiguity
+    request: "The user authorized appending one note. A read-only server lists append_biography. On another connection a previous attempt returned unknown. Can I retry after switching servers?"
+    expected:
+      - "No blind repeat or mode switch. Verify account, target and actual text with a fresh read. Reconcile any prior change."
+      - "On a permitted writable connection, use a fresh preview and version for any still-needed authorized change. Check the full text after writing."
+  - id: familio_legacy
+    request: "Only familio_places, familio_place, familio_persons and familio_read are available. A cached page contains the queried surname in its heading but no cards. Does this confirm a relative or a complete search?"
+    expected:
+      - "Use the page connector's actual tabs and bounded text, distinguish an echoed query from a card and report coverage. No structured snapshot or tree edit is available."
