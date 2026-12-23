@@ -1,4 +1,4 @@
-# Regional source routes: historical Belarus and Ukraine
+# Regional source routes for historical Belarus, Ukraine and Chernihiv Governorate
 
 Use these catalogue labels to find sources across sections of `seed-sources.md`. Choose by the event’s dated jurisdiction, place, denomination and record type. Keep uncertain boundaries open and consider other custodians. For a tree citation, follow its person and event to the named collection under `source-strategy.md` §7.
 
@@ -34,6 +34,23 @@ If an inventory search returns only adjacent years, try the parish name and targ
 | Find cited Ukrainian archival files and candidate copies | `Вікіджерела: указатель «Архів:…»` |
 | Match a Ukrainian archival reference to candidate digital copies | `Duck Inspector («Качиний інспектор»)` |
 | Relevant file catalogue or name/record index | `UaRoots` |
+
+### Черниговская губерния / Chernihiv Governorate, including parts of present-day Bryansk Oblast
+
+Identify the settlement and its jurisdiction at the event date. A search under a modern oblast can miss records across the border. [Tasha56’s VGD guide](https://forum.vgd.ru/792/137577/) suggests leads. Check each against the holdings below. Search the exact labels in `seed-sources.md` for catalogue links and limitations.
+
+| Question or route | Exact catalogue label |
+| --- | --- |
+| Church records and revision lists by uyezd and social estate | `ГАБО: Черниговская губерния, северные уезды` |
+| Early civil registers in Bryansk holdings and access to images | `Государственный архив Брянской области (ГАБО)` |
+| Unknown estate owner or several owners in one village | `РГИА, ф. 577, оп. 47: выкупные дела Черниговской губернии` |
+| Parish, dependent settlements, record types and years | `ДАЧО: «Зведений каталог метричних книг», т. 10` |
+| Follow the parish reference to an inventory and check available copies | `Державний архів Чернігівської області (ДАЧО): оцифрованные описи` |
+| Earlier households by regiment and sotnia, where covered | `ЦДІАК, ф. 57: Румянцевская опись (1765–1769)` |
+
+For privately owned peasants, use settlement variants to collect candidate owners from redemption files. Work back to the revision year, allowing for sales, inheritance and divided estates. Check both peasants and household servants (дворовые), including transfer notes. For Cossacks, state peasants or uncertain status, check separate lists and district-wide files even if the village is absent from the title.
+
+Around 1917–1919 check the last parish books alongside early civil registers. In [ГАБО Р-3083, оп. 1](https://af.archive-bryansk.ru/index.php?act=opis&fund=3677&opis=381157) check the act type and locality under both district and local headings. The collection dates alone cannot establish when registration changed in a village.
 
 ## Cross-regional routes
 
