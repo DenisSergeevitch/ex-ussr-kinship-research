@@ -61,6 +61,8 @@ Check each material mapping against the cited inventory, transfer record or arch
 
 Distinguish work details from those of the index describing it. Article and index years may differ, as may print and PDF pages. Verify the full text before incorporating a parenthetical editorial clarification into the original title. Before ordering a copy, verify material OCR-derived or doubtful numbers on the image. Obtaining the index does not obtain the article. After reading the full text, separately record new information and limits of author identification.
 
+A newspaper index may group people and places from several transactions under one notice. Check the specific entry before linking a place to a person. See [the БАН example](nobility-and-18c-press.md) §2.
+
 ## Reference articles and their sources
 
 Reference articles may lead to records, publications and testimony beyond their body text. Select relevant footnotes, literature, external links and appendices and open available material. Log significant results in the existing journal and queue useful inaccessible sources with available particulars. Follow links that can clarify the claim.

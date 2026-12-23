@@ -174,6 +174,8 @@ Assess extracts and conclusions as derivatives of the cited sources. Distinguish
 
 For a possible conversion from Old Belief or another faith, also check reception into the church and chrismation records. Even in a birth section they may name adults and ages. Establish event type and date from text. The rite date cannot substitute for date of birth.
 
+- **Maiden and married namesakes.** Two women in one district may have identical full names when one was born with the surname and the other acquired it by marriage. Compare spouses, residence, ages and recurring sponsors in nearby households. Keep both candidates open if the evidence cannot separate them.
+
 ## 3. Repression and deportation (USSR, 1940s–1950s)
 
 - **Regional publications of archival documents** are a particularly promising route, e.g. projects publishing SBU departmental archive documents or volumes of «Літопис УПА. Нова серія». Contents can include:
