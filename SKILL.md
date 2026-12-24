@@ -38,6 +38,17 @@ Work independently for hours while useful checks remain. Do not ask whether to c
 5. After interruption or context compaction, resume from the current plan, relevant registers, latest checkpoint and user decisions under `references/research-coordination.md`. Use it for shared writes, handoffs or growing overhead. No additional agents or storage changes required. See `references/evidence-protocol.md` for corrections and connected-tree membership.
 6. When preparing or maintaining interview questions, update the working list as evidence changes (`references/relatives-interview.md`).
 
+### Iteration goal and check
+
+For a multi-pass or broad search, record one pass contract in the case plan (`research-state.md`) before starting; narrow single questions may skip it.
+
+- **Goal:** the question, person or relationship edge this pass addresses.
+- **Metric:** one countable state recomputed from case files, e.g. `OPEN` rows in `timeline-gaps.md` (`references/timeline-gaps.md`), unresolved edges in `relationship-register.csv`, or claims still `single-source`/`unresolved`. Do not count records added or searches run.
+- **Direction:** minimize the metric. A pass that adds people or logs searches without changing it is not progress.
+- **Verify:** run `audit_evidence.py --case-dir <case>` (add `--strict` only when warnings should fail the pass) and recount the metric from the case files. Never promote a status to improve a count.
+- **Guard:** scope, living/`unknown` privacy, independence groups, access limits and status definitions stay unchanged; keep user-action blockers separate.
+- **Iterations:** one pass per related batch of checks; repeat while the metric falls and unblocked routes remain. Stop when the scope is covered or useful routes are exhausted and save the checkpoint and remaining gaps.
+
 # Trees, GEDCOM and connected MCP tools
 
 - **Trees & GEDCOM:** Preserve any supplied tree and assess it as leads (`references/source-strategy.md` §7). To build or export a tree, open `references/gedcom.md` and produce a local `.ged` (default UTF-8 GEDCOM 5.5.1 or requested/supported version, e.g. GEDCOM 7, with citations and statuses; keep registers, log and unresolved alternatives in the case). The user chooses software and destination; app installation, MCP setup and external auto-sync are out of scope. An available connection neither selects an app/destination nor authorizes writes.
@@ -83,7 +94,7 @@ python3 "/path/to/installed-skill/scripts/init_case.py" --case-dir "/path/to/cas
 Case files (fill progressively; keep unknowns explicit):
 - `case-intake.yaml` (question, scope, inputs, restrictions), `person-register.csv` (distinct candidates), `artifact-register.csv` (documents/results/images), `claims-register.csv` (testable claims), `relationship-register.csv` (proposed `person_id` links).
 - `search-log.csv` (queries, filters, failures, CAPTCHA, next steps; leave `target_person_ids` blank for non-person searches and state scope in `research_goal`/`filters`).
-- Case plan e.g. `research-state.md` (checks/blockers; optional template in `assets/`), `final-report.md` (working text), `report.html` (standalone deliverable, Step 12), `photos/` + `photos/README.md` (Step 6a), `report.pdf` (only on explicit request, Step 12).
+- Case plan e.g. `research-state.md` (checks/blockers; optional template in `assets/`), `timeline-gaps.md` (optional expected-event gaps; `references/timeline-gaps.md`), `final-report.md` (working text), `report.html` (standalone deliverable, Step 12), `photos/` + `photos/README.md` (Step 6a), `report.pdf` (only on explicit request, Step 12).
 
 Use ordinary agent tools under existing write coordination or these optional helpers.
 
@@ -120,7 +131,7 @@ Use `references/ex-ussr-locale-guide.md` for boundary or language shifts, distor
 1. Work back one link at a time from the latest reliable event. Burial alone cannot establish origin. For 20th-century urban lives try employers or addresses.
 2. Select records by question, place, period, coverage and access. Use the general checks and relevant topics in `references/source-strategy.md` §12. Revisit as clues change.
 3. Follow supplied citations. For historical Belarus or Ukraine consult `references/regional-source-routes.md`, including cross-border routes. For any region, `references/source-strategy.md` §4 covers optional offline `--suggest` discovery. Read matching `references/seed-sources.md` rows and verification notes. Keep unlisted sources in scope.
-4. Build queries with variants, places, year ranges, relatives, occupation, unit and call numbers. Follow index and family-page leads to originals, including useful family publications/photos. Log searches and limits. Track hypotheses, distinguishing checks and gaps in the case plan.
+4. Build queries with variants, places, year ranges, relatives, occupation, unit and call numbers. Follow index and family-page leads to originals, including useful family publications/photos. Log searches and limits. Track hypotheses, distinguishing checks and gaps in the case plan. For person-specific expected records, keep `timeline-gaps.md` (`references/timeline-gaps.md`); the §12 checklists cover record types.
 
 For unknown parents or candidate families use `references/source-strategy.md` §2. Reuse supplied records and local indexes. Treat hits and participants as leads pending source and identity checks. Seek a distinguishing record.
 
@@ -215,7 +226,7 @@ Explain reliability plainly throughout, including summaries. Distinguish corrobo
 
 Open **only** sections relevant to the task, source and output. Search `seed-sources.md` by heading or row.
 
-- **Core protocol, privacy & coordination:** `evidence-protocol.md` (grading, statuses, identity, edges, DNA, conflicts, negative findings, connected tree); `privacy-and-safety.md` (living/`unknown`, user files, sharing redaction); `research-coordination.md` (resuming/saving, parallel writes, scan batching); `register-sqlite.md` (optional SQLite register snapshot); `ex-ussr-locale-guide.md` (jurisdictions, names, calendars, record types).
+- **Core protocol, privacy & coordination:** `evidence-protocol.md` (grading, statuses, identity, edges, DNA, conflicts, negative findings, connected tree); `privacy-and-safety.md` (living/`unknown`, user files, sharing redaction); `research-coordination.md` (resuming/saving, parallel writes, scan batching); `register-sqlite.md` (optional SQLite register snapshot); `timeline-gaps.md` (expected records by person, gap statuses and next checks); `ex-ussr-locale-guide.md` (jurisdictions, names, calendars, record types).
 - **Sources, scans & search helpers:** `source-strategy.md` (hierarchy, bridging, catalogs, checklists); `seed-sources.md` (targeted rows, optional bulk lookup in `source-strategy.md` §4), `regional-source-routes.md` (historical Belarus and Ukraine); `field-lessons.md` (unindexed scans, revisions, repression, deportation, occupation, military, vanished hamlets, civilian records, exhausted routes); `metric-books-scans.md` (parish books, gaps, facing-page crops, `htr_search.py`, `scan_montage.py`); `search-result-validation.md` (coverage, secondary sources, citations, transfers); `browser-and-captcha.md` (viewers, login, 1 CAPTCHA attempt, rate limits, tabs); `table-indexes.md` (`table_index.py`); `familysearch-indexes.md` (`familysearch.py`, DGS); `familysearch-mcp.md` (FamilySearch MCP); `uaroots.md` (UaRoots catalog/mentions); `ww1-search.md` (`gwar.py`); `photo-search.md` (historical photos).
 - **Regional & topic routes:** `habsburg-galicia-bukovina.md`; `bessarabia-moldova.md` (Bessarabia, Moldavian ASSR); `lithuania-belarus.md` (Vilna/Grodno/Minsk/Mogilev RC parishes); `black-sea-germans.md` (Lutheran/Reformed colonies); `mennonites-russian-germans.md` (colonies, EWZ, displacement, German admission and diaspora); `armenia-south-caucasus.md`; `orenburg-chelyabinsk-verkhneuralsk.md` (Orenburg Cossacks, Chelyabinsk, Verkhneuralsk); `saint-petersburg-leningrad.md` (St Petersburg/Petrograd/Leningrad: 20th-c. residence, work, burial, repression, maritime); `regional-routes-mari-pavlodar-uzbekistan.md` (Mari El, Pavlodar personnel, Uzbekistan evacuees); `russia-records-access.md` (RF civil-registry/ЗАГС, certificates with additional particulars, rehabilitation/repression, disenfranchisement, kulak/cemetery); `chechnya-deportation.md` (1944 deportation, special settlements in Kazakhstan/Kyrgyzstan); `germany-forced-labour.md` (1941–1945 Ostarbeiter, Soviet citizens registered or deceased in Germany, Arolsen); `orphans-guardianship-adoption.md` (institutions, homelessness, former names, labor reserves/FZO, guardianship, adoption).
 - **Interviews, requests & delivery:** `relatives-interview.md` (family interviews); `correspondence.md` (archive/institution requests); `government-portals.md` (state portals); `reporting.md` (`report.html`, `kinship_charts.py`, `report.pdf`); `gedcom.md` (`.ged` export, `check_gedcom.py`).
