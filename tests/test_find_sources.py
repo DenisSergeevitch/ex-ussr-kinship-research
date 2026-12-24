@@ -182,6 +182,7 @@ class FindSourcesTest(unittest.TestCase):
             ("другий шлюб зникнення першої дружини", "archium.cdiak.archives.gov.ua"),
             ("киевские газеты 1906", "commons.wikimedia.org"),
             ("газети Києва 1906", "commons.wikimedia.org"),
+            ("Рада Київ 1906", "commons.wikimedia.org"),
             ("Львів періодика", "libraria.ua"),
             ("Поділля Ямпільський повіт ревізькі казки", "ДАХмО/226/79"),
             ("Kyiv newspapers", "libraria.ua"),
