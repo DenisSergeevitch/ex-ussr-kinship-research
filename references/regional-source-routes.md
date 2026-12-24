@@ -21,6 +21,8 @@ If an inventory search returns only adjacent years, try the parish name and targ
 | Match a POW camp number to its dates, changing locations and archive citations | `«Лагеря советских военнопленных в Беларуси» (1941–1944)` |
 | Candidate localities, parishes and archival references | `Radzima.net` |
 | Relevant indexes for the specific place, period and document type | `Янка / Janka` |
+| Find a person in selected archival files or inventories | `АИС «Скарб» / Skarb` |
+| Locate village lists and parish extracts by locality | `Дапаможнік / Dapamozhnik` |
 | Relevant name, text or locality route | `Жніво / Zhnivo` |
 | Candidate searches in published pages and parish map | `hryc.by` |
 
