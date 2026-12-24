@@ -135,6 +135,7 @@ references/
   field-lessons.md               practical lessons from a real case
   changelog.md                   release history
   research-coordination.md       resuming cases, coordinating parallel work, research overhead
+  timeline-gaps.md               expected records by person, gap statuses and next checks
   search-result-validation.md    saved searches, catalog-vs-book discrepancies, archival reference errors
   metric-books-scans.md          reading parish register scans: transcription, register search, coverage
   table-indexes.md               searching and grouping rows in local CSV/XLSX/JSON record tables
