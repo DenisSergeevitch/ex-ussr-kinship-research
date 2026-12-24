@@ -10,6 +10,12 @@ logic_cases:
       - "Сохранить локатор и границы просмотра транскрипции, указав недоступность изображения; искать доступную проверку, способную связать семью."
       - "Не утверждать, что страница или всё дело прочитаны по оригиналам и что других записей нет."
 
+  - id: deephoard_shared_queue_partial_book
+    request: "Two editions of the same book are marked done. One reports 42 frames out of 60 expected. The other skips my surname. I want a new spelling too. Can we exclude the parish or restart everything?"
+    expected:
+      - "Check the selected tab, book IDs, exclusions, held names, independent extent and per-job surname summaries. Do not equate done with complete coverage."
+      - "Preserve unrelated work. Check scope before changing shared surnames or replaying jobs. Review the original act before inferring identity."
+
   - id: transcription_revise_role_filter_without_excluding_book
     request: "Транскрипция книги доступна; поиск матери по редкому имени с фильтром роли дал ноль. Раньше в том же разделе видели запись об этой женщине, но неизвестно, как сервис присваивает роли. Как проверить детей?"
     expected:
