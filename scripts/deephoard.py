@@ -139,6 +139,10 @@ def listed(review, counts):
     count = matching[0]["sure_or_maybe"]
     require(type(count) is int and count >= 0, "Invalid candidate count")
     review["sure_or_maybe"] = count
+    sure = matching[0].get("sure")
+    if sure is not None:
+        require(type(sure) is int and 0 <= sure <= count, "Invalid sure count")
+        review["sure"] = sure
     return True
 
 
@@ -148,8 +152,13 @@ def candidates(review, hits, limit, reference):
             "Expected the selected book and surname")
     rows = hits["finds"]
     require(isinstance(rows, list) and len(rows) <= limit, "Check the requested limit")
-    if len(rows) == limit or len(rows) < review["sure_or_maybe"]:
+    sure = sum(row["level"] == "sure" for row in rows)
+    combined = sure + sum(row["level"] == "maybe" for row in rows)
+    expected_sure = review.get("sure", sure)
+    if len(rows) == limit or combined < review["sure_or_maybe"] or sure < expected_sure:
         review["flags"].append("possibly-truncated")
+    if combined > review["sure_or_maybe"] or sure > expected_sure:
+        review["flags"].append("check-summary")
     items = []
     for row in rows:
         require(row.get("id", review["book"]) == review["book"], "Mixed book IDs")
@@ -171,18 +180,33 @@ def candidates(review, hits, limit, reference):
     return items
 
 
+def read_finds(client, args, review, status):
+    # Live requests are explicitly scoped by job ID. Saved replies often contain only the title.
+    ambiguous = not client and sum(b["name"] == review["name"] for b in status["list"]) > 1
+    counts = client.call("get_finds", id=args.book) if client else load(args.counts)
+    if ambiguous and "id" not in counts:
+        review["flags"].append("ambiguous-saved-counts")
+        return None
+    if not listed(review, counts) or not (client or args.hits):
+        return None
+    hits = (client.call("get_finds", id=args.book, surname=review["surname"], limit=args.limit)
+            if client else load(args.hits))
+    if ambiguous and "id" not in hits:
+        review["flags"].append("ambiguous-saved-hits")
+        return None
+    return candidates(review, hits, args.limit, args.reference)
+
+
 def run(args):
     client = LocalReader() if args.live else None
     status = client.call("status") if client else load(args.status)
     review = inspect_book(status, args.book, args.surname, args.expected_frames)
-    ready = not set(review["flags"]).difference({"extent-unverified", "frame-count-mismatch", "check-progress"})
+    # Holding a surname preserves its earlier finds. A per-book skip is different.
+    ready = not set(review["flags"]).difference({"extent-unverified", "frame-count-mismatch", "check-progress",
+                                                "on-hold"})
     items = None
     if ready and (args.counts or client):
-        counts = client.call("get_finds", id=args.book) if client else load(args.counts)
-        if listed(review, counts) and (client or args.hits):
-            hits = (client.call("get_finds", id=args.book, surname=review["surname"], limit=args.limit)
-                    if client else load(args.hits))
-            items = candidates(review, hits, args.limit, args.reference)
+        items = read_finds(client, args, review, status)
     if items is None:
         review["flags"].append("finds-not-reviewed")
     if args.manual:

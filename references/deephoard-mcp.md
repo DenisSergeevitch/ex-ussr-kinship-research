@@ -14,7 +14,11 @@ Discover the actual DeepHoard tools and schemas. The [desktop project](https://g
 
 ## Optional read-only helper
 
+A held surname can still have earlier results. Review them only against a matching per-book summary and keep the hold in place. A skipped surname remains excluded. Compare the returned sure hits and the combined sure and maybe hits with their respective totals. Weak rows do not fill a shortfall. On a mismatch, refresh the summary and results from the same run.
+
 For saved replies (plain objects, MCP results or JSON-RPC envelopes) from the **same job and run**, keep the request ID mapping locally. Verify that the name and ID still refer to the intended copy. Per-book responses may omit IDs.
+
+If multiple queue entries have the same title, each saved summary and hit list needs a verified job ID. Use a fresh scoped request or a working copy of the decoded object with `id` beside `book` from the recorded request arguments. Keep originals intact. Never infer the job from a title, file path or JSON-RPC message ID. Leave untraceable replies unassigned.
 
 ~~~sh
 python3 scripts/deephoard.py --status status.json --counts counts.json --hits hits.json \

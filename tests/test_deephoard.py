@@ -66,9 +66,46 @@ class DeepHoard(unittest.TestCase):
                 result = self.saved()
                 self.assertIn(flag, result["coverage"]["flags"])
                 self.assertIsNone(result["candidates"])
-        for delta in [{"on_hold": ["Тестов"]}, {"surnames": []}, {"installed": False}]:
+        for delta in [{"surnames": []}, {"installed": False}]:
             with patch.dict(self.status, delta):
                 self.saved("--manual", code=1)
+
+    def test_held_keeps_existing_finds_but_never_overrides_skip(self):
+        self.status["on_hold"] = ["Тестов"]
+        result = self.saved()
+        self.assertIn("on-hold", result["coverage"]["flags"])
+        self.assertEqual(len(result["candidates"]), 1)
+        self.assertFalse(result["coverage"]["complete"])
+        with patch.dict(self.counts, {"surnames": []}):
+            self.assertIsNone(self.saved()["candidates"])
+        self.job["skip"] = ["Тестов"]
+        self.assertIsNone(self.saved()["candidates"])
+
+    def test_same_title_requires_saved_job_identity_in_both_payloads(self):
+        self.status["list"][1]["name"] = "A"
+        self.assertIn("ambiguous-saved-counts", self.saved()["coverage"]["flags"])
+        self.counts["id"] = "J1"
+        self.assertIn("ambiguous-saved-hits", self.saved()["coverage"]["flags"])
+        self.saved("--manual", code=1)
+        self.hits["id"] = "J2"
+        self.saved(code=1)
+        self.hits["id"] = "J1"
+        self.assertEqual(len(self.saved("--manual")["items"]), 1)
+
+    def test_weak_hits_do_not_fill_summary_and_sure_is_a_subset(self):
+        self.hits["finds"].append(dict(self.hit, level="weak", rank=2))
+        def flags():
+            return self.saved("--limit", "30")["coverage"]["flags"]
+        self.assertIn("possibly-truncated", flags())
+        self.hits["finds"][1]["level"] = "maybe"
+        self.assertNotIn("possibly-truncated", flags())
+        self.hit["level"] = "maybe"
+        self.assertIn("possibly-truncated", flags())
+        self.counts["surnames"][0]["sure"] = 0
+        self.hit["level"] = "sure"
+        self.assertIn("check-summary", flags())
+        self.counts["surnames"][0]["sure"] = 3
+        self.saved(code=1)
 
     def test_missing_summary_vs_zero_finds(self):
         with patch.dict(self.counts, {"surnames": []}):
