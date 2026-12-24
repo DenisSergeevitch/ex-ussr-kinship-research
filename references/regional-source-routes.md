@@ -34,6 +34,7 @@ If an inventory search returns only adjacent years, try the parish name and targ
 | Historical Galicia holdings, when jurisdiction fits | `ЦДІАЛ (Львов)` |
 | Regional archive example for Dnipro, when relevant | `ДАДнО (Днепр): официальный сайт, описи и копии дел` |
 | Find cited Ukrainian archival files and candidate copies | `Вікіджерела: указатель «Архів:…»` |
+| Find Jewish community records by district or displacement event | `Вікіджерела: Єврейське містечко / Jewish Shtetl` |
 | Match a Ukrainian archival reference to candidate digital copies | `Duck Inspector («Качиний інспектор»)` |
 | Relevant file catalogue or name/record index | `UaRoots` |
 | Check regional parish holdings and later accessions | `Метрические книги в архивах Украины — каталог Д. Кудинова` |
