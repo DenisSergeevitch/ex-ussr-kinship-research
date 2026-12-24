@@ -151,6 +151,38 @@ class FindSourcesTest(unittest.TestCase):
         self.assertEqual(finder.concepts("перапіс"), finder.concepts("census"))
         self.assertFalse(finder.concepts("перапіс") & finder.concepts("переписка"))
 
+    def test_ukrainian_routes_by_question_without_provider_names(self):
+        labels = finder.regional_labels(self.routes, "ukraine")
+        cases = [
+            ("переселенці прізвище", "https://koreni.org.ua/"),
+            ("пошук прізвища в українських таблицях", "https://koreni.org.ua/"),
+            ("Волинь нагородження селян", "442.uagenealogy.com"),
+            ("ЦДІАК ф. 442", "442.uagenealogy.com"),
+            ("історія села Київщина", "mistok.wiki"),
+            ("Podolia Sharhorod", "sharhoroots.koreni.org.ua"),
+            ("волонтерські копії справ Україна", "sites.google.com/view/covidscansharing"),
+            ("Ukrainian machine transcriptions", "nyshporka.online/supriaha"),
+        ]
+        for query, url in cases:
+            with self.subTest(query=query):
+                hits = finder.suggestions(self.rows, [query], None, None, labels)
+                self.assertTrue(any(url in row.url and row.label in labels for row in hits[:5]),
+                                [row.label for row in hits[:5]])
+
+    def test_explicit_fond_numbers_are_not_dates_or_global_ids(self):
+        rows = list(finder.catalogue(
+            "| A | Перший фонд 1924 | url | Опис 1 |\n"
+            "| A | Інший | url | Ф. № 1924 |\n"
+            "| B | Series | url | 1924 г., фонд 19240 |\n"
+            "| A | Other | url | [ref](fonds-1924.md) |\n"
+        ))
+        for term in ("ф.1924", "фонду 1924", "fond 1924"):
+            self.assertEqual(finder.suggestions(rows, [term], None, None, set()), rows[:2])
+        self.assertEqual(finder.suggestions(rows, ["Інший fond 1924"], None, None, set()), rows[1::-1])
+        self.assertEqual(finder.search(rows, ["1924"]), rows)
+        with self.assertRaises(ValueError):
+            finder.suggestions(rows, ["1924"], None, None, set())
+
     def test_specific_records_can_outrank_broad_geography(self):
         rows = list(finder.catalogue(
             "| A | Birth records | url | Россия |\n"
