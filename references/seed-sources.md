@@ -471,9 +471,16 @@ For Transcarpathia, identify the historical county, jurisdiction and custodian f
 
 ## Еврейские семьи региона
 
+Yizkor book discovery routes checked 2026-12-24. Check access and reproduction terms for each edition; catalogue and index checks do not verify the underlying pages.
+
 | Класс | Ресурс | URL | Роль |
 |---|---|---|---|
 | B | JewishGen | https://www.jewishgen.org | Тематические базы и газетир местечек по всей Восточной Европе; Use Family Finder as a lead only. |
+| B | JewishGen Yizkor Book Project | https://www.jewishgen.org/yizkor/ | Eastern European Jewish community memorial books. Match volunteer translations to the edition and original pages; coverage varies. See [Yizkor books](yizkor-books.md). |
+| B | JewishGen Yizkor Book Necrology Database | https://www.jewishgen.org/databases/Yizkor/index.asp | Selected Holocaust victims’ lists from project books, not all names in the books. Check the original entry and household grouping. |
+| A | New York Public Library (NYPL) Yizkor Books | https://libguides.nypl.org/yizkorbooks/access | Town aliases, catalogue records and digital copies where available. Record the item ID, volume and printed page. |
+| A | Yiddish Book Center Yizkor Books | https://www.yiddishbookcenter.org/collections/yizkor-books | Joint NYPL collection of Hebrew and Yiddish memorial books. Check PDF availability and reuse terms per item. |
+| A | Yad Vashem Library | https://collections.yadvashem.org/en/library | Search for Yizkor books under Memorial Books by town and original title. Catalogue ID 0029121 (Bychawa) is an example; a record does not guarantee online access. |
 | B | JRI-Poland | https://jri-poland.org | Индексы еврейских метрик из польских архивов, включая восточные земли; Follow the index to the scan and archival reference. |
 | A/B | Yad Vashem | https://www.yadvashem.org | Центральная база жертв Шоа и «страницы свидетельств»: сведения о человеке, родственниках и месте со слов составителя; Establish the testimony’s provenance and check it against independent documents. |
 | B | Routes to Roots Foundation | https://rtrfoundation.com | Инвентарь сохранившихся записей по городам Украины, Беларуси, Молдовы, Польши и Литвы с указанием хранящего архива; Use it to plan a search before contacting the archive. |
