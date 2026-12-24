@@ -404,6 +404,68 @@ class Search(unittest.TestCase):
         self.assertEqual(known["ambiguous"], ["p1"])
         self.assertEqual((known["found"], known["searchable"]), (1, 1))
 
+    def test_compare_images_equal_totals_do_not_imply_coverage(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            scans = root / "scans"
+            scans.mkdir()
+            for name in ("001.JPG", "002.tif", "003.png", "004.jpeg", "005.tiff"):
+                (scans / name).touch()  # No image decoder or valid pixels needed.
+            (root / "001.txt").write_text("Сидорчукъ", encoding="utf-8")
+            (root / "002.txt").write_text("   ", encoding="utf-8")
+            (root / "003.json").write_text("{", encoding="utf-8")
+            (root / "004.txt").write_text("Іван", encoding="utf-8")
+            (root / "5.txt").write_text("Сидорчукъ", encoding="utf-8")
+            status, raw = self.run_known(root, "--compare-images", str(scans), "--known-page",
+                                         "001", "--top", "0", "--json")
+            output = json.loads(raw)
+            report = output["image_comparison"]
+            self.assertEqual(status, 1)
+            self.assertEqual((report["images"], output["pages_total"]), (5, 5))
+            self.assertEqual(report["with_text"], [str(scans / "001.JPG"), str(scans / "004.jpeg")])
+            self.assertEqual(report["missing"], [str(scans / "005.tiff")])
+            self.assertEqual(report["empty"], [str(scans / "002.tif")])
+            self.assertEqual(report["failed"], [str(scans / "003.png")])
+            self.assertEqual(report["unpaired_text"], [str(root / "5.txt")])
+            self.assertEqual(output["known_pages"]["below_top"], [str(root / "001.txt")])
+            self.assertEqual(output["pages_matched"], 2)
+
+    def test_compare_images_requires_unique_stems_on_both_sides(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name in ("a.jpg", "a.png", "b.jpg", "C.jpg", "other.pdf"):
+                (root / name).touch()
+            for name in ("a.txt", "b.txt", "c.txt"):
+                (root / name).write_text("Сидорчук", encoding="utf-8")
+            (root / "b.json").write_text("[]", encoding="utf-8")
+            (root / "nested").mkdir()
+            (root / "nested" / "ignored.jpg").touch()
+            status, raw = self.run_known(root, "--compare-images", str(root), "--json")
+            report = json.loads(raw)["image_comparison"]
+            self.assertEqual(status, 0)
+            self.assertEqual(report["images"], 4)
+            self.assertEqual(report["with_text"], [])
+            self.assertEqual(report["missing"], [str(root / "C.jpg")])
+            self.assertEqual(report["unpaired_text"], [str(root / "c.txt")])
+            self.assertEqual([(len(g["images"]), len(g["texts"])) for g in report["ambiguous"]],
+                             [(2, 1), (1, 2)])
+            _, plain = self.run_known(root, "--json")
+            self.assertNotIn("image_comparison", json.loads(plain))
+
+    def test_compare_images_empty_text_folder_and_invalid_image_inputs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "scan.jpg").touch()
+            (root / "empty").mkdir()
+            status, text = self.run_known(root, "--compare-images", str(root))
+            self.assertEqual(status, 0)
+            self.assertIn("нет файла 1", text)
+            for name in ("empty", "absent", "scan.jpg"):
+                with self.subTest(name=name), contextlib.redirect_stderr(io.StringIO()):
+                    with self.assertRaises(SystemExit) as raised:
+                        self.run_known(root, "--compare-images", str(root / name))
+                    self.assertEqual(raised.exception.code, 2)
+
     def test_cli_rejects_invalid_numeric_options(self):
         for flags in [["--top", "-1"], ["--min-terms", "0"], ["--min-terms", "2"], ["--max-edits", "-1"]]:
             with self.subTest(flags=flags), contextlib.redirect_stderr(io.StringIO()):
