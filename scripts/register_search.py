@@ -421,6 +421,20 @@ def same_record_note(source, artifacts, item):
             " assess source dependence from the document.")
 
 
+def check_candidate_snapshot(case, key, previous):
+    """A repeat import must not silently reuse a lost or changed candidate snapshot."""
+    notes = previous["access_notes"].split("; ")
+    if "sha256_of=snapshot" not in notes and f"sha256_of=sources/manual/{key}.json" not in notes:
+        return  # A manually supplied local file can have its own digest.
+    with checked_directory(case / "sources" / "manual", case_roots=(case,)) as (directory, descriptor):
+        name = key + ".json"
+        path = directory / name if descriptor is None else name
+        raw = bounded_file_bytes(path, MAX_RESPONSE_BYTES, dir_fd=descriptor, label="candidate snapshot")
+    if raw is None or hashlib.sha256(raw).hexdigest() != previous["sha256"]:
+        raise SourceError(f"Проверьте сохранённый снимок DeepHoard {previous['artifact_id']}. "
+                          "Файл отсутствует или контрольная сумма изменилась.")
+
+
 def register(case, input_path, goal):
     case = outside_skill(case)
     input_bytes = Path(input_path).expanduser().read_bytes()
@@ -436,6 +450,9 @@ def register(case, input_path, goal):
         coverage = {"complete": False}
     if not isinstance(coverage, dict) or type(coverage.get("complete")) is not bool:
         raise SourceError("В результате отсутствует отчёт о покрытии.")
+    deep = source == "manual" and data["source_or_domain"].strip().casefold() == "deephoard"
+    if deep:
+        coverage = {**coverage, "complete": False}
     if source == "familysearch":
         if any(coverage.get(key) for key in ("unresolved_pages", "blocked_pages")):
             coverage = {**coverage, "complete": False}
@@ -467,6 +484,8 @@ def register(case, input_path, goal):
                     previous["access_notes"] += f"; {marker}; reindexed_as={item['id']}"
                     existing_keys[key] = previous
             if previous:
+                if deep:
+                    check_candidate_snapshot(case, key, previous)
                 if source == "familysearch":
                     merge_fs_locations(previous, item)
                 artifact_ids.append(previous["artifact_id"])

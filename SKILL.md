@@ -42,6 +42,7 @@ Work independently for hours while useful checks remain. Do not ask whether to c
 
 - **Trees & GEDCOM:** Preserve any supplied tree and assess it as leads (`references/source-strategy.md` §7). To build or export a tree, open `references/gedcom.md` and produce a local `.ged` (default UTF-8 GEDCOM 5.5.1 or requested/supported version, e.g. GEDCOM 7, with citations and statuses; keep registers, log and unresolved alternatives in the case). The user chooses software and destination; app installation, MCP setup and external auto-sync are out of scope. An available connection neither selects an app/destination nor authorizes writes.
 - **FamilySearch MCP:** When available, use task-scoped tools under `references/familysearch-mcp.md`. Verify account, environment and actual capabilities; distinguish structured reads, authorized tree writes and unindexed scan browsing; reuse existing auth. Connection neither extends access nor proves quality; without it use browser and local files.
+- For saved DeepHoard results or an existing local connection, use [read-only surname review](references/deephoard-mcp.md). Verify candidates on the original frames.
 
 # Essential rules
 
