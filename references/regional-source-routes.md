@@ -17,6 +17,8 @@ If an inventory search returns only adjacent years, try the parish name and targ
 | Examine holdings under the relevant historical jurisdiction | `Национальный исторический архив Беларуси (Минск)` |
 | Examine holdings under the relevant historical jurisdiction | `НИАБ в г. Гродно` |
 | Candidate parish and locality references | `Карта приходов Shappoff` |
+| Follow the uyezd to candidate Minsk or Hrodna inventories | `Метрические книги в архивах Беларуси — каталог Д. Кудинова` |
+| Match a POW camp number to its dates, changing locations and archive citations | `«Лагеря советских военнопленных в Беларуси» (1941–1944)` |
 | Candidate localities, parishes and archival references | `Radzima.net` |
 | Relevant indexes for the specific place, period and document type | `Янка / Janka` |
 | Relevant name, text or locality route | `Жніво / Zhnivo` |
@@ -34,6 +36,11 @@ If an inventory search returns only adjacent years, try the parish name and targ
 | Find cited Ukrainian archival files and candidate copies | `Вікіджерела: указатель «Архів:…»` |
 | Match a Ukrainian archival reference to candidate digital copies | `Duck Inspector («Качиний інспектор»)` |
 | Relevant file catalogue or name/record index | `UaRoots` |
+| Check regional parish holdings and later accessions | `Метрические книги в архивах Украины — каталог Д. Кудинова` |
+| Find historical settlement names and possible churches by guberniya and uyezd | `«Откуда родом» — города и сёла по губерниям` |
+| Follow oblast, partisan unit, captivity or burial leads back to the volume | `Электронная Книга Памяти Украины 1941–1945` |
+| Find file references for a place among contributed machine readings | `Супряга (Нишпорка): каталог машинно прочитанных дел` |
+| Find estate inventories bound inside other files | `Inventarium: указатель имений и инвентарей` |
 
 ## Cross-regional routes
 
@@ -46,3 +53,4 @@ If an inventory search returns only adjacent years, try the parish name and targ
 | Historical Galicia or other eastern holdings, when jurisdiction fits | `AGAD (Варшава)` |
 | Candidate surviving nominal census schedules, where applicable | `Каталог сохранившихся переписных листов 1897 г.` |
 | Candidate census fonds and their actual contents | `Архивные фонды Первой всеобщей переписи населения 1897 г.` |
+| Check a partisan award nomination against the detachment and family locality | `РГАСПИ — «Подвиг партизан»` |

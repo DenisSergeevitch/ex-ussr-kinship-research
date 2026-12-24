@@ -58,11 +58,17 @@ For a known source, read the matching row in `seed-sources.md` directly. To comb
 ```bash
 python3 scripts/find_sources.py --region belarus --region ukraine --record parish --year 1888
 python3 scripts/find_sources.py --full 'НИАБ' 'ревиз'
+python3 scripts/find_sources.py --suggest --region ukraine --full 'партизани України'
+python3 scripts/find_sources.py --suggest --limit 5 'эвакуация Ленинград Томск'
 ```
 
 With no text, `--region` lists the matching and shared routes from `regional-source-routes.md`. Literal terms search all non-quarantined rows together, ignoring case. Region then affects only ranking. Record keywords and recognizable title dates affect order only. Publication dates may differ from coverage.
 
-Use `--full` for narrow queries or pass selected line numbers together with `--lines` from the same catalogue revision. Check the full rows, verification notes and relevant §5 guidance. Record actual checks separately. A catalogue miss leaves other terms and custodians open.
+For discovery, `--suggest` takes topic and place words (at least three letters). It uses partial matches, limited multilingual word families and ё/е folding. It favors more matching concepts, then rarer terms with a boost for recognized places, regional routes and title hits. City queries such as Wilno or Tashkent may suggest national collections. Confirm local coverage, period and historical jurisdiction separately. It shows ten rows by default. Try a larger `--limit`, different terms or literal lookup for precise names, dates, call numbers and URLs. If a shortlist misses the subject or place, try them separately in local spellings and check the regional routes. A custodian’s address can match a place outside the records’ coverage. For POWs check who held whom. Search birthplace and camp location separately. For a missing person establish the conflict and dates before choosing a loss database.
+
+Use `--full` for narrow queries or pass selected line numbers together with `--lines` from the same catalogue revision. Read the full rows, verification notes and relevant §5 guidance. The helper works offline. For a relevant lead, run the relevant search on the site or browse the applicable inventory, volume or page. Check that the form submitted the intended filters. A repeated form or empty viewer, even with HTTP 200, leaves the search unresolved. Log the query, coverage and result or specific blocker. Keep untried routes pending. A catalogue miss leaves other terms and custodians open.
+
+For example, check a Leningrad evacuation card for relatives travelling together, departure date and destination. If the destination fits, check Tomsk's arrival index under abbreviated names and follow its file reference. Compare the household, dates and route. Establish whether both entries derive from the same list before counting corroboration.
 
 - Start with the record creator and administrative jurisdiction.
 - Check the file's inclusive dates and what survives.
@@ -395,6 +401,7 @@ Verification on 29.10.2026 covered the Chamber form and help on its [нотар�
 
 ### Evacuation, 1941–1945
 
+- [ ] Check departure cards alongside arrival lists (e.g. Leningrad and Tomsk in `seed-sources.md`). Follow list, page and entry references on the card. See §4 for an example.
 - [ ] Seek evacuee lists in destination archives (oblast and district archives, executive committees).
 - [ ] Check location and access for the Central Evacuated Population Reference Bureau card index (Buguruslan).
 
@@ -403,6 +410,7 @@ Verification on 29.10.2026 covered the Chamber form and help on its [нотар�
 - [ ] For Arolsen and German civil registers, name forms and reading indexes see `germany-forced-labour.md`.
 - [ ] Arolsen Archives online collections include registration cards, camp lists and forced-labor documents.
 - [ ] Prisoner-of-war cards in ОБД «Мемориал» and camp memorial projects (e.g. Zeithain in `seed-sources.md`).
+- [ ] For camps in Belarus check the 2004 camp guide by number and period. For foreign war graves in Norway compare Krigsgraver person and cemetery records with the original burial and reburial evidence.
 
 **Soviet POW card, 1941–1945 → source list.** If the card cites another document, examine both accessible sides and transcribe the reference verbatim with its position, camp designation and doubtful readings. Save locator and access for each side per `evidence-protocol.md`. Leave unread text open.
 [STSG's Personalkarte I guide](https://www.stsg.de/cms/dokstelle/content/auskuenfte/sowjetische-buerger/kriegsgefangene/dokumententypen/personalkarte-i/personalkarte) helps identify fields on this form. It cannot establish the referenced list's contents.

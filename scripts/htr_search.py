@@ -311,6 +311,40 @@ def collect(paths: list[Path]) -> tuple[list[Path], list[str]]:
     return files, errors
 
 
+def check_known(known: list[str], files: list[Path], hits: list[PageResult], top: int,
+                readable: set[str]) -> dict:
+    """Сверяет поиск со страницами, где искомое уже прочитано по изображению.
+
+    Страницы без текста, с ошибкой чтения и вне входных данных считаются отдельно:
+    они говорят об охвате распознавания, а не о чувствительности поиска.
+    """
+    result = {"shown": [], "below_top": [], "missed": [], "no_text": [], "not_in_input": [], "ambiguous": []}
+    order = {r.source_file: i for i, r in enumerate(hits)}
+    seen = set()
+    for label in known:
+        # Compare spellings of input paths without opening a supplied control label.
+        target = Path(label).absolute()
+        matching = [f for f in files if label in (f.name, f.stem) or target == f.absolute()]
+        if len(matching) != 1:
+            group = "ambiguous" if matching else "not_in_input"
+            if label not in result[group]:
+                result[group].append(label)
+            continue
+        source = str(matching[0])
+        if source in seen:
+            continue
+        seen.add(source)
+        if source not in readable:
+            result["no_text"].append(source)
+        elif source not in order:
+            result["missed"].append(source)
+        else:
+            result["shown" if order[source] < top else "below_top"].append(source)
+    result["found"] = len(result["shown"]) + len(result["below_top"])
+    result["searchable"] = result["found"] + len(result["missed"])
+    return result
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("paths", nargs="+", type=Path, help="файлы или папки с распознанным текстом страниц")
@@ -321,6 +355,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--json-field", action="append", dest="json_fields",
                         help="поле строки в JSON (можно несколько); по умолчанию text")
     parser.add_argument("--top", type=int, default=50, help="сколько страниц показать")
+    parser.add_argument("--known-page", action="append", default=[], metavar="FILE",
+                        help="страница, где искомое уже прочитано по изображению: путь, имя файла или имя без "
+                             "расширения. Повторяйте; вывод покажет, сколько таких страниц поиск нашёл")
     parser.add_argument("--json", action="store_true", help="вывести результат в JSON")
     args = parser.parse_args(argv)
     try:
@@ -360,6 +397,10 @@ def main(argv: list[str] | None = None) -> int:
                    "edit_limits": {p: default_edits(p) if args.max_edits is None else args.max_edits
                                    for p in t.patterns + t.latin_patterns}} for t in terms],
     }
+    known = None
+    if args.known_page:
+        known = check_known(args.known_page, files, hits, args.top, {r.source_file for r in results})
+        summary["known_pages"] = known
     if args.json:
         summary["matches"] = [
             {"page": r.page, "source_file": r.source_file,
@@ -377,6 +418,17 @@ def main(argv: list[str] | None = None) -> int:
     for r in hits[: args.top]:
         found = "; ".join(f"{k} [{d}] «{raw}»" for k, (d, raw) in r.terms.items())
         print(f"{r.source_file}\t{len(r.terms)}/{len(terms)}\t{found}")
+    if known:
+        if known["searchable"]:
+            print(f"Контроль: найдено {known['found']} из {known['searchable']} известных страниц с текстом, "
+                  f"показано {len(known['shown'])}")
+        else:
+            print("Контроль не состоялся: среди известных страниц нет ни одной с распознанным текстом")
+        for key, label in (("missed", "Пропущены поиском"), ("below_top", "Найдены, но не показаны (--top)"),
+                           ("no_text", "Без текста или с ошибкой чтения"), ("not_in_input", "Нет во входных данных"),
+                           ("ambiguous", "Подходит несколько файлов, укажите путь")):
+            if known[key]:
+                print(f"  {label}: {', '.join(known[key])}")
     print("Найденные страницы проверьте по изображению. Отсутствие совпадений не доказывает отсутствия записи.")
     return 1 if failed or input_errors else 0
 

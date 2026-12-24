@@ -44,6 +44,10 @@ When a series lacks usable machine text, recognition of selected pages can short
 
 Evaluate website AI readings the same way. To assess a tool or suspected error, compare significant names, places and dates against an entry already read visually, preferably from the same book or hand. If a conclusion depends on a machine-search miss, test the search against known entries in the relevant material. Record how many expected matches it recovers and what the sample covers. A control on one page, script or hand cannot establish completeness across unread pages. Preserve machine reading, correction and basis under `field-lessons.md` §1 on verifying visual readings. The author of [#370](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/370) reported that on 21 November 2026 MyHeritage Scribe AI gave different surnames for both parents and a different village in one nineteenth-century entry. This independently unreplicated example does not rate all service results.
 
+Compare unusual spelling with the image. A scribe may have retained older forms. If a reading adds `ѣ`, `ѳ` or final `ъ` absent from a later Soviet form, check the names against the image or another reading.
+
+A damaged surname root alone cannot exclude a candidate. Check the image or lower its priority. Context may show that a hit is a place or a given name instead. Record the basis for consequential exclusions.
+
 When the user asks to share a machine-read index, label the recognition method and describe the checks actually performed, such as verified rows or page coverage. Note unresolved recognition errors and preserve the source locator. Describe manual transcription or review only for the portion checked.
 
 When the user authorizes sharing with an indexing group, use its visible coordination notes to check for overlapping work. If someone is transcribing the same material, identify the machine-read index as a draft for comparison and respect the group's coordination rules.
@@ -58,6 +62,7 @@ Latin-script terms (Polish, German, Lithuanian) match a Latin representation wit
 
 - Several expected words can rank pages when recognition misses a rare surname. The helper uses error-tolerant normalized stems. By default stems of up to four letters require exact matches. `--max-edits` sets tolerance, `--min-terms` the number of matching terms, and `--top` the number shown. These are selection heuristics. Words on a page can belong to different people or acts. Verify the actual entry on the image.
 - Output records input path, matching line variants, effective tolerances and number of hits shown. Empty pages and read errors are separate. Useful results survive input/read errors with exit code 1, including a supplied directory containing no recognition files. Map inputs to original frames in the case. A file supplied through several paths counts once.
+- For the control above, repeat `--known-page FILE` for pages read by eye. The count measures retrieval by the whole query with its `--min-terms` setting. To test a single term, use one `--term` with its variants. Distinguish hits below `--top` from misses and gaps in the input or recognition. Without a searchable control page, recall is unknown.
 - A machine-search miss is limited by recognition quality and coverage. Choose images, alternative spellings or another source for the next useful check. Distinguish machine selection from visual reading under `research-coordination.md`, “Extended scan reading”, and original pages, OCR versions and actually checked areas under `field-lessons.md` §7 on OCR coverage and reprocessing. Retain known tool, version and material settings with results. Assess negative results and dependence of copies under `evidence-protocol.md`.
 
 ## Loading frames and indexes
