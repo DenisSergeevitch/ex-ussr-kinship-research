@@ -285,7 +285,7 @@ def search_page(page: str, lines: list[list[str]], terms: list[Term], max_edits:
     return result
 
 
-def collect(paths: list[Path]) -> tuple[list[Path], list[str]]:
+def collect(paths: list[Path], *, report_empty: bool = False) -> tuple[list[Path], list[str]]:
     files = []
     errors = []
     empty_dirs = []
@@ -308,7 +308,7 @@ def collect(paths: list[Path]) -> tuple[list[Path], list[str]]:
                     seen.add(identity)
         except OSError as exc:
             errors.append(f"{path}: {exc}")
-    if files or errors:
+    if files or errors or report_empty:
         errors.extend(f"{path}: в папке нет файлов распознавания (.xml, .json, .txt)" for path in empty_dirs)
     return files, errors
 
@@ -391,7 +391,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--compare-images", type=Path, metavar="DIR",
                         help="сверить имена текстов со сканами в одной папке без чтения изображений")
     parser.add_argument("--known-page", action="append", default=[], metavar="FILE",
-                        help="страница, где искомое уже прочитано по изображению: путь, имя файла или имя без "
+                        help="страница, где искомое уже прочитано по изображению: путь к тексту, имя файла текста или имя без "
                              "расширения. Повторяйте; вывод покажет, сколько таких страниц поиск нашёл")
     parser.add_argument("--json", action="store_true", help="вывести результат в JSON")
     args = parser.parse_args(argv)
@@ -405,8 +405,8 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("--max-edits должен быть неотрицательным")
     if args.top < 0:
         parser.error("--top должен быть неотрицательным")
-    files, input_errors = collect(args.paths)
-    if not files and not input_errors and args.compare_images is None:
+    files, input_errors = collect(args.paths, report_empty=args.compare_images is not None)
+    if not files and not input_errors:
         parser.error("не найдено файлов распознавания (.xml, .json, .txt)")
     results, empty, failed = [], [], []
     for path in files:

@@ -458,8 +458,13 @@ class Search(unittest.TestCase):
             (root / "scan.jpg").touch()
             (root / "empty").mkdir()
             status, text = self.run_known(root, "--compare-images", str(root))
-            self.assertEqual(status, 0)
+            self.assertEqual(status, 1)
             self.assertIn("нет файла 1", text)
+            status, raw = self.run_known(root, "--compare-images", str(root), "--json")
+            output = json.loads(raw)
+            self.assertEqual(status, 1)
+            self.assertEqual(len(output["input_errors"]), 1)
+            self.assertEqual(output["image_comparison"]["missing"], [str(root / "scan.jpg")])
             for name in ("empty", "absent", "scan.jpg"):
                 with self.subTest(name=name), contextlib.redirect_stderr(io.StringIO()):
                     with self.assertRaises(SystemExit) as raised:
