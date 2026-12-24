@@ -111,9 +111,9 @@ def inspect_book(status, book_id, surname, expected=None):
     ]
     flags = [label for condition, label in checks if condition]
     total = book.get("frames")
-    if type(total) is not int or total <= 0 or book.get("frames_read") != total:
+    if type(total) is not int or total <= 0 or type(book.get("frames_read")) is not int or book["frames_read"] != total:
         flags.append("check-progress")
-    if expected is None:
+    if expected is None or type(total) is not int or total <= 0:
         flags.append("extent-unverified")
     elif total != expected:
         flags.append("frame-count-mismatch")
@@ -127,12 +127,15 @@ def listed(review, counts):
     if "note" in counts and not counts.get("surnames"):
         review["flags"].append("no-summary")
         return False
-    require(counts.get("book") == review["name"] and isinstance(counts["surnames"], list),
+    require(counts.get("id", review["book"]) == review["book"] and
+            counts.get("book") == review["name"] and isinstance(counts["surnames"], list),
             "Check book identity and availability of its summary")
     matching = [r for r in counts["surnames"] if r["surname"].casefold() == review["surname"].casefold()]
     if len(matching) != 1:
         review["flags"].append("surname-summary-unverified")
         return False
+    # DeepHoard uses the stored spelling to locate a surname's results on disk.
+    review["surname"] = matching[0]["surname"]
     count = matching[0]["sure_or_maybe"]
     require(type(count) is int and count >= 0, "Invalid candidate count")
     review["sure_or_maybe"] = count
@@ -140,7 +143,8 @@ def listed(review, counts):
 
 
 def candidates(review, hits, limit, reference):
-    require(hits.get("surname") == review["surname"] and hits.get("book") == review["name"],
+    require(hits.get("id", review["book"]) == review["book"] and
+            hits.get("surname") == review["surname"] and hits.get("book") == review["name"],
             "Expected the selected book and surname")
     rows = hits["finds"]
     require(isinstance(rows, list) and len(rows) <= limit, "Check the requested limit")
@@ -151,12 +155,16 @@ def candidates(review, hits, limit, reference):
         require(row.get("id", review["book"]) == review["book"], "Mixed book IDs")
         frame = row["frame"]
         require(isinstance(frame, str) and frame.strip(), "Missing frame label")
-        require(isinstance(row["score"], (int, float)) and math.isfinite(row["score"]), "Invalid score")
+        require(type(row["score"]) in (int, float) and math.isfinite(row["score"]), "Invalid score")
+        require(row["level"] in ("sure", "maybe", "weak") and
+                all(isinstance(row[k], str) for k in ("read_as", "page_file", "crop_file")), "Invalid candidate")
+        url = row.get("original_url", "")
+        require(not url or re.fullmatch(r"https?://[^\s]+", url), "Invalid source URL")
         key = fingerprint([reference, review["book"], frame])
         items.append({"id": fingerprint([key, review["surname"], row["rank"]]),
                       "source_title": "DeepHoard candidate | " + reference + " | " + frame,
                       "archival_reference": reference + ", frame " + frame,
-                      "source_url": row.get("original_url", ""), "source_type": "index",
+                      "source_url": url, "source_type": "index",
                       "independence_group": "register-" + fingerprint(reference),
                       "summary": "Candidate only. Verify the whole act, role and original before use.",
                       "snapshot": {k: row[k] for k in ("rank", "level", "score", "read_as", "page_file", "crop_file")}})
@@ -172,7 +180,7 @@ def run(args):
     if ready and (args.counts or client):
         counts = client.call("get_finds", id=args.book) if client else load(args.counts)
         if listed(review, counts) and (client or args.hits):
-            hits = (client.call("get_finds", id=args.book, surname=args.surname, limit=args.limit)
+            hits = (client.call("get_finds", id=args.book, surname=review["surname"], limit=args.limit)
                     if client else load(args.hits))
             items = candidates(review, hits, args.limit, args.reference)
     if items is None:
@@ -180,7 +188,7 @@ def run(args):
     if args.manual:
         require(items, "No candidates to register. Inspect the review and log actual coverage separately")
         return {"source": "manual", "source_or_domain": "DeepHoard", "items": items,
-                "query": {"id": args.book, "surname": args.surname, "limit": args.limit,
+                "query": {"id": args.book, "surname": review["surname"], "limit": args.limit,
                           "reference": args.reference}, "coverage": review}
     return {"coverage": review, "candidates": items}
 
@@ -209,7 +217,8 @@ def main(argv=None):
         output = json.dumps(run(args), ensure_ascii=False, allow_nan=False)
         require("/mcp/" not in output.casefold(), "Remove endpoint credentials from source data")
         print(output)
-    except (OSError, http.client.HTTPException, ValueError, TypeError, KeyError, AttributeError, RecursionError):
+    except (OSError, http.client.HTTPException, ValueError, TypeError, KeyError, AttributeError,
+            OverflowError, RecursionError):
         print("Check local connection, selected book, surname and response formats. No result exported.", file=sys.stderr)
         return 1
     return 0
