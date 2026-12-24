@@ -136,3 +136,38 @@ class Followups(unittest.TestCase):
         self.assertFalse(sf.archive_matches(catalogue, "Фонд 1 оп. 1"))
         for ref in ("НГАБ 2567/1/1", "НИАБ, ф. 2567"):
             self.assertIn("2567", sf.archive_matches(catalogue, ref)[0].label)
+
+    def test_inventory_hosts_before_unrelated_fonds_for_minsk(self):
+        self.write("artifact-register", [
+            dict(artifact_id="A-1", person_ids="P-1", archival_reference="НИАБ ф. 2151 оп. 2 д. 39",
+                 source_url_or_path="https://inv.velikie.org/archive/niab/2151/2/ ; "
+                                    "https://fond-vopis-sprava.com/ru/niab/2151/2")])
+        routes = self.invoke("--region", "belarus", "--record", "revision",
+                             "--artifact", "A-1", "--event", "household")["routes"]
+        self.assertIn("Минск", routes[0]["label"])
+        self.assertEqual([r["reason"] for r in routes[:3]], ["archive", "cited-host", "cited-host"])
+        self.assertEqual({sf.host(r["url"]) for r in routes[1:3]}, {"inv.velikie.org", "fond-vopis-sprava.com"})
+        self.assertFalse(any("1781" in r["label"] for r in routes))
+
+    def test_conflicting_local_refn_never_imports_another_persons_urls(self):
+        self.write("person-register", [dict(person_id=i) for i in ("P-1", "P-10")])
+        path = self.case / "other.ged"
+        path.write_text("0 HEAD\n1 GEDC\n2 VERS 5.5.1\n1 CHAR UTF-8\n"
+                        "0 @I10@ INDI\n1 REFN P-10\n1 NOTE https://wrong.example/\n0 TRLR\n", encoding="utf-8")
+        self.invoke("--gedcom", str(path), "--xref", "@I10@", code=1)
+        data = sf.gedcom_sources.inventory(path, ["@I10@"], [])
+        cached = self.case / "person.json"
+        cached.write_text(json.dumps(data), encoding="utf-8")
+        args = ["--inventory", str(cached), "--xref", "@I10@"]
+        self.invoke(*args, code=1)
+        del data["selection"]["case_refn_hints"]
+        cached.write_text(json.dumps(data), encoding="utf-8")
+        self.assertIn("legacy_inventory_check_xref_manually", str(self.invoke(*args)["diagnostics"]))
+        original = path.read_text(encoding="utf-8")
+        for suffix in ("\n2 TYPE case", "\n2 TYPE CASE"):
+            path.write_text(original.replace("P-10", "P-10" + suffix), encoding="utf-8")
+            self.invoke("--gedcom", str(path), "--xref", "@I10@", code=1)
+        for ref in ("", "1 REFN P-10\n2 TYPE unrelated", "1 REFN P-11"):
+            path.write_text(original.replace("1 REFN P-10", ref), encoding="utf-8")
+            result = self.invoke("--gedcom", str(path), "--xref", "@I10@")
+            self.assertIn("unverified_case_mapping_check_xref_manually", str(result["diagnostics"]))

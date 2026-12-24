@@ -286,6 +286,16 @@ def inventory(path, people, families, all_records=False):
                             "Untraversed shared records may be unlinked or belong to an unselected person; they were not read as leads.",
                             "Common URL credentials and secret assignments are redacted; other sensitive data may remain.",
                             "This output can contain private information. Do not send it to an external service by default."]}
+    if len(selected_people) == 1 and not selected_families:
+        # Preserve only case-shaped hints for local reconciliation. REFN is user-defined.
+        subject = by_id[next(iter(selected_people))]
+        result["selection"]["case_refn_hints"] = sorted({
+            child.value for child in subject.children
+            if child.tag == "REFN" and re.fullmatch(r"P-[0-9]+", child.value)
+            and not any(part.tag in {"CONT", "CONC"} or
+                        (part.tag == "TYPE" and joined(part).strip().casefold() != "case")
+                        for part in child.children)
+        })
     return clean_output(result)
 
 

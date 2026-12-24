@@ -102,11 +102,16 @@ def archive_matches(catalogue, reference):
                     reference[match.end():], re.I)
     if fond:
         number = re.compile(r"\b(?:ф\.|фонд[ау]?|fond)\s*№?\s*" + re.escape(fond[1]) + r"\b(?![-–—]\w)", re.I)
-        hits.sort(key=lambda row: not number.search(row.label))
+        # A shared acronym does not link an unrelated fond or a different repository.
+        exact = [row for row in hits if number.search(row.label)]
+        if code == "НИАБ":
+            return exact + [row for row in catalogue
+                            if row.label == "Национальный исторический архив Беларуси (Минск)"]
+        hits = exact + [row for row in hits if not re.search(r"\b(?:ф\.|фонд[ау]?\b|fond\b)", row.label, re.I)]
     return hits
 
 
-def routes(scope, regions, title, rows, valid_ids, reference):
+def routes(scope, regions, title, rows, valid_ids, reference, links):
     refs = find_sources.REFERENCES
     labels = set()
     routing = (refs / "regional-source-routes.md").read_text(encoding="utf-8")
@@ -121,13 +126,18 @@ def routes(scope, regions, title, rows, valid_ids, reference):
     # A regional checklist is not exhaustive. Include direct archive matches
     # from the wider catalogue without adding every generic keyword hit.
     direct = archive_matches(catalogue, reference)
-    for row in dict.fromkeys(direct + ranked + fallback):
+    # Promote existing regional entry points reached by deeper links from this case.
+    # A shared host on a large portal is too broad to select a collection.
+    cited_hosts = {host(url) for url in links if url.lower().startswith(("https://", "http://"))}
+    cited = [r for r in selected if host(r.url) in cited_hosts and urlsplit(r.url).path in ("", "/")]
+    for row in dict.fromkeys(direct + cited + ranked + fallback):
         yield {"label": row.label, "url": row.url, "line": row.line,
-               "reason": "archive" if row in direct else "terms" if row in ranked else "regional",
+               "reason": ("archive" if row in direct else "cited-host" if row in cited else
+                          "terms" if row in ranked else "regional"),
                **annotate(scope, "route", row.url, rows, valid_ids, row.label)}
 
 
-def supplied(args):
+def supplied(args, person_ids):
     if args.inventory:
         raw = bounded_file_bytes(args.inventory, 64 * 1024 * 1024)
         if not raw:
@@ -140,6 +150,13 @@ def supplied(args):
     selection = data["selection"]
     if selection["people"] != [args.xref] or selection["families"]:
         raise ValueError("Use a single-person GEDCOM inventory with linked families only")
+    hints = set(selection.get("case_refn_hints", []))
+    if (hints & person_ids) - {args.person}:
+        raise ValueError("Conflicting GEDCOM REFN matches another case person. Verify the XREF and ID namespace")
+    if "case_refn_hints" not in selection:
+        data["diagnostics"].append({"kind": "legacy_inventory_check_xref_manually"})
+    elif args.person not in hints:
+        data["diagnostics"].append({"kind": "unverified_case_mapping_check_xref_manually"})
     owners = {args.xref, *selection["linked_families"]}
     links = {}
     for item in data["findings"]:
@@ -226,7 +243,7 @@ def plan(args):
     if log["inputs"][0]["missing_columns"]:
         raise ValueError("Use the case search-log.csv schema")
     rows = [r["row"] for r in log["selected"]]
-    links, diagnostics = supplied(args)
+    links, diagnostics = supplied(args, {p["person_id"] for p in people})
     for item in related:
         for locator in dict.fromkeys(locators(case, item)):
             links.setdefault(locator, []).append({"artifact": item["artifact_id"]})
@@ -242,7 +259,7 @@ def plan(args):
             "citations": [{"locator": url, "from": origins, **annotate(scope, "citation", url, rows, valid_ids)}
                           for url, origins in links.items()],
             "questions": questions(scope, person["preferred_label"], rows, valid_ids),
-            "routes": list(routes(scope, args.region, title, rows, valid_ids, reference)),
+            "routes": list(routes(scope, args.region, title, rows, valid_ids, reference, links)),
             "history": [{k: row[k] for k in ("search_id", "result_status", "artifact_ids", "blocker", "next_step")}
                         for row in rows],
             "unassigned": [e["row"]["search_id"] for e in log["unassigned"]],
