@@ -50,6 +50,8 @@ A damaged surname root alone cannot exclude a candidate. Check the image or lowe
 
 When the user asks to share a machine-read index, label the recognition method and describe the checks actually performed, such as verified rows or page coverage. Note unresolved recognition errors and preserve the source locator. Describe manual transcription or review only for the portion checked.
 
+Before sharing, consider a random sample when images are accessible and the volume justifies it. Pick pages by chance and compare every row on them with the image, including rows without an uncertainty mark, since a confident misreading carries none. Use a reader who has not seen the index for the first reading (`field-lessons.md` §1). Report pages, rows compared, errors found and rows that could not be read. If errors appear, check neighboring rows and the same hand or section before correcting only the sampled rows. A clean small sample does not show that the rest is free of errors. In a December 2026 check of eight shared indexes, three random pages each and 266 rows in all, the errors were confined to one index, with 4 in its 32 sampled rows. This single check does not give a general error rate.
+
 When the user authorizes sharing with an indexing group, use its visible coordination notes to check for overlapping work. If someone is transcribing the same material, identify the machine-read index as a draft for comparison and respect the group's coordination rules.
 
 `scripts/htr_search.py` searches existing local PAGE XML, ALTO, JSON or UTF-8 TXT recognition. Each file represents one page. Directory input is nonrecursive. JSON accepts a string array or `{"lines": [...]}` with strings or objects containing `text`. For other fields use `--json-field`.
