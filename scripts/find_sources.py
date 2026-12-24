@@ -158,10 +158,13 @@ def concepts(text):
     text = text.casefold().replace("ё", "е")
     # Keep an explicit fond number as a clue. A bare number might be a year,
     # inventory, file or folio. The same fond number can recur in other archives.
-    fond_pattern = r"\b(?:фонд[ауі]?|ф\.|fonds?)\s*№?\s*(\d+)\b"
+    fond_pattern = (r"\b(?:фонд[ауі]?|ф\.|fonds?)\s*№?\s*(\d+)\b"
+                    r"(?!\s*[-–—]\s*\d|-\w|\s+(?:года|годов|року|років)\b|\s+гг?\.)")
     fonds = re.findall(fond_pattern, text)
     if fonds:
         text = re.sub(fond_pattern, " ", text)
+    # Match inventory inflections without counting описание / описання.
+    text = re.sub(r"\b(?:опис(?:ь|и|ей|ью|ям|ями|ях|у|ів|ом|ам|ами|ах)?|inventor(?:y|ies))\b", "описи", text)
     text = re.sub(r"\b(?:r[iī]gas?|риг[аеуи]|ригой|рижск\w*)\b", "рига", text)
     text = re.sub(r"\bпамятн\w* книж(?:к\w*|ек)\b", "памятныекнижки", text)
     # Distinguish the governorate from the town of Подольск near Moscow.

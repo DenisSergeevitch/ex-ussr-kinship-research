@@ -174,6 +174,9 @@ class FindSourcesTest(unittest.TestCase):
             "| A | Перший фонд 1924 | url | Опис 1 |\n"
             "| A | Інший | url | Ф. № 1924 |\n"
             "| B | Series | url | 1924 г., фонд 19240 |\n"
+            "| B | Даты | url | Описание фонда 1924–1925 годов |\n"
+            "| B | Дати | url | Матеріали фонду 1924 року |\n"
+            "| B | Справи | url | Ф. 1924-а |\n"
             "| A | Other | url | [ref](fonds-1924.md) |\n"
         ))
         for term in ("ф.1924", "фонду 1924", "fond 1924"):
@@ -182,6 +185,11 @@ class FindSourcesTest(unittest.TestCase):
         self.assertEqual(finder.search(rows, ["1924"]), rows)
         with self.assertRaises(ValueError):
             finder.suggestions(rows, ["1924"], None, None, set())
+
+    def test_inventory_inflections_are_not_descriptions(self):
+        for word in ("опис", "опись", "описей", "описів", "описами", "inventories"):
+            self.assertEqual(finder.concepts(word), finder.concepts("описи"))
+        self.assertFalse(finder.concepts("описание описання") & finder.concepts("опис"))
 
     def test_specific_records_can_outrank_broad_geography(self):
         rows = list(finder.catalogue(
