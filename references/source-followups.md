@@ -13,6 +13,8 @@ Use the case ID and separately verified GEDCOM mapping. Prefer an existing singl
 
 Check the mapping against the original before following URLs. A personal `REFN P-…` (untyped or `TYPE case`) matching another registered person stops the join. This is a conflict check only. User-defined identifiers may belong to a different namespace. If no comparable identifier exists or the inventory predates this check, verify the mapping manually. Never equate the numeric suffixes of case IDs and GEDCOM XREFs.
 
+In each GEDCOM origin, `lines` follows the record path. Optional `url_lines` locates a URL on continuation lines. Inspect the original field when the inventory lacks physical spans, especially after redaction or encoding repair.
+
 ## Choose a check
 
 1. Confirm the historical jurisdiction and date. Repeat `--region` for alternative Belarus/Ukraine routes. Use `--record parish|civil|revision|census` and optional `--topic` for ranking. Inspect cited copies and diagnostics first. Repeated URLs keep their owner and line paths. A linked family citation can concern another person.

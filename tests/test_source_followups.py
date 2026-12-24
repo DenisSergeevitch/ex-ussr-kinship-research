@@ -137,6 +137,18 @@ class Followups(unittest.TestCase):
         for ref in ("НГАБ 2567/1/1", "НИАБ, ф. 2567"):
             self.assertIn("2567", sf.archive_matches(catalogue, ref)[0].label)
 
+    def test_continued_urls_keep_physical_lines_and_logical_owner(self):
+        path = self.case / "split.ged"
+        path.write_text("0 HEAD\n1 GEDC\n2 VERS 5.5.1\n1 CHAR UTF-8\n"
+                        "0 @I1@ INDI\n1 NOTE https://first.example\n"
+                        "2 CONT https://inv.velikie.org/archive/niab/\n2 CONC 2151/2/\n"
+                        "2 CONT https://second.example\n0 TRLR\n", encoding="utf-8")
+        rows = self.invoke("--gedcom", str(path), "--xref", "@I1@")["citations"]
+        self.assertNotIn("url_lines", rows[0]["from"][0])
+        self.assertEqual(rows[1]["locator"], "https://inv.velikie.org/archive/niab/2151/2/")
+        self.assertEqual(rows[1]["from"][0], {"owner": "@I1@", "lines": [5, 6], "url_lines": [7, 8]})
+        self.assertEqual(rows[2]["from"][0]["url_lines"], [9])
+
     def test_inventory_hosts_before_unrelated_fonds_for_minsk(self):
         self.write("artifact-register", [
             dict(artifact_id="A-1", person_ids="P-1", archival_reference="НИАБ ф. 2151 оп. 2 д. 39",

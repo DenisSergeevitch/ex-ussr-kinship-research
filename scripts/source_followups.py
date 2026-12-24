@@ -164,8 +164,10 @@ def supplied(args, person_ids):
         if owner not in owners:
             raise ValueError("Unexpected GEDCOM owner")
         if item["kind"] == "url":
-            links.setdefault(item["value"], []).append(
-                {"owner": owner, "lines": [p["line"] for p in item["path"]]})
+            origin = {"owner": owner, "lines": [p["line"] for p in item["path"]]}
+            if "url_lines" in item:
+                origin["url_lines"] = item["url_lines"]
+            links.setdefault(item["value"], []).append(origin)
     return links, data["diagnostics"]
 
 
