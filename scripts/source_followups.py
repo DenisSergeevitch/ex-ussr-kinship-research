@@ -39,7 +39,7 @@ def marker(scope, kind, key):
 
 def annotate(scope, kind, key, rows, valid_ids, label=""):
     """Keep earlier and conflicting attempts visible. Host matches never close a check."""
-    token = marker(scope, kind, key)
+    token = marker(scope, kind, [key, label] if label else key)
     matches, context = [], []
     for row in rows:
         source = row["source_or_domain"].strip()
@@ -67,7 +67,7 @@ def annotate(scope, kind, key, rows, valid_ids, label=""):
             "context": context}
 
 
-def routes(scope, regions, title, rows, valid_ids):
+def routes(scope, regions, title, rows, valid_ids, archive):
     refs = find_sources.REFERENCES
     labels = set()
     routing = (refs / "regional-source-routes.md").read_text(encoding="utf-8")
@@ -79,12 +79,12 @@ def routes(scope, regions, title, rows, valid_ids):
     record, year = scope["record"], scope["year"]
     ranked = find_sources.suggestions(selected, [title], record, year, labels)
     fallback = sorted(selected, key=lambda r: find_sources.priority(r, record, year), reverse=True)
-    seen = set()
-    for row in ranked + fallback:
-        if (row.url, row.label) in seen:
-            continue
-        seen.add((row.url, row.label))
+    # A regional checklist is not exhaustive. Include direct archive matches
+    # from the wider catalogue without adding every generic keyword hit.
+    direct = [r for r in catalogue if archive and re.search(r"\b" + re.escape(archive) + r"\b", r.label, re.I)]
+    for row in dict.fromkeys(direct + ranked + fallback):
         yield {"label": row.label, "url": row.url, "line": row.line,
+               "reason": "archive" if row in direct else "terms" if row in ranked else "regional",
                **annotate(scope, "route", row.url, rows, valid_ids, row.label)}
 
 
@@ -113,6 +113,43 @@ def supplied(args):
     return links, data["diagnostics"]
 
 
+def questions(scope, person, rows, valid_ids):
+    """Finite, conditional research leads, never generated people or recursive expansions."""
+    event = scope["event"]
+    if not event:
+        return []
+    steps = []
+
+    def add(key, action, depends=()):
+        check = annotate(scope, "question", key, rows, valid_ids)
+        steps.append({"key": key, "after_review": list(depends), "action": action, **check})
+
+    add("original", "Verify the full entry, role, identity, date and residence of " + person +
+        ". Check marginal notes and namesakes.")
+    if event == "birth":
+        add("parents", "Read both parents and the mother's maiden name if stated. Distinguish sponsors.",
+            ("original",))
+        add("marriage", "If the couple is identified, seek their marriage and investigations in both parishes.",
+            ("parents",))
+    else:
+        clues = {"marriage": "Check age, marital status, previous spouse, origin and marriage investigation.",
+                 "death": "Separate death from burial. Check age, informant, origin and surviving spouse.",
+                 "household": "Check household number, age basis, stated relationship and transfers."}
+        add("identity", clues[event], ("original",))
+        action = "Seek birth or baptism in the verified locality of origin"
+        if scope["age"] is not None:
+            latest = scope["year"] - scope["age"]
+            action += f", initially {latest - 1}–{latest} if age in completed years is correct"
+        add("birth", action + ". Check both parents and widen for ages, calendars and gaps.", ("identity",))
+        if event == "death":
+            add("succession", "If relevant, check inheritance and guardianship for explicit kinship.", ("identity",))
+        if event == "household":
+            add("previous", "Trace the same household in the preceding list, including departures.", ("identity",))
+    add("household", "Check a nearby independent household, revision or confession list. Compare explicit roles,"
+        " ages and origin. Co-residence alone cannot establish parents.", ("original",))
+    return steps
+
+
 def plan(args):
     case = args.case_dir
     _, people = read_register(case / "person-register.csv", "person_id")
@@ -132,13 +169,20 @@ def plan(args):
         locator = item["source_url_or_path"].strip()
         if locator:
             links.setdefault(locator, []).append({"artifact": item["artifact_id"]})
+    anchor = next((a for a in related if a["artifact_id"] == args.artifact), None)
+    if args.artifact and not anchor:
+        raise ValueError("Select an artifact linked to this person")
+    reference = anchor["archival_reference"].strip() if anchor else ""
+    match = re.match(r"[A-ZА-ЯЁІЇЄҐЎ][A-Za-zА-Яа-яЁёІіЇїЄєҐґЎў]{2,11}\b", reference)
     scope = {"person": args.person, "region": sorted(set(args.region)), "place": args.place,
-             "year": args.year, "record": args.record, "topic": args.topic}
+             "year": args.year, "record": args.record, "topic": args.topic, "event": args.event,
+             "artifact": args.artifact, "age": args.age}
     title = " ".join((args.place, args.topic, args.record, "registers" if args.record == "parish" else ""))
     return {"scope": scope, "gedcom_xref": args.xref, "diagnostics": diagnostics,
             "citations": [{"locator": url, "from": origins, **annotate(scope, "citation", url, rows, valid_ids)}
                           for url, origins in links.items()],
-            "routes": list(routes(scope, args.region, title, rows, valid_ids)),
+            "questions": questions(scope, person["preferred_label"], rows, valid_ids),
+            "routes": list(routes(scope, args.region, title, rows, valid_ids, match[0] if match else "")),
             "history": [{k: row[k] for k in ("search_id", "result_status", "artifact_ids", "blocker", "next_step")}
                         for row in rows],
             "unassigned": [e["row"]["search_id"] for e in log["unassigned"]],
@@ -155,6 +199,10 @@ def main(argv=None):
     parser.add_argument("--year", type=int, required=True)
     parser.add_argument("--record", choices=find_sources.HINTS, default="parish")
     parser.add_argument("--topic", default="", help="additional terms for catalogue ranking")
+    parser.add_argument("--artifact", help="case artifact_id for the observed event")
+    parser.add_argument("--event", choices=("birth", "marriage", "death", "household"),
+                        help="role of the selected person in the anchor record")
+    parser.add_argument("--age", type=int, help="reported completed years at the event")
     tree = parser.add_mutually_exclusive_group()
     tree.add_argument("--gedcom", type=Path)
     tree.add_argument("--inventory", type=Path, help="existing single-person gedcom_sources.py JSON")
@@ -164,6 +212,11 @@ def main(argv=None):
         parser.error("Supply --xref with --gedcom or --inventory")
     if not args.place.strip() or not 1 <= args.year <= 9999:
         parser.error("Check the place and event year")
+    if bool(args.artifact) != bool(args.event):
+        parser.error("Pair --event with --artifact")
+    if args.age is not None and (not args.event or args.event == "birth" or
+                                 not 0 <= args.age <= 130 or args.year - args.age < 2):
+        parser.error("Check age, event and year")
     try:
         output = gedcom_sources.clean_output(plan(args))
         print(json.dumps(output, ensure_ascii=False, indent=2))
