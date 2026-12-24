@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  # A manual run requests the full matrix, including macOS.
   workflow_dispatch:
 
 permissions:
@@ -16,14 +17,43 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  platforms:
+    name: Select test platforms
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      runners: ${{ steps.select.outputs.runners }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        if: github.event_name != 'workflow_dispatch'
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: select
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          # Compare the PR merge result with its base, or the entire push with its previous tip.
+          # Count both sides of renames. Only omit Windows after a successful, empty diff.
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            runners='["ubuntu-latest","windows-latest","macos-latest"]'
+          elif [[ -n "$BASE" ]] && git diff --quiet --no-renames --no-ext-diff --no-textconv "$BASE" HEAD -- \
+            scripts/ tests/ .github/scripts/ .github/workflows/ '*.py' '*.sh' '*.ps1' '*.bat' '*.cmd'; then
+            runners='["ubuntu-latest"]'
+          else
+            runners='["ubuntu-latest","windows-latest"]'
+          fi
+          echo "runners=$runners" >> "$GITHUB_OUTPUT"
+
   unittest:
-    name: ${{ matrix.os }}, Python ${{ matrix.python }}${{ matrix.extras && ', optional packages' || '' }}
+    needs: platforms
+    name: ${{ matrix.os }}, Python ${{ matrix.python }}${{ matrix.python == '3.x' && ', optional packages' || '' }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: ${{ fromJSON(needs.platforms.outputs.runners) }}
         # The oldest supported Python and the newest release.
         python: ["3.8", "3.x"]
         exclude:
@@ -33,13 +63,6 @@ jobs:
         include:
           - os: ubuntu-24.04
             python: "3.8"
-          # Tests that need optional packages also run on Windows, where paths and encodings differ.
-          - os: ubuntu-latest
-            python: "3.x"
-            extras: true
-          - os: windows-latest
-            python: "3.x"
-            extras: true
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -48,7 +71,7 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - name: Optional packages
-        if: matrix.extras
+        if: matrix.python == '3.x'
         run: python -m pip install Pillow openpyxl defusedxml
       - name: Unit tests
         run: python -m unittest discover -s tests -v
