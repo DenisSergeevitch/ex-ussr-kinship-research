@@ -88,6 +88,16 @@ class FindSourcesTest(unittest.TestCase):
         self.assertTrue(finder.priority(publication, None, 1913)[1])
         self.assertFalse(finder.priority(publication, None, 1914)[1])
 
+    def test_local_handwriting_route(self):
+        for region in ("ukraine", "belarus"):
+            labels = finder.regional_labels(self.routes, region)
+            for query in ("рукописи фамилия", "рукописные метрики фамилии", "пошук прізвищ у рукописних метриках",
+                          "handwritten parish registers surname"):
+                with self.subTest(region=region, query=query):
+                    hits = finder.suggestions(self.rows, [query], None, None, labels)
+                    self.assertTrue(any("deephoard.org" in row.url and row.label in labels
+                                        for row in hits[:3]), [r.label for r in hits[:3]])
+
     def test_suggest_ranks_topics_and_places_without_changing_literal_lookup(self):
         examples = [
             ("Россия метрики Воронеж", None, "tilda.ws/russia_am"),

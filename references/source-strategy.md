@@ -19,6 +19,19 @@ For each important gap, identify a document that could answer it, its custodian 
 
 Start with a documented person. A child's record may lead to the parents' marriage, which may give an age and premarital surname for a birth search. The first known child may have older siblings. Its birth date guides the marriage search without proving the marriage date. At each step distinguish evidence from inference and choose the next source for the specific relationship under test (`evidence-protocol.md`).
 
+### Follow the event to another record creator
+
+When the usual record is missing or inconclusive, ask who else had a reason to document **this event**. Establish the authority for that place, period, status and denomination. Choose the most discriminating plausible route and check its inventory, including the receiving office if a report travelled. These are possibilities, not universal reporting duties.
+
+| Clue | Where to look and what to test |
+|---|---|
+| Unusual birth, relief or abandonment | Local court, poor relief or governor's correspondence. An exceptional birth might prompt a report naming the mother. Check estate or household lists for the family. |
+| Marriage requiring permission, remarriage or dispute | Parish investigation, consistory or civil petition. Check parental consent, previous spouse and residence. Permission alone cannot establish that the wedding occurred. |
+| Death leaving minors or property | Guardianship, succession, notary or court files. Look for an explicit relationship and ages. A guardian need not be a parent. |
+| Move, change of status or land transfer | Departure petitions and destination enrollment, tax rolls or estate transfers. Compare household members at both ends and distinguish permission from arrival. |
+
+Try a place, estate, office or incident in the inventory's language even if the family name is absent from titles. Allow for later proceedings and changed jurisdictions. Follow the file reference and compare dates, roles and a distinguishing detail with the known household. Trace enclosures and forwarded extracts to their origin before counting independent evidence. Record the fact each source supports, remaining gap and next check in the existing plan.
+
 ### Finding an unknown parent
 
 Review supplied citations, extracts, local indexes and prior searches for the established person before repeating a remote search. Search likely indexed roles as well as principal names: the known person might appear as a parent or spouse in someone else's act. Save the role, locator and relevant facts, then follow the best lead to the underlying record.
