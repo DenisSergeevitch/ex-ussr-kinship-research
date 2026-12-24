@@ -472,6 +472,7 @@ For city sources see `saint-petersburg-leningrad.md`. Choose checks for the ques
 - [ ] JewishGen cross-database search and Family Finder.
 - [ ] Check [Yizkor books](yizkor-books.md) for the town and neighboring communities. Compare translated sections with the original pages.
 - [ ] Yad Vashem Central Database of Shoah Victims' Names and Pages of Testimony. Check the submitter, often a relative.
+- [ ] For burial leads, try [Mitzvatemet](https://www.mitzvatemet.com/en). Select a suggested name. If there is no match, use advanced search with the city, cemetery and just one field (surname or death year). Record the plot and photograph reference where available; compare the inscription with the burial register.
 - [ ] Revision lists and family lists of Jewish communities.
 
 ### Military service (optional, for someone who served)
