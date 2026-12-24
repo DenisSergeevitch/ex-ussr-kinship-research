@@ -14,6 +14,8 @@ If an inventory search returns only adjacent years, try the parish name and targ
 | --- | --- |
 | Locate archives, fonds and inventories | `Каталог архивов Беларуси` |
 | Locate fonds, inventories, files or documents | `СОДД НАФ Беларуси (SODD)` |
+| Follow a Belarusian call number to inventory descriptions and verify the cited original | `Великія описи` |
+| Cross-check Belarusian file titles and inventory references, keeping shared descriptions separate from scans | `Фонд · Опись · Дело` |
 | Examine holdings under the relevant historical jurisdiction | `Национальный исторический архив Беларуси (Минск)` |
 | Examine holdings under the relevant historical jurisdiction | `НИАБ в г. Гродно` |
 | Candidate parish and locality references | `Карта приходов Shappoff` |

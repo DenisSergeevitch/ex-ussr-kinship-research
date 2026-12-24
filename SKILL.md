@@ -125,6 +125,8 @@ Use `references/ex-ussr-locale-guide.md` for boundary or language shifts, distor
 
 For unknown parents or candidate families use `references/source-strategy.md` §2. Reuse supplied records and local indexes. Treat hits and participants as leads pending source and identity checks. Seek a distinguishing record.
 
+For Belarus or Ukraine, [compare regional leads and GEDCOM citations with past searches](references/source-followups.md) when planning follow-ups. The optional `scripts/source_followups.py` suggests checks for a parent after an event is reviewed.
+
 Use `references/field-lessons.md` §4 for female surname changes (gravestone → candidate relative → military record), §9 for Soviet civilian employment, awards and evacuation at the event location, §10 for conflicting evidence about a named father or patronymic. Keep alternatives separate. Apply regional examples only where relevant. Select scan, access and institutional guides from the Reference map.
 
 ## Step 6. Search with available tools

@@ -84,3 +84,9 @@ logic_cases:
     expected:
       - "Cite the letter and household list together, explicitly matching the trade and address and distinguishing the tailor. The shared spouse name alone does not distinguish the couples."
       - "Keep the baptism unassigned. Seek a residence, occupation or another discriminator in the underlying entry before using it as a parentage link."
+
+  - id: scoped_followups_after_a_marriage
+    request: "Fictional example. A groom is 24 in an 1833 marriage. His family record links to a church register. The search log contains a result for another person at the same provider, a login failure for him, and an unassigned index search. What can we skip?"
+    expected:
+      - "Keep the family citation and its context. Review the unassigned search, pending access and actual filters. Another person's result cannot close this search."
+      - "Check the groom's identity and origin first. Test 1808–1809 if age is in completed years. Seek household and birth evidence without assuming birthplace or parents."
