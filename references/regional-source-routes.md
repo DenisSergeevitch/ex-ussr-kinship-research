@@ -36,6 +36,11 @@ If an inventory search returns only adjacent years, try the parish name and targ
 | Find cited Ukrainian archival files and candidate copies | `Вікіджерела: указатель «Архів:…»` |
 | Match a Ukrainian archival reference to candidate digital copies | `Duck Inspector («Качиний інспектор»)` |
 | Relevant file catalogue or name/record index | `UaRoots` |
+| Search surnames across tables, including migrants, witnesses and repression indexes | `Корені — пошук прізвищ у таблицях` |
+| Right-bank exceptional events, awards and petitions in governor's file titles | `Документи Губернатора — ЦДІАК, фонд 442` |
+| Trace a village, church or household through cited local histories | `Місток — історія українських сіл` |
+| Locate estate, court and parish references near Sharhorod in Podolia | `Генеалогія Шаргородщини` |
+| Check shared copies when a Ukrainian inventory or file is missing online | `COVIDscansharing — обмін копіями архівних документів` |
 | Check regional parish holdings and later accessions | `Метрические книги в архивах Украины — каталог Д. Кудинова` |
 | Find historical settlement names and possible churches by guberniya and uyezd | `«Откуда родом» — города и сёла по губерниям` |
 | Follow oblast, partisan unit, captivity or burial leads back to the volume | `Электронная Книга Памяти Украины 1941–1945` |
