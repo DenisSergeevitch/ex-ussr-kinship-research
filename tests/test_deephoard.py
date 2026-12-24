@@ -114,6 +114,14 @@ class DeepHoard(unittest.TestCase):
         self.assertEqual(self.saved()["candidates"], [])
         self.saved("--manual", code=1)
 
+    def test_crop_only_retains_the_lead_and_warns_about_the_missing_page(self):
+        self.hit.update(page_file="", crop_file="crop.jpg")
+        review = self.saved("--manual")
+        self.assertIn("missing-page-locator", review["coverage"]["flags"])
+        self.assertEqual(review["items"][0]["snapshot"]["crop_file"], "crop.jpg")
+        self.hit["original_url"] = "https://example.org/book/72"
+        self.assertNotIn("missing-page-locator", self.saved()["coverage"]["flags"])
+
     def test_mixed_and_invalid_responses(self):
         for delta in [{"book": "B"}, {"id": "J2"}, {"surname": "Other"},
                       {"finds": [dict(self.hit, rank=2)]},

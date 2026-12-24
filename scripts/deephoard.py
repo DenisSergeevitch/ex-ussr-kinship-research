@@ -169,7 +169,9 @@ def candidates(review, hits, limit, reference):
         require(row["level"] in ("sure", "maybe", "weak") and
                 all(isinstance(row[k], str) for k in ("read_as", "page_file", "crop_file")), "Invalid candidate")
         url = row.get("original_url", "")
-        require(not url or re.fullmatch(r"https?://[^\s]+", url), "Invalid source URL")
+        require(isinstance(url, str) and (not url or re.fullmatch(r"https?://[^\s]+", url)), "Invalid source URL")
+        if not url and not row["page_file"].strip() and "missing-page-locator" not in review["flags"]:
+            review["flags"].append("missing-page-locator")
         key = fingerprint([reference, review["book"], frame])
         items.append({"id": fingerprint([key, review["surname"], row["rank"]]),
                       "source_title": "DeepHoard candidate | " + reference + " | " + frame,
