@@ -144,6 +144,27 @@ class Search(unittest.TestCase):
         texts = [n for n, _ in searchable([["Иванъ Пе-"], ["тровъ"]])]
         self.assertIn("иванпе" + "тров", texts)
 
+    def test_soft_and_double_hyphens_join_lines(self):
+        for hyphen in ("\u00ad", "⸗"):
+            with self.subTest(hyphen=f"U+{ord(hyphen):04X}"):
+                result = search_page("p1", [[f"Сидор{hyphen}"], ["чукъ"]], parse_terms(["Сидорчук"]), 0)
+                self.assertIn("Сидорчук", result.terms)
+                result = search_page("p2", [[f"Joh. Schön{hyphen}"], ["feld"]], parse_terms(["Schönfeld"]), 0)
+                self.assertIn("Schönfeld", result.terms)
+
+    def test_alto_soft_hyphen_element_joins_lines(self):
+        xml = ALTO_XML.replace(
+            '<String CONTENT="Ѳеодоръ"/></TextLine>',
+            '<String CONTENT="Сидор"/><HYP CONTENT="&#xAD;"/></TextLine>'
+            '<TextLine><String CONTENT="чукъ"/></TextLine>',
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "p1.xml"
+            path.write_text(xml, encoding="utf-8")
+            lines = read_lines(path, ["text"])
+        result = search_page("p1", lines, parse_terms(["Сидорчук"]), 0)
+        self.assertIn("Сидорчук", result.terms)
+
     def test_hyphenated_reading_can_join_an_alternate_next_line(self):
         terms = parse_terms(["Сидорчук"])
         result = search_page("p1", [["Сидор-"], ["тьк", "чук"]], terms, 0)

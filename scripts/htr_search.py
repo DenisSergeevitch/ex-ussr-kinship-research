@@ -29,7 +29,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 SUFFIXES = {".xml", ".json", ".txt"}
-HYPHENS = ("-", "‐", "—", "–", "¬", "=")
+# U+00AD is the soft hyphen that OCR often writes at a line end; ⸗ is the Fraktur double hyphen.
+HYPHENS = ("-", "‐", "—", "–", "¬", "=", "⸗", "\u00ad")
 LATIN_HOMOGLYPHS = str.maketrans({
     "a": "а", "e": "е", "o": "о", "p": "р", "c": "с", "x": "х", "y": "у",
     "k": "к", "m": "м", "t": "т", "h": "н", "b": "в", "i": "и", "u": "и", "n": "п",
