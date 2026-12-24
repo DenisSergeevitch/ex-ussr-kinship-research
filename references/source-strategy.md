@@ -496,6 +496,7 @@ For city sources see `saint-petersburg-leningrad.md`. Choose checks for the ques
 - [ ] Official rabbis' registers (separate Jewish registers at the same archives and in FamilySearch films, marked «mojż.» in Geneteka).
 - [ ] JewishGen cross-database search and Family Finder.
 - [ ] Check [Yizkor books](yizkor-books.md) for the town and neighboring communities. Compare translated sections with the original pages.
+- [ ] For Ukraine, check [Єврейське містечко](https://uk.wikisource.org/wiki/Архів:Єврейське_містечко) under the town’s historical district and in lists spanning several provinces. For example, a family from Kyiv or Podolia may appear in the 1921 lists at the Romanian border. Distinguish the place of registration from the stated home town. Follow the archive, fond, inventory and file to the relevant folio; cite the wording that identifies a relationship, not just adjacent names.
 - [ ] Yad Vashem Central Database of Shoah Victims' Names and Pages of Testimony. Check the submitter, often a relative.
 - [ ] For burial leads, try [Mitzvatemet](https://www.mitzvatemet.com/en). Select a suggested name. If there is no match, use advanced search with the city, cemetery and just one field (surname or death year). Record the plot and photograph reference where available; compare the inscription with the burial register.
 - [ ] Revision lists and family lists of Jewish communities.
