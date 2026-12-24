@@ -14,6 +14,8 @@ When resolving the gap matters, choose a promising alternative digitization or s
 
 For a permitted local, nonrecursive image series whose filename numbering and expected bounds are known, optionally run `python3 "/path/to/installed-skill/scripts/scan_montage.py" "/path/to/frames" --audit-only --first N --last M`. This reports missing *filename numbers*, duplicate numbers and unnumbered images as JSON without requiring Pillow or opening images. It does not check image contents, download completeness or the original book. Confirm any suspected gap in the viewer or actual pages using the anchors above; filenames can follow another numbering scheme or intentionally omit numbers.
 
+If the event still lacks a usable entry, follow the incident, household or legal consequences to another office under `source-strategy.md` §2. Keep the gap in the original series open.
+
 ## Reading a page or entry
 
 - Survey columns, numbers and entry boundaries. Zoom small text with enough context to attach each name and role to the correct row. For a whole-page reading, compare the list of acts against the image to catch omissions.
