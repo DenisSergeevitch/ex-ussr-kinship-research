@@ -37,13 +37,30 @@ def marker(scope, kind, key):
     return "followup=" + fingerprint([scope, kind, key])[:20]
 
 
+def logged(filters, token):
+    value = filters.strip()
+    if value.startswith(("{", "[")):
+        try:
+            data, end = json.JSONDecoder().raw_decode(value)
+        except ValueError:
+            return False
+        if isinstance(data, dict):
+            tags = data.get("followups", [])
+            if data.get("followup") == token or (isinstance(tags, list) and token in tags):
+                return True
+        value = value[end:].strip()
+        if not value.startswith(";"):
+            return False
+    return token in re.split(r"[\s;,]+", value)
+
+
 def annotate(scope, kind, key, rows, valid_ids, label=""):
     """Keep earlier and conflicting attempts visible. Host matches never close a check."""
     token = marker(scope, kind, [key, label] if label else key)
     matches, context = [], []
     for row in rows:
         source = row["source_or_domain"].strip()
-        if token in re.split(r"[\s;,]+", row["filters"]):
+        if logged(row["filters"], token):
             matches.append(row)
         elif source and (source == key or source == label or
                          (kind != "question" and host(source) and host(source) == host(key))):
@@ -67,7 +84,29 @@ def annotate(scope, kind, key, rows, valid_ids, label=""):
             "context": context}
 
 
-def routes(scope, regions, title, rows, valid_ids, archive):
+def archive_matches(catalogue, reference):
+    match = re.match(r"([^\W\d_]{3,12})\b", reference)
+    if not match:
+        return []
+    code = match[1].upper()
+    if code == "НГАБ":
+        code = "НИАБ"
+    # Trust the catalogue's spelling to distinguish ДАДнО from a word like Фонд.
+    prefix = re.compile(r"\b" + re.escape(code) + r"\b", re.I)
+    hits = []
+    for row in catalogue:
+        found = prefix.search(row.label)
+        if found and sum(c.isupper() for c in found[0]) >= 2:
+            hits.append(row)
+    fond = re.match(r"[\s,]*(?:ф\.|фонд[ау]?|fond)?\s*№?\s*((?:[^\W\d_]-)?\d+)\b(?![-–—]\w)",
+                    reference[match.end():], re.I)
+    if fond:
+        number = re.compile(r"\b(?:ф\.|фонд[ау]?|fond)\s*№?\s*" + re.escape(fond[1]) + r"\b(?![-–—]\w)", re.I)
+        hits.sort(key=lambda row: not number.search(row.label))
+    return hits
+
+
+def routes(scope, regions, title, rows, valid_ids, reference):
     refs = find_sources.REFERENCES
     labels = set()
     routing = (refs / "regional-source-routes.md").read_text(encoding="utf-8")
@@ -81,7 +120,7 @@ def routes(scope, regions, title, rows, valid_ids, archive):
     fallback = sorted(selected, key=lambda r: find_sources.priority(r, record, year), reverse=True)
     # A regional checklist is not exhaustive. Include direct archive matches
     # from the wider catalogue without adding every generic keyword hit.
-    direct = [r for r in catalogue if archive and re.search(r"\b" + re.escape(archive) + r"\b", r.label, re.I)]
+    direct = archive_matches(catalogue, reference)
     for row in dict.fromkeys(direct + ranked + fallback):
         yield {"label": row.label, "url": row.url, "line": row.line,
                "reason": "archive" if row in direct else "terms" if row in ranked else "regional",
@@ -111,6 +150,28 @@ def supplied(args):
             links.setdefault(item["value"], []).append(
                 {"owner": owner, "lines": [p["line"] for p in item["path"]]})
     return links, data["diagnostics"]
+
+
+def locators(case, item):
+    """Keep distinct locators and literal local paths. URLs can contain semicolons."""
+    for field in ("source_url", "local_path"):
+        if item.get(field, "").strip():
+            yield item[field].strip()
+    value = item.get("source_url_or_path", "").strip()
+    if not value:
+        return
+    if ";" not in value or ("://" not in value and (case / value).is_file()):
+        yield value
+        return
+    for group in re.split(r";\s+", value):
+        while group.strip():
+            first, _, rest = group.partition(";")
+            if "://" in first:
+                yield group.strip()
+                break
+            if first.strip():
+                yield first.strip()
+            group = rest
 
 
 def questions(scope, person, rows, valid_ids):
@@ -157,7 +218,8 @@ def plan(args):
     if person is None:
         raise ValueError("Unknown case person")
     _, artifacts = read_register(case / "artifact-register.csv", "artifact_id")
-    valid_ids = {a["artifact_id"] for a in artifacts}
+    valid_ids = {a["artifact_id"] for a in artifacts if not a["person_ids"].strip()
+                 or args.person in split_ids(a["person_ids"])}
     related = [a for a in artifacts if args.person in split_ids(a["person_ids"]) or
                a["artifact_id"] in split_ids(person["source_artifact_ids"])]
     log = coverage_view.build_view([case / "search-log.csv"], person=args.person)
@@ -166,23 +228,21 @@ def plan(args):
     rows = [r["row"] for r in log["selected"]]
     links, diagnostics = supplied(args)
     for item in related:
-        locator = item["source_url_or_path"].strip()
-        if locator:
+        for locator in dict.fromkeys(locators(case, item)):
             links.setdefault(locator, []).append({"artifact": item["artifact_id"]})
     anchor = next((a for a in related if a["artifact_id"] == args.artifact), None)
-    if args.artifact and not anchor:
+    if args.artifact and (not anchor or args.artifact not in valid_ids):
         raise ValueError("Select an artifact linked to this person")
     reference = anchor["archival_reference"].strip() if anchor else ""
-    match = re.match(r"[A-ZА-ЯЁІЇЄҐЎ][A-Za-zА-Яа-яЁёІіЇїЄєҐґЎў]{2,11}\b", reference)
     scope = {"person": args.person, "region": sorted(set(args.region)), "place": args.place,
              "year": args.year, "record": args.record, "topic": args.topic, "event": args.event,
              "artifact": args.artifact, "age": args.age}
-    title = " ".join((args.place, args.topic, args.record, "registers" if args.record == "parish" else ""))
+    title = " ".join((args.place, args.topic, "parish registers" if args.record == "parish" else args.record))
     return {"scope": scope, "gedcom_xref": args.xref, "diagnostics": diagnostics,
             "citations": [{"locator": url, "from": origins, **annotate(scope, "citation", url, rows, valid_ids)}
                           for url, origins in links.items()],
             "questions": questions(scope, person["preferred_label"], rows, valid_ids),
-            "routes": list(routes(scope, args.region, title, rows, valid_ids, match[0] if match else "")),
+            "routes": list(routes(scope, args.region, title, rows, valid_ids, reference)),
             "history": [{k: row[k] for k in ("search_id", "result_status", "artifact_ids", "blocker", "next_step")}
                         for row in rows],
             "unassigned": [e["row"]["search_id"] for e in log["unassigned"]],
@@ -221,7 +281,7 @@ def main(argv=None):
         output = gedcom_sources.clean_output(plan(args))
         print(json.dumps(output, ensure_ascii=False, indent=2))
     except (OSError, ValueError, SourceError, csv.Error, KeyError, TypeError, AttributeError, RecursionError) as exc:
-        print(f"Cannot build follow-ups: {exc}", file=sys.stderr)
+        print(gedcom_sources.clean(f"Cannot build follow-ups: {exc}"), file=sys.stderr)
         return 1
     return 0
 
