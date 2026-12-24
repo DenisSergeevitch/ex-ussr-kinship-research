@@ -88,6 +88,16 @@ class FindSourcesTest(unittest.TestCase):
         self.assertTrue(finder.priority(publication, None, 1913)[1])
         self.assertFalse(finder.priority(publication, None, 1914)[1])
 
+    def test_local_handwriting_route(self):
+        for region in ("ukraine", "belarus"):
+            labels = finder.regional_labels(self.routes, region)
+            for query in ("рукописи фамилия", "рукописные метрики фамилии", "пошук прізвищ у рукописних метриках",
+                          "handwritten parish registers surname"):
+                with self.subTest(region=region, query=query):
+                    hits = finder.suggestions(self.rows, [query], None, None, labels)
+                    self.assertTrue(any("deephoard.org" in row.url and row.label in labels
+                                        for row in hits[:3]), [r.label for r in hits[:3]])
+
     def test_suggest_ranks_topics_and_places_without_changing_literal_lookup(self):
         examples = [
             ("Россия метрики Воронеж", None, "tilda.ws/russia_am"),
@@ -150,6 +160,83 @@ class FindSourcesTest(unittest.TestCase):
         self.assertFalse(finder.concepts("Подольск") & finder.concepts("Поділля"))
         self.assertEqual(finder.concepts("перапіс"), finder.concepts("census"))
         self.assertFalse(finder.concepts("перапіс") & finder.concepts("переписка"))
+
+    def test_ukrainian_routes_by_question_without_provider_names(self):
+        labels = finder.regional_labels(self.routes, "ukraine")
+        cases = [
+            ("переселенці прізвище", "https://koreni.org.ua/"),
+            ("пошук прізвища в українських таблицях", "https://koreni.org.ua/"),
+            ("Волинь нагородження селян", "442.uagenealogy.com"),
+            ("ЦДІАК ф. 442", "442.uagenealogy.com"),
+            ("історія села Київщина", "mistok.wiki"),
+            ("Podolia Sharhorod", "sharhoroots.koreni.org.ua"),
+            ("волонтерські копії справ Україна", "sites.google.com/view/covidscansharing"),
+            ("Ukrainian machine transcriptions", "nyshporka.online/supriaha"),
+            ("Голубівка Бердичівський повіт", "nyshporka.online/supriaha"),
+            ("Голинчинцы", "sharhoroots.koreni.org.ua"),
+            ("ф. Р-6478", "https://koreni.org.ua/"),
+        ]
+        for query, url in cases:
+            with self.subTest(query=query):
+                hits = finder.suggestions(self.rows, [query], None, None, labels)
+                self.assertTrue(any(url in row.url and row.label in labels for row in hits[:5]),
+                                [row.label for row in hits[:5]])
+
+    def test_household_case_and_press_routes(self):
+        labels = finder.regional_labels(self.routes, "ukraine")
+        for query, site in [
+            ("Джурин Ямпольский уезд Подолия ревизские сказки", "davio.gov.ua"),
+            ("Подолия исповедные росписи", "davio.gov.ua"),
+            ("Киевская губерния подкидыши опека", "archium.cdiak.archives.gov.ua"),
+            ("Kyiv guardianship", "ck.archives.gov.ua"),
+            ("другий шлюб зникнення першої дружини", "archium.cdiak.archives.gov.ua"),
+            ("киевские газеты 1906", "commons.wikimedia.org"),
+            ("газети Києва 1906", "commons.wikimedia.org"),
+            ("Рада Київ 1906", "Category:Rada,_1906"),
+            ("Львів періодика", "libraria.ua"),
+            ("Поділля Ямпільський повіт ревізькі казки", "ДАХмО/226/79"),
+            ("Kyiv newspapers", "libraria.ua"),
+        ]:
+            with self.subTest(query=query):
+                hits = finder.suggestions(self.rows, [query], None, None, labels)
+                self.assertTrue(any(site in row.url and row.label in labels for row in hits[:3]),
+                                [row.label for row in hits[:3]])
+
+    def test_press_search_preserves_gazetteers_and_separates_guardianship(self):
+        labels = finder.regional_labels(self.routes, "ukraine")
+        for word in ("газетир", "газетир містечок"):
+            hits = finder.suggestions(self.rows, [word], None, None, labels)
+            self.assertIn("jewishgen.org", hits[0].url)
+        self.assertFalse(finder.concepts("газетир") & finder.concepts("газеты"))
+        self.assertFalse(finder.concepts("Guardian newspaper") & finder.concepts("опіка"))
+        self.assertEqual(finder.concepts("Києва"), finder.concepts("Київ"))
+
+    def test_explicit_fond_numbers_are_not_dates_or_global_ids(self):
+        rows = list(finder.catalogue(
+            "| A | Перший фонд 1924 | url | Опис 1 |\n"
+            "| A | Інший | url | Ф. № 1924 |\n"
+            "| B | Series | url | 1924 г., фонд 19240 |\n"
+            "| B | Даты | url | Описание фонда 1924–1925 годов |\n"
+            "| B | Дати | url | Матеріали фонду 1924 року |\n"
+            "| B | Справи | url | Ф. 1924-а |\n"
+            "| A | Other | url | [ref](fonds-1924.md) |\n"
+        ))
+        for term in ("ф.1924", "фонду 1924", "fond 1924"):
+            self.assertEqual(finder.suggestions(rows, [term], None, None, set()), rows[:2])
+        self.assertEqual(finder.suggestions(rows, ["Інший fond 1924"], None, None, set()), rows[1::-1])
+        self.assertEqual(finder.search(rows, ["1924"]), rows)
+        with self.assertRaises(ValueError):
+            finder.suggestions(rows, ["1924"], None, None, set())
+
+    def test_keep_fond_prefix_and_original_script(self):
+        self.assertEqual(finder.concepts("ф. Р-5372"), finder.concepts("фонду № р-5372"))
+        for other in ("ф. 5372", "ф. И-5372", "ф. P-5372"):
+            self.assertFalse(finder.concepts("ф. Р-5372") & finder.concepts(other))
+
+    def test_inventory_inflections_are_not_descriptions(self):
+        for word in ("опис", "опись", "описей", "описів", "описами", "inventories"):
+            self.assertEqual(finder.concepts(word), finder.concepts("описи"))
+        self.assertFalse(finder.concepts("описание описання") & finder.concepts("опис"))
 
     def test_specific_records_can_outrank_broad_geography(self):
         rows = list(finder.catalogue(

@@ -83,12 +83,24 @@ def search(rows, terms, record=None, year=None, labels=None):
 
 # Limited subject vocabulary for finding aids, separate from literal search.
 STEMS = tuple(tuple(group.split()) for group in (
+    "рукопис handwritten",
     "метрик метрич метрыч metryk",
     "лютеран лютэран lutheran luterā",
     "ранен поранен паранен wounded",
     "погибш загибл загінул",
     "еврей єврей яўрэй jewish",
     "перепись переписи переписн перапіс census",
+    "прізвищ фамили прозвішч surname",
+    "газетир газетір",
+    "газет періодик периодик newspaper",
+    "сповідальн исповедн исповедальн",
+    "опек опік guardianship",
+    "підкине підкину підкид подкид foundling",
+    "таблиц табліц table",
+    "переселен resettl",
+    "розшифров расшифров транскрипц transcript",
+    "волонтер volunteer",
+    "копии копий копія копії копій copies",
     "приход параф parish parafi",
     "ревиз ревіз рэвіз revision",
     "купец купц купеч merchant",
@@ -126,6 +138,13 @@ PLACES = tuple(tuple(group.split()) for group in (
     "минск мінск minsk",
     "гродн гродзен гарадзен grodn hrodn",
     "полтав палтаў poltav",
+    "волын волин volyn volhyn",
+    "шаргород sharhorod shargorod",
+    "киев київ києв kyiv kiev",
+    "львів львов lviv lwów lwow",
+    "джурин dzhuryn dzhurin",
+    "ямпольск ямпільськ yampil",
+    "винниц вінниц вінниччин vinnyts",
     "казахстан қазақстан kazakhstan",
     "латви латві latvia latvij",
     "курск курськ kursk",
@@ -148,6 +167,15 @@ IGNORE = set("для или как где ищу найти искать про 
 
 def concepts(text):
     text = text.casefold().replace("ё", "е")
+    # Keep an explicit fond number as a clue. A bare number might be a year,
+    # inventory, file or folio. The same fond number can recur in other archives.
+    fond_pattern = (r"\b(?:фонд[ауі]?|ф\.|fonds?)\s*№?\s*((?:[^\W\d_]-)?\d+)\b"
+                    r"(?!\s*[-–—]\s*\d|-\w|\s+(?:года|годов|року|років)\b|\s+гг?\.)")
+    fonds = re.findall(fond_pattern, text)
+    if fonds:
+        text = re.sub(fond_pattern, " ", text)
+    # Match inventory inflections without counting описание / описання.
+    text = re.sub(r"\b(?:опис(?:ь|и|ей|ью|ям|ями|ях|у|ів|ом|ам|ами|ах)?|inventor(?:y|ies))\b", "описи", text)
     text = re.sub(r"\b(?:r[iī]gas?|риг[аеуи]|ригой|рижск\w*)\b", "рига", text)
     text = re.sub(r"\bпамятн\w* книж(?:к\w*|ек)\b", "памятныекнижки", text)
     # Distinguish the governorate from the town of Подольск near Moscow.
@@ -163,7 +191,8 @@ def concepts(text):
     text = re.sub(r"(?<=\w)(ск|ськ)(?:ий|ій|ого|ому|ом|им|ая|ой|ую|а|ої)\b", r"\1", text)
     text = re.sub(r"(?<=\w)(овк|івк)(?:а|и|е|у|ой|ою)\b", r"\1", text)
     words = set(re.findall(r"[^\W\d_]{3,}", text))
-    return {next((group[0] for group in VOCABULARY if word.startswith(group)), word) for word in words}
+    topics = {next((group[0] for group in VOCABULARY if word.startswith(group)), word) for word in words}
+    return topics | {"fond:" + number for number in fonds}
 
 
 def visible_text(body):
@@ -179,7 +208,7 @@ def suggestions(rows, terms, record, year, labels):
     # Also look for country-level finding aids. A hit does not establish local coverage.
     wanted.update(country for city, country in COUNTRY_HINTS.items() if city in wanted)
     if not wanted:
-        raise ValueError("supply a topic or place of at least three letters")
+        raise ValueError("supply a topic or place of at least three letters, or a labeled fond number")
 
     hits = []
     counts = Counter()

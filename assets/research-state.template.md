@@ -2,6 +2,10 @@
 
 Adapt this optional outline to the case, or continue an existing plan. Keep the queue and blockers here and findings in the registers. Save a useful checkpoint before a break or handoff.
 
+## Current pass
+- Question or relationship to check:
+- What changed and which evidence supports it:
+
 ## Checks to run
 <!-- One per line: question or relationship → source → exact check → dependency. -->
 - [ ]

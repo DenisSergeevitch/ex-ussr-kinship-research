@@ -14,6 +14,8 @@ When resolving the gap matters, choose a promising alternative digitization or s
 
 For a permitted local, nonrecursive image series whose filename numbering and expected bounds are known, optionally run `python3 "/path/to/installed-skill/scripts/scan_montage.py" "/path/to/frames" --audit-only --first N --last M`. This reports missing *filename numbers*, duplicate numbers and unnumbered images as JSON without requiring Pillow or opening images. It does not check image contents, download completeness or the original book. Confirm any suspected gap in the viewer or actual pages using the anchors above; filenames can follow another numbering scheme or intentionally omit numbers.
 
+If the event still lacks a usable entry, follow the incident, household or legal consequences to another office under `source-strategy.md` §2. Keep the gap in the original series open.
+
 ## Reading a page or entry
 
 - Survey columns, numbers and entry boundaries. Zoom small text with enough context to attach each name and role to the correct row. For a whole-page reading, compare the list of acts against the image to catch omissions.
@@ -26,7 +28,13 @@ For a permitted local, nonrecursive image series whose filename numbering and ex
 
 ## Searching a register
 
+Before starting a new batch, identify the exact copy, section and dates. Check saved page text, tables and earlier downloads, then relevant shared indexes or transcriptions (for Ukraine see `regional-source-routes.md`, including Супряга). Search by call number and locality as well as title. Distinguish a catalogue search from a search **inside** a book. Check the provider's access, retention and training terms before sending queries. Keep private family data local unless authorized.
+
+Compare processed pages with the needed section. A provider's count can include covers or duplicate frames and says nothing about name retrieval. Check known entries by eye and try their observed spelling variants. If retrieval fails, inspect the transcription, layout and image before changing search terms or reprocessing. Prioritize missing or unreliable pages and their neighbors. Preserve the earlier text and the link to the original. Two readings of one scan are one source.
+
 Reuse a suitable transcription or index when available, applying relevant name, role and date variants. For permitted local page text, `scripts/htr_search.py` can shortlist pages from a transcription using the formats below. When a hit matches several names, check act boundaries and each person’s role before combining them into a family. Verify material details on the image when accessible and preserve the locator and actual search coverage under `search-result-validation.md`.
+
+If usable text is missing for Russian-language Orthodox cursive (roughly 1780s–1920s), consider [DeepHoard](https://deephoard.org/about/) for **surname candidates** on permitted local scans. The [project](https://github.com/DenisGradov/DeepHoard) describes WebGPU and JPEG/PNG/WebP input. Check hardware, model download size and local retention first. Ask before installing or downloading models. Do not automate restricted downloads. Try a short run with known entries, masculine Cyrillic surnames and observed spelling variants. Check each highlighted line in the full act for role, name versus patronymic, date and parish. Record the original frame and search settings. A miss cannot exclude a person. Keep candidate exports separate from page transcripts and `htr_search.py` inputs. For saved replies or an existing local connection, see [read-only review](deephoard-mcp.md).
 
 Use the title page, reference frames and book structure to choose sections, years and fields relevant to the question. Retain material candidates in scope, including as-yet unresolved namesakes. A contact sheet or OCR can identify frames for checking. Verify significant finds on the full image with relevant context. For preserving images and using overview strips see `field-lessons.md` §1.
 
@@ -50,6 +58,8 @@ A damaged surname root alone cannot exclude a candidate. Check the image or lowe
 
 When the user asks to share a machine-read index, label the recognition method and describe the checks actually performed, such as verified rows or page coverage. Note unresolved recognition errors and preserve the source locator. Describe manual transcription or review only for the portion checked.
 
+Before sharing, consider a random sample when images are accessible and the volume justifies it. Pick pages by chance and compare every row on them with the image, including rows without an uncertainty mark, since a confident misreading carries none. When possible, have someone read the sample before seeing the index (`field-lessons.md` §1). Report pages, rows compared, errors found and rows that could not be read. If errors appear, check neighboring rows and the same hand or section before correcting only the sampled rows. A clean small sample does not show that the rest is free of errors.
+
 When the user authorizes sharing with an indexing group, use its visible coordination notes to check for overlapping work. If someone is transcribing the same material, identify the machine-read index as a draft for comparison and respect the group's coordination rules.
 
 `scripts/htr_search.py` searches existing local PAGE XML, ALTO, JSON or UTF-8 TXT recognition. Each file represents one page. Directory input is nonrecursive. JSON accepts a string array or `{"lines": [...]}` with strings or objects containing `text`. For other fields use `--json-field`.
@@ -58,11 +68,13 @@ When the user authorizes sharing with an indexing group, use its visible coordin
 python3 "/path/to/installed-skill/scripts/htr_search.py" "/path/to/case/sources/recognized" --term "Фамилия|Вариант" --term "Имя" --json
 ```
 
+For one local series with matching filenames, add `--compare-images /path/to/frames` to that command. The optional JSON `image_comparison` compares exact, case-sensitive stems (e.g. `p007.jpg` and `p007.xml`) in a single nonrecursive JPG/PNG/TIFF/WebP folder against **all** supplied text files. Check `missing`, `empty`, `failed`, ambiguous groups and unpaired texts. For a unique pair, `conflicts` flags a different stem in PAGE `imageFilename` or ALTO `sourceImageInformation/fileName`. Renaming can explain a discrepancy. Keep books separate even when filenames agree. Resolve duplicate stems and check neighboring headings before aligning copies. The comparison reads no pixels, cannot detect frames missing from both sets and does not filter hits. Check input errors before interpreting any gaps.
+
 Latin-script terms (Polish, German, Lithuanian) match a Latin representation without diacritics, Cyrillic terms a Cyrillic one. Latin searches retain other scripts embedded in the line and account for compatible Unicode forms and decomposed accents. Mixed Cyrillic terms with known Latin lookalikes retain the Cyrillic path. When either script is plausible, supply both, e.g. `--term "Визе|Wiese"`.
 
 - Several expected words can rank pages when recognition misses a rare surname. The helper uses error-tolerant normalized stems. By default stems of up to four letters require exact matches. `--max-edits` sets tolerance, `--min-terms` the number of matching terms, and `--top` the number shown. These are selection heuristics. Words on a page can belong to different people or acts. Verify the actual entry on the image.
 - Output records input path, matching line variants, effective tolerances and number of hits shown. Empty pages and read errors are separate. Useful results survive input/read errors with exit code 1, including a supplied directory containing no recognition files. Map inputs to original frames in the case. A file supplied through several paths counts once.
-- For the control above, repeat `--known-page FILE` for pages read by eye. The count measures retrieval by the whole query with its `--min-terms` setting. To test a single term, use one `--term` with its variants. Distinguish hits below `--top` from misses and gaps in the input or recognition. Without a searchable control page, recall is unknown.
+- For the control above, repeat `--known-page FILE` for pages read by eye. Supply the text path, filename or stem (e.g. `01.txt` or `01`). A control hit can still have an ambiguous image match. The count measures retrieval by the whole query with its `--min-terms` setting. To test a single term, use one `--term` with its variants. Distinguish hits below `--top` from misses and gaps in the input or recognition. Without a searchable control page, recall is unknown.
 - A machine-search miss is limited by recognition quality and coverage. Choose images, alternative spellings or another source for the next useful check. Distinguish machine selection from visual reading under `research-coordination.md`, “Extended scan reading”, and original pages, OCR versions and actually checked areas under `field-lessons.md` §7 on OCR coverage and reprocessing. Retain known tool, version and material settings with results. Assess negative results and dependence of copies under `evidence-protocol.md`.
 
 ## Loading frames and indexes
