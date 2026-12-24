@@ -30,7 +30,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 SUFFIXES = {".xml", ".json", ".txt"}
-IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".tif", ".tiff"}
+IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".tif", ".tiff", ".webp"}
 HYPHENS = ("-", "‐", "—", "–", "¬", "=")
 LATIN_HOMOGLYPHS = str.maketrans({
     "a": "а", "e": "е", "o": "о", "p": "р", "c": "с", "x": "х", "y": "у",
@@ -125,7 +125,8 @@ class NoDoctypeTreeBuilder(ET.TreeBuilder):
         raise ET.ParseError("DOCTYPE/ENTITY в XML не поддерживаются")
 
 
-def read_lines(path: Path, json_fields: list[str]) -> list[list[str]]:
+def read_lines(path: Path, json_fields: list[str], *,
+               conflicts: dict[str, list[str]] | None = None) -> list[list[str]]:
     """Возвращает строки страницы; у строки может быть несколько вариантов чтения."""
     suffix = path.suffix.lower()
     if suffix == ".txt":
@@ -174,6 +175,16 @@ def read_lines(path: Path, json_fields: list[str]) -> list[list[str]]:
     pages = [element for element in root.iter() if _local(element.tag) == "Page"]
     if len(pages) != 1:
         raise ValueError("XML-файл должен описывать ровно одну страницу")
+    if conflicts is not None:
+        # PAGE and ALTO can contradict the local pairing. Never follow XML paths.
+        names = [pages[0].get("imageFilename", "")]
+        for parent in root.iter():
+            if _local(parent.tag) == "sourceImageInformation":
+                names.extend(child.text or "" for child in parent if _local(child.tag) == "fileName")
+        basenames = {name.strip().replace("\\", "/").rsplit("/", 1)[-1] for name in names}
+        different = sorted(name for name in basenames if name and Path(name).stem != path.stem)
+        if different:
+            conflicts[str(path)] = different
     lines = []
     for element in root.iter():
         name = _local(element.tag)
@@ -347,7 +358,8 @@ def check_known(known: list[str], files: list[Path], hits: list[PageResult], top
     return result
 
 
-def compare_images(directory: Path, files: list[Path], readable: set[str], empty: list[str]) -> dict:
+def compare_images(directory: Path, files: list[Path], readable: set[str], empty: list[str],
+                   conflicts: dict[str, list[str]]) -> dict:
     """Compare local filenames only. A matching stem does not verify the page."""
     images = defaultdict(list)
     texts = defaultdict(list)
@@ -355,19 +367,22 @@ def compare_images(directory: Path, files: list[Path], readable: set[str], empty
         if path.suffix.lower() in IMAGE_SUFFIXES and path.is_file():
             images[path.stem].append(str(path))
     if not images:
-        raise ValueError(f"{directory}: нет изображений JPG, PNG или TIFF")
+        raise ValueError(f"{directory}: нет изображений JPG, PNG, TIFF или WebP")
     for path in files:
         texts[path.stem].append(str(path))
 
     empty_files = set(empty)
     report = {"images": sum(map(len, images.values())), "with_text": [], "missing": [],
-              "empty": [], "failed": [], "ambiguous": [], "unpaired_text": []}
+              "empty": [], "failed": [], "ambiguous": [], "unpaired_text": [], "conflicts": []}
     for stem, scans in images.items():
         sources = texts.get(stem, [])
         if not sources:
             report["missing"].extend(scans)
         elif len(scans) != 1 or len(sources) != 1:
             report["ambiguous"].append({"images": scans, "texts": sources})
+        elif sources[0] in conflicts:
+            report["conflicts"].append({"image": scans[0], "text": sources[0],
+                                        "declared": conflicts[sources[0]]})
         elif sources[0] in readable:
             report["with_text"].append(scans[0])
         elif sources[0] in empty_files:
@@ -409,9 +424,11 @@ def main(argv: list[str] | None = None) -> int:
     if not files and not input_errors:
         parser.error("не найдено файлов распознавания (.xml, .json, .txt)")
     results, empty, failed = [], [], []
+    conflicts = {}
     for path in files:
         try:
-            lines = read_lines(path, args.json_fields or ["text"])
+            lines = read_lines(path, args.json_fields or ["text"],
+                               conflicts=conflicts if args.compare_images is not None else None)
         except (ET.ParseError, ValueError, OSError) as exc:
             failed.append(f"{path}: {exc}")
             continue
@@ -439,7 +456,7 @@ def main(argv: list[str] | None = None) -> int:
         summary["known_pages"] = known
     if args.compare_images is not None:
         try:
-            summary["image_comparison"] = compare_images(args.compare_images, files, readable, empty)
+            summary["image_comparison"] = compare_images(args.compare_images, files, readable, empty, conflicts)
         except (OSError, ValueError) as exc:
             parser.error(str(exc))
     if args.json:
@@ -458,6 +475,7 @@ def main(argv: list[str] | None = None) -> int:
               f"{len(report['with_text'])}, нет файла {len(report['missing'])}, "
               f"пустых {len(report['empty'])}, ошибок {len(report['failed'])}, "
               f"неоднозначных групп {len(report['ambiguous'])}, "
+              f"расхождений с XML {len(report['conflicts'])}, "
               f"текстовых файлов без изображения {len(report['unpaired_text'])}. Подробности: --json")
     if empty:
         print(f"Без распознанного текста ({len(empty)}): {', '.join(empty[:20])}{' …' if len(empty) > 20 else ''}")

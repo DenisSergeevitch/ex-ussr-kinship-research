@@ -452,6 +452,28 @@ class Search(unittest.TestCase):
             _, plain = self.run_known(root, "--json")
             self.assertNotIn("image_comparison", json.loads(plain))
 
+    def test_declared_image_can_contradict_matching_filenames(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name in ("001.jpg", "002.WEBP", "0007.webp"):
+                (root / name).touch()
+            (root / "001.xml").write_text(PAGE_XML, encoding="utf-8")
+            (root / "0007.xml").write_text(PAGE_XML, encoding="utf-8")
+            alto = ALTO_XML.replace("<Layout>", "<Description><sourceImageInformation>"
+                                    r"<fileName>C:\book\003.tif</fileName>"
+                                    "</sourceImageInformation></Description><Layout>")
+            (root / "002.xml").write_text(alto, encoding="utf-8")
+            status, raw = self.run_known(root, "--compare-images", str(root), "--json")
+            result = json.loads(raw)
+            report = result.pop("image_comparison")
+            self.assertEqual(status, 0)
+            self.assertEqual(report["images"], 3)
+            self.assertEqual(report["with_text"], [str(root / "0007.webp")])
+            self.assertEqual([item["declared"] for item in report["conflicts"]],
+                             [["0007.jpg"], ["003.tif"]])
+            _, plain = self.run_known(root, "--json")
+            self.assertEqual(result, json.loads(plain))
+
     def test_compare_images_empty_text_folder_and_invalid_image_inputs(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
