@@ -50,7 +50,7 @@ If an inventory search returns only adjacent years, try the parish name and targ
 | Compare compiler-reported archive and digitization routes | `Указатель архивных описей и АИС Дмитрия Кудинова` |
 | Identify a catalogue item, film or authorized image | `FamilySearch: каталог и просмотр изображений` |
 | Select relevant historical collections and text searches | `Яндекс «Поиск по архивам»` |
-| Locate possible surnames on permitted local Orthodox scans lacking usable text | `DeepHoard — поиск фамилий в рукописных метрических книгах` |
+| Locate possible surnames on permitted local Orthodox scans lacking usable text | `DeepHoard — поиск фамилий в рукописных метрических книгах (православные приходы)` |
 | Historical Galicia or other eastern holdings, when jurisdiction fits | `AGAD (Варшава)` |
 | Candidate surviving nominal census schedules, where applicable | `Каталог сохранившихся переписных листов 1897 г.` |
 | Candidate census fonds and their actual contents | `Архивные фонды Первой всеобщей переписи населения 1897 г.` |

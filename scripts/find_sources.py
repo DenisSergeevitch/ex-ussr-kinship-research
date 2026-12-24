@@ -83,7 +83,7 @@ def search(rows, terms, record=None, year=None, labels=None):
 
 # Limited subject vocabulary for finding aids, separate from literal search.
 STEMS = tuple(tuple(group.split()) for group in (
-    "рукописн handwritten",
+    "рукопис handwritten",
     "метрик метрич метрыч metryk",
     "лютеран лютэран lutheran luterā",
     "ранен поранен паранен wounded",

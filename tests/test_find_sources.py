@@ -91,7 +91,7 @@ class FindSourcesTest(unittest.TestCase):
     def test_local_handwriting_route(self):
         for region in ("ukraine", "belarus"):
             labels = finder.regional_labels(self.routes, region)
-            for query in ("рукописные метрики фамилии", "пошук прізвищ у рукописних метриках",
+            for query in ("рукописи фамилия", "рукописные метрики фамилии", "пошук прізвищ у рукописних метриках",
                           "handwritten parish registers surname"):
                 with self.subTest(region=region, query=query):
                     hits = finder.suggestions(self.rows, [query], None, None, labels)
