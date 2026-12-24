@@ -172,6 +172,22 @@ class FindSourcesTest(unittest.TestCase):
                 self.assertTrue(any(url in row.url and row.label in labels for row in hits[:5]),
                                 [row.label for row in hits[:5]])
 
+    def test_household_case_and_press_routes(self):
+        labels = finder.regional_labels(self.routes, "ukraine")
+        for query, site in [
+            ("Джурин Ямпольский уезд Подолия ревизские сказки", "davio.gov.ua"),
+            ("Подолия исповедные росписи", "davio.gov.ua"),
+            ("Киевская губерния подкидыши опека", "archium.cdiak.archives.gov.ua"),
+            ("Kyiv guardianship", "ck.archives.gov.ua"),
+            ("другий шлюб зникнення першої дружини", "archium.cdiak.archives.gov.ua"),
+            ("киевские газеты 1906", "commons.wikimedia.org"),
+            ("Kyiv newspapers", "libraria.ua"),
+        ]:
+            with self.subTest(query=query):
+                hits = finder.suggestions(self.rows, [query], None, None, labels)
+                self.assertTrue(any(site in row.url and row.label in labels for row in hits[:3]),
+                                [row.label for row in hits[:3]])
+
     def test_explicit_fond_numbers_are_not_dates_or_global_ids(self):
         rows = list(finder.catalogue(
             "| A | Перший фонд 1924 | url | Опис 1 |\n"

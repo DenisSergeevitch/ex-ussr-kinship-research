@@ -41,6 +41,11 @@ If an inventory search returns only adjacent years, try the parish name and targ
 | Trace a village, church or household through cited local histories | `Місток — історія українських сіл` |
 | Locate estate, court and parish references near Sharhorod in Podolia | `Генеалогія Шаргородщини` |
 | Check shared copies when a Ukrainian inventory or file is missing online | `COVIDscansharing — обмін копіями архівних документів` |
+| Find witnesses, trials and family notices in Ukrainian periodicals | `LIBRARIA — архів української періодики` |
+| Browse Kyiv issues for 1906 when text search fails | `Кіевлянинъ — київська газета на Wikimedia Commons` |
+| Check Podolian parishes for household confessions beyond the birth years | `ДАВіО — метричні книги та сповідальні відомості` |
+| Trace guardianship, foundlings or remarriage through case titles | `Київська духовна консисторія — справи ЦДІАК, ф. 127` |
+| Check a Cherkasy orphan court inventory for guardians and minors | `Державний архів Черкаської області (ДАЧкО): оцифрованные описи` |
 | Check regional parish holdings and later accessions | `Метрические книги в архивах Украины — каталог Д. Кудинова` |
 | Find historical settlement names and possible churches by guberniya and uyezd | `«Откуда родом» — города и сёла по губерниям` |
 | Follow oblast, partisan unit, captivity or burial leads back to the volume | `Электронная Книга Памяти Украины 1941–1945` |
