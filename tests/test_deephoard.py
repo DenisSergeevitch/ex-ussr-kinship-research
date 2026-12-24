@@ -116,6 +116,7 @@ class DeepHoard(unittest.TestCase):
 
     def test_mixed_and_invalid_responses(self):
         for delta in [{"book": "B"}, {"id": "J2"}, {"surname": "Other"},
+                      {"finds": [dict(self.hit, rank=2)]},
                       {"finds": [dict(self.hit, frame="")]}, {"finds": [dict(self.hit, id="J2")]},
                       {"finds": [dict(self.hit, score=float("nan"))]}]:
             with patch.dict(self.hits, delta):
@@ -131,13 +132,26 @@ class DeepHoard(unittest.TestCase):
         unchanged = {path: path.read_bytes() for path in case.glob("*.csv")
                      if path.name not in ("artifact-register.csv", "search-log.csv")}
         path = self.root / "result.json"
-        path.write_text(json.dumps(self.saved("--manual")), encoding="utf-8")
+        handoff = self.saved("--manual")
+        handoff["coverage"]["complete"] = True  # Simulate an edited file.
+        path.write_text(json.dumps(handoff), encoding="utf-8")
         for count in (1, 0):
             report = register_search.register(case, path, "Review candidates")
             self.assertEqual(report["added_artifacts"], count)
             self.assertEqual(report["added_search_log"], count)
         self.assertEqual(unchanged, {p: p.read_bytes() for p in unchanged})
         self.assertIn("partial", (case / "search-log.csv").read_text(encoding="utf-8"))
+        snapshot, = (case / "sources" / "manual").glob("*.json")
+        original = {p: p.read_bytes() for p in case.glob("*.csv")}
+        for content in (b"{}", None):
+            if content is None:
+                snapshot.unlink()
+            else:
+                snapshot.write_bytes(content)
+            with self.assertRaises(register_search.SourceError):
+                register_search.register(case, path, "Review candidates")
+            self.assertEqual(original, {p: p.read_bytes() for p in original})
+        self.assertFalse(snapshot.exists())
 
     @patch.object(dh.http.client, "HTTPConnection")
     def test_live_reads_only_the_requested_book(self, connection):

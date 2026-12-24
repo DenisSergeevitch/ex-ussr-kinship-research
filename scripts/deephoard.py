@@ -160,7 +160,8 @@ def candidates(review, hits, limit, reference):
     if combined > review["sure_or_maybe"] or sure > expected_sure:
         review["flags"].append("check-summary")
     items = []
-    for row in rows:
+    for rank, row in enumerate(rows, 1):
+        require(type(row["rank"]) is int and row["rank"] == rank, "Expected a ranked result prefix")
         require(row.get("id", review["book"]) == review["book"], "Mixed book IDs")
         frame = row["frame"]
         require(isinstance(frame, str) and frame.strip(), "Missing frame label")
