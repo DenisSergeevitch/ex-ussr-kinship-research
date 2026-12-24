@@ -71,6 +71,33 @@ VALID_CLAIM_STATUSES = {
 }
 
 
+# Схемы и сверка GEDCOM читают ровно эти типы; остальные связи они молча пропускают.
+DRAWN_RELATIONSHIP_TYPES = {"parent-of", "spouse-of", "spouse"}
+# Словарь типов открыт (sibling-of, associate-of), поэтому отмечаются только двойники читаемых типов.
+RELATIONSHIP_TYPE_LOOKALIKES = {
+    "parent": "parent-of", "father": "parent-of", "mother": "parent-of",
+    "father-of": "parent-of", "mother-of": "parent-of", "parents-of": "parent-of",
+    "child": "parent-of", "child-of": "parent-of", "son-of": "parent-of", "daughter-of": "parent-of",
+    "husband": "spouse-of", "wife": "spouse-of", "husband-of": "spouse-of", "wife-of": "spouse-of",
+    "spouses": "spouse-of", "married-to": "spouse-of",
+}
+
+
+def relationship_type_warning(value: str) -> str | None:
+    """Пояснение для пустого типа связи или написания, которое не прочитают схемы и сверка GEDCOM."""
+    if value in DRAWN_RELATIONSHIP_TYPES:
+        return None
+    if not value:
+        return "не указан relationship_type; связь не попадёт в схемы и сверку GEDCOM"
+    normalized = "-".join(value.casefold().replace("_", " ").replace("-", " ").split())
+    expected = normalized if normalized in DRAWN_RELATIONSHIP_TYPES else RELATIONSHIP_TYPE_LOOKALIKES.get(normalized)
+    if expected is None:
+        return None
+    hint = "; person_a_id должен быть родителем, person_b_id ребёнком" if expected == "parent-of" else ""
+    return (f"relationship_type {value!r} не читают схемы и сверка GEDCOM; "
+            f"возможно, нужен {expected}{hint}")
+
+
 def split_ids(value: str) -> list[str]:
     if not value:
         return []
@@ -717,6 +744,11 @@ def main() -> int:
         confidence = row.get("confidence", "")
         if confidence not in VALID_CONFIDENCE:
             warnings.append(f"{relation_id}: confidence {confidence!r} вне шкалы low/moderate/high")
+        # В старых реестрах колонки может не быть: тогда сообщать о каждой строке незачем.
+        if "relationship_type" in row:
+            type_warning = relationship_type_warning(row["relationship_type"])
+            if type_warning:
+                warnings.append(f"{relation_id}: {type_warning}")
         for person_field in ("person_a_id", "person_b_id"):
             person_id = row.get(person_field, "")
             if person_id and person_id not in person_ids:

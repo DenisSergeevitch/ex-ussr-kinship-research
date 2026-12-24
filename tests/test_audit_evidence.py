@@ -292,6 +292,41 @@ class AuditCase(unittest.TestCase):
         self.assertTrue(any("R-0001: статус corroborated, но указано независимых групп: 1" in w
                             for w in result["warnings"]))
 
+    def test_relationship_type_lookalikes_are_reported(self):
+        """parent вместо parent-of молча выпадал из схем, а аудит ошибок не находил."""
+        kinds = {
+            "R-0001": ("parent", "parent-of"), "R-0002": ("Parent_Of", "parent-of"),
+            "R-0003": ("child-of", "parent-of"), "R-0004": ("wife-of", "spouse-of"),
+            "R-0005": ("", None),
+            "R-0006": ("parent-of", None), "R-0007": ("spouse-of", None), "R-0008": ("spouse", None),
+            "R-0009": ("sibling-of", None), "R-0010": ("associate-of", None),
+        }
+        for record_id, (kind, _) in kinds.items():
+            self.append("relationship-register.csv",
+                        RELATION.format(id=record_id, claims="", artifacts="", groups="", status="hypothesis"))
+            self.update_row("relationship-register.csv", record_id, relationship_type=kind)
+        result = self.audit()
+        self.assertEqual(result["errors"], [])
+        found = {w.split(":")[0]: w for w in result["warnings"] if "relationship_type" in w}
+        self.assertEqual(set(found), {"R-0001", "R-0002", "R-0003", "R-0004", "R-0005"})
+        for record_id, (_, expected) in kinds.items():
+            if expected:
+                self.assertIn(f"возможно, нужен {expected}", found[record_id])
+        self.assertIn("не указан relationship_type", found["R-0005"])
+
+    def test_missing_relationship_type_column_is_not_reported_per_row(self):
+        self.append("relationship-register.csv",
+                    RELATION.format(id="R-0001", claims="", artifacts="", groups="", status="hypothesis"))
+        path = self.case / "relationship-register.csv"
+        with path.open(encoding="utf-8", newline="") as handle:
+            rows = list(csv.DictReader(handle))
+        fields = [name for name in rows[0] if name != "relationship_type"]
+        with path.open("w", encoding="utf-8", newline="") as handle:
+            writer = csv.DictWriter(handle, fieldnames=fields, extrasaction="ignore")
+            writer.writeheader()
+            writer.writerows(rows)
+        self.assertFalse(any("relationship_type" in w for w in self.audit()["warnings"]))
+
     def test_strong_corroboration_needs_one_direct_original_record(self):
         self.two_artifacts()
         self.update_row("artifact-register.csv", "A-0001", originality="derivative", provenance_level="documented")
