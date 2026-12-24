@@ -28,6 +28,10 @@ If the event still lacks a usable entry, follow the incident, household or legal
 
 ## Searching a register
 
+Before starting a new batch, identify the exact copy, section and dates. Check saved page text, tables and earlier downloads, then relevant shared indexes or transcriptions (for Ukraine see `regional-source-routes.md`, including Супряга). Search by call number and locality as well as title. Distinguish a catalogue search from a search **inside** a book. Check the provider's access, retention and training terms before sending queries. Keep private family data local unless authorized.
+
+Compare processed pages with the needed section. A provider's count can include covers or duplicate frames and says nothing about name retrieval. Check known entries by eye and try their observed spelling variants. If retrieval fails, inspect the transcription, layout and image before changing search terms or reprocessing. Prioritize missing or unreliable pages and their neighbors. Preserve the earlier text and the link to the original. Two readings of one scan are one source.
+
 Reuse a suitable transcription or index when available, applying relevant name, role and date variants. For permitted local page text, `scripts/htr_search.py` can shortlist pages from a transcription using the formats below. When a hit matches several names, check act boundaries and each person’s role before combining them into a family. Verify material details on the image when accessible and preserve the locator and actual search coverage under `search-result-validation.md`.
 
 Use the title page, reference frames and book structure to choose sections, years and fields relevant to the question. Retain material candidates in scope, including as-yet unresolved namesakes. A contact sheet or OCR can identify frames for checking. Verify significant finds on the full image with relevant context. For preserving images and using overview strips see `field-lessons.md` §1.
@@ -59,6 +63,8 @@ When the user authorizes sharing with an indexing group, use its visible coordin
 ```bash
 python3 "/path/to/installed-skill/scripts/htr_search.py" "/path/to/case/sources/recognized" --term "Фамилия|Вариант" --term "Имя" --json
 ```
+
+For one local series with matching filenames, add `--compare-images /path/to/frames` to that command. The optional JSON `image_comparison` compares exact, case-sensitive stems (e.g. `p007.jpg` and `p007.xml`) in a single nonrecursive JPG/PNG/TIFF folder against **all** supplied text files. Check `missing`, `empty`, `failed`, ambiguous groups and unpaired texts. A missing match can reflect renaming. Resolve duplicate stems and check neighboring headings before aligning copies. The comparison reads no pixels, cannot detect frames missing from both sets and does not filter hits. Check input errors before interpreting any gaps.
 
 Latin-script terms (Polish, German, Lithuanian) match a Latin representation without diacritics, Cyrillic terms a Cyrillic one. Latin searches retain other scripts embedded in the line and account for compatible Unicode forms and decomposed accents. Mixed Cyrillic terms with known Latin lookalikes retain the Cyrillic path. When either script is plausible, supply both, e.g. `--term "Визе|Wiese"`.
 

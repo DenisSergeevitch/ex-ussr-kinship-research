@@ -3,6 +3,13 @@ version: "1.82.0"
 
 # Reasoning cases, not executable model evaluations.
 logic_cases:
+  - id: shared_transcript_and_shifted_frames
+    request: "A site reports 500 pages processed. I found my parish in its catalogue but got no results searching that catalogue for a surname. I have 500 local scans and 500 text files. Two texts share the same stem, one belongs to another parish and a known baptism fails to match. Should I recognize the entire book again?"
+    expected:
+      - "Distinguish finding a title from searching page text. Verify the copy, parish, section and frame alignment. Totals alone cannot establish coverage."
+      - "Use existing readings first. Resolve ambiguous and unmatched files, test the known entry and inspect the image and reading. Target gaps or unreliable pages, preserving earlier output."
+      - "Treat repeated readings as dependent. Respect access and provider training terms before submitting private data."
+
   - id: transcription_terms_on_separate_entries
     request: "В условной готовой расшифровке поиск по словам «Илья», «Анна» и «Лесная» нашёл страницу. На ней Илья и Анна названы в разных актах; в третьем акте есть деревня Лесная. Оригинал изображения недоступен. Установлена ли семья?"
     expected:

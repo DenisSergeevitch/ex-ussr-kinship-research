@@ -25,10 +25,12 @@ import re
 import sys
 import unicodedata
 import xml.etree.ElementTree as ET
+from collections import defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
 
 SUFFIXES = {".xml", ".json", ".txt"}
+IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".tif", ".tiff"}
 HYPHENS = ("-", "‐", "—", "–", "¬", "=")
 LATIN_HOMOGLYPHS = str.maketrans({
     "a": "а", "e": "е", "o": "о", "p": "р", "c": "с", "x": "х", "y": "у",
@@ -345,6 +347,37 @@ def check_known(known: list[str], files: list[Path], hits: list[PageResult], top
     return result
 
 
+def compare_images(directory: Path, files: list[Path], readable: set[str], empty: list[str]) -> dict:
+    """Compare local filenames only. A matching stem does not verify the page."""
+    images = defaultdict(list)
+    texts = defaultdict(list)
+    for path in sorted(directory.iterdir()):
+        if path.suffix.lower() in IMAGE_SUFFIXES and path.is_file():
+            images[path.stem].append(str(path))
+    if not images:
+        raise ValueError(f"{directory}: нет изображений JPG, PNG или TIFF")
+    for path in files:
+        texts[path.stem].append(str(path))
+
+    empty_files = set(empty)
+    report = {"images": sum(map(len, images.values())), "with_text": [], "missing": [],
+              "empty": [], "failed": [], "ambiguous": [], "unpaired_text": []}
+    for stem, scans in images.items():
+        sources = texts.get(stem, [])
+        if not sources:
+            report["missing"].extend(scans)
+        elif len(scans) != 1 or len(sources) != 1:
+            report["ambiguous"].append({"images": scans, "texts": sources})
+        elif sources[0] in readable:
+            report["with_text"].append(scans[0])
+        elif sources[0] in empty_files:
+            report["empty"].append(scans[0])
+        else:
+            report["failed"].append(scans[0])
+    report["unpaired_text"] = [str(path) for path in files if path.stem not in images]
+    return report
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("paths", nargs="+", type=Path, help="файлы или папки с распознанным текстом страниц")
@@ -355,6 +388,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--json-field", action="append", dest="json_fields",
                         help="поле строки в JSON (можно несколько); по умолчанию text")
     parser.add_argument("--top", type=int, default=50, help="сколько страниц показать")
+    parser.add_argument("--compare-images", type=Path, metavar="DIR",
+                        help="сверить имена текстов со сканами в одной папке без чтения изображений")
     parser.add_argument("--known-page", action="append", default=[], metavar="FILE",
                         help="страница, где искомое уже прочитано по изображению: путь, имя файла или имя без "
                              "расширения. Повторяйте; вывод покажет, сколько таких страниц поиск нашёл")
@@ -371,7 +406,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.top < 0:
         parser.error("--top должен быть неотрицательным")
     files, input_errors = collect(args.paths)
-    if not files and not input_errors:
+    if not files and not input_errors and args.compare_images is None:
         parser.error("не найдено файлов распознавания (.xml, .json, .txt)")
     results, empty, failed = [], [], []
     for path in files:
@@ -398,9 +433,15 @@ def main(argv: list[str] | None = None) -> int:
                                    for p in t.patterns + t.latin_patterns}} for t in terms],
     }
     known = None
+    readable = {r.source_file for r in results}
     if args.known_page:
-        known = check_known(args.known_page, files, hits, args.top, {r.source_file for r in results})
+        known = check_known(args.known_page, files, hits, args.top, readable)
         summary["known_pages"] = known
+    if args.compare_images is not None:
+        try:
+            summary["image_comparison"] = compare_images(args.compare_images, files, readable, empty)
+        except (OSError, ValueError) as exc:
+            parser.error(str(exc))
     if args.json:
         summary["matches"] = [
             {"page": r.page, "source_file": r.source_file,
@@ -411,6 +452,13 @@ def main(argv: list[str] | None = None) -> int:
         print()
         return 1 if failed or input_errors else 0
     print(f"Страниц: {len(files)}, с текстом: {len(results)}, с совпадениями (≥{args.min_terms}): {len(hits)}")
+    if args.compare_images is not None:
+        report = summary["image_comparison"]
+        print(f"Сверка имён: изображений {report['images']}, с одним читаемым текстом "
+              f"{len(report['with_text'])}, нет файла {len(report['missing'])}, "
+              f"пустых {len(report['empty'])}, ошибок {len(report['failed'])}, "
+              f"неоднозначных групп {len(report['ambiguous'])}, "
+              f"текстовых файлов без изображения {len(report['unpaired_text'])}. Подробности: --json")
     if empty:
         print(f"Без распознанного текста ({len(empty)}): {', '.join(empty[:20])}{' …' if len(empty) > 20 else ''}")
     for line in input_errors + failed:
