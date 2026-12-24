@@ -473,6 +473,8 @@ For Transcarpathia, identify the historical county, jurisdiction and custodian f
 
 | Класс | Ресурс | URL | Роль |
 |---|---|---|---|
+| A | National Library of Israel (NLI) — Newspapers | https://www.nli.org.il/en/newspapers/search | Search digitized newspaper text across titles. Browse [titles](https://www.nli.org.il/en/newspapers/titles) to check languages and issue dates. Some issues require on-site access in Jerusalem. Cite the issue and page image, not the OCR snippet. |
+| A | Historical Jewish Press (JPress) | https://www.nli.org.il/en/discover/newspapers/jpress | National Library of Israel and Tel Aviv University project for historical Jewish newspapers worldwide. Use language collections to select titles, including the [Yiddish press](https://www.nli.org.il/en/discover/newspapers/jpress/all-sections/yiddish-press). The same issue found through NLI and JPress is one source. |
 | B | JewishGen | https://www.jewishgen.org | Тематические базы и газетир местечек по всей Восточной Европе; Use Family Finder as a lead only. |
 | B | JRI-Poland | https://jri-poland.org | Индексы еврейских метрик из польских архивов, включая восточные земли; Follow the index to the scan and archival reference. |
 | A/B | Yad Vashem | https://www.yadvashem.org | Центральная база жертв Шоа и «страницы свидетельств»: сведения о человеке, родственниках и месте со слов составителя; Establish the testimony’s provenance and check it against independent documents. |

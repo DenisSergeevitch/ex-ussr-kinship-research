@@ -104,6 +104,16 @@ For relevant court notices consider «Ведомость справок о су�
 
 Verify access and actual coverage for each index and issue. A surname missing in one part or year may occur in another. Exclude inaccessible issues from reviewed coverage. An index and the entry it reproduces are dependent. Surname and number alone cannot identify a person. Save original reading and distinguishing details. Report criminal-record information neutrally with cautious identification under `privacy-and-safety.md`. A shared surname establishes neither kinship nor relatives' guilt.
 
+### National Library of Israel newspapers
+
+Start with [full-text search](https://www.nli.org.il/en/newspapers/search) across titles. A notice about a town may appear in a distant city or an emigrant community. Search for family announcements, obituaries, anniversary notices, relief appeals and postwar inquiries about missing relatives. For a known event, browse nearby issues as well as the event date.
+
+1. **Choose titles and dates.** Check the [title list](https://www.nli.org.il/en/newspapers/titles) for actual issue coverage. Try Hebrew [Ha-Melitz (המליץ)](https://www.nli.org.il/en/newspapers/hmz) or Yiddish [Haynt (היינט)](https://www.nli.org.il/en/newspapers/hyt), [Vilner Moment (ווילנער מאמענט)](https://www.nli.org.il/en/newspapers/wilnermoment) and [Der Moment (דער מאמענט)](https://www.nli.org.il/en/newspapers/dmt). Do not restrict the publication city to the place where the family lived.
+2. **Search in the language of the paper.** Collect spellings from known records and local notices. For example, try Levin, Lewin and Левин in the corresponding scripts, then test `לוין OR לווין OR לעווין` in Hebrew-script papers. Try Yiddish `װ` and `וו` separately. Combine a candidate surname with a historical town name, occupation or relative. Spelling similarity alone does not identify a person.
+3. **Adjust for OCR.** Under [search help](https://www.nli.org.il/en/newspapers/help), quotes require a phrase, while `"Levin Minsk"~5` allows intervening words. Use `Lev?n` for one uncertain character, `Levin*` for varying endings or `Levin~1` for a small spelling difference. Try one change at a time. If a likely issue has no hits, inspect the notices visually: damaged type and column breaks can defeat text search.
+4. **Verify the notice.** Check the page image, column boundaries, heading, signatories and any continuation. Distinguish the event date from the issue date and the person placing an inquiry from the person sought. Record title, issue date, printed page, column, article or page URL, original wording and translation. Treat reprints of one announcement as one account.
+
+The [NLI guide](https://www.nli.org.il/en/at-your-service/reference/newspapers-search-guide) and search help were reviewed on 2026-12-24. The example queries were not tested. Log missing issues, on-site restrictions and unreadable pages separately from searches that returned no matches.
 ### Europeana
 
 [Europeana](https://www.europeana.eu/) offers a secondary route to descriptions and digital objects at multiple institutions. Select surnames, historical place names and description languages appropriate to the question. Distinguish metadata search from search of available full-text layers: the [Search API guide](https://europeana.atlassian.net/wiki/spaces/EF/pages/2385739812) and the [IIIF and full-text guide](https://europeana.atlassian.net/wiki/spaces/EF/pages/1627914244) describe different coverage. Some objects lack full text. An empty search cannot exclude an image-only or unindexed mention.
@@ -470,6 +480,7 @@ For city sources see `saint-petersburg-leningrad.md`. Choose checks for the ques
 
 - [ ] Official rabbis' registers (separate Jewish registers at the same archives and in FamilySearch films, marked «mojż.» in Geneteka).
 - [ ] JewishGen cross-database search and Family Finder, and Yizkor books for the shtetl.
+- [ ] Search [NLI newspapers and JPress](#national-library-of-israel-newspapers) for family notices and missing relatives in the languages of the community and its diaspora.
 - [ ] Yad Vashem Central Database of Shoah Victims' Names and Pages of Testimony. Check the submitter, often a relative.
 - [ ] Revision lists and family lists of Jewish communities.
 
