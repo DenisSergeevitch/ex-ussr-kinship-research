@@ -39,6 +39,19 @@ If an inventory search returns only adjacent years, try the parish name and targ
 | Find Jewish community records by district or displacement event | `Вікіджерела: Єврейське містечко / Jewish Shtetl` |
 | Match a Ukrainian archival reference to candidate digital copies | `Duck Inspector («Качиний інспектор»)` |
 | Relevant file catalogue or name/record index | `UaRoots` |
+| Search surnames across tables, including migrants, witnesses and repression indexes | `Корені — пошук прізвищ у таблицях` |
+| Right-bank exceptional events, awards and petitions in governor's file titles | `Документи Губернатора — ЦДІАК, фонд 442` |
+| Trace a village, church or household through cited local histories | `Місток — історія українських сіл` |
+| Locate estate, court and parish references near Sharhorod in Podolia | `Генеалогія Шаргородщини` |
+| Check shared copies when a Ukrainian inventory or file is missing online | `COVIDscansharing — обмін копіями архівних документів` |
+| Find witnesses, trials and family notices in Ukrainian periodicals | `LIBRARIA — архів української періодики` |
+| Browse Kyiv issues for 1906 when text search fails | `Кіевлянинъ — київська газета на Wikimedia Commons` |
+| Check a Ukrainian-language Kyiv report against other accounts | `Рада — українськомовна газета Києва (1906)` |
+| Check Podolian parishes for household confessions beyond the birth years | `ДАВіО — метричні книги та сповідальні відомості` |
+| Find Podolian revision lists by district and social status | `ДАХмО, ф. 226, оп. 79 — ревізькі казки Поділля` |
+| Compare overlapping parish years and film items | `ЦДІАК, ф. 224, оп. 1 — метричні книги` |
+| Trace guardianship, foundlings or remarriage through case titles | `Київська духовна консисторія — справи ЦДІАК, ф. 127` |
+| Check a Cherkasy orphan court inventory for guardians and minors | `Державний архів Черкаської області (ДАЧкО): оцифрованные описи` |
 | Check regional parish holdings and later accessions | `Метрические книги в архивах Украины — каталог Д. Кудинова` |
 | Find historical settlement names and possible churches by guberniya and uyezd | `«Откуда родом» — города и сёла по губерниям` |
 | Follow oblast, partisan unit, captivity or burial leads back to the volume | `Электронная Книга Памяти Украины 1941–1945` |

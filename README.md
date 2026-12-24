@@ -208,4 +208,4 @@ Maintained by Denis Shiryaev ([@DenisSergeevitch](https://github.com/DenisSergee
 
 Special thanks to [Viktor](https://tiulp.in/) for the conversations about using Claude for family-history research that helped inspire this skill.
 
-Thanks to [Roman Sytnyk](https://github.com/RomanSytnyk) for improving GEDCOM analysis, regional archive discovery, evidence checks and automated tests.
+Thanks to [Roman Sytnyk](https://github.com/RomanSytnyk) for his contributions to genealogical research workflows, GEDCOM analysis, regional archive discovery, historical source verification, handwritten record search and automated testing.
