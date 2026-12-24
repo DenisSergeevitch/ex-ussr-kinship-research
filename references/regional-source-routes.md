@@ -44,6 +44,8 @@ If an inventory search returns only adjacent years, try the parish name and targ
 | Find witnesses, trials and family notices in Ukrainian periodicals | `LIBRARIA — архів української періодики` |
 | Browse Kyiv issues for 1906 when text search fails | `Кіевлянинъ — київська газета на Wikimedia Commons` |
 | Check Podolian parishes for household confessions beyond the birth years | `ДАВіО — метричні книги та сповідальні відомості` |
+| Find Podolian revision lists by district and social status | `ДАХмО, ф. 226, оп. 79 — ревізькі казки Поділля` |
+| Compare overlapping parish years and film items | `ЦДІАК, ф. 224, оп. 1 — метричні книги` |
 | Trace guardianship, foundlings or remarriage through case titles | `Київська духовна консисторія — справи ЦДІАК, ф. 127` |
 | Check a Cherkasy orphan court inventory for guardians and minors | `Державний архів Черкаської області (ДАЧкО): оцифрованные описи` |
 | Check regional parish holdings and later accessions | `Метрические книги в архивах Украины — каталог Д. Кудинова` |

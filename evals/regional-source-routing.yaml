@@ -9,6 +9,12 @@ logic_cases:
       - "Search across contributed tables and check exact versus approximate matches, role, dates and place in the row. A missing village title cannot exclude the witness."
       - "Use file 79 with its archive, fond and inventory. Keep row 81 for navigation. Check the original and identity before inferring kinship. The republication adds no independent support."
 
+  - id: witness_in_a_historical_newspaper
+    request: "A relative remembers an ancestor testifying at a trial. A press index covers that year but blocks full text. Another library has a scan with no text layer, and two newspapers repeat the same story. What would you check?"
+    expected:
+      - "Check title variants, publication place, actual issues and neighboring dates. Search the estate, court, incident and witness names separately. A failed text search says little about an image-only issue."
+      - "Check the masthead, page and column, distinguish the hearing from the event, and follow the report to court files. Retellings can depend on one account. Verify the witness's identity separately."
+
   - id: ukrainian_partial_fond_title_search
     request: "A Volhynian village story mentions a petition. A Kyiv governor's title index shows two exact matches but restricts details. Some inventories are machine-read, some unprocessed. Another archive lists the same fond number. What can we claim?"
     expected:

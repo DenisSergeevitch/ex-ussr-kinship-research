@@ -181,12 +181,24 @@ class FindSourcesTest(unittest.TestCase):
             ("Kyiv guardianship", "ck.archives.gov.ua"),
             ("другий шлюб зникнення першої дружини", "archium.cdiak.archives.gov.ua"),
             ("киевские газеты 1906", "commons.wikimedia.org"),
+            ("газети Києва 1906", "commons.wikimedia.org"),
+            ("Львів періодика", "libraria.ua"),
+            ("Поділля Ямпільський повіт ревізькі казки", "ДАХмО/226/79"),
             ("Kyiv newspapers", "libraria.ua"),
         ]:
             with self.subTest(query=query):
                 hits = finder.suggestions(self.rows, [query], None, None, labels)
                 self.assertTrue(any(site in row.url and row.label in labels for row in hits[:3]),
                                 [row.label for row in hits[:3]])
+
+    def test_press_search_preserves_gazetteers_and_separates_guardianship(self):
+        labels = finder.regional_labels(self.routes, "ukraine")
+        for word in ("газетир", "газетир містечок"):
+            hits = finder.suggestions(self.rows, [word], None, None, labels)
+            self.assertIn("jewishgen.org", hits[0].url)
+        self.assertFalse(finder.concepts("газетир") & finder.concepts("газеты"))
+        self.assertFalse(finder.concepts("Guardian newspaper") & finder.concepts("опіка"))
+        self.assertEqual(finder.concepts("Києва"), finder.concepts("Київ"))
 
     def test_explicit_fond_numbers_are_not_dates_or_global_ids(self):
         rows = list(finder.catalogue(
