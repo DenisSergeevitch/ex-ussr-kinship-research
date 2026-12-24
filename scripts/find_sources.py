@@ -158,7 +158,7 @@ def concepts(text):
     text = text.casefold().replace("ё", "е")
     # Keep an explicit fond number as a clue. A bare number might be a year,
     # inventory, file or folio. The same fond number can recur in other archives.
-    fond_pattern = (r"\b(?:фонд[ауі]?|ф\.|fonds?)\s*№?\s*(\d+)\b"
+    fond_pattern = (r"\b(?:фонд[ауі]?|ф\.|fonds?)\s*№?\s*((?:[^\W\d_]-)?\d+)\b"
                     r"(?!\s*[-–—]\s*\d|-\w|\s+(?:года|годов|року|років)\b|\s+гг?\.)")
     fonds = re.findall(fond_pattern, text)
     if fonds:

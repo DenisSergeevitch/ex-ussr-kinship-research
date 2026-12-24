@@ -162,6 +162,9 @@ class FindSourcesTest(unittest.TestCase):
             ("Podolia Sharhorod", "sharhoroots.koreni.org.ua"),
             ("волонтерські копії справ Україна", "sites.google.com/view/covidscansharing"),
             ("Ukrainian machine transcriptions", "nyshporka.online/supriaha"),
+            ("Голубівка Бердичівський повіт", "nyshporka.online/supriaha"),
+            ("Голинчинцы", "sharhoroots.koreni.org.ua"),
+            ("ф. Р-6478", "https://koreni.org.ua/"),
         ]
         for query, url in cases:
             with self.subTest(query=query):
@@ -185,6 +188,11 @@ class FindSourcesTest(unittest.TestCase):
         self.assertEqual(finder.search(rows, ["1924"]), rows)
         with self.assertRaises(ValueError):
             finder.suggestions(rows, ["1924"], None, None, set())
+
+    def test_keep_fond_prefix_and_original_script(self):
+        self.assertEqual(finder.concepts("ф. Р-5372"), finder.concepts("фонду № р-5372"))
+        for other in ("ф. 5372", "ф. И-5372", "ф. P-5372"):
+            self.assertFalse(finder.concepts("ф. Р-5372") & finder.concepts(other))
 
     def test_inventory_inflections_are_not_descriptions(self):
         for word in ("опис", "опись", "описей", "описів", "описами", "inventories"):
