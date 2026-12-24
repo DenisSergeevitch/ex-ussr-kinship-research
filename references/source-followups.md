@@ -1,0 +1,32 @@
+# Regional gaps and parent checks
+
+Use the optional read-only `scripts/source_followups.py` during intake, after a new event and before reporting coverage. It builds a short-lived view from existing registers. It never contacts providers or edits the case. Keep output local.
+
+~~~sh
+python3 scripts/source_followups.py --case-dir /path/to/case --person P-1 \
+  --region ukraine --place "Безпечна, Житомирський повіт" --year 1833 \
+  --record parish --artifact A-1 --event marriage --age 24 \
+  --inventory /path/to/selected.json --xref @I1@
+~~~
+
+Use the case ID and separately verified GEDCOM mapping. Prefer an existing single-person `gedcom_sources.py` JSON inventory (ordinary or compact, not review JSONL). Otherwise pass `--gedcom tree.ged` instead. Omit both the tree input and XREF when unavailable. The original tree, qualifications, contextual notes and non-URL references still need inspection.
+
+## Choose a check
+
+1. Confirm the historical jurisdiction and date. Repeat `--region` for alternative Belarus/Ukraine routes. Use `--record parish|civil|revision|census` and optional `--topic` for ranking. Inspect cited copies and diagnostics first. Repeated URLs keep their owner and line paths. A linked family citation can concern another person.
+2. For a selected artifact linked to this person, supply its event and the subject's own role (birth of the subject, marriage as a spouse, death of the subject or household membership). Omit both flags for coverage alone. Verify any age belongs to the right individual and date. A groom aged 24 in 1833 suggests 1808–1809 initially, subject to calendar, age errors and origin. A wife's age or a preceding revision's age would give a misleading window.
+3. Treat each question as a conditional lead. Follow `after_review` in order, or continue an independent check when blocked. Compare parish boundaries, household roles, previous marriages and distinguishing facts. Never create parents from patronymics or a roadmap. Use a new linked artifact as an anchor only after identity review.
+4. Route reasons distinguish an archive abbreviation from overlapping terms and the remaining regional checklist. Inspect the full catalogue rows with `find_sources.py --lines …` from the same version. Check actual relevance, years, access and record coverage. Continue useful routes outside the list. Neither the order nor a match establishes local coverage.
+5. Inspect `history`, especially access limits, actual queries, filters and next steps, and the IDs under `unassigned` in the original log. Use `coverage_view.py` for details and additional logs. Host or label overlap gives context only. A missing marker does not imply a source was never searched.
+
+## Resume without duplicating work
+
+When logging an **actual check**, include its exact `followup=…` token in `filters` separated by whitespace or semicolons. Retain the query, filters, coverage, target ID and outcome. Include multiple tokens only for work actually done. Reuse the same inputs to reconcile the plan. Tokens distinguish person, event, place, year, topic and task. Changing those inputs calls for reviewing older attempts first.
+
+- `inspect-find` directs attention to an existing artifact. Check its original and independence.
+- `searched-scope-only` applies to the recorded attempt. Retry only on new grounds.
+- `blocked` leaves the check pending. Continue accessible work.
+- `review-attempt` and `review-history` require reading the log, including incomplete or conflicting attempts.
+- `review-context` and `no-linked-check` are possible gaps. Reconcile existing evidence and external plans before scheduling work.
+
+Keep decisions and blockers in the existing plan. Do not copy the full checklist into the search log or treat an unvisited site as a negative result.
