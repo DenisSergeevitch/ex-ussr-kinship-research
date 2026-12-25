@@ -25,6 +25,8 @@ For a conventional chart, optionally use `scripts/kinship_charts.py --case-dir <
 
 Generate PDF **only when explicitly requested**. A request to share with family does not imply PDF. Do not initiate conversion or present it as mandatory.
 
+**Windows.** [Chromium reports](https://issues.chromium.org/issues/562403601) describe failed Windows logons when some builds start with a fresh profile. Repeated launches can [lock the account](https://issues.chromium.org/issues/541310282). This exporter uses a temporary profile. If a browser launch coincides with a failed logon, avoid retrying that browser. Keep the HTML and use another available local renderer for a requested PDF. To check the HTML without launching a browser, run `python3 scripts/build_pdf.py --html /path/to/report.html --check-only` from the skill directory. This check creates no PDF.
+
 For an explicitly requested PDF, reuse the finished HTML:
 
 ```bash

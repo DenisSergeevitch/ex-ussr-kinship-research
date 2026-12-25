@@ -1,5 +1,13 @@
 # Release history
 
+## 1.84.0 — 2026-12-25
+
+- Trace Chernihiv records across present-day borders and follow VGD directories, nobility lists and newspaper notices back to their sources. Distinguish shared matches, cached search terms and changes in ownership from independent evidence. ([#558](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/558))
+- Check Stavropol and Krasnodar catalogues for parish records, possible century errors and gaps in name indexes. Follow Black Sea Cossack households from Kuban lists to villages of origin. ([#577](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/577), [#579](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/579))
+- Read marriage notes in revision returns and compare numbering on both sides before linking households. ([#578](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/578))
+- Find Ural revision and confession lists by call number and verify census transcriptions and machine readings against original images. ([#580](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/580))
+- Document browser-free HTML checks and precautions for reported Windows logon failures during PDF export. The renderer is unchanged. ([#581](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/issues/581))
+
 ## 1.83.0 — 2026-12-24
 
 - Trace Jewish families through Yizkor editions, burial indexes, Ukrainian community lists and multilingual newspaper notices. ([#561](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/561), [#565](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/565), [#566](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/566))
