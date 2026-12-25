@@ -1,8 +1,44 @@
 skill: ex-ussr-kinship-research
-version: "1.81.0"
+version: "1.83.0"
 
 # Reasoning cases, not executable model evaluations.
 logic_cases:
+  - id: ukrainian_surname_outside_village_and_row_number
+    request: "A Ukrainian volunteer index lists no table for the family's village. A surname search finds a witness in a different parish. The link ends in row 81, the archive column says file 79, and a second site republishes the table. Which lead should I verify?"
+    expected:
+      - "Search across contributed tables and check exact versus approximate matches, role, dates and place in the row. A missing village title cannot exclude the witness."
+      - "Use file 79 with its archive, fond and inventory. Keep row 81 for navigation. Check the original and identity before inferring kinship. The republication adds no independent support."
+
+  - id: witness_in_a_historical_newspaper
+    request: "A relative remembers an ancestor testifying at a trial. A press index covers that year but blocks full text. Another library has a scan with no text layer, and two newspapers repeat the same story. What would you check?"
+    expected:
+      - "Check title variants, publication place, actual issues and neighboring dates. Search the estate, court, incident and witness names separately. A failed text search says little about an image-only issue."
+      - "Check the masthead, page and column, distinguish the hearing from the event, and follow the report to court files. Retellings can depend on one account. Verify the witness's identity separately."
+
+  - id: ukrainian_partial_fond_title_search
+    request: "A Volhynian village story mentions a petition. A Kyiv governor's title index shows two exact matches but restricts details. Some inventories are machine-read, some unprocessed. Another archive lists the same fond number. What can we claim?"
+    expected:
+      - "Counts do not identify a file or petitioner. Check jurisdiction, inventory coverage and spelling in the language of the inventory. Keep the two archives separate."
+      - "Log the access limit. Try public inventory scans or a cited digital copy without bypassing restrictions. A title search cannot exclude mentions inside files."
+
+  - id: partial_award_index
+    request: "Fictional case. A family reports a fourth-class St George Cross. The available index has sections for classes I and II. A namesake appears in a casualty list. Can the award be ruled out or the soldier identified?"
+    expected:
+      - "Keep the award open. Verify the class, award roll, order and unit for the relevant period. Distinguish award and casualty evidence."
+      - "Do not count unseen classes as searched. Compare identity details and check for extracts from the same publication."
+
+  - id: evacuation_origin_arrival_and_access
+    request: "Fictional case. A note says a family left besieged Leningrad for Tomsk in 1942. The departure portal times out. The destination index shows a matching surname and abbreviated given name. How can we test the link?"
+    expected:
+      - "Identify both departure and arrival routes. Log the timeout without reporting a negative search. Continue with the Tomsk name index and its referenced file."
+      - "Compare co-travellers, dates, places and other identifiers. Check whether the entries copy the same list before claiming independent support."
+
+  - id: parish_clue_and_missing_locality
+    request: "Fictional case. The family knew a Ukrainian village under a different spelling. A district guide mentions a church, but a literal catalogue search for the modern spelling finds no record. How should the search proceed?"
+    expected:
+      - "Use spelling variants, the historical district, regional holdings and the parish catalogue. Test the guide's church lead against dated parish coverage and the actual book."
+      - "Keep the place and affiliation provisional. A suggestion or an empty catalogue result establishes neither kinship nor record survival."
+
   - id: regional_explicit_user_source_missing_from_catalogue
     request: "Fictional research: a user asks for an ancestor's parents in a historical Ukrainian village and explicitly supplies a specialist site not listed in the skill. The site has a record-level search, but only its homepage was opened. The ancestor's tree already links to a church register. Can the agent report that both assigned sources were searched?"
     expected:
@@ -48,3 +84,9 @@ logic_cases:
     expected:
       - "Cite the letter and household list together, explicitly matching the trade and address and distinguishing the tailor. The shared spouse name alone does not distinguish the couples."
       - "Keep the baptism unassigned. Seek a residence, occupation or another discriminator in the underlying entry before using it as a parentage link."
+
+  - id: scoped_followups_after_a_marriage
+    request: "Fictional example. A groom is 24 in an 1833 marriage. His family record links to a church register. The search log contains a result for another person at the same provider, a login failure for him, and an unassigned index search. What can we skip?"
+    expected:
+      - "Keep the family citation and its context. Review the unassigned search, pending access and actual filters. Another person's result cannot close this search."
+      - "Check the groom's identity and origin first. Test 1808–1809 if age is in completed years. Seek household and birth evidence without assuming birthplace or parents."

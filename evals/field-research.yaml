@@ -1,5 +1,5 @@
 skill: ex-ussr-kinship-research
-version: "1.81.0"
+version: "1.83.0"
 
 # Synthetic reasoning scenarios for manual review. No account or network required.
 logic_cases:

@@ -1,8 +1,20 @@
 skill: ex-ussr-kinship-research
-version: "1.81.0"
+version: "1.83.0"
 
 # Behavioural scenarios for assessment; these are not executable unit tests.
 logic_cases:
+  - id: parish_gap_exceptional_birth
+    request: "A parish has no available baptisms for 1852. A village story describes a multiple birth. The district report mentions the mother and was forwarded to the governor. An estate inventory lists a household with the same surname. How can we test the parents?"
+    expected:
+      - "Check the period jurisdiction and search by village, estate or incident in both offices' inventories, including later correspondence. Trace the governor's enclosure to the district report before counting evidence."
+      - "Verify who and what the report identifies. Compare household roles, dates and distinguishing details. Neither a shared surname nor a forwarded copy establishes the father."
+
+  - id: parish_gap_permission_and_outcome
+    request: "A widower obtained permission to remarry in 1874. The marriage section is missing. In 1876 a court named him guardian of a child with the bride's surname. What can we establish?"
+    expected:
+      - "Separate authorization from the ceremony and guardianship from parentage. Preserve the missing section as unresolved."
+      - "Check the court file for explicit kinship, age and the reason for guardianship. Seek a record of the wedding or household identifying both spouses and compare against namesakes."
+
   - id: parish_candidate_place_period_and_confession
     request: "Find a birth around 1888 in the fictional village Dolina. Catalogue A lists an identically named parish for 1880–1890 in another district; B lists a neighboring church for 1886–1889 with unknown parish coverage. The case already cites book C for 1888. What should be checked?"
     expected:

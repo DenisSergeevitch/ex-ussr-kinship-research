@@ -42,6 +42,17 @@ class TableIndexTests(unittest.TestCase):
         with self.path.open("w", encoding="utf-8-sig", newline="") as f:
             csv.writer(f).writerows(rows)
 
+    def test_yo_and_ye_match_in_search_and_grouping(self):
+        self.write_csv([["Фамилия", "Отец"], ["Семёнов", "Пётр"], ["СЕМЕНОВ", "Петр"],
+                        ["Семе\u0308нов", "Иван"], ["Семин", "Петр"]])
+        for variant in ("Семенов", "Семёнов"):
+            with self.subTest(variant=variant):
+                result = table_index.analyze(self.path, None, ["Фамилия"], [variant], [])
+                self.assertEqual([hit["row"] for hit in result["ungrouped_matches"]], [2, 3, 4])
+                self.assertEqual(result["ungrouped_matches"][0]["values"]["Фамилия"], "Семёнов")
+        result = table_index.analyze(self.path, None, ["Фамилия"], ["Семенов"], ["Отец"])
+        self.assertEqual([[hit["row"] for hit in group["rows"]] for group in result["groups"]], [[2, 3, 5], [4]])
+
     def test_json_parent_role_locator_and_missing_fields(self):
         path = self.path.with_suffix(".json")
         data = {"meta": {"scope": "partial"}, "records": [

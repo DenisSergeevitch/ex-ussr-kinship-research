@@ -135,6 +135,7 @@ references/
   field-lessons.md               practical lessons from a real case
   changelog.md                   release history
   research-coordination.md       resuming cases, coordinating parallel work, research overhead
+  timeline-gaps.md               expected records by person, gap statuses and next checks
   search-result-validation.md    saved searches, catalog-vs-book discrepancies, archival reference errors
   metric-books-scans.md          reading parish register scans: transcription, register search, coverage
   table-indexes.md               searching and grouping rows in local CSV/XLSX/JSON record tables
@@ -207,3 +208,5 @@ Source-search helpers use Python's standard library and the existing case regist
 Maintained by Denis Shiryaev ([@DenisSergeevitch](https://github.com/DenisSergeevitch)).
 
 Special thanks to [Viktor](https://tiulp.in/) for the conversations about using Claude for family-history research that helped inspire this skill.
+
+Thanks to [Roman Sytnyk](https://github.com/RomanSytnyk) for his contributions to genealogical research workflows, GEDCOM analysis, regional archive discovery, historical source verification, handwritten record search and automated testing.

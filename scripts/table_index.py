@@ -99,7 +99,8 @@ def check_worksheet_order(payload: bytes, part: str):
 
 
 def normalize(value: str) -> str:
-    return " ".join(unicodedata.normalize("NFKC", value).casefold().split())
+    # Indexes often write е for ё, so treat them alike, as build_register_db.py and gwar.py do.
+    return " ".join(unicodedata.normalize("NFKC", value).casefold().replace("ё", "е").split())
 
 
 def drop_trailing_empty(values: list[str]) -> list[str]:

@@ -25,11 +25,14 @@ import re
 import sys
 import unicodedata
 import xml.etree.ElementTree as ET
+from collections import defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
 
 SUFFIXES = {".xml", ".json", ".txt"}
-HYPHENS = ("-", "‐", "—", "–", "¬", "=")
+# U+00AD is the soft hyphen that OCR often writes at a line end; ⸗ is the Fraktur double hyphen.
+HYPHENS = ("-", "‐", "—", "–", "¬", "=", "⸗", "\u00ad")
+IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".tif", ".tiff", ".webp"}
 LATIN_HOMOGLYPHS = str.maketrans({
     "a": "а", "e": "е", "o": "о", "p": "р", "c": "с", "x": "х", "y": "у",
     "k": "к", "m": "м", "t": "т", "h": "н", "b": "в", "i": "и", "u": "и", "n": "п",
@@ -123,7 +126,8 @@ class NoDoctypeTreeBuilder(ET.TreeBuilder):
         raise ET.ParseError("DOCTYPE/ENTITY в XML не поддерживаются")
 
 
-def read_lines(path: Path, json_fields: list[str]) -> list[list[str]]:
+def read_lines(path: Path, json_fields: list[str], *,
+               conflicts: dict[str, list[str]] | None = None) -> list[list[str]]:
     """Возвращает строки страницы; у строки может быть несколько вариантов чтения."""
     suffix = path.suffix.lower()
     if suffix == ".txt":
@@ -172,6 +176,16 @@ def read_lines(path: Path, json_fields: list[str]) -> list[list[str]]:
     pages = [element for element in root.iter() if _local(element.tag) == "Page"]
     if len(pages) != 1:
         raise ValueError("XML-файл должен описывать ровно одну страницу")
+    if conflicts is not None:
+        # PAGE and ALTO can contradict the local pairing. Never follow XML paths.
+        names = [pages[0].get("imageFilename", "")]
+        for parent in root.iter():
+            if _local(parent.tag) == "sourceImageInformation":
+                names.extend(child.text or "" for child in parent if _local(child.tag) == "fileName")
+        basenames = {name.strip().replace("\\", "/").rsplit("/", 1)[-1] for name in names}
+        different = sorted(name for name in basenames if name and Path(name).stem != path.stem)
+        if different:
+            conflicts[str(path)] = different
     lines = []
     for element in root.iter():
         name = _local(element.tag)
@@ -283,7 +297,7 @@ def search_page(page: str, lines: list[list[str]], terms: list[Term], max_edits:
     return result
 
 
-def collect(paths: list[Path]) -> tuple[list[Path], list[str]]:
+def collect(paths: list[Path], *, report_empty: bool = False) -> tuple[list[Path], list[str]]:
     files = []
     errors = []
     empty_dirs = []
@@ -306,9 +320,78 @@ def collect(paths: list[Path]) -> tuple[list[Path], list[str]]:
                     seen.add(identity)
         except OSError as exc:
             errors.append(f"{path}: {exc}")
-    if files or errors:
+    if files or errors or report_empty:
         errors.extend(f"{path}: в папке нет файлов распознавания (.xml, .json, .txt)" for path in empty_dirs)
     return files, errors
+
+
+def check_known(known: list[str], files: list[Path], hits: list[PageResult], top: int,
+                readable: set[str]) -> dict:
+    """Сверяет поиск со страницами, где искомое уже прочитано по изображению.
+
+    Страницы без текста, с ошибкой чтения и вне входных данных считаются отдельно:
+    они говорят об охвате распознавания, а не о чувствительности поиска.
+    """
+    result = {"shown": [], "below_top": [], "missed": [], "no_text": [], "not_in_input": [], "ambiguous": []}
+    order = {r.source_file: i for i, r in enumerate(hits)}
+    seen = set()
+    for label in known:
+        # Compare spellings of input paths without opening a supplied control label.
+        target = Path(label).absolute()
+        matching = [f for f in files if label in (f.name, f.stem) or target == f.absolute()]
+        if len(matching) != 1:
+            group = "ambiguous" if matching else "not_in_input"
+            if label not in result[group]:
+                result[group].append(label)
+            continue
+        source = str(matching[0])
+        if source in seen:
+            continue
+        seen.add(source)
+        if source not in readable:
+            result["no_text"].append(source)
+        elif source not in order:
+            result["missed"].append(source)
+        else:
+            result["shown" if order[source] < top else "below_top"].append(source)
+    result["found"] = len(result["shown"]) + len(result["below_top"])
+    result["searchable"] = result["found"] + len(result["missed"])
+    return result
+
+
+def compare_images(directory: Path, files: list[Path], readable: set[str], empty: list[str],
+                   conflicts: dict[str, list[str]]) -> dict:
+    """Compare local filenames only. A matching stem does not verify the page."""
+    images = defaultdict(list)
+    texts = defaultdict(list)
+    for path in sorted(directory.iterdir()):
+        if path.suffix.lower() in IMAGE_SUFFIXES and path.is_file():
+            images[path.stem].append(str(path))
+    if not images:
+        raise ValueError(f"{directory}: нет изображений JPG, PNG, TIFF или WebP")
+    for path in files:
+        texts[path.stem].append(str(path))
+
+    empty_files = set(empty)
+    report = {"images": sum(map(len, images.values())), "with_text": [], "missing": [],
+              "empty": [], "failed": [], "ambiguous": [], "unpaired_text": [], "conflicts": []}
+    for stem, scans in images.items():
+        sources = texts.get(stem, [])
+        if not sources:
+            report["missing"].extend(scans)
+        elif len(scans) != 1 or len(sources) != 1:
+            report["ambiguous"].append({"images": scans, "texts": sources})
+        elif sources[0] in conflicts:
+            report["conflicts"].append({"image": scans[0], "text": sources[0],
+                                        "declared": conflicts[sources[0]]})
+        elif sources[0] in readable:
+            report["with_text"].append(scans[0])
+        elif sources[0] in empty_files:
+            report["empty"].append(scans[0])
+        else:
+            report["failed"].append(scans[0])
+    report["unpaired_text"] = [str(path) for path in files if path.stem not in images]
+    return report
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -321,6 +404,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--json-field", action="append", dest="json_fields",
                         help="поле строки в JSON (можно несколько); по умолчанию text")
     parser.add_argument("--top", type=int, default=50, help="сколько страниц показать")
+    parser.add_argument("--compare-images", type=Path, metavar="DIR",
+                        help="сверить имена текстов со сканами в одной папке без чтения изображений")
+    parser.add_argument("--known-page", action="append", default=[], metavar="FILE",
+                        help="страница, где искомое уже прочитано по изображению: путь к тексту, имя файла текста или имя без "
+                             "расширения. Повторяйте; вывод покажет, сколько таких страниц поиск нашёл")
     parser.add_argument("--json", action="store_true", help="вывести результат в JSON")
     args = parser.parse_args(argv)
     try:
@@ -333,13 +421,15 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("--max-edits должен быть неотрицательным")
     if args.top < 0:
         parser.error("--top должен быть неотрицательным")
-    files, input_errors = collect(args.paths)
+    files, input_errors = collect(args.paths, report_empty=args.compare_images is not None)
     if not files and not input_errors:
         parser.error("не найдено файлов распознавания (.xml, .json, .txt)")
     results, empty, failed = [], [], []
+    conflicts = {}
     for path in files:
         try:
-            lines = read_lines(path, args.json_fields or ["text"])
+            lines = read_lines(path, args.json_fields or ["text"],
+                               conflicts=conflicts if args.compare_images is not None else None)
         except (ET.ParseError, ValueError, OSError) as exc:
             failed.append(f"{path}: {exc}")
             continue
@@ -360,6 +450,16 @@ def main(argv: list[str] | None = None) -> int:
                    "edit_limits": {p: default_edits(p) if args.max_edits is None else args.max_edits
                                    for p in t.patterns + t.latin_patterns}} for t in terms],
     }
+    known = None
+    readable = {r.source_file for r in results}
+    if args.known_page:
+        known = check_known(args.known_page, files, hits, args.top, readable)
+        summary["known_pages"] = known
+    if args.compare_images is not None:
+        try:
+            summary["image_comparison"] = compare_images(args.compare_images, files, readable, empty, conflicts)
+        except (OSError, ValueError) as exc:
+            parser.error(str(exc))
     if args.json:
         summary["matches"] = [
             {"page": r.page, "source_file": r.source_file,
@@ -370,6 +470,14 @@ def main(argv: list[str] | None = None) -> int:
         print()
         return 1 if failed or input_errors else 0
     print(f"Страниц: {len(files)}, с текстом: {len(results)}, с совпадениями (≥{args.min_terms}): {len(hits)}")
+    if args.compare_images is not None:
+        report = summary["image_comparison"]
+        print(f"Сверка имён: изображений {report['images']}, с одним читаемым текстом "
+              f"{len(report['with_text'])}, нет файла {len(report['missing'])}, "
+              f"пустых {len(report['empty'])}, ошибок {len(report['failed'])}, "
+              f"неоднозначных групп {len(report['ambiguous'])}, "
+              f"расхождений с XML {len(report['conflicts'])}, "
+              f"текстовых файлов без изображения {len(report['unpaired_text'])}. Подробности: --json")
     if empty:
         print(f"Без распознанного текста ({len(empty)}): {', '.join(empty[:20])}{' …' if len(empty) > 20 else ''}")
     for line in input_errors + failed:
@@ -377,6 +485,17 @@ def main(argv: list[str] | None = None) -> int:
     for r in hits[: args.top]:
         found = "; ".join(f"{k} [{d}] «{raw}»" for k, (d, raw) in r.terms.items())
         print(f"{r.source_file}\t{len(r.terms)}/{len(terms)}\t{found}")
+    if known:
+        if known["searchable"]:
+            print(f"Контроль: найдено {known['found']} из {known['searchable']} известных страниц с текстом, "
+                  f"показано {len(known['shown'])}")
+        else:
+            print("Контроль не состоялся: среди известных страниц нет ни одной с распознанным текстом")
+        for key, label in (("missed", "Пропущены поиском"), ("below_top", "Найдены, но не показаны (--top)"),
+                           ("no_text", "Без текста или с ошибкой чтения"), ("not_in_input", "Нет во входных данных"),
+                           ("ambiguous", "Подходит несколько файлов, укажите путь")):
+            if known[key]:
+                print(f"  {label}: {', '.join(known[key])}")
     print("Найденные страницы проверьте по изображению. Отсутствие совпадений не доказывает отсутствия записи.")
     return 1 if failed or input_errors else 0
 
