@@ -60,6 +60,23 @@ If an inventory search returns only adjacent years, try the parish name and targ
 | Find file references for a place among contributed machine readings | `Супряга (Нишпорка): каталог машинно прочитанных дел` |
 | Find estate inventories bound inside other files | `Inventarium: указатель имений и инвентарей` |
 
+### Черниговская губерния / Chernihiv Governorate, including parts of present-day Bryansk Oblast
+
+For a place now in Bryansk Oblast, establish the uyezd and parish from a dated directory. The [ВГД guide to Chernihiv searches](https://forum.vgd.ru/792/137577/) suggests possible collections. Use the catalogue labels below to check which archive holds the relevant series and years. A forum heading alone establishes neither jurisdiction nor custody.
+
+| Question or route | Exact catalogue label |
+| --- | --- |
+| Church records and revision lists by uyezd and social estate | `ГАБО: Черниговская губерния, северные уезды` |
+| Early civil registers in Bryansk holdings and access to images | `Государственный архив Брянской области (ГАБО)` |
+| Unknown estate owner or several owners in one village | `РГИА, ф. 577, оп. 47: выкупные дела Черниговской губернии` |
+| Parish, dependent settlements, record types and years | `ДАЧО: «Зведений каталог метричних книг», т. 10` |
+| Follow the parish reference to an inventory and check available copies | `Державний архів Чернігівської області (ДАЧО): оцифрованные описи` |
+| Earlier households by regiment and sotnia, where covered | `ЦДІАК, ф. 57: Румянцевская опись (1765–1769)` |
+
+For privately owned peasants, search for settlement variants in the redemption file catalogue. Use the named landowners as candidates. Work back to the revision year, allowing for sales, inheritance and divided estates. Check both peasants and household servants (дворовые), including transfer notes. For Cossacks, state peasants or uncertain status, check separate lists and district-wide files even if the village is absent from the title.
+
+Around 1917–1919 check the last parish books alongside early civil registers. In [ГАБО Р-3083, оп. 1](https://af.archive-bryansk.ru/index.php?act=opis&fund=3677&opis=381157) check the act type and locality under both district and local headings. The collection dates alone cannot establish when registration changed in a village.
+
 ## Cross-regional routes
 
 | Question or route | Exact catalogue label |
