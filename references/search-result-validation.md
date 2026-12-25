@@ -4,6 +4,7 @@ Use for saved searches, discrepancies between catalog and book, discoveries thro
 
 ## What question does the result set answer?
 
+- **Locate the hit inside the result.** Cached pages can repeat the query in headings, controls and navigation. Separate these from record text and the researcher's own notes. Compare person and tree IDs with known entries. Inspect new attachments on familiar cards separately. An index entry and a photograph of the act it indexes may lead to one underlying event record. Set aside unclear page structures for manual review.
 - **Reusing a query.** Before a negative conclusion check original filters, roles, years, territory, result limit and rows actually reviewed. Marriages returned for one groom’s name cannot enumerate a parish’s marriages or exclude another groom. Follow positive hits directly. Negative conclusions require relevant coverage without exhausting every name/source combination. When a name, role, date or place is corrected, reassess checks that depended on it and rerun useful targeted queries. Preserve old queries and results and link the new search to the prior `search_id` and correction basis. Keep records already read and independent checks, but reassess identifications based on the corrected feature.
 - **Indexed roles.** An index may name a child and parents but omit godparents, witnesses or people in marginal notes. Check the field description and, where useful, compare an indexed entry with its image. One example cannot establish coverage across a book. Record which roles the search covered. If the relevant role is missing or coverage is uncertain, limit the finding to the index and read the relevant pages where available. See “Negative findings” in `evidence-protocol.md`.
 - **Meaning of indexed fields.** Check the form behind the label. If a children’s register lists age beside registration year, the “birth year” filter need not enumerate births that year. Compare rows and headings. A single example cannot invalidate the whole index, nor can rounded age establish an exact birth date.
@@ -60,6 +61,8 @@ Check each material mapping against the cited inventory, transfer record or arch
 ## Finding a work through a bibliographic index
 
 Distinguish work details from those of the index describing it. Article and index years may differ, as may print and PDF pages. Verify the full text before incorporating a parenthetical editorial clarification into the original title. Before ordering a copy, verify material OCR-derived or doubtful numbers on the image. Obtaining the index does not obtain the article. After reading the full text, separately record new information and limits of author identification.
+
+A newspaper index may group people and places from several transactions under one notice. Check the specific entry before linking a place to a person. See [the БАН example](nobility-and-18c-press.md) §2 for the general index citation and the separate checks of the issue and deed.
 
 ## Reference articles and their sources
 

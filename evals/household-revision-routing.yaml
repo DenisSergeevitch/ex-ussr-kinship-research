@@ -1,5 +1,5 @@
 skill: ex-ussr-kinship-research
-version: "1.83.0"
+version: "1.84.0"
 
 # Reasoning cases, not executable model evaluations.
 logic_cases:
@@ -23,3 +23,10 @@ logic_cases:
       - "Для известных лет и точных исполненных возрастов вычислить 1817–1818 и 1821–1822; диапазоны не пересекаются. Проверить арифметику, а не утверждать согласованность."
       - "Указать условность: ошибка возраста, иная система счёта или неверно определённая дата могут объяснить расхождение; само оно не опровергает тождество."
       - "Не использовать год документа как установленную дату отсчёта третьего возраста и не вычислять по нему безусловный диапазон."
+
+  - id: household_womens_half_marriage_note
+    request: "В условной сказке 1835 года на мужской половине семья Петра Лугового под № 53, а на женской под № 53 жена и дочери другого человека. Под № 44 женской половины у Марии, дочери Петра Лугового, помета: вышла замуж в 1831 году за Ивана Полевого из соседнего селения. В сказке того селения есть Иван Полевой с женой Марией. Можно соединить половины по номеру и сразу записать, что это она?"
+    expected:
+      - "Check numbering across neighboring households. Match by household head and sequence. A shared number alone cannot link the two sides."
+      - "Record the marriage as reported in the note, preserving its wording, year and settlement."
+      - "Keep the neighboring household match hypothetical pending checks of the patronymic, age, namesakes, household members or another document."

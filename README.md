@@ -144,6 +144,7 @@ references/
   russia-records-access.md       Russian ЗАГС certificates, repression and rehabilitation files, burials
   saint-petersburg-leningrad.md  St Petersburg, Petrograd and Leningrad: 20th-century urban routes
   orenburg-chelyabinsk-verkhneuralsk.md  Chelyabinsk and Verkhneuralsk districts of Orenburg Governorate
+  kuban-black-sea-cossacks.md    Black Sea Cossack Host and the Kuban: lists, parishes and settlers from Ukraine
   regional-source-routes.md      historical Belarus and Ukraine, by jurisdiction and record type
   regional-routes-mari-pavlodar-uzbekistan.md  regional routes for Mari El, Pavlodar and Uzbekistan
   armenia-south-caucasus.md      Armenia and the South Caucasus: names, communities and archives

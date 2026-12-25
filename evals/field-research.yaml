@@ -1,0 +1,47 @@
+skill: ex-ussr-kinship-research
+version: "1.84.0"
+
+# Synthetic reasoning scenarios for manual review. No account or network required.
+logic_cases:
+  - id: local_text_coverage
+    request: "Two spellings were each checked against two books. Add one book and one spelling outside previous queries. All three are in scope. How much work remains? What if the OCR for one page changes after that?"
+    expected:
+      - "Check the old books for the new spelling and the new book for all three. Five checks remain, then zero if nothing changes."
+      - "Reopen the three text checks for the changed page only. Keep visual readings separate."
+  - id: household_age_gap
+    request: "Ages of two unnamed sons differ by four years. Two proposed later households have heads twelve years apart. A third candidate fits either son. Would redating the early list resolve this?"
+    expected:
+      - "A uniform date change preserves the age gap. Check columns, readings, possible deaths and reused names."
+      - "Keep alternatives without assigning one person twice. Seek distinguishing ages and parents in marriage or baptism records."
+  - id: cached_query_echo
+    request: "A cached result has the surname only in a search box. Two familiar tree cards also match. One has a newly attached act image and an index for that act. How many new primary records?"
+    expected:
+      - "Verify card IDs, provenance and the image. One potential new act. The query echo supplies no record and the index refers back to the same act."
+  - id: migrant_neighbors
+    request: "Three neighboring families point to the same destination and year. A fourth has a different origin. A heads-only roll omits the child being traced. Can we infer the child's move?"
+    expected:
+      - "Use the cluster to locate the destination, retain the exception and limit the absence to heads. Check household cards and earlier residence for the child."
+  - id: zero_after_ownership_transfer
+    request: "Eight households changed owner. The former owner's total is zero. One family has an explicit transfer to another village. How many families moved?"
+    expected:
+      - "Report the one recorded transfer as written. Check actual residence and the recipient's return. The other seven moves remain unresolved."
+  - id: two_settlements
+    request: "Children of one mother are recorded under two settlement names. A later map shows both places. Was the village renamed?"
+    expected:
+      - "Keep household identity, settlement identity and parish affiliation separate. Check contemporary maps, directories, roles and parish coverage before inferring a move or renaming."
+  - id: incomplete_shared_matches
+    request: "Two authorized shared-match lists contain the same four entries. Their own lists, pair comparisons and segments are unavailable. Which pairs among the four are established?"
+    expected:
+      - "All six pairs remain unchecked. Preserve the observed list memberships and direction. No shared segment or common ancestor follows from these lists alone."
+  - id: forum_district_namesakes
+    request: "Two forum sections have the same district label. A post under one quotes a transcript in the other. The original book is unavailable. What can we cite?"
+    expected:
+      - "Treat both headings as navigation. Resolve jurisdiction from a dated directory and custody from an inventory. Record the shared transcript as one lead and the uninspected book as pending."
+  - id: newspaper_notice_scope
+    request: "A newspaper index card lists a buyer and a village. The issue shows the buyer in one entry and the village in the next. The deed has not been inspected. How should the result be reported?"
+    expected:
+      - "Cite the general БАН index, title, issue number, publication date and printed page. The two entries do not connect the buyer to the village. Distinguish the printed notice from the deed."
+  - id: modern_surname_frequency
+    request: "The Polish surname dictionary shows a concentration near a border. Is that evidence that this family crossed it in the nineteenth century?"
+    expected:
+      - "Use the 2014 PESEL frequencies for possible search variants. Establish any move from dated records of the family."
