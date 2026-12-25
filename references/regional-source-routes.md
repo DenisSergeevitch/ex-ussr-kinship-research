@@ -1,4 +1,4 @@
-# Regional source routes for historical Belarus, Ukraine and Chernihiv Governorate
+# Regional source routes: historical Belarus and Ukraine
 
 Use these catalogue labels to find sources across sections of `seed-sources.md`. Choose by the event’s dated jurisdiction, place, denomination and record type. Keep uncertain boundaries open and consider other custodians. For a tree citation, follow its person and event to the named collection under `source-strategy.md` §7.
 
@@ -37,7 +37,7 @@ If an inventory search returns only adjacent years, try the parish name and targ
 
 ### Черниговская губерния / Chernihiv Governorate, including parts of present-day Bryansk Oblast
 
-Identify the settlement and its jurisdiction at the event date. A search under a modern oblast can miss records across the border. [Tasha56’s VGD guide](https://forum.vgd.ru/792/137577/) suggests leads. Check each against the holdings below. Search the exact labels in `seed-sources.md` for catalogue links and limitations.
+For a place now in Bryansk Oblast, establish the uyezd and parish from a dated directory. The [ВГД guide to Chernihiv searches](https://forum.vgd.ru/792/137577/) suggests possible collections. Use the catalogue labels below to check which archive holds the relevant series and years. A forum heading alone establishes neither jurisdiction nor custody.
 
 | Question or route | Exact catalogue label |
 | --- | --- |
@@ -48,7 +48,7 @@ Identify the settlement and its jurisdiction at the event date. A search under a
 | Follow the parish reference to an inventory and check available copies | `Державний архів Чернігівської області (ДАЧО): оцифрованные описи` |
 | Earlier households by regiment and sotnia, where covered | `ЦДІАК, ф. 57: Румянцевская опись (1765–1769)` |
 
-For privately owned peasants, use settlement variants to collect candidate owners from redemption files. Work back to the revision year, allowing for sales, inheritance and divided estates. Check both peasants and household servants (дворовые), including transfer notes. For Cossacks, state peasants or uncertain status, check separate lists and district-wide files even if the village is absent from the title.
+For privately owned peasants, search for settlement variants in the redemption file catalogue. Use the named landowners as candidates. Work back to the revision year, allowing for sales, inheritance and divided estates. Check both peasants and household servants (дворовые), including transfer notes. For Cossacks, state peasants or uncertain status, check separate lists and district-wide files even if the village is absent from the title.
 
 Around 1917–1919 check the last parish books alongside early civil registers. In [ГАБО Р-3083, оп. 1](https://af.archive-bryansk.ru/index.php?act=opis&fund=3677&opis=381157) check the act type and locality under both district and local headings. The collection dates alone cannot establish when registration changed in a village.
 

@@ -6,14 +6,12 @@ from __future__ import annotations
 import argparse
 import html
 import html.parser
-import json
 import os
 import re
 import shutil
 import subprocess
 import sys
 import tempfile
-import time
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 from urllib.request import url2pathname
@@ -192,23 +190,6 @@ def find_chrome(explicit: str | None) -> str | None:
     return None
 
 
-def _print_profile(stage: Path, attempt: int) -> Path:
-    if sys.platform != "win32":
-        return stage / "profile"
-    # A fresh Chromium profile can trigger a blank-password probe on Windows.
-    # Seed only this attempt's disposable profile, including on a headless retry.
-    profile = stage / f"profile-{attempt}"
-    profile.mkdir()
-    # Chromium stores microseconds since 1601-01-01 as a decimal string.
-    stamp = time.time_ns() // 1000 + 11_644_473_600_000_000
-    state = {"password_manager": {
-        "os_password_blank": False,
-        "os_password_last_changed": str(stamp),
-    }}
-    (profile / "Local State").write_text(json.dumps(state), encoding="utf-8")
-    return profile
-
-
 def print_pdf(chrome: str, html_path: Path, out_path: Path) -> int:
     html_path, out_path = html_path.resolve(), out_path.resolve()
     if html_path == out_path or (out_path.exists() and html_path.samefile(out_path)):
@@ -242,16 +223,16 @@ def print_pdf(chrome: str, html_path: Path, out_path: Path) -> int:
             "--host-resolver-rules=MAP * ~NOTFOUND",
             "--no-first-run",
             "--no-default-browser-check",
+            f"--user-data-dir={stage / 'profile'}",
             "--no-pdf-header-footer",
             f"--print-to-pdf={staged_pdf}",
             staged_html.as_uri(),
         ]
-        for attempt, headless in enumerate(("--headless=new", "--headless")):
+        for headless in ("--headless=new", "--headless"):
             staged_pdf.unlink(missing_ok=True)
-            profile = _print_profile(stage, attempt)
             try:
                 result = subprocess.run(
-                    [base[0], headless, f"--user-data-dir={profile}", *base[1:]],
+                    [base[0], headless, *base[1:]],
                     stdout=subprocess.PIPE,
                     stderr=subprocess.PIPE,
                     timeout=180,

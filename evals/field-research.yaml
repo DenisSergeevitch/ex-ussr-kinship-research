@@ -33,3 +33,15 @@ logic_cases:
     request: "Two authorized shared-match lists contain the same four entries. Their own lists, pair comparisons and segments are unavailable. Which pairs among the four are established?"
     expected:
       - "All six pairs remain unchecked. Preserve the observed list memberships and direction. No shared segment or common ancestor follows from these lists alone."
+  - id: forum_district_namesakes
+    request: "Two forum sections have the same district label. A post under one quotes a transcript in the other. The original book is unavailable. What can we cite?"
+    expected:
+      - "Treat both headings as navigation. Resolve jurisdiction from a dated directory and custody from an inventory. Record the shared transcript as one lead and the uninspected book as pending."
+  - id: newspaper_notice_scope
+    request: "A newspaper index card lists a buyer and a village. The issue shows the buyer in one entry and the village in the next. The deed has not been inspected. How should the result be reported?"
+    expected:
+      - "Cite the general БАН index, title, issue number, publication date and printed page. The two entries do not connect the buyer to the village. Distinguish the printed notice from the deed."
+  - id: modern_surname_frequency
+    request: "The Polish surname dictionary shows a concentration near a border. Is that evidence that this family crossed it in the nineteenth century?"
+    expected:
+      - "Use the 2014 PESEL frequencies for possible search variants. Establish any move from dated records of the family."
