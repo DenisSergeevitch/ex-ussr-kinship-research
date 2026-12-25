@@ -77,6 +77,10 @@ If movement notes or household comparisons suggest a split, check both settlemen
 
 A zero total under a former owner can reflect a transfer of ownership. Identify the group counted, then compare the other owners' portions of that village and the recipient's return for the same revision. Read the general property note separately from each person's transfer or departure annotation. A change of owner alone leaves residence open.
 
+Check the headings and relevant rows on the women's side too. On 25 December 2026 a [contributor](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/578) examined an 1835 return of the Black Sea Cossack Host. The temporary-absence column on the women's side also recorded marriages, with the husband's name, his settlement and the year, for daughters and widows. Such a note can link a woman to her later household when no marriage record survives. Treat the match as a hypothesis until that household or another record confirms it (`evidence-protocol.md`).
+
+In the same return the men's and women's halves had separate family numbers because households without women were not counted on the women's side. Check the numbering on several consecutive households. Compare household heads, relatives and entry order before linking the two sides. Other forms and places may differ.
+
 ### Surname-free 18th- and 19th-century revision lists
 
 Yu. A. Kobyakov gives an example of a peasant without a surname in an 1816 revision list. In a formula such as `имя + отцовская форма + сын`, establish the paternal form's function from grammar, column and neighboring entries. For searches by father's name and later forms see `ex-ussr-locale-guide.md` §3. [«Воронежский вестник архивиста», 2010, no. 8, pp. 83–84](https://arsvo.ru/images/publikacii/vestnik_arhivista_8_dlya_interneta.pdf#page=84).
