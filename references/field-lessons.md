@@ -199,6 +199,13 @@ Assess extracts and conclusions as derivatives of the cited sources. Distinguish
 
 For a possible conversion from Old Belief or another faith, also check reception into the church and chrismation records. Even in a birth section they may name adults and ages. Establish event type and date from text. The rite date cannot substitute for date of birth.
 
+**Baptised foreign subjects in Trans-Baikal.** A contributor's observations from one parish, 1883–1897, using volunteer transcriptions and the 1897 household sheets (checked 26.12.2026):
+
+- An adult convert needed a ticket from the Kyakhta border commissioner and gave the priest a written undertaking, sometimes signed in their own script. The register recorded the former name. The undertaking, marriage examinations and subjecthood or enrolment files are further places to look.
+- Patronymic and surname followed the godfather in all three cases that could be checked. The Christian name did not follow the calendar day.
+- Baptism changed neither nationality nor subjecthood. One man appeared as «китайскій подданный» in a register, as «Китаецъ» with a baptismal name on a survey sheet, not enrolled in any community 13 years after arrival, and as «великороссъ» and «старожилъ» in the 1923 census. A later label alone cannot rule out foreign origin.
+- Former names may survive in the family only by ear. Without the name in its original characters and the home county, a search in Chinese genealogies cannot start.
+
 - **Maiden and married namesakes.** Two women in one district may have identical full names when one was born with the surname and the other acquired it by marriage. Compare spouses, residence, ages and recurring sponsors in nearby households. Keep both candidates open if the evidence cannot separate them.
 
 ## 3. Repression and deportation (USSR, 1940s–1950s)
