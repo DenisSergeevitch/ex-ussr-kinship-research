@@ -132,6 +132,7 @@ references/
   browser-and-captcha.md         browsing, sign-in, one CAPTCHA attempt and hand-off, rate limits
   privacy-and-safety.md          living people, minors, DNA, sensitive findings
   seed-sources.md                curated starting resources with reliability classes
+  censuses-by-year-and-place.md  censuses and substitutes by period and region: who is named, where to look
   field-lessons.md               practical lessons from a real case
   changelog.md                   release history
   research-coordination.md       resuming cases, coordinating parallel work, research overhead

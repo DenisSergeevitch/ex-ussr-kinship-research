@@ -74,6 +74,8 @@ When using several records to corroborate a claim, check their contents and prov
 
 A marriage record may copy a birth date from an attached parish extract while independently documenting the marriage. The copied date adds no independent support for the birth. Assess the marriage separately without treating the entire document as independent or worthless. Check which event each field records before equating birth and baptism dates.
 
+**One chain that looks like two.** A family note says someone lived in village N in a merchant's family. A record shows a man of that merchant's name keeping a shop in village N. Agreement on place and occupation is one chain of inference, not two independent chains about the person, until a record names them. Keep the identification `hypothesis` or `single-source` as the direct evidence allows.
+
 **Military order referring to a list.** If the order cites “список вх. № …”, check the number against the list’s “Приложение к № …” heading or receipt stamp. Compare originating authority and date where given, person’s row and relevant column. Row numbers can change in copying. Keep both locators and context for the number beyond a row crop. Numbers can repeat in separate series. Even a verified citation does not prove that the family detail came from the list. If the order demonstrably copied that field, it shares one chain regardless of archival codes or custodians. The order can still be primary for its own directive. If number or list is unreadable or inaccessible, assert neither copying nor independent support. Seek a separately compiled record with the relationship field.
 
 Existing CSVs give each artifact one `independence_group`. Split a compilation spanning several original lines into artifacts citing each entry. Copies of one entry share a group. `audit_evidence.py` counts distinct labels of linked artifacts without verifying each detail’s origin. For mixed cases explain dependence in `rationale` and keep a conservative status where another chain is unjustified. Multiple groups may support different parts of a compound claim without providing two complete independent chains. For `single-source` with multiple groups, the script warns on an empty or whitespace-only `rationale`. Nonempty text suppresses that warning without validating the reasoning. The researcher judges status and independence. Never inflate status or invent artifacts/groups to pass. Audit success does not prove historical independence.
@@ -146,6 +148,8 @@ Strong evidence conflicts with the claim. Preserve supporting material and expla
 Insufficient data, dependent sources or an unresolved conflict.
 
 Status describes the result of verification. Keep useful `single-source` or `unresolved` findings and interim conclusions while seeking distinguishing evidence and exploring other branches.
+
+Before raising statuses across a report or branch, consider an independent pass if a reader is available and delegation is authorized. Give the reader the originals and the list of claims without the author's conclusions, and ask for errors and overstatements. In one contributor's case such a pass found 18, including two premature `corroborated` statuses and a wrong name attached to an unnamed child. The pass checks the work; it adds no independent chain.
 
 ## The `confidence` field
 

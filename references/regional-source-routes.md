@@ -41,6 +41,7 @@ If an inventory search returns only adjacent years, try the parish name and targ
 | Find Jewish community records by district or displacement event | `Вікіджерела: Єврейське містечко / Jewish Shtetl` |
 | Match a Ukrainian archival reference to candidate digital copies | `Duck Inspector («Качиний інспектор»)` |
 | Relevant file catalogue or name/record index | `UaRoots` |
+| Heads of urban families in the 1926 census by okruha | `ЦДАВО, ф. 582 оп. 1: семейные карточки переписи 1926 года` |
 | Search surnames across tables, including migrants, witnesses and repression indexes | `Корені — пошук прізвищ у таблицях` |
 | Right-bank exceptional events, awards and petitions in governor's file titles | `Документи Губернатора — ЦДІАК, фонд 442` |
 | Trace a village, church or household through cited local histories | `Місток — історія українських сіл` |
