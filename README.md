@@ -177,6 +177,7 @@ references/
   orphans-guardianship-adoption.md  Orphans, guardianship, children's homes, FZO schools and adoption: records by period
   bessarabia-moldova.md          Bessarabia, Moldova, MASSR and the Dniester borderland
   lithuania-belarus.md           Roman Catholic parish and consistory routes in historical Lithuanian–Belarusian lands
+  estonia.md                     Estonia: parish books, surname index, revision lists, family registers, memorial books, cemeteries
   black-sea-germans.md           Black Sea German colonies: parish books, consistory copies and indexes
   mennonites-russian-germans.md  Russian Mennonites and Russian Germans: colonies, 1943-45 resettlement, Aussiedler, diaspora
   familysearch-indexes.md        targeted browser research, permitted local snapshots and coverage
