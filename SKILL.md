@@ -187,6 +187,8 @@ Use explainable statuses without numeric “truth percentages”:
 
 ## Step 10. Audit evidence
 
+Before closing a search, reconcile assigned checks with all log parts. For saved follow-up plans or explicit tasks run [the coverage checkpoint](references/coverage-checkpoint.md). Continue useful open work, try alternatives for blockers and state any remaining limits.
+
 ```bash
 python3 "/path/to/installed-skill/scripts/audit_evidence.py" --case-dir "/path/to/case"
 ```
