@@ -12,6 +12,8 @@ class ArchiveRoutes(unittest.TestCase):
     def test_qualified_places_in_both_shortlists(self):
         for region, place, year, record, expected, aid in (
             ("belarus", "Мсціслаўскі павет", 1858, "revision", "Национальный исторический", "2151/2"),
+            ("belarus", "Дворец Слонимского уезда", 1903, "parish", "НИАБ в г. Гродно", "1785/"),
+            ("belarus", "Чаусский уезд", 1870, "parish", "Национальный исторический", "2301/12"),
             ("belarus", "Быховский уезд", 1911, "parish", "Национальный исторический", "2301/12"),
             ("belarus", "Райская церковь Бельского уезда Гродненской губернии", 1884, "parish",
              "Archiwum Państwowe", "123195"),
@@ -45,6 +47,21 @@ class ArchiveRoutes(unittest.TestCase):
             matches = find.archive_matches(self.rows, ref)
             self.assertEqual(any("ф. 224," in r.label for r in matches), exact)
         self.assertEqual(find.archive_matches(self.rows, "НИАБ в Гродно ф. 1")[0].label, "НИАБ в г. Гродно")
+
+    def test_expanded_archive_names_and_inventory_punctuation(self):
+        for prefix in ("ЦДІАК.", "ЦДІАК України, м. Київ,", "ЦДІАК, м. Київ,"):
+            for opis, expected in (("Оп. 01", True), ("оп 2", False), ("оп. 10", False)):
+                rows = find.archive_matches(self.rows, f"{prefix} Ф. 224. {opis}. Спр. 442")
+                self.assertEqual(any("ф. 224," in r.label for r in rows), expected)
+        self.assertIn("226", find.archive_matches(self.rows, "дахмо ф 226 оп 79 спр 2746")[0].label)
+
+    def test_shared_initials_do_not_promote_unrelated_archives(self):
+        self.assertFalse(find.archive_matches(self.rows, "ГАСО"))
+        self.assertFalse(find.archive_matches(self.rows, "ГАВО 123/2/5"))
+        self.assertFalse(find.archive_matches(self.rows, "ГАСО 48/6/1 Саратов"))
+        matched = find.archive_matches(self.rows, "ГАСО 48/6/1")
+        self.assertEqual(len(matched), 1)
+        self.assertIn("Смоленская", matched[0].label)
 
     def test_table_matches_live_catalogue(self):
         lines = (find.REFERENCES / "jurisdictions.tsv").read_text(encoding="utf-8").splitlines()[1:]

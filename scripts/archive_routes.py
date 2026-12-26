@@ -10,20 +10,26 @@ def normalize(text):
 MINSK = "Национальный исторический архив Беларуси (Минск)"
 GRODNO = "НИАБ в г. Гродно"
 FOND = r"(?:[^\W\d_]-)?\d+\b(?!\s*[-–—]\s*\w|\s+(?:года|годов|року|років|гг?\.)\b)"
-LABEL = r"\b(?:ф\.|фонд[ауі]?\b|fonds?\b)\s*№?\s*"
+LABEL = r"\b(?:ф(?:\.|\b)|фонд[ауі]?\b|fonds?\b)\s*№?\s*"
 NUMBER = re.compile(LABEL + "(" + FOND + ")", re.I)
-AFTER_CODE = re.compile(r"[\s,:/]*(?:" + LABEL + r")?(" + FOND + ")", re.I)
+SEPARATOR = r"[\s.,:/;]*"
+AFTER_CODE = re.compile(SEPARATOR + r"(?:" + LABEL + r")?(" + FOND + ")", re.I)
+KYIV = re.compile(r"^[\s.,:;]*(?:України\b)?[\s.,:;]*(?:м\.?\s+Київ\b)?", re.I)
 GRODNO_OFFICE = re.compile(r"^\s*[,(-]?\s*(?:(?:в|у|ў)\s+)?(?:г\.\s*)?(?:гродн[оеа]|гарадні|hrodna|grodno)\b", re.I)
 
 
-INVENTORY = re.compile(r"[\s,]*(?:/|оп\.|опись\b|опис\b|inventory\b)\s*№?\s*(\w+)", re.I)
+INVENTORY = re.compile(r"[\s.,:;]*(?:/|в?оп(?:\.|\b)|опись\b|опис\b|inventory\b)\s*№?\s*(\w+)", re.I)
+
+
+def id_key(text):
+    return text.casefold().lstrip("0") or "0"
 
 
 def matching_fond(label, fond, inventory):
     for match in NUMBER.finditer(label):
         if match[1].casefold() == fond.casefold():
             other = INVENTORY.match(label[match.end():])
-            if not (inventory and other) or inventory[1].casefold() == other[1].casefold():
+            if not (inventory and other) or id_key(inventory[1]) == id_key(other[1]):
                 return True
     return False
 
@@ -45,6 +51,8 @@ def archive_matches(catalogue, reference):
             result.extend(r for r in catalogue if r.label == GRODNO)
             continue
         tail = reference[match.end():]
+        if code == "ЦДІАК":
+            tail = KYIV.sub("", tail, count=1)
         number = AFTER_CODE.match(tail)
         hits = codes.get(code, [])
         if code == "НИАБ" and GRODNO_OFFICE.match(tail):
@@ -52,9 +60,15 @@ def archive_matches(catalogue, reference):
             continue
         if code != "НИАБ" and not code.startswith(("ДА", "ЦД", "ЦГ", "ГА", "РГ", "ЦА", "НАР")):
             continue
+        if code == "ГАСО" and re.search(r"\b(?:саратов|свердлов|екатеринбург)", reference, re.I):
+            continue
         if number:
             inventory = INVENTORY.match(tail[number.end():])
             result.extend(r for r in hits if matching_fond(r.label, number[1], inventory))
+        # Several unrelated repositories share these initials. Do not assign
+        # their generic portals to a particular citation on that basis.
+        if code in {"ГАСО", "ГАВО"}:
+            continue
         if code == "НИАБ":
             result.extend(r for r in catalogue if r.label == MINSK)
         else:
