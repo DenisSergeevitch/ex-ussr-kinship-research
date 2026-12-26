@@ -56,6 +56,28 @@ git clone https://github.com/DenisSergeevitch/ex-ussr-kinship-research ~/.claude
 
 For a single project, put the folder in `.claude/skills/` inside the repository. Most scripts need only Python 3 and the standard library. The optional `scan_montage.py` helper needs Pillow; `build_pdf.py` needs a Chromium-based browser.
 
+### Pin or review a Git installation
+
+For a fresh install at a [release](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/releases) or full commit ID, choose a new destination. Replace the example tag with the revision you want.
+
+```bash
+dest="$HOME/.codex/skills/ex-ussr-kinship-research"
+git clone --no-checkout https://github.com/DenisSergeevitch/ex-ussr-kinship-research "$dest" &&
+  git -C "$dest" switch --detach v1.86.0 &&
+  git -C "$dest" rev-parse HEAD &&
+  grep '^  version:' "$dest/SKILL.md"
+```
+
+Compare the full ID with the intended commit. The version in `SKILL.md` identifies the release, but several commits may share it. For an existing Git install, run these commands inside its directory, replacing the example tag with your candidate.
+
+```bash
+git status --short
+git fetch origin --tags
+git diff HEAD v1.86.0 --
+```
+
+Fetching leaves installed files in place. Review instruction and script changes and preserve local edits. To accept the reviewed revision, run `git switch --detach` with its full commit ID and check the ID and version again. Keep using the installed copy if you decline. Review new scripts before choosing to run them.
+
 ## Use
 
 Describe the family question. The agent works from available information and continues while questions or access requests await a reply. For example:

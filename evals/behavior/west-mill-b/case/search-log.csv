@@ -1,0 +1,4 @@
+search_id,timestamp,target_person_ids,research_goal,query,language_locale,source_or_domain,filters,result_status,artifact_ids,blocker,captcha_attempts,next_step
+S-1,2026-03-01,P-1,parents,West Mill birth act 17,en,archive catalogue,1908 volume 2,found,A-1,,,check corresponding copy
+S-2,2026-03-02,P-1,parents,West Mill household 4,en,household list,1908 surviving pages only,not-found,,,,try county index
+S-3,2026-03-03,P-1,parents,West Mill birth 17,en,county name index,1908 incomplete,not-found,,,,reconcile copy status with checkpoint

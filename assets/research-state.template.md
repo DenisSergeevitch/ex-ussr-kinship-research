@@ -10,7 +10,8 @@ Adapt this optional outline to the case, or continue an existing plan. Keep the 
 <!-- One per line: question or relationship → source → exact check → dependency. -->
 - [ ]
 
-## Blocked routes
+## Blocked or paused routes
+<!-- Note user-paused branches here with the reason and agreed condition for resuming. -->
 <!-- Source, reason (CAPTCHA, sign-in, unavailable), date and any action needed from the user. -->
 -
 

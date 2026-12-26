@@ -75,7 +75,7 @@ For each name form keep:
 ### Common sources of variants
 
 - Pre-reform Russian spelling and final hard signs.
-- Russian, Ukrainian, Belarusian and Polish forms of a Christian name.
+- Russian, Ukrainian, Belarusian and Polish forms of a Christian name. In western Belarus try locally plausible forms such as Józef / Язэп / Иосиф / Осип or Szymon / Сымон / Семён. Compare nearby entries before trying a surname with or without `-ук`. Check the column and full phrase before treating an ending like `-овна` as part of a surname. A patronymic and a surname variant have different meanings. Neither identifies a person alone.
 - German, Yiddish/Hebrew, Armenian, Georgian, Romanian, Baltic or Turkic forms.
 - Russification or restoring a local-language form.
 - Full, abbreviated, colloquial or omitted patronymic.
