@@ -16,6 +16,18 @@ AFTER_CODE = re.compile(r"[\s,:/]*(?:" + LABEL + r")?(" + FOND + ")", re.I)
 GRODNO_OFFICE = re.compile(r"^\s*[,(-]?\s*(?:(?:в|у|ў)\s+)?(?:г\.\s*)?(?:гродн[оеа]|гарадні|hrodna|grodno)\b", re.I)
 
 
+INVENTORY = re.compile(r"[\s,]*(?:/|оп\.|опись\b|опис\b|inventory\b)\s*№?\s*(\w+)", re.I)
+
+
+def matching_fond(label, fond, inventory):
+    for match in NUMBER.finditer(label):
+        if match[1].casefold() == fond.casefold():
+            other = INVENTORY.match(label[match.end():])
+            if not (inventory and other) or inventory[1].casefold() == other[1].casefold():
+                return True
+    return False
+
+
 def archive_matches(catalogue, reference):
     """Match archive codes at word boundaries, never a fond number alone."""
     if not reference:
@@ -38,11 +50,11 @@ def archive_matches(catalogue, reference):
         if code == "НИАБ" and GRODNO_OFFICE.match(tail):
             result.extend(r for r in hits if r.label == GRODNO)
             continue
-        if not number and code != "НИАБ":
+        if code != "НИАБ" and not code.startswith(("ДА", "ЦД", "ЦГ", "ГА", "РГ", "ЦА", "НАР")):
             continue
         if number:
-            result.extend(r for r in hits if number[1].casefold() in
-                          {v.casefold() for v in NUMBER.findall(r.label)})
+            inventory = INVENTORY.match(tail[number.end():])
+            result.extend(r for r in hits if matching_fond(r.label, number[1], inventory))
         if code == "НИАБ":
             result.extend(r for r in catalogue if r.label == MINSK)
         else:
