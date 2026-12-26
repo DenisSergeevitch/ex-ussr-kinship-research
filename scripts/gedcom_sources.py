@@ -30,6 +30,8 @@ REFERENCE_TAGS = {"SOUR", "NOTE", "SNOTE", "OBJE", "REPO"}
 CITATION_TAGS = {"SOUR", "PAGE", "TITL", "CALN", "REPO", "_ARCHIVE", "_FOND", "_OPIS", "_DELO"}
 ARCHIVE_WORDS = re.compile(r"(?i)(?:\b(?:fond|fonds|opis|folio|archive|фонд|опись|справа|архив)\b|(?:^|\s)(?:ф|оп|д|л)\.[ \t]*\d)")
 URL = re.compile(r"https?://[^\s<>\"']+", re.IGNORECASE)
+EVENTS = set("BIRT BAPM CHR CHRA MARR MARB MARC MARL MARS DIV DIVF ANUL ENGA DEAT BURI CREM CENS RESI "
+             "EVEN IMMI EMIG ADOP NATU BARM BASM BLES CONF FCOM GRAD ORDN PROB RETI WILL".split())
 POINTER = re.compile(r"^@[^@\s]+@$")
 SECRET_KEY_PART = re.compile(r"(?i)(?:^|[_-])(?:token|secret|password|passwd|pass|credential|signature|sig|authorization|auth|session|api[_-]?key|key|code)(?:$|[_-])")
 SECRET_ASSIGNMENT = re.compile(
@@ -312,6 +314,20 @@ def inventory(path, people, families, all_records=False):
     if len(selected_people) == 1 and not selected_families:
         # Preserve only case-shaped hints for local reconciliation. REFN is user-defined.
         subject = by_id[next(iter(selected_people))]
+        # Preserve event context once per cited event, without walking other people.
+        events = {node.line: node for root in roots for node in root.children
+                  if node.tag in EVENTS}
+        details = {}
+        for item in findings:
+            path = item["path"]
+            if len(path) < 2 or path[1]["line"] not in events:
+                continue
+            node = events[path[1]["line"]]
+            if str(node.line) not in details:
+                details[str(node.line)] = {tag: joined(node.first(tag)) for tag in ("DATE", "PLAC", "TYPE")
+                                           if node.first(tag) is not None}
+        if details:
+            result["selection"]["event_details"] = details
         result["selection"]["case_refn_hints"] = sorted({
             child.value for child in subject.children
             if child.tag == "REFN" and re.fullmatch(r"P-[0-9]+", child.value or "")
