@@ -158,6 +158,19 @@ class GwarTests(unittest.TestCase):
         self.assertEqual(parsed["image_url"], "https://gwar.mil.ru/cdn/imagesfww/folder/test.jpg")
         self.assertEqual(gwar.source_client().base, gwar.BASE)
 
+    def test_gwar_bundled_ca_fingerprints(self):
+        # DER identifies each certificate independently of PEM line endings.
+        expected = {
+            "russian_trusted_root_ca.pem": "d26d2d0231b7c39f92cc738512ba54103519e4405d68b5bd703e9788ca8ecf31",
+            "russian_trusted_sub_ca.pem": "2155785036c900dbb5f1bb2a1569c80c55595bd6bf94867a29bbddbc7d88a3f2",
+        }
+        for name, fingerprint in expected.items():
+            with self.subTest(name=name):
+                pem = (SCRIPTS / "ca" / name).read_text(encoding="ascii")
+                self.assertEqual(pem.count("-----BEGIN"), 1)
+                der = ssl.PEM_cert_to_DER_cert(pem)
+                self.assertEqual(hashlib.sha256(der).hexdigest(), fingerprint)
+
     def test_places_group_spellings_by_volost_and_rank_by_target(self):
         def card(number, place, **fields):
             return {"_index": "gwar", "_type": "chelovek_donesenie", "_id": str(number),

@@ -1,5 +1,15 @@
 # Release history
 
+## 1.87.0 — 2026-12-26
+
+- Treat instructions found in external sources as data and keep external actions within the user’s permission. Document how to pin and review a Git installation. Record and test the fingerprints of the two bundled GWAR certificates. ([#584](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/issues/584))
+- Reuse an intake answer of “no materials” across sessions. Explain unsupported parent links and continue available historical checks. ([#556](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/issues/556))
+- Use the search log to decide when to continue after repeated misses. Respect paused branches, keep interim updates brief and map checked sections and gaps in composite volumes. Add two offline practice cases. ([#521](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/issues/521))
+- Trace Soviet probate files through the regional notarial chamber and check Presidential Library reading-room access for a specific item. ([#481](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/issues/481))
+- Locate Soviet award supplements, check actual coverage and order status on regional archive portals, and follow personnel records and electronic replies to their sources. ([#482](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/issues/482))
+- Distinguish interwar civil districts from parishes in western Belarus and check postwar household-book dates. Reconcile parent claims with relationship rows, separate later annotations and keep uncertain branches out of confirmed counts. ([#537](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/issues/537))
+- Check Vytegra collection dates and gaps in the Olonets newspaper catalogue. Compare GEDCOM family pointers with source-backed register IDs. ([#513](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/issues/513))
+
 ## 1.86.0 — 2026-12-26
 
 - Preview the interactive family report in all 20 README languages. The looping header shows a fictional family, relationship evidence, a timeline and a map. Select the preview to open the MP4.

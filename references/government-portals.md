@@ -4,7 +4,7 @@ Read when the question requires a civil registration record or an institution’
 
 ## Choose a feasible route
 
-- Check the specific service page for eligibility to obtain information on the deceased, proof of relationship or representation, deliverable, delivery options, cost and timing. Leave unknowns open. Conditions vary by country, service and institution.
+- Check the specific service page for eligibility to obtain information on the deceased, proof of relationship or representation, deliverable, delivery options, cost and timing. Leave unknowns open. Conditions vary by country, service and institution. For ЭЛАР-Архив copy flags, image readiness and pending payments see [field-lessons.md](field-lessons.md#finding-the-right-film-or-file).
 - Build any required proof-of-relationship chain from available materials. A missing link becomes a separate check or request. Continue other sources.
 - Distinguish fully remote application and delivery, online application with in-person collection, and in-person or postal requests. Use `online`, `hybrid`, `offline` in the existing plan if useful. Online application can result in a paper document. Even a remote service may have geographic limits.
 - Choose by likely value, access, cost and applicant rights. A useful letter need not await exhaustion of online services. For applicants abroad, check delivery, consular or representative options and power-of-attorney requirements before promising availability.

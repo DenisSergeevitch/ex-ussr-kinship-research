@@ -10,6 +10,14 @@ Start from the known event, settlement, period and denomination. Establish a pla
 - **Copies and jurisdictions.** Look for a parish book and, where relevant, deanery or consistory copies. Establish period jurisdiction instead of assigning the parish permanently to one consistory. A deanery list does not guarantee inclusion in every annual volume. Check the particular volume's index, parish titles and event sections.
 - **Description versus reading.** Keep known references and their basis: catalogue description, inventory row, or image actually inspected. A book's presence establishes neither the target entry nor scan access. For conflicting descriptions, copy comparison and gaps use `search-result-validation.md`, `metric-books-scans.md` and `field-lessons.md` §8.
 
+## Western Belarus across civil jurisdictions
+
+For a village known by its Catholic parish, establish the civil unit on the event date before choosing voter lists or land records. Look up the settlement type and neighbours in the relevant *Dziennik Wojewódzki*. Follow the applicable *gromada*, *gmina* and *powiat* and check subsequent changes. Search for *scalenie* or *komasacja* notices under the civil unit. Use [name variants](ex-ussr-locale-guide.md#common-sources-of-variants) as leads.
+
+For example, the [Wileński Dziennik Wojewódzki, 1938, no. 14, item 146, p. 388](https://jbc.bj.uj.edu.pl/Content/84647/PDF/NDIGCZAS003513_1938_014.pdf#page=46) lists a new division of powiat oszmiański. The order dated 20 September took effect on 1 November (§3). For an October event look up the earlier division.
+
+For a postwar household, establish the period «сельсовет» separately. Search its fond for «похозяйственные книги». In a different district the [class B catalogue for Лавненский сельский Совет, ГАГр ф. 2506](https://fond-vopis-sprava.com/en/ga-grodno/2506) lists 1944–1954 for the fond but 1944–1951 for these books. It cites the [official entry](https://fk.archives.gov.by/fond/117044/), which timed out on 26 December 2026. Only the index was checked. Verify the village, surviving years and access with the archive. Compare household roles, patronymics and birth years with earlier records before linking people.
+
 ## Institutional starting points
 
 | Route | Starting point and verification limit |

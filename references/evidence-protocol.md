@@ -53,6 +53,8 @@ An index locates an original. Inspect the image when available.
 
 Record when the entry was made and who supplied the information. A death entry can be primary for death date but secondary for birthplace. An autobiography may directly attest self-identification yet reflect motive and error.
 
+On a reissued certificate, preserve a dash in an official field separately from any pencil addition. Record the note’s position, hand and unknown authorship as appropriate. Cite the same scan for both observations. An unattributed note is a lead and cannot fill the official field or independently confirm the relationship.
+
 **Counts and birth order in family testimony.** Preserve exact words. Separate total children, birth order and completeness of recall. “Five in all” does not mean “the fifth child”; “I remember three” establishes neither total births nor survivors. Failure to remember someone alone cannot establish that they died earlier. Keep clarifications with the earlier account and revisit dependent conclusions without guessing away conflicts.
 
 ### 4. Directness
@@ -183,6 +185,8 @@ Compare competing parent–child links in the existing case notes using identify
 ### Parent and child
 
 A birth, baptism, adoption or civil entry naming both is strong evidence. For corroboration seek an independent marriage, house register, census, military questionnaire, probate file, death or other family record.
+
+When a claim changes, reconcile it with the relevant `parent-of` row and both people’s report entries. Check the named parent, child and role against competing candidates. Link a verified match via `claim_ids` and review supporting and conflicting evidence before reassessing status. The audit follows these links without requiring duplicate artifact IDs and flags a declared group left without backing. It cannot infer an omitted link from a patronymic, a shared child ID or free text.
 
 ### Spouses
 

@@ -38,6 +38,8 @@ If usable text is missing for Russian-language Orthodox cursive (roughly 1780s�
 
 Use the title page, reference frames and book structure to choose sections, years and fields relevant to the question. Retain material candidates in scope, including as-yet unresolved namesakes. A contact sheet or OCR can identify frames for checking. Verify significant finds on the full image with relevant context. For preserving images and using overview strips see `field-lessons.md` §1.
 
+For a composite volume worth revisiting, save a map in the plan or beside the scans. Tie it to the exact copy and call number. Record frame spans, parish, dates and section, separating inspected frames from inferred ranges. Sample headings and narrow a change by checking intermediate frames, then verify both sides. Mark unsampled gaps even between matching headings. A short section can intervene or recur elsewhere. A map guides reading and does not establish search coverage.
+
 In consistory copies the parish may be in another archival unit for the same year. Additional acts may follow the certification entry, and filming may switch from single pages to double-page openings. When indicated, establish boundaries from the particular volume under `field-lessons.md`, “Order within a composite volume”.
 
 When registers for the same parish overlap, compare the relevant entries by event type, date, place, participants and roles before skipping a volume or combining counts. Different couples or families can share a date and entry number. One copied entry does not establish that the whole volume is a copy. When entries document the same event, count it once and retain all relevant locators and discrepancies. Flag unresolved matches and explain their effect on the total, giving a range where possible. Assess source independence separately under `evidence-protocol.md`.
@@ -80,6 +82,8 @@ Latin-script terms (Polish, German, Lithuanian) match a Latin representation wit
 ## Loading frames and indexes
 
 Check viewer readiness and failures under `browser-and-captcha.md` §2, “Loading frames and indexes”. Count only viewed areas and record gaps as above. Respect an index-only mandate and mark unloaded cards unchecked.
+
+An index link for an act may land on the annual title leaf or a repeated exposure. Once the image has loaded, check the volume, parish, year and act number on nearby frames. Cite the frame with the act. Never apply a fixed offset or treat a wrong landing page as a missing record.
 
 ### Resolution and image association
 
