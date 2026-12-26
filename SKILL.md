@@ -187,6 +187,8 @@ Use explainable statuses without numeric “truth percentages”:
 
 ## Step 10. Audit evidence
 
+For complex searches with saved plans or split logs, the optional [coverage checkpoint](references/coverage-checkpoint.md) can help reconcile assignments with attempts. Check apparent gaps against the original logs before repeating work.
+
 ```bash
 python3 "/path/to/installed-skill/scripts/audit_evidence.py" --case-dir "/path/to/case"
 ```
