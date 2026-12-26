@@ -264,7 +264,7 @@ def plan(args):
     anchor = next((a for a in related if a["artifact_id"] == args.artifact), None)
     if args.artifact and (not anchor or args.artifact not in valid_ids):
         raise ValueError("Select an artifact linked to this person")
-    reference = anchor["archival_reference"].strip().replace(":", " ") if anchor else ""
+    reference = citation_leads.register_reference(anchor["archival_reference"]) if anchor else ""
     scope = {"person": args.person, "region": sorted(set(args.region)), "place": args.place,
              "year": args.year, "record": args.record, "topic": args.topic, "event": args.event,
              "artifact": args.artifact, "age": args.age}

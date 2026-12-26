@@ -133,6 +133,17 @@ class Followups(unittest.TestCase):
             self.assertEqual(len(selected), 1)
             self.assertIn(expected, selected[0])
 
+    def test_slash_between_archive_and_fond_is_not_an_inventory(self):
+        for ref, fond, inventory in (("ЦДІАК/224/1/443", "224", "1"),
+                                     ("ДАХмО / 226 / 79 / 2697а", "226", "79")):
+            self.write("artifact-register", [dict(artifact_id="A-1", person_ids="P-1",
+                                                   archival_reference=ref)])
+            route = self.invoke(*self.marriage)["routes"][0]
+            self.assertEqual(route["reason"], "archive")
+            self.assertIn("ф. " + fond, route["label"])
+            self.assertIn("оп. " + inventory, route["label"])
+        self.assertFalse(sf.citation_leads.compatible("ЦДІАК ф. 224 оп. 1", "ЦДІАК/224/2/443"))
+
     def test_scoped_family_link_with_multiple_contexts_and_inventory_reuse(self):
         path = self.case / "one.ged"
         path.write_text("0 HEAD\n1 SOUR Test\n1 GEDC\n2 VERS 5.5.1\n1 CHAR UTF-8\n"

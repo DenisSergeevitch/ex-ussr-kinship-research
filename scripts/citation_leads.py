@@ -21,7 +21,14 @@ URL = re.compile(r"\b(?:https?|ftp)://\S+", re.I)
 
 ARCHIVE = re.compile(r"\b((?:да|га|цд|рг|цг|ца|нар|н[иг]а|niab)[^\W\d_]{0,10})[\s,.:;/]*$", re.I)
 KYIV = re.compile(r"\b(ЦДІАК)\b[\s.,:;]*(?:України\b)?[\s.,:;]*(?:м\.?\s+Київ\b)?", re.I)
-OPIS = re.compile(r"(?:\bв?оп(?:\.|\b)|\bопись\b|\bопис\b|/)\s*№?\s*(\d+\w?)", re.I)
+OPIS = re.compile(r"(?:\bв?оп(?:\.|\b)|\bопись\b|\bопис\b|(?<=\d)/)\s*№?\s*(\d+\w?)", re.I)
+
+
+def register_reference(text):
+    """Distinguish archive/fond/inventory/file from fond/inventory/file."""
+    text = KYIV.sub(r"\1 ", text.strip()).replace(":", " ")
+    text = re.sub(r"\s*/\s*", "/", text)
+    return re.sub(r"^([^\W\d_]{3,12})/(?=(?:[^\W\d_]-)?\d)", r"\1 ", text)
 
 
 def region(text):
