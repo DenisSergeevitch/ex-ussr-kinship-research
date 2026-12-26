@@ -130,6 +130,8 @@ def routes(scope, regions, title, rows, valid_ids, reference, links):
     # Promote existing regional entry points reached by deeper links from this case.
     # A shared host on a large portal is too broad to select a collection.
     cited_hosts = {host(url) for url in links if url.lower().startswith(("https://", "http://"))}
+    if reference:
+        direct = [r for r in direct if citation_leads.compatible(r.label, reference)]
     cited = [r for r in selected if host(r.url) in cited_hosts and urlsplit(r.url).path in ("", "/")]
     for row in dict.fromkeys(direct + cited + ranked + fallback):
         yield {"label": row.label, "url": row.url, "line": row.line, "grade": row.grade,
@@ -261,7 +263,7 @@ def plan(args):
     anchor = next((a for a in related if a["artifact_id"] == args.artifact), None)
     if args.artifact and (not anchor or args.artifact not in valid_ids):
         raise ValueError("Select an artifact linked to this person")
-    reference = anchor["archival_reference"].strip() if anchor else ""
+    reference = anchor["archival_reference"].strip().replace(":", " ") if anchor else ""
     scope = {"person": args.person, "region": sorted(set(args.region)), "place": args.place,
              "year": args.year, "record": args.record, "topic": args.topic, "event": args.event,
              "artifact": args.artifact, "age": args.age}
@@ -299,7 +301,7 @@ def include_archival(result, archival, rows, valid_ids):
             if origin not in seen[key]["from"]:
                 seen[key]["from"].append(origin)
             continue
-        ref = lead["reference"]
+        ref = lead["reference"].replace(":", " ")
         matches = [r for r in archive_matches(catalogue, ref)
                    if citation_leads.compatible(r.label, ref)] if ref else []
         check = {"key": key, "locator": value, "from": [origin], "ambiguous": lead["ambiguous"],
