@@ -312,6 +312,20 @@ def inventory(path, people, families, all_records=False):
     if len(selected_people) == 1 and not selected_families:
         # Preserve only case-shaped hints for local reconciliation. REFN is user-defined.
         subject = by_id[next(iter(selected_people))]
+        # Preserve event context once per cited event, without walking other people.
+        events = {node.line: node for root in roots for node in root.children
+                  if node.tag in {"BIRT", "BAPM", "CHR", "MARR", "DEAT", "BURI", "CENS", "RESI", "EVEN", "IMMI", "EMIG"}}
+        details = {}
+        for item in findings:
+            path = item["path"]
+            if len(path) < 2 or path[1]["line"] not in events:
+                continue
+            node = events[path[1]["line"]]
+            if str(node.line) not in details:
+                details[str(node.line)] = {tag: joined(node.first(tag)) for tag in ("DATE", "PLAC", "TYPE")
+                                           if node.first(tag) is not None}
+        if details:
+            result["selection"]["event_details"] = details
         result["selection"]["case_refn_hints"] = sorted({
             child.value for child in subject.children
             if child.tag == "REFN" and re.fullmatch(r"P-[0-9]+", child.value or "")
