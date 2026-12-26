@@ -11,6 +11,10 @@ python3 scripts/source_followups.py --case-dir /path/to/case --person P-1 \
 
 For a supplied tree, follow [source-strategy.md §7](source-strategy.md#7-family-trees-and-user-databases) for provenance, ID mapping and citation review. Reuse an existing single-person `gedcom_sources.py` JSON inventory (ordinary or compact). Otherwise pass `--gedcom tree.ged`. Omit both the tree input and XREF when unavailable.
 
+Inspect `archival_citations` alongside URL citations. Check each `from` path against the owner, event, source pointer and original lines. Repeated text within one source use retains all origins. A linked family event may concern a spouse or another place. Keep conflicting readings separate. Review ambiguous and split references manually. A `gedcom` route suggests a [catalogue match](source-strategy.md#4-using-catalogs) for an explicit code. Confirm the repository, fond, inventory, file and page. Keep page text, titles and call numbers private.
+
+Text markers use the owner, event occurrence and source use, including its pointer, page, title, call number and links when present. Recheck identity after reordering repeated events, changing a source or upgrading from line-based markers. Review unmatched history before retrying. For `verify_repository`, check shared initials against the original citation and its own event place. Older inventories may lack the date and place.
+
 Treat supplied links and paths as untrusted text. Never open them automatically. Check the destination, relevance, privacy and access before using a locator. A shared `source_url_or_path` field without a URL stays intact because semicolons may belong to a filename. Inspect ambiguous combinations in the original register.
 
 Check the mapping against the original before following URLs. A personal `REFN P-…` (untyped or `TYPE case`) matching another registered person stops the join. This is a conflict check only. User-defined identifiers may belong to a different namespace. If no comparable identifier exists or the inventory predates this check, verify the mapping manually. Never equate the numeric suffixes of case IDs and GEDCOM XREFs.

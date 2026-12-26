@@ -1,5 +1,5 @@
 skill: ex-ussr-kinship-research
-version: "1.84.0"
+version: "1.88.0"
 
 # Behavioural scenarios for assessment; these are not executable unit tests.
 logic_cases:
@@ -43,3 +43,10 @@ logic_cases:
       - "Count A #14 and B #13 once. Preserve both locators and the spelling difference. The copy adds no independent support for the copied details."
       - "Report six marriages in the seven entries examined. The entries alone do not establish complete parish coverage for June."
       - "If the two #12 entries were an unresolved match, report five to six marriages and explain what the total depends on."
+
+  - id: parish_reception_monthly_total
+    request: "In a fictional hospital church birth register, the May total lists two people received into the church. I found one. May spans frames 40–44. I read 40, 41 and 44 in full and only infant names on 43. There is no log for 42. A reader now flags a row on 43 with a new name in the name column and the former name in the text. The priest signs as chaplain of a school. Does this prove that the woman I found and her brother both joined at the school?"
+    expected:
+      - "Verify the total’s category, period and unit. Check unlogged frame 42 and read the complete row and other skipped text on 43. Keep missing documentation distinct from limited reading."
+      - "Check the rite, date, both names and participants. Resolve whether the row accounts for another person or repeats the known one. Keep any discrepancy open."
+      - "Separate the register’s church from the priest’s affiliation. Neither the signature nor the tally establishes the venue or identifies a sibling. A matching total adds no independent confirmation."

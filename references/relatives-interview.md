@@ -11,6 +11,8 @@ Invite the person to tell the story in their own words, then follow up on signif
 
 For a family narrative, invite a remembered scene, habit or turn of phrase relevant to the task that the person is willing to share. Discuss your hypothesis after the open answer and record the potential influence of your prompt.
 
+**Names and origins.** Ask how a remembered name sounded before suggesting a spelling or origin. Record audio only with consent. Note whether a later recollection could repeat an earlier suggestion.
+
 **Written questions.** Keep proposed names, dates, places and distinguishing clues in the case plan. Ask an open question using a relationship the recipient knows, such as “your father”, adding a neutral known landmark if needed. If a prompted follow-up would help, prepare it separately after the open answer. Record the question context and assess the answer’s origins under `field-lessons.md` §6 and `evidence-protocol.md`.
 
 Review the recipient’s earlier answers before sending another message. You can ask another relative the same question if their testimony may distinguish alternatives. Keep the prior answer on file and the new question open-ended. Respect a refusal to discuss a topic. For questions read aloud by phone, put the most important first.

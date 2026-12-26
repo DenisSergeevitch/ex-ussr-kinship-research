@@ -28,6 +28,23 @@ If an inventory search returns only adjacent years, try the parish name and targ
 | Relevant name, text or locality route | `Жніво / Zhnivo` |
 | Candidate searches in published pages and parish map | `hryc.by` |
 
+### Grodno royal estates before the parish registers
+
+To locate a village before surviving Roman Catholic or Uniate registers begin, match the settlement to its dated `klucz` (estate district, plural `klucze`). Check the estate and jurisdiction against similarly named villages.
+
+For the 1760s–1770s try AGAD’s [Archiwum Tyzenhauzów](https://www.szukajwarchiwach.gov.pl/web/guest/zespol/-/zespol/125119?refererPlid=20136) (1/351). [Kwiatkowski’s survey](https://rl-ihpan.edu.pl/images/2024-Tom10/06_Kwiatkowski.pdf) cites `D1_XIV` for the estates under Antoni Tyzenhauz and `D16_XXXIII` for supplications. For earlier material it cites Archiwum Zamoyskich (1/358), file 2932, pp. 1–4, for Grodno starostwo revenue in 1578. Look up the relevant `jednostka` in Szukaj w Archiwach and check scan availability per file.
+
+[The contributor](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/587) reports reading two digitized units on 26 Dec 2026. Use these observations to guide a search, without assuming the same contents or numbering in other files.
+
+- Hearth surveys may count hearths by village. Keep the stated unit of taxation separate from families and individuals. Income tables can give counts of householders and cottagers, rent and carting obligations without naming anyone.
+- Tavern lists and work schedules can place a settlement in a given year. Check supplications for named residents or delegates. A complaint may name only the community.
+- Compare pencilled page numbers with folio numbers when a citation fails. Record the image and both numbers where present. Distinguish frames read in full from those skimmed by heading or table.
+
+| Question or route | Exact catalogue label |
+| --- | --- |
+| Estate, hearth and income papers of the Grodno royal economy | `AGAD (Варшава)` |
+| Images and unit numbers for a Polish state archive file | `Szukaj w Archiwach` |
+
 ## Historical Ukraine: find the file and possible copies
 
 | Question or route | Exact catalogue label |
@@ -35,12 +52,14 @@ If an inventory search returns only adjacent years, try the parish name and targ
 | Find the relevant state archive | `Портал украинских госархивов` |
 | Search participating archive descriptions | `Archium: межархивный поисковый портал Украины` |
 | Relevant central historical holdings, when jurisdiction fits | `ЦДІАК (Киев)` |
+| Volhynian Catholic records and parishioner or voter lists | `Волынские католические метрики — указатель wolyn-metryki.pl` |
 | Historical Galicia holdings, when jurisdiction fits | `ЦДІАЛ (Львов)` |
 | Regional archive example for Dnipro, when relevant | `ДАДнО (Днепр): официальный сайт, описи и копии дел` |
 | Find cited Ukrainian archival files and candidate copies | `Вікіджерела: указатель «Архів:…»` |
 | Find Jewish community records by district or displacement event | `Вікіджерела: Єврейське містечко / Jewish Shtetl` |
 | Match a Ukrainian archival reference to candidate digital copies | `Duck Inspector («Качиний інспектор»)` |
 | Relevant file catalogue or name/record index | `UaRoots` |
+| Heads of urban families in the 1926 census by okruha | `ЦДАВО, ф. 582 оп. 1: семейные карточки переписи 1926 года` |
 | Search surnames across tables, including migrants, witnesses and repression indexes | `Корені — пошук прізвищ у таблицях` |
 | Right-bank exceptional events, awards and petitions in governor's file titles | `Документи Губернатора — ЦДІАК, фонд 442` |
 | Trace a village, church or household through cited local histories | `Місток — історія українських сіл` |

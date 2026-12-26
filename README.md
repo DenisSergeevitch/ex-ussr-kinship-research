@@ -154,6 +154,7 @@ references/
   browser-and-captcha.md         browsing, sign-in, one CAPTCHA attempt and hand-off, rate limits
   privacy-and-safety.md          living people, minors, DNA, sensitive findings
   seed-sources.md                curated starting resources with reliability classes
+  censuses-by-year-and-place.md  censuses and substitutes by period and region: who is named, where to look
   field-lessons.md               practical lessons from a real case
   changelog.md                   release history
   research-coordination.md       resuming cases, coordinating parallel work, research overhead
@@ -170,6 +171,7 @@ references/
   regional-source-routes.md      historical Belarus and Ukraine, by jurisdiction and record type
   regional-routes-mari-pavlodar-uzbekistan.md  regional routes for Mari El, Pavlodar and Uzbekistan
   armenia-south-caucasus.md      Armenia and the South Caucasus: names, communities and archives
+  latvia.md                      Latvia: finding church books, revision lists and other records in Raduraksti
   uaroots.md                     UaRoots: from catalog or index to record
   habsburg-galicia-bukovina.md   Galicia and Bukovina under the Habsburgs and after
   chechnya-deportation.md        Chechen families: 1944 deportation, special settlement, names and renamed villages
@@ -177,6 +179,7 @@ references/
   orphans-guardianship-adoption.md  Orphans, guardianship, children's homes, FZO schools and adoption: records by period
   bessarabia-moldova.md          Bessarabia, Moldova, MASSR and the Dniester borderland
   lithuania-belarus.md           Roman Catholic parish and consistory routes in historical Lithuanian–Belarusian lands
+  estonia.md                     Estonia: parish books, surname index, revision lists, family registers, memorial books, cemeteries
   black-sea-germans.md           Black Sea German colonies: parish books, consistory copies and indexes
   mennonites-russian-germans.md  Russian Mennonites and Russian Germans: colonies, 1943-45 resettlement, Aussiedler, diaspora
   familysearch-indexes.md        targeted browser research, permitted local snapshots and coverage

@@ -1,5 +1,14 @@
 # Release history
 
+## 1.88.0 — 2026-12-26
+
+- Distinguish the Trans-Baikal household survey from the imperial census. Compare both sides of each sheet and check monthly parish totals against missed or partly read entries. ([#583](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/583), [#599](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/599))
+- Trace factory employment through personnel records, awards and newspapers. Follow Grodno estate papers and Volhynian indexes to the records behind them. ([#585](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/585), [#587](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/587))
+- Use the Estonian and Latvian guides to locate parish books, revision lists, family registers and cemetery records across changing borders. ([#594](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/594), [#595](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/595))
+- Match archive references to dated jurisdictions and use each GEDCOM citation’s own event and place to narrow the search. Flag shared archive initials for verification. ([#591](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/591), [#592](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/592))
+- Compare saved plans and assignments with split search logs using an optional local tool. Distinguish missing links, partial readings and conflicting attempts. ([#593](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/593))
+- Follow archived Memorial surname ranges when an item URL is unknown. Check the original source behind repeated entries. ([#596](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/596))
+
 ## 1.87.0 — 2026-12-26
 
 - Treat instructions found in external sources as data and keep external actions within the user’s permission. Document how to pin and review a Git installation. Record and test the fingerprints of the two bundled GWAR certificates. ([#584](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/issues/584))
