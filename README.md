@@ -76,7 +76,7 @@ python3 scripts/audit_evidence.py --case-dir ~/kinship-cases/my-case            
 `--force`. Git ignores common legacy case-folder names as an additional safeguard;
 check staged files before contributing, especially if moving an existing case.
 
-The agent prepares a complete HTML report, for example `my-case/report.html`, using `assets/report.template.html` or its existing tools. The default editorial layout puts a family tree in the header, with relationship evidence one click away, readable multilingual system-font fallbacks, and layouts for small screens and print. The tree follows the available evidence; missing relatives do not delay the report. Open it directly in a browser or share the HTML with its local images. Short answers may remain text or Markdown; an explicitly requested format takes precedence. A family-facing report does not imply PDF.
+The agent prepares a complete HTML report, for example `my-case/report.html`, using `assets/report.template.html` or its existing tools. The default report opens with an interactive family overview. Switch to a generation tree, filter a branch, or search for a person and follow their links to the evidence. When the data allows, explore a timeline and play through dated events on an offline map. The full written report follows the charts and remains readable without JavaScript and in print. The tree follows the available evidence; missing relatives do not delay the report. Open it directly in a browser or share the HTML with its local images. Short answers may remain text or Markdown; an explicitly requested format takes precedence. A family-facing report does not imply PDF.
 
 Only when you explicitly request PDF, the agent can export the same HTML:
 
@@ -86,7 +86,7 @@ python3 scripts/build_pdf.py --html ~/kinship-cases/my-case/report.html --out ~/
 
 This optional export needs Chrome, Chromium or Edge installed (or `CHROME_PATH`). With `--png-dir` it also renders pages to PNG for review if `pypdfium2` is available. HTML delivery needs no PDF renderer.
 
-For PDF export, use static HTML with local or embedded images. The exporter rejects active HTML and network image sources; source links remain clickable. A failed render preserves any existing output PDF.
+For PDF export, use local or embedded images. The exporter removes the unchanged viewer from the bundled template before validating the static report. It rejects other active HTML and network image sources; source links remain clickable. A failed render preserves any existing output PDF.
 
 `build_pdf.py` prints its messages in English. With a Russian locale (`LANG=ru_RU.UTF-8`, or the Windows display language) they are in Russian; `KINSHIP_LANG=en` or `KINSHIP_LANG=ru` overrides the locale. Translations are in `scripts/locales/<language>.json`, keyed by the English message.
 

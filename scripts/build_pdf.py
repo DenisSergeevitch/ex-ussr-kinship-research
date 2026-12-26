@@ -172,8 +172,26 @@ def inspect_html(source: str, html_path: Path) -> tuple[list[str], list[str]]:
     return problems, missing
 
 
+def static_report(html_path: Path) -> str:
+    """Remove only the installed viewer, never execute or whitelist report scripts."""
+    source = html_path.read_text(encoding="utf-8")
+    marker = '<script id="family-explorer">'
+    if marker not in source:
+        return source
+    template = Path(__file__).resolve().parent.parent / "assets" / "report.template.html"
+    try:
+        _, found, tail = template.read_text(encoding="utf-8").partition(marker)
+    except (OSError, UnicodeError):
+        return source  # Ordinary preflight will reject active HTML.
+    body, end, _ = tail.partition("</script>")
+    viewer = marker + body + end
+    if found and end and source.count(marker) == 1:
+        return source.replace(viewer, "", 1)
+    return source
+
+
 def check_html(html_path: Path) -> tuple[list[str], list[str]]:
-    return inspect_html(html_path.read_text(encoding="utf-8"), html_path)
+    return inspect_html(static_report(html_path), html_path)
 
 
 def find_chrome(explicit: str | None) -> str | None:
@@ -195,7 +213,7 @@ def print_pdf(chrome: str, html_path: Path, out_path: Path) -> int:
     if html_path == out_path or (out_path.exists() and html_path.samefile(out_path)):
         print(tr("Error: the source HTML and the output PDF must be different files."), file=sys.stderr)
         return 2
-    source = html_path.read_text(encoding="utf-8")
+    source = static_report(html_path)
     problems, missing = inspect_html(source, html_path)
     if problems or missing:
         print(tr("Error: the HTML failed the pre-print check: {problems}", problems="; ".join(problems + missing)),

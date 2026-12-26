@@ -1,5 +1,10 @@
 # Release history
 
+## 1.85.0 — 2026-12-26
+
+- Open standalone HTML reports with an interactive family overview. Explore generations, filter branches and search people, events and sources. Follow a relative to the evidence for that relationship.
+- Show a timeline and an offline map with year playback when dates and locations are available. Keep the complete written report usable without JavaScript and in print. Strip the unchanged viewer before PDF preflight and reject other active content.
+
 ## 1.84.0 — 2026-12-25
 
 - Trace Chernihiv records across present-day borders and follow VGD directories, nobility lists and newspaper notices back to their sources. Distinguish shared matches, cached search terms and changes in ownership from independent evidence. ([#558](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/558))
