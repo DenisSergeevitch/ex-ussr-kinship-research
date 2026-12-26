@@ -662,6 +662,15 @@ For residence, medical treatment or death of a Russian imperial subject in Germa
 | A | Deutsches Zeitungsportal | https://www.deutsche-digitale-bibliothek.de/newspaper | Портал исторических газет Deutsche Digitale Bibliothek. Главная и [справка](https://www.deutsche-digitale-bibliothek.de/content/newspaper/fragen-antworten), прочитанные 25.11.2026, описывают поиск и подчёркивают, что поставщики выбирают выпуски и доступный полнотекстовый слой. Автор [#332](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/332) сообщил о проверках 21–25.11.2026 поиска с датами, масками и допуском ошибок и о странице проверки вместо выдачи в HTTP-клиенте. Эти операции, пагинация и конкретные выпуски независимо не проверены. Check result readiness and coverage under `search-result-validation.md` and access under `browser-and-captcha.md`. |
 | A | HLB RheinMain: «Wiesbadener Bade-Blatt» | https://hlbrm.digitale-sammlungen.hebis.de/zeitungen-hlbrm/periodical/titleinfo/463966 | Карточка HLB RheinMain, прочитанная 25.11.2026, описывает «Wiesbadener Bade-Blatt: Kur- und Fremdenliste», 1877–1933, с переходами к годам. Автор [#332](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/332) сообщил о проверках 21–25.11.2026 поиска в браузере и счётчика выпусков; поиск, пагинация и отдельные образы независимо не проверены. Read arrival and stay information in the context of the record's form and date. Verify identity and permanent residence separately. |
 
+## Regional inventory indexes for historical jurisdictions
+
+| Class | Source | URL | Scope and checks |
+|---|---|---|---|
+| A | Archiwum Państwowe w Białymstoku — Orthodox parish registers | https://bialystok.ap.gov.pl/download/informator-o-zasobie.pdf#page=163 | The state archive guide lists Rajsk, series 943, births, marriages and deaths 1884–1902. Verify the locality, parish, individual volume and gaps. Do not confuse the state and diocesan archives. |
+| B | ДАРО (Рівне) — Вікіджерела | https://uk.wikisource.org/wiki/Архів:ДАРО | Rivne regional archive index. Check the [official inventory series](https://rv.archives.gov.ua/ocifrovani-opisi/3) for the actual parish, creator and period. |
+| B | ДАВоО (Луцьк) — Вікіджерела | https://uk.wikisource.org/wiki/Архів:ДАВоО | Volyn regional archive index. Keep the Ukrainian code distinct from ДАВО (Voronezh). Check the [metric register catalogue](https://volyn.archives.gov.ua/Publicat/Kat_metr.pdf) and separate consistory copies. |
+| B | ДАЗпО (Запоріжжя) — Вікіджерела | https://uk.wikisource.org/wiki/Архів:ДАЗпО | Zaporizhzhia regional archive index. For example, the [official inventory of fond 170](https://www.archivzp.gov.ua/images/opisi/F170op1.PDF) concerns Husarka in Oleksandrivsk district. Check each parish separately. |
+
 ## Карантинные коллекции неясного происхождения
 
 | Класс | Ресурс | URL | Правило |

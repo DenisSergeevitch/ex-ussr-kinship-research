@@ -9,9 +9,11 @@ from pathlib import Path
 from typing import NamedTuple
 
 if __package__:
+    from .archive_routes import archive_matches, jurisdiction_matches
     from .research_common import configure_utf8_stdio
 else:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from archive_routes import archive_matches, jurisdiction_matches
     from research_common import configure_utf8_stdio
 
 REFERENCES = Path(__file__).resolve().parents[1] / "references"
@@ -227,7 +229,11 @@ def suggestions(rows, terms, record, year, labels):
         rarity = -min(counts[word] if word in PLACE_KEYS else 2 * counts[word] for word in matched)
         return len(matched), rarity, row.label in labels, title_hits, priority(row, record, year)
 
-    return [hit[0] for hit in sorted(hits, key=score, reverse=True)]
+    topic = [hit[0] for hit in sorted(hits, key=score, reverse=True)]
+    text = " ".join(terms)
+    direct = archive_matches(rows, text)
+    area = jurisdiction_matches(rows, text, year, record)
+    return list(dict.fromkeys(direct + list(area) + topic))
 
 
 def lookup(args):
@@ -247,7 +253,13 @@ def lookup(args):
     if args.suggest:
         hits = suggestions(rows, args.terms, args.record, args.year, labels)
         limit = args.limit or 10
-        return f"Topic suggestions (partial matches, {len(hits)} candidates before limit)", hits[:limit]
+        shown = hits[:limit]
+        direct = archive_matches(shown, " ".join(args.terms))
+        areas = jurisdiction_matches(shown, " ".join(args.terms), args.year, args.record)
+        hints = [f"{row.line} archive" if row in direct else f"{row.line} {areas[row][0]}"
+                 for row in shown if row in direct or row in areas]
+        note = ". Check jurisdiction leads " + ", ".join(hints) if hints else ""
+        return f"Topic suggestions (partial matches, {len(hits)} candidates before limit){note}", shown
     scope = "Catalogue text" if args.terms else ", ".join(args.region) + " + shared routes only"
     return scope, search(rows, args.terms, args.record, args.year, labels)
 
@@ -274,7 +286,7 @@ def main():
         scope, hits = lookup(args)
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
-    print(f"{scope}: {len(hits)} leads (Q excluded). Record/year affect order only. "
+    print(f"{scope}: {len(hits)} leads (Q excluded). Check dates and jurisdiction. "
           "Check full rows, verification notes and actual coverage. A miss cannot establish absence.")
     for row in hits:
         value = row.raw if args.full or args.lines else f"{row.grade} | {row.label} | {row.url}"
