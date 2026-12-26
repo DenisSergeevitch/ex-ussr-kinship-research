@@ -45,6 +45,53 @@ class Followups(unittest.TestCase):
         else:
             return json.loads(out.getvalue())
 
+    def test_archival_origins_and_reused_index(self):
+        path = self.case / "lead.ged"
+        ref = "ЦДІАК ф. 224 оп. 1 спр. 312"
+        path.write_text("0 HEAD\n1 SOUR Test\n1 GEDC\n2 VERS 5.5.1\n1 CHAR UTF-8\n"
+                        "0 @I1@ INDI\n1 FAMS @F1@\n1 BIRT\n2 DATE 1792\n2 PLAC Джурин\n2 SOUR @S1@\n"
+                        f"3 PAGE {ref}\n3 DATA\n4 TEXT {ref}\n3 NOTE {ref}\n"
+                        "0 @I2@ INDI\n1 NOTE НИАБ ф. 12345\n"
+                        "0 @F1@ FAM\n1 HUSB @I1@\n1 MARB\n2 DATE 1810\n2 SOUR @S1@\n"
+                        f"0 @S1@ SOUR\n1 TITL {ref}\n0 TRLR\n", encoding="utf-8")
+        args = ["--xref", "@I1@"]
+        direct = self.invoke("--gedcom", str(path), *args)
+        self.assertNotIn("12345", json.dumps(direct["archival_citations"]))
+        birth, banns = direct["archival_citations"]
+        self.assertEqual(len(birth["from"]), 4)
+        self.assertTrue(all(o["source"] == "@S1@" for o in birth["from"]))
+        self.assertEqual(birth["from"][0]["event_details"], {"DATE": "1792", "PLAC": "Джурин"})
+        self.assertEqual(banns["from"][0]["owner"], "@F1@")
+        self.assertEqual(banns["from"][0]["event"], "MARB")
+        self.assertNotEqual(birth["marker"], banns["marker"])
+        self.assertEqual(direct["routes"][0]["reason"], "gedcom")
+        self.assertIn("224", direct["routes"][0]["label"])
+        data = sf.gedcom_sources.inventory(path, ["@I1@"], [])
+        saved = self.case / "index.json"
+        saved.write_text(json.dumps(data), encoding="utf-8")
+        self.assertEqual(direct, self.invoke("--inventory", str(saved), *args))
+        del data["selection"]["event_details"]
+        saved.write_text(json.dumps(data), encoding="utf-8")
+        self.write("search-log", [dict(search_id="S-1", target_person_ids="P-1",
+                                       result_status="blocked", filters=birth["marker"])])
+        old = self.invoke("--inventory", str(saved), *args)["archival_citations"]
+        self.assertEqual([x["state"] for x in old], ["blocked", "no-linked-check"])
+
+    def test_archive_ambiguity_and_numeric_dates(self):
+        path = self.case / "notes.ged"
+        path.write_text("0 HEAD\n1 SOUR Test\n1 GEDC\n2 VERS 5.5.1\n1 CHAR UTF-8\n0 @I1@ INDI\n"
+                        "1 NOTE дата 12/08/99\n1 NOTE НИАБ 2151/2/9\n"
+                        "1 NOTE ЦДІАК: ф. 224 оп. 2 спр. 229\n"
+                        "1 NOTE ймовірно ЦДІАК ф. 224\n1 NOTE НИАБ 2151/2/9 альбо ЦДІАК ф. 224\n"
+                        "1 NOTE [tentative: НИАБ ф. 2151]\n0 TRLR\n", encoding="utf-8")
+        data = self.invoke("--gedcom", str(path), "--xref", "@I1@")
+        hits = data["archival_citations"]
+        self.assertEqual(len(hits), 5)
+        self.assertIn("2151/2/9", hits[0]["locator"])
+        self.assertTrue(all(h["ambiguous"] and not h["archive_lines"] for h in hits[2:]))
+        self.assertFalse(any("ф." in r["label"] or "фонд" in r["label"]
+                             for r in data["routes"] if r["reason"] == "gedcom"))
+
     def test_scoped_family_link_with_multiple_contexts_and_inventory_reuse(self):
         path = self.case / "one.ged"
         path.write_text("0 HEAD\n1 SOUR Test\n1 GEDC\n2 VERS 5.5.1\n1 CHAR UTF-8\n"
