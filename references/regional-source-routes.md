@@ -28,6 +28,30 @@ If an inventory search returns only adjacent years, try the parish name and targ
 | Relevant name, text or locality route | `Жніво / Zhnivo` |
 | Candidate searches in published pages and parish map | `hryc.by` |
 
+### Estate papers of the royal economies (Grodno and neighbouring klucze), 18th century
+
+Where Roman Catholic or Uniate registers begin later than the question, the administrative papers of the royal economies can still place a village and measure it. For the Grodno economy under the administration of the 1760s–1770s, the relevant holdings sit in AGAD: the administrator's own archive (fond 1/351, section 4, with a file of economies under his management) and the earlier economy and starostwo papers (fond 1/358). Both are digitized and served through Szukaj w Archiwach by `jednostka` number.
+
+What such a file does and does not give, from a contributor's full read of one 543-image unit and one 41-image unit on 26.12.2026:
+
+- **Hearth lustrations for the poll tax** list every village of a klucze with its number of hearths, and the totals reconcile. They carry no householder names.
+- **Tables of inhabitants, land and income** add old and new householders, cottagers, quit-rent and carting dues per village. Again by village, not by name.
+- **Tavern and work-schedule lists** confirm that a settlement existed and was taxed in a given year.
+- **Supplications to the king** from the same administration are where names of peasants and townsmen are likeliest to appear, since a complaint names its authors or the men sent with it — though many are filed on behalf of a community with no names at all.
+- Correspondence, cash books, lawsuits and the papers of the administrator's removal are mostly about officials, not villagers.
+
+Reading notes:
+
+- Expect **two numberings on the same leaf**: a small pencil page number running past 800 and a larger folio number running to about 500. Published studies may cite folios while printing "s.", so test both before concluding a citation is wrong.
+- A **klucze is the unit to search**, not the parish. The same settlement name recurs in other klucze and in neighbouring regions, so match the village through its klucze and governorship before accepting it.
+- A surname that merely begins the same way is not the surname: distinguish full forms before linking a person.
+- An absence here is an absence **in what was read**. Record which images were read line by line and which were only skimmed by heading and table.
+
+| Question or route | Exact catalogue label |
+| --- | --- |
+| Estate, hearth and income papers of an 18th-century royal economy | `AGAD (Варшава)` |
+| Images and unit numbers for a Polish state archive file | `Szukaj w Archiwach` |
+
 ## Historical Ukraine: find the file and possible copies
 
 | Question or route | Exact catalogue label |
