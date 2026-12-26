@@ -63,18 +63,19 @@ def jurisdiction_matches(rows, text, year, record):
             continue
         if record and record not in kinds.split():
             continue
-        # Each group requires one alternative. No inference from a village name alone.
-        if not all(any(token.startswith(tuple(group.split("|"))) for token in tokens)
-                   for group in places.split()):
+        # Match adjacent name/unit pairs. Могилівський повіт Подільської губернії
+        # must not join the name of the district to the governorate qualifier.
+        groups = [tuple(group.split("|")) for group in places.split()]
+        if not any(all(tokens[i + j].startswith(group) for j, group in enumerate(groups))
+                   for i in range(len(tokens) - len(groups) + 1)):
             continue
         selected.setdefault(area, []).append((int(level), destinations, source))
     matches = {}
     for area, candidates in selected.items():
         best = max(item[0] for item in candidates)
-        for level, destinations, source in candidates:
+        for level, destination, source in candidates:
             if level == best:
-                for destination in destinations.split("|"):
-                    for row in rows:
-                        if row.label.startswith(destination):
-                            matches.setdefault(row, (area, source))
+                for row in rows:
+                    if row.label.startswith(destination):
+                        matches.setdefault(row, (area, source))
     return matches

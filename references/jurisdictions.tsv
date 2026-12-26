@@ -1,17 +1,31 @@
 area	level	from	to	records	prefixes	catalogue labels starting with	finding aid
 Mogilev	2	1834	1890	revision	мстислав|мсціслаў|mstislav|mstsisl уезд|повіт|повет|павет|uezd|uyezd|district	Национальный исторический архив Беларуси (Минск)	https://inv.velikie.org/archive/niab/2151/2/
 Mogilev	2	1802	1917	parish	мстислав|мсціслаў|mstislav|mstsisl уезд|повіт|повет|павет|uezd|uyezd|district	Национальный исторический архив Беларуси (Минск)	https://inv.velikie.org/archive/niab/2301/12/
-Mogilev	1	1802	1917	revision parish	могилевск|магілеўск|могилівськ|mogilev|mahilio губ|governorate|gubern	Национальный исторический архив Беларуси (Минск)	https://inv.velikie.org/archive/niab/2151/2/
-Grodno	1	1802	1917	revision parish	гродненск|гродзенск|гарадзенск|гродненськ|grodno|hrodna губ|governorate|gubern	НИАБ в г. Гродно	https://niab-grodno.by/science/
-Katerynoslav	2	1803	1917	parish	новомосков|новамаскоў|novomoskov уезд|повіт|повет|павет|uezd|uyezd|district	ДАДнО (Днепр)	https://uk.wikisource.org/wiki/Архів:ДАДнО/193/9
-Katerynoslav	2	1803	1917	parish	бабайковк|бабайківк|babaikiv|babaykiv|babaikov новомосков|новамаскоў|novomoskov	ДАДнО (Днепр)	https://undiasd.archives.gov.ua/doc/metric-books/mbv1.pdf#page=547
-Katerynoslav	2	1803	1917	parish	бабайковк|бабайківк|babaikiv|babaykiv|babaikov екатеринослав|катеринослав|екатэрынаслаў|katerynoslav|ekaterinoslav|yekaterinoslav	ДАДнО (Днепр)	https://undiasd.archives.gov.ua/doc/metric-books/mbv1.pdf#page=547
-Katerynoslav	2	1803	1917	parish	александровск|олександрівськ|oleksandrivsk екатеринослав|катеринослав|екатэрынаслаў|katerynoslav|ekaterinoslav|yekaterinoslav	ДАЗпО (Запоріжжя)|ДАДнО (Днепр)	https://www.archivzp.gov.ua/images/opisi/F170op1.PDF
-Katerynoslav	1	1803	1917	parish	екатеринослав|катеринослав|екатэрынаслаў|katerynoslav|ekaterinoslav|yekaterinoslav губ|governorate|gubern	ДАДнО (Днепр)|ДАЗпО (Запоріжжя)	https://uk.wikisource.org/wiki/Архів:ДАДнО/193/9
-Volhynia	1	1797	1917	revision parish	волынск|волинськ|volhyn|volyn губ|governorate|gubern	ДАЖО (Житомир)|ДАРО (Рівне)|ДАВоО (Луцьк)	https://uk.wikisource.org/wiki/Архів:ДАЖО/118
-Volhynia	2	1797	1917	revision parish	житомирск|житомирськ|zhytomyr уезд|повіт|повет|павет|uezd|uyezd|district	ДАЖО (Житомир)	https://uk.wikisource.org/wiki/Архів:ДАЖО/118
-Volhynia	2	1797	1917	parish	ровенск|рівненськ|rivne уезд|повіт|повет|павет|uezd|uyezd|district	ДАРО (Рівне)|ДАЖО (Житомир)	https://uk.wikisource.org/wiki/Архів:ДАРО
-Volhynia	2	1797	1917	parish	луцк|луцьк|lutsk уезд|повіт|повет|павет|uezd|uyezd|district	ДАВоО (Луцьк)|ДАЖО (Житомир)	https://uk.wikisource.org/wiki/Архів:ДАВоО
-Grodno	2	1802	1917	parish revision	гродненск|гродзенск|гарадзенск|гродненськ|grodno|hrodna уезд|повіт|павет|district	НИАБ в г. Гродно	https://niab-grodno.by/science/
-Grodno	3	1884	1902	parish	райск|rajsk бельск|bielsk|бельськ	Archiwum Państwowe w Białymstoku	https://bialystok.ap.gov.pl/download/informator-o-zasobie.pdf#page=163
+Mogilev	1	1802	1917	revision	могилевск|магілеўск|могилівськ|mogilev|mahilio губ|governorate|gubern	Национальный исторический архив Беларуси (Минск)	https://inv.velikie.org/archive/niab/2151/2/
+Mogilev	1	1802	1917	parish	могилевск|магілеўск|могилівськ|mogilev|mahilio губ|governorate|gubern	Национальный исторический архив Беларуси (Минск)	https://inv.velikie.org/archive/niab/2301/12/
+Grodno	1	1802	1917	revision	гродненск|гродзенск|гарадзенск|гродненськ|grodno|hrodna губ|governorate|gubern	НИАБ в г. Гродно	https://niab-grodno.by/science/
+Grodno	1	1802	1917	parish	гродненск|гродзенск|гарадзенск|гродненськ|grodno|hrodna губ|governorate|gubern	НИАБ в г. Гродно	https://niab-grodno.by/science/
+Katerynoslav	2	1803	1917	parish	новомосков|новамаскоў|novomoskov уезд|повіт|повет|павет|uezd|uyezd|district	ДАДнО (Днепр)	https://undiasd.archives.gov.ua/doc/metric-books/mbv1.pdf#page=547
+Katerynoslav	3	1803	1917	parish	бабайковк|бабайківк|babaikiv|babaykiv|babaikov новомосков|новамаскоў|novomoskov	ДАДнО (Днепр)	https://undiasd.archives.gov.ua/doc/metric-books/mbv1.pdf#page=547
+Katerynoslav	3	1803	1917	parish	бабайковк|бабайківк|babaikiv|babaykiv|babaikov екатеринослав|катеринослав|екатэрынаслаў|katerynoslav|ekaterinoslav|yekaterinoslav	ДАДнО (Днепр)	https://undiasd.archives.gov.ua/doc/metric-books/mbv1.pdf#page=547
+Katerynoslav	2	1803	1917	parish	александровск|олександрівськ|oleksandrivsk екатеринослав|катеринослав|екатэрынаслаў|katerynoslav|ekaterinoslav|yekaterinoslav	ДАЗпО (Запоріжжя)	https://uk.wikisource.org/wiki/Архів:ДАЗпО
+Katerynoslav	1	1803	1917	parish	екатеринослав|катеринослав|екатэрынаслаў|katerynoslav|ekaterinoslav|yekaterinoslav губ|governorate|gubern	ДАДнО (Днепр)	https://uk.wikisource.org/wiki/Архів:ДАДнО/193/9
+Katerynoslav	1	1803	1917	parish	екатеринослав|катеринослав|екатэрынаслаў|katerynoslav|ekaterinoslav|yekaterinoslav губ|governorate|gubern	ДАЗпО (Запоріжжя)	https://uk.wikisource.org/wiki/Архів:ДАЗпО
+Volhynia	2	1797	1917	parish	новоград волынск|волинськ уезд|повіт	ДАЖО (Житомир)	https://uk.wikisource.org/wiki/Архів:ДАЖО/1
+Volhynia	2	1797	1917	revision	новоград волынск|волинськ уезд|повіт	ДАЖО (Житомир)	https://uk.wikisource.org/wiki/Архів:ДАЖО/118
+Volhynia	1	1797	1917	revision	волынск|волинськ|volhyn|volyn губ|governorate|gubern	ДАЖО (Житомир)	https://uk.wikisource.org/wiki/Архів:ДАЖО/118
+Volhynia	1	1797	1917	revision	волынск|волинськ|volhyn|volyn губ|governorate|gubern	ДАРО (Рівне)	https://uk.wikisource.org/wiki/Архів:ДАРО
+Volhynia	1	1797	1917	revision	волынск|волинськ|volhyn|volyn губ|governorate|gubern	ДАВоО (Луцьк)	https://uk.wikisource.org/wiki/Архів:ДАВоО
+Volhynia	1	1797	1917	parish	волынск|волинськ|volhyn|volyn губ|governorate|gubern	ДАЖО (Житомир)	https://uk.wikisource.org/wiki/Архів:ДАЖО/1
+Volhynia	1	1797	1917	parish	волынск|волинськ|volhyn|volyn губ|governorate|gubern	ДАРО (Рівне)	https://uk.wikisource.org/wiki/Архів:ДАРО
+Volhynia	1	1797	1917	parish	волынск|волинськ|volhyn|volyn губ|governorate|gubern	ДАВоО (Луцьк)	https://uk.wikisource.org/wiki/Архів:ДАВоО
+Volhynia	2	1797	1917	revision	житомирск|житомирськ|zhytomyr уезд|повіт|повет|павет|uezd|uyezd|district	ДАЖО (Житомир)	https://uk.wikisource.org/wiki/Архів:ДАЖО/118
+Volhynia	2	1797	1917	parish	житомирск|житомирськ|zhytomyr уезд|повіт|повет|павет|uezd|uyezd|district	ДАЖО (Житомир)	https://uk.wikisource.org/wiki/Архів:ДАЖО/1
+Volhynia	2	1797	1917	parish	ровенск|рівненськ|rivne уезд|повіт|повет|павет|uezd|uyezd|district	ДАРО (Рівне)	https://uk.wikisource.org/wiki/Архів:ДАРО
+Volhynia	2	1797	1917	parish	ровенск|рівненськ|rivne уезд|повіт|повет|павет|uezd|uyezd|district	ДАЖО (Житомир)	https://uk.wikisource.org/wiki/Архів:ДАЖО/1
+Volhynia	2	1797	1917	parish	луцк|луцьк|lutsk уезд|повіт|повет|павет|uezd|uyezd|district	ДАВоО (Луцьк)	https://uk.wikisource.org/wiki/Архів:ДАВоО
+Volhynia	2	1797	1917	parish	луцк|луцьк|lutsk уезд|повіт|повет|павет|uezd|uyezd|district	ДАЖО (Житомир)	https://uk.wikisource.org/wiki/Архів:ДАЖО/1
+Grodno	2	1802	1917	parish	гродненск|гродзенск|гарадзенск|гродненськ|grodno|hrodna уезд|повіт|павет|district	НИАБ в г. Гродно	https://niab-grodno.by/science/
+Grodno	2	1802	1917	revision	гродненск|гродзенск|гарадзенск|гродненськ|grodno|hrodna уезд|повіт|павет|district	НИАБ в г. Гродно	https://niab-grodno.by/science/
+Grodno	3	1884	1913	parish	райск|rajsk бельск|bielsk|бельськ	Archiwum Państwowe w Białymstoku	https://www.szukajwarchiwach.gov.pl/en/zespol/-/zespol/123195
 Dnipro	2	1928	1928	civil	бабайківськ|бабайковск царичанськ|царичанск	ДАДнО (Днепр)	https://upload.wikimedia.org/wikipedia/commons/a/ab/ДАДнО_фонд_Р-6508_опис_25.pdf#page=26
