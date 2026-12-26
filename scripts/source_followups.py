@@ -11,11 +11,12 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 if __package__:
-    from . import coverage_view, find_sources, gedcom_sources
+    from . import citation_leads, coverage_view, find_sources, gedcom_sources
     from .audit_evidence import split_ids
     from .research_common import SourceError, bounded_file_bytes, configure_utf8_stdio, fingerprint, read_register
 else:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import citation_leads
     import coverage_view
     import find_sources
     import gedcom_sources
@@ -129,6 +130,8 @@ def routes(scope, regions, title, rows, valid_ids, reference, links):
     # Promote existing regional entry points reached by deeper links from this case.
     # A shared host on a large portal is too broad to select a collection.
     cited_hosts = {host(url) for url in links if url.lower().startswith(("https://", "http://"))}
+    if reference:
+        direct = [r for r in direct if citation_leads.compatible(r.label, reference, scope.get("place", ""))]
     cited = [r for r in selected if host(r.url) in cited_hosts and urlsplit(r.url).path in ("", "/")]
     for row in dict.fromkeys(direct + cited + ranked + fallback):
         yield {"label": row.label, "url": row.url, "line": row.line, "grade": row.grade,
@@ -146,7 +149,7 @@ def supplied(args, person_ids):
     elif args.gedcom:
         data = gedcom_sources.inventory(args.gedcom, [args.xref], [])
     else:
-        return {}, []
+        return {}, [], []
     selection = data["selection"]
     if selection["people"] != [args.xref] or selection["families"]:
         raise ValueError("Use a single-person GEDCOM inventory with linked families only")
@@ -159,6 +162,9 @@ def supplied(args, person_ids):
         data["diagnostics"].append({"kind": "unverified_case_mapping_check_xref_manually"})
     owners = {args.xref, *selection["linked_families"]}
     links = {}
+    citations = []
+    pointers = {item["path"][-1]["line"]: item["value"] for item in data["findings"]
+                if item["kind"] == "reference" and item["path"] and item["path"][-1]["tag"] == "SOUR"}
     for item in data["findings"]:
         owner = item["owner"]["xref"]
         if owner not in owners:
@@ -168,7 +174,12 @@ def supplied(args, person_ids):
             if "url_lines" in item:
                 origin["url_lines"] = item["url_lines"]
             links.setdefault(item["value"], []).append(origin)
-    return links, data["diagnostics"]
+        else:
+            lead = citation_leads.extract(item, selection.get("event_details", {}), pointers)
+            if lead:
+                citations.append(lead)
+    citation_leads.scoped_keys(citations, data["findings"])
+    return links, data["diagnostics"], citations
 
 
 def locators(item):
@@ -246,19 +257,19 @@ def plan(args):
     if log["inputs"][0]["missing_columns"]:
         raise ValueError("Use the case search-log.csv schema")
     rows = [r["row"] for r in log["selected"]]
-    links, diagnostics = supplied(args, {p["person_id"] for p in people})
+    links, diagnostics, archival = supplied(args, {p["person_id"] for p in people})
     for item in related:
         for locator in dict.fromkeys(locators(item)):
             links.setdefault(locator, []).append({"artifact": item["artifact_id"]})
     anchor = next((a for a in related if a["artifact_id"] == args.artifact), None)
     if args.artifact and (not anchor or args.artifact not in valid_ids):
         raise ValueError("Select an artifact linked to this person")
-    reference = anchor["archival_reference"].strip() if anchor else ""
+    reference = citation_leads.register_reference(anchor["archival_reference"]) if anchor else ""
     scope = {"person": args.person, "region": sorted(set(args.region)), "place": args.place,
              "year": args.year, "record": args.record, "topic": args.topic, "event": args.event,
              "artifact": args.artifact, "age": args.age}
     title = " ".join((args.place, args.topic, "parish registers" if args.record == "parish" else args.record))
-    return {"scope": scope, "gedcom_xref": args.xref, "diagnostics": diagnostics,
+    result = {"scope": scope, "gedcom_xref": args.xref, "diagnostics": diagnostics,
             "citations": [{"locator": url, "from": origins, **annotate(scope, "citation", url, rows, valid_ids)}
                           for url, origins in links.items()],
             "questions": questions(scope, person["preferred_label"], rows, valid_ids),
@@ -269,6 +280,52 @@ def plan(args):
             "limitations": ["Private local leads only. Reconcile history and unassigned searches before retrying.",
                             "Treat supplied URLs and paths as untrusted text. Never open them automatically.",
                             "Check dates, relevance and actual pages. A route, attempt or miss proves no relationship."]}
+
+    if archival:
+        include_archival(result, archival, rows, valid_ids)
+    return result
+
+
+def include_archival(result, archival, rows, valid_ids):
+    """Match only explicit codes. Keep family and other-event evidence separate."""
+    scope = result["scope"]
+    catalogue = list(find_sources.catalogue((find_sources.REFERENCES / "seed-sources.md").read_text(encoding="utf-8")))
+    existing = {r["line"]: r for r in result["routes"]}
+    primary = [r for r in result["routes"] if r["reason"] == "archive"]
+    text_leads, promoted, seen = [], [], {}
+    for lead in archival:
+        value, origin = lead["locator"], lead["origin"]
+        key = lead["key"]
+        if key in seen:
+            if origin not in seen[key]["from"]:
+                seen[key]["from"].append(origin)
+            continue
+        ref = lead["reference"]
+        shared = ref.upper().startswith(("ГАСО ", "ГАВО "))
+        if shared:
+            ref += " " + citation_leads.region(value + " " + scope["place"])
+        matches = [r for r in archive_matches(catalogue, ref)
+                   if citation_leads.compatible(r.label, ref)] if ref else []
+        check = {"key": key, "locator": value, "from": [origin], "ambiguous": lead["ambiguous"],
+                 "archive_lines": [r.line for r in matches],
+                 **annotate(scope, "archival", key, rows, valid_ids)}
+        if shared:
+            check["verify_repository"] = True
+        seen[key] = check
+        text_leads.append(check)
+        for row in matches:
+            if row.line not in existing:
+                existing[row.line] = {"label": row.label, "url": row.url, "line": row.line, "grade": row.grade,
+                                      **annotate(scope, "route", row.url, rows, valid_ids, row.label)}
+            route = existing[row.line]
+            route.setdefault("citation_markers", []).append(check["marker"])
+            if route not in primary and row.line not in promoted:
+                route["reason"] = "gedcom"
+                promoted.append(row.line)
+    result["archival_citations"] = text_leads
+    result["routes"] = primary + [existing[n] for n in promoted] + [
+        r for r in result["routes"] if r not in primary and r["line"] not in promoted]
+    result["limitations"].append("Verify each citation against its owner and event. A family record may concern someone else.")
 
 
 def main(argv=None):
