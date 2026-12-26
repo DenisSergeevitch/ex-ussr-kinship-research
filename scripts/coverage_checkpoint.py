@@ -55,10 +55,11 @@ def assignments(plans, tasks):
             question = required(task, "question")
             locator = required(task, "locator") if "locator" in task else ""
             key = [required(task, "key"), question, locator]
-            yield scope, "task", question, {"marker": sf.marker(scope, "task", key), "locator": locator}
+            yield scope, "task", question, {"marker": sf.marker(scope, "task", key),
+                                            "key": task["key"], "locator": locator}
 
 
-def summarize(attempts, valid):
+def summarize(attempts, valid, mismatches):
     if not attempts:
         return "no-linked-check"
     states = set()
@@ -69,7 +70,7 @@ def summarize(attempts, valid):
             states.add("blocked")
         elif status == "partial":
             states.add("partial")
-        elif not row["query"].strip() or not row["source_or_domain"].strip():
+        elif row["search_id"] in mismatches or not row["query"].strip() or not row["source_or_domain"].strip():
             states.add("review-attempt")
         elif status == "found" and ids and set(ids) <= valid:
             states.add("inspect-find")
@@ -80,10 +81,29 @@ def summarize(attempts, valid):
     return states.pop() if len(states) == 1 else "review-history"
 
 
+def reconcile(rows, targets, person, token, title, locator):
+    attempts, context, outside, mismatches = [], [], [], []
+    for row in rows:
+        sid = row["search_id"]
+        source = row["source_or_domain"].strip()
+        exact = sf.logged(row["filters"], token)
+        if person in targets[sid] and exact:
+            attempts.append(row)
+            if locator and source != locator:
+                mismatches.append(sid)
+        elif exact or (source and source in (locator, title)):
+            (context if person in targets[sid] else outside).append(sid)
+    return attempts, context, outside, mismatches
+
+
 def checkpoint(case, plans, tasks=(), logs=(), full=False):
     _, people = sf.read_register(case / "person-register.csv", "person_id")
     _, artifacts = sf.read_register(case / "artifact-register.csv", "artifact_id")
-    known = {p["person_id"] for p in people}
+    valid = {p["person_id"]: set() for p in people}
+    for artifact in artifacts:
+        for person in sf.split_ids(artifact["person_ids"]):
+            if person in valid:
+                valid[person].add(artifact["artifact_id"])
     view = sf.coverage_view.build_view([case / "search-log.csv", *logs])
     if any(v["missing_columns"] for v in view["inputs"]):
         raise ValueError("Use full case search log columns")
@@ -94,26 +114,17 @@ def checkpoint(case, plans, tasks=(), logs=(), full=False):
     persons = set()
     for scope, kind, title, item in assignments(plans, tasks):
         person = scope["person"]
-        if person not in known:
+        if person not in valid:
             raise ValueError("Unknown person in plan")
         persons.add(person)
         token = item["marker"]
         if token in seen:
             continue
         seen.add(token)
-        attempts, context, outside = [], [], []
-        locator = item.get("locator") or item.get("url") or ""
-        for row in rows:
-            sid = row["search_id"]
-            source = row["source_or_domain"].strip()
-            exact = sf.logged(row["filters"], token)
-            if person in targets[sid] and exact:
-                attempts.append(row)
-                linked.add(sid)
-            elif exact or (source and source in (locator, title)):
-                (context if person in targets[sid] else outside).append(sid)
-        valid = {a["artifact_id"] for a in artifacts if person in sf.split_ids(a["person_ids"])}
-        state = summarize(attempts, valid)
+        locator = (item.get("locator") or item.get("url") or "") if kind != "archival" else ""
+        attempts, context, outside, mismatches = reconcile(rows, targets, person, token, title, locator)
+        linked.update(r["search_id"] for r in attempts)
+        state = summarize(attempts, valid[person], mismatches)
         if not attempts and context:
             state = "review-context"
         suggestion = kind == "route" and not attempts and item["reason"] in ("terms", "regional")
@@ -125,6 +136,10 @@ def checkpoint(case, plans, tasks=(), logs=(), full=False):
             counts[state] += 1
         check = {"scope": scope, "kind": kind, "title": title, "marker": token, "state": state,
                  "attempts": [r["search_id"] for r in attempts]}
+        if mismatches:
+            check["verify_source"] = mismatches
+        if kind in ("task", "question"):
+            check["key"] = item["key"]
         if context:
             check["context"] = context
         if outside:
@@ -140,7 +155,7 @@ def checkpoint(case, plans, tasks=(), logs=(), full=False):
     if not seen:
         raise ValueError("No checks supplied")
     relevant = [r for r in rows if persons.intersection(targets[r["search_id"]])]
-    fields = ("search_id", "result_status", "blocker", "artifact_ids", "next_step")
+    fields = ("search_id", "source_or_domain", "result_status", "blocker", "artifact_ids", "next_step")
     checks.sort(key=lambda c: (bool(c.get("suggestion")), c["state"] == "searched-scope-only",
                                c["state"] == "blocked", bool(c.get("after_review"))))
     return {"counts": counts, "optional_routes": optional, "checks": checks,
