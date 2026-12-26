@@ -396,6 +396,8 @@ In its guidance read 09.11.2026 (page revised 08.04.2025), GASO reports that pop
 
 ### Revision lists, censuses, family lists and household registers
 
+To see which census-type records exist for a year and region, who they name and where they are held, start with [censuses by year and place](censuses-by-year-and-place.md).
+
 - [ ] Revision lists (1719–1858) can give family composition and ages, depending on the revision and surviving document. Compare household composition and relationship formulas across lists. Use a household number as a clue only after checking how it was assigned and whether the numbering is comparable between lists (`field-lessons.md` §1).
 - [ ] For a settlement, also check inventories for separate lists by social estate, department or owner. Families in one place could be in different files. Avoid assuming list survival or a known family category. Log files and scope checked.
 - [ ] Where residence and registered affiliation differ, use the historical jurisdiction, supported estate, owner or institution to choose plausible record creators and inventories. Record which list, section and leaf was read, including named relationships and continuations. A changed household number or disappearance leaves identity and later events open.
