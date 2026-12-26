@@ -170,6 +170,7 @@ references/
   regional-source-routes.md      historical Belarus and Ukraine, by jurisdiction and record type
   regional-routes-mari-pavlodar-uzbekistan.md  regional routes for Mari El, Pavlodar and Uzbekistan
   armenia-south-caucasus.md      Armenia and the South Caucasus: names, communities and archives
+  latvia.md                      Latvia: finding church books, revision lists and other records in Raduraksti
   uaroots.md                     UaRoots: from catalog or index to record
   habsburg-galicia-bukovina.md   Galicia and Bukovina under the Habsburgs and after
   chechnya-deportation.md        Chechen families: 1944 deportation, special settlement, names and renamed villages
