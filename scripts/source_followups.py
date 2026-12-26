@@ -84,31 +84,7 @@ def annotate(scope, kind, key, rows, valid_ids, label=""):
             "context": context}
 
 
-def archive_matches(catalogue, reference):
-    match = re.match(r"([^\W\d_]{3,12})\b", reference)
-    if not match:
-        return []
-    code = match[1].upper()
-    if code == "НГАБ":
-        code = "НИАБ"
-    # Trust the catalogue's spelling to distinguish ДАДнО from a word like Фонд.
-    prefix = re.compile(r"\b" + re.escape(code) + r"\b", re.I)
-    hits = []
-    for row in catalogue:
-        found = prefix.search(row.label)
-        if found and sum(c.isupper() for c in found[0]) >= 2:
-            hits.append(row)
-    fond = re.match(r"[\s,]*(?:ф\.|фонд[ау]?|fond)?\s*№?\s*((?:[^\W\d_]-)?\d+)\b(?![-–—]\w)",
-                    reference[match.end():], re.I)
-    if fond:
-        number = re.compile(r"\b(?:ф\.|фонд[ау]?|fond)\s*№?\s*" + re.escape(fond[1]) + r"\b(?![-–—]\w)", re.I)
-        # A shared acronym does not link an unrelated fond or a different repository.
-        exact = [row for row in hits if number.search(row.label)]
-        if code == "НИАБ":
-            return exact + [row for row in catalogue
-                            if row.label == "Национальный исторический архив Беларуси (Минск)"]
-        hits = exact + [row for row in hits if not re.search(r"\b(?:ф\.|фонд[ау]?\b|fond\b)", row.label, re.I)]
-    return hits
+archive_matches = find_sources.archive_matches
 
 
 def routes(scope, regions, title, rows, valid_ids, reference, links):
@@ -125,15 +101,17 @@ def routes(scope, regions, title, rows, valid_ids, reference, links):
     fallback = sorted(selected, key=lambda r: find_sources.priority(r, record, year), reverse=True)
     # A regional checklist is not exhaustive. Include direct archive matches
     # from the wider catalogue without adding every generic keyword hit.
-    direct = archive_matches(catalogue, reference)
+    direct = archive_matches(catalogue, reference, title) or archive_matches(catalogue, title)
+    areas = find_sources.jurisdiction_matches(catalogue, title, year, record)
     # Promote existing regional entry points reached by deeper links from this case.
     # A shared host on a large portal is too broad to select a collection.
     cited_hosts = {host(url) for url in links if url.lower().startswith(("https://", "http://"))}
     cited = [r for r in selected if host(r.url) in cited_hosts and urlsplit(r.url).path in ("", "/")]
-    for row in dict.fromkeys(direct + cited + ranked + fallback):
+    for row in dict.fromkeys(direct + cited + list(areas) + ranked + fallback):
         yield {"label": row.label, "url": row.url, "line": row.line, "grade": row.grade,
                "reason": ("archive" if row in direct else "cited-host" if row in cited else
-                          "terms" if row in ranked else "regional"),
+                          "jurisdiction" if row in areas else "terms" if row in ranked else "regional"),
+               **({"jurisdiction": areas[row][0], "finding_aid": areas[row][1]} if row in areas else {}),
                **annotate(scope, "route", row.url, rows, valid_ids, row.label)}
 
 
