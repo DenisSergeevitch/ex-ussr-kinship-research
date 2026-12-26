@@ -99,6 +99,18 @@ On 31.10–01.11.2026 [#130](https://github.com/DenisSergeevitch/ex-ussr-kinship
 - **Missing return.** Separate the inventory year, the return date and the reference date of each age column. Cite information about a missing revision to the later return that reports it. Compare confession lists on both sides of the gap. Uniform age increments and repeated neighbor order warrant checking for copying. Preserve a conflicting patronymic even when the rest of the household fits.
 - **Unnamed household members.** Compare roles and age gaps across all plausible later households, including married children who moved out. Keep alternative assignments and flag any that use one candidate twice. Redating an entire list cannot change the age gap between two entries. Recheck columns, ages, deaths and reused names. Several compatible ages in the same two lists share a source. Identify a distinguishing detail, such as a groom's age and origin in a marriage investigation, before choosing the next record.
 
+### Household survey sheets
+
+The 1897 household survey of Trans-Baikal Oblast (РГИА ф. 1290 оп. 6; `seed-sources.md`) has one sheet per household. It gives the head's age and estate; members as ages with relationship letters, without names; literacy, sometimes with the language; earnings with place, term and sum; a field «О новоселахъ» (origin, arrival, enrolment); hired workers and dwellings; on the reverse livestock, arable, hay, grain bought and sold and the house plot. The volunteer index carries only the head, age and newcomer note, so read the image.
+
+The points below come from a contributor's reading on 26.12.2026 of about 480 sheets of one file and samples of four others. Treat them as observations from those files, not rules for the whole survey.
+
+- **Order.** Sheets were sorted by category and occupation, not house to house. Adjacent sheets do not prove neighbouring houses.
+- **«На сторонѣ».** These sheets list enrolled members living elsewhere. One household can have two sheets, written by different enumerators, with ages differing by 2–4 years. Treat a census age as approximate.
+- **Locators.** Frame and sheet numbers differ and the offset drifts. Record both. Some reverses were not filmed.
+- **Marks without a key on the form.** A bold note across the sheet is a category used in the summary tables, whose printed section «Постороннее» has columns 7–11 and «Сов. посторонніе». A small cross above the handwritten nationality appeared on sheets of baptised non-Russians and on none for people known to be unbaptised. One baptised man had no cross, though another enumerator wrote «крещеный правосл.» in words. The cross supports baptism; its absence does not refute it.
+- **Who wrote it.** Travelling registrars of the 1897 statistical expedition (commission chaired by A. N. Kulomzin) filled in the sheets from the householder's words. Three hands covered two villages, with no householder signatures. The Irkutsk newspaper «Восточное обозрение» reported haste and untrained registrars in 1897.
+
 ### Confession lists
 
 - **File contents.** Establish purpose from title, sections and internal index if any. An inventory may place clergy papers or separate non-attendee lists beside confession rolls. Establish coverage from the file. For a composite file check section order as above. For comparing inventory, cover and title see `search-result-validation.md` on catalog descriptions and movement of documents.
