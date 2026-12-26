@@ -34,7 +34,20 @@ def matching_fond(label, fond, inventory):
     return False
 
 
-def archive_matches(catalogue, reference):
+SHARED = {
+    "ГАСО": {"саратов": "саратов", "свердлов": "свердлов", "екатеринбург": "свердлов", "смоленск": "смоленск"},
+    "ГАВО": {"вологд": "вологд", "владимир": "владимир", "волгоград": "волгоград"},
+}
+
+
+def regional_hits(code, text, rows):
+    """Distinguish repositories with shared initials using explicit regional names."""
+    names = {name for stem, name in SHARED[code].items() if re.search(r"\b" + stem, text, re.I)}
+    return [row for row in rows if ("архив" in normalize(row.label) or NUMBER.search(row.label))
+            and any(name in normalize(row.label) for name in names)]
+
+
+def archive_matches(catalogue, reference, context=""):
     """Match archive codes at word boundaries, never a fond number alone."""
     if not reference:
         return []
@@ -60,15 +73,17 @@ def archive_matches(catalogue, reference):
             continue
         if code != "НИАБ" and not code.startswith(("ДА", "ЦД", "ЦГ", "ГА", "РГ", "ЦА", "НАР")):
             continue
-        if code == "ГАСО" and re.search(r"\b(?:саратов|свердлов|екатеринбург)", reference, re.I):
-            continue
+        if code in SHARED:
+            candidates = regional_hits(code, reference, hits) or regional_hits(code, context, hits)
+            if candidates:
+                hits = candidates
+                tail = re.sub(r"^\s*\([^()]+\)", "", tail, count=1)
+                number = AFTER_CODE.match(tail)
+            else:
+                hits = [r for r in hits if NUMBER.search(r.label)]
         if number:
             inventory = INVENTORY.match(tail[number.end():])
             result.extend(r for r in hits if matching_fond(r.label, number[1], inventory))
-        # Several unrelated repositories share these initials. Do not assign
-        # their generic portals to a particular citation on that basis.
-        if code in {"ГАСО", "ГАВО"}:
-            continue
         if code == "НИАБ":
             result.extend(r for r in catalogue if r.label == MINSK)
         else:

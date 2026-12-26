@@ -101,7 +101,7 @@ def routes(scope, regions, title, rows, valid_ids, reference, links):
     fallback = sorted(selected, key=lambda r: find_sources.priority(r, record, year), reverse=True)
     # A regional checklist is not exhaustive. Include direct archive matches
     # from the wider catalogue without adding every generic keyword hit.
-    direct = archive_matches(catalogue, reference) or archive_matches(catalogue, title)
+    direct = archive_matches(catalogue, reference, title) or archive_matches(catalogue, title)
     areas = find_sources.jurisdiction_matches(catalogue, title, year, record)
     # Promote existing regional entry points reached by deeper links from this case.
     # A shared host on a large portal is too broad to select a collection.

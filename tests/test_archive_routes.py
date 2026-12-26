@@ -58,7 +58,13 @@ class ArchiveRoutes(unittest.TestCase):
     def test_shared_initials_do_not_promote_unrelated_archives(self):
         self.assertFalse(find.archive_matches(self.rows, "ГАСО"))
         self.assertFalse(find.archive_matches(self.rows, "ГАВО 123/2/5"))
-        self.assertFalse(find.archive_matches(self.rows, "ГАСО 48/6/1 Саратов"))
+        for location, label in (("Саратов", "Саратовской"), ("Екатеринбург", "Свердловской"),
+                                ("Волгоградская область", "Волгоградской")):
+            code = "ГАВО" if "Волгоград" in location else "ГАСО"
+            selected = find.archive_matches(self.rows, code + " 48/6/1", location)
+            self.assertEqual(len(selected), 1)
+            self.assertIn(label, selected[0].label)
+        self.assertIn("Саратовской", find.archive_matches(self.rows, "ГАСО 48/6/1 Саратов")[0].label)
         matched = find.archive_matches(self.rows, "ГАСО 48/6/1")
         self.assertEqual(len(matched), 1)
         self.assertIn("Смоленская", matched[0].label)
