@@ -6,6 +6,9 @@
   Set html lang to the report's BCP 47 tag (e.g. uk, fr-CA, he) and dir to ltr or rtl.
   Preserve original names, scripts, diacritics and quotations. Use bdi and local lang/dir
   for mixed-language text. Keep IDs, fragment targets and CSS classes stable.
+  Translate the figure's UI labels too. Escape untrusted text and attribute values.
+  Leave the final script and its SHA-256 content policy unchanged. Use no external code, fonts, map tiles or analytics.
+  The print exporter removes this exact script before checking the static report.
   Omit inapplicable blocks, empty fields, unused links and images. A single person or an
   incomplete tree is valid. Adapt generation count to the evidence. Give each link its own
   text confidence label and a link to the evidence below. Its status applies to the
@@ -21,13 +24,14 @@
 <html lang="&lt;report language tag&gt;" dir="&lt;ltr or rtl&gt;">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-g55NlC4IVwflRvQdH08FGAfe3hzYg02xnnDxna6TwEc='; style-src 'unsafe-inline'; img-src file: data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>&lt;Full name and short description of the research&gt;</title>
 <style>
 @page { size:A4; margin:16mm 17mm; }
 :root {
- --paper:#ffffff; --canvas:#eeeae6; --ink:#242323; --muted:#625d5a; --line:#d5cfca;
- --accent:#812f34; --accent-soft:#f8efed; --soft:#f6f3f0;
+ --paper:#ffffff; --canvas:#fff; --ink:#191c20; --muted:#545e66; --line:#d9dfe2;
+ --accent:#294f70; --accent-soft:#edf4fa; --soft:#f5f7f8;
  --ok:#285d39; --ok-bg:#eaf2e9; --maybe:#725011; --maybe-bg:#faf0d9;
  --no:#842f34; --no-bg:#f8e9e7; --family:#344f70; --family-bg:#eaf0f7;
  --sans:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans","Noto Sans Armenian","Noto Sans Georgian","Noto Sans Hebrew","DejaVu Sans",Arial,sans-serif;
@@ -40,7 +44,7 @@ body { margin:0; background:var(--canvas); color:var(--ink); font:1.0625rem/1.75
 a { color:var(--accent); text-underline-offset:3px; text-decoration-thickness:1px; }
 a:hover { text-decoration-thickness:2px; }
 a:focus-visible,summary:focus-visible,.table-wrap:focus-visible { outline:3px solid var(--accent); outline-offset:5px; }
-.report-shell { max-width:1180px; margin:32px auto; background:var(--paper); border-top:7px solid var(--ink); }
+.report-shell { max-width:1180px; margin:0 auto; background:var(--paper); }
 .report-topline { display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px 20px; padding:17px 52px; border-bottom:1px solid var(--ink); color:var(--muted); font:600 .75rem/1.5 var(--sans); text-transform:none; letter-spacing:.12em; }
 .report-header { padding:40px 52px 32px; border-bottom:1px solid var(--ink); }
 .report-intro { display:grid; grid-template-columns:minmax(0,1.7fr) minmax(0,1fr); gap:0 48px; align-items:start; }
@@ -128,7 +132,7 @@ li { margin-bottom:10px; }
 @media(max-width:600px) {
  :root { --tree-gap:20px; }
  body { font-size:1rem; }
- .report-shell { margin:0; border-top-width:5px; }
+ .report-shell { margin:0; }
  .report-topline { padding:13px 20px; font-size:.75rem; letter-spacing:.06em; }
  .report-header { padding:24px 20px; }
  .report-intro { display:block; }
@@ -195,6 +199,136 @@ figcaption { font:.8125rem/1.65 var(--sans); color:var(--muted); margin-top:8px;
 @media screen { .pb { break-before:auto; } .docfig img { max-height:none; } }
 @media print { .pb { break-before:page; } .tag { white-space:normal; } }
 
+/* One screen for the explorer. The complete document always follows it. */
+.explorer {
+ --quiet:#60676d; --rule:#e3e7e9; --ink:#191c20;
+ height:100vh; height:100svh; min-height:420px; display:flex; flex-direction:column;
+ background:white; color:var(--ink); font:14px/1.4 var(--sans); position:relative;
+ border-bottom:1px solid var(--rule); overflow-wrap:anywhere;
+}
+.explorer :is(button,input) { font:inherit; color:inherit; }
+.explorer button { padding:0; border:0; background:none; cursor:pointer; }
+.explorer a { color:inherit; }
+.explorer :focus-visible { outline:2px solid #235e97; outline-offset:2px; }
+.explorer .node:focus-visible { z-index:5; }
+.explorer button:disabled { opacity:.35; cursor:default; }
+.explorer [hidden] { display:none; }
+.explorer>nav,.explorer>.key,.tools,.playback { display:flex; align-items:center; gap:20px; padding:0 2.4vw; }
+.explorer>nav { padding-block:14px; justify-content:space-between; }
+.brand { font-size:16px; font-weight:650; letter-spacing:-.03em; text-decoration:none; }
+.views { display:flex; align-items:center; flex-wrap:wrap; gap:0 clamp(12px,2vw,32px); }
+.views>* { display:flex; align-items:center; height:40px; text-decoration:none; position:relative; }
+.views button,.views a { color:var(--quiet); }
+.views :is(button,a):hover,.views [aria-pressed=true] { color:var(--ink); }
+.views [aria-pressed=true]::after,.views :hover::after {
+ content:""; position:absolute; inset:auto 0 3px; height:2px; background:currentColor;
+}
+.stage { flex:1; position:relative; min-height:0; }
+.viewport { position:absolute; inset:0; overflow:auto; overscroll-behavior-inline:contain; }
+.plane { position:relative; direction:ltr; isolation:isolate; }
+.plane>svg { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+.viewport.pan { cursor:grab; }
+.viewport.drag { cursor:grabbing; user-select:none; }
+.explorer .node {
+ position:absolute; transform:translate(-50%,-50%); width:32px; height:32px;
+ display:grid; place-items:center; border-radius:50%; z-index:1;
+}
+.dot,.node::before {
+ display:inline-block; width:9px; height:9px; background:var(--branch); border-radius:100%;
+ flex:none; box-shadow:0 0 0 2px white;
+}
+.node::before { content:""; width:var(--size,10px); height:var(--size,10px); }
+.node:hover,.node:focus-visible { z-index:4; }
+.node:is(:hover,:focus-visible)::before { box-shadow:0 0 0 3px white,0 0 0 5px #647789; }
+.caption {
+ position:absolute; top:calc(50% + 10px); width:max-content; max-width:var(--label,160px);
+ display:flex; flex-direction:column; align-items:center; background:#fffffff5;
+ padding:2px 4px; border-radius:3px; line-height:1.22; text-align:center;
+}
+.caption bdi { font-size:var(--type,15px); font-weight:500; letter-spacing:-.025em; }
+.caption small { margin-top:3px; font-size:12px; color:var(--quiet); }
+.node.central .caption { top:calc(50% + 13px); max-width:min(310px,75vw); }
+.central bdi { font-size:clamp(22px,2.6vw,40px); line-height:1.08; letter-spacing:-.045em; }
+.central small { font-size:14px; }
+.node.above .caption { top:auto; bottom:calc(50% + 10px); }
+.node.crowded:not(:hover,:focus-visible) .caption { visibility:hidden; }
+.node.crowded:is(:hover,:focus-visible) .caption { box-shadow:0 2px 14px #1826401f; padding:7px; }
+.tools { position:absolute; inset:auto 0 5px auto; gap:0; padding:0 16px; }
+.tools button { background:#fffffff0; min-width:38px; min-height:38px; padding:4px 9px; }
+.tools button:hover,.key button:hover,.drawer button:hover,.drawer a:hover { background:#f2f5f6; }
+.tools .zoom { font-size:21px; }
+.explorer>.key { min-height:58px; padding-block:6px; justify-content:space-between; gap:12px; font-size:13px; }
+.branches { display:flex; gap:8px; overflow-x:auto; }
+.branches button,.drawer .line { display:flex; align-items:center; gap:10px; text-align:start; padding:8px 6px; }
+.branches button { white-space:nowrap; min-height:38px; }
+.branches [aria-pressed=true] { text-decoration:underline; text-underline-offset:4px; }
+.read { white-space:nowrap; padding:10px 0; text-underline-offset:4px; }
+.drawer {
+ position:fixed; inset-block:0; inset-inline:auto 0; margin:0; padding:0 24px 30px;
+ width:min(415px,100%); max-width:100%; height:100%; max-height:100%; color:inherit;
+ background:white; border:0; box-shadow:0 0 28px #1421311f; overflow-y:auto; overscroll-behavior:contain;
+}
+.drawer::backdrop { background:#1824280a; }
+.drawer header { display:flex; align-items:center; justify-content:space-between; gap:12px; position:sticky; top:0; padding:20px 0; background:white; }
+.drawer h2 { font:500 27px/1.18 var(--sans); margin:0; padding:0; border:0; letter-spacing:-.035em; }
+.drawer header button { font-size:24px; min-width:40px; height:40px; }
+.drawer .line { width:100%; min-height:50px; border-bottom:1px solid var(--rule); text-decoration:none; }
+.line span:last-child { margin-inline-start:auto; color:var(--quiet); font-size:13px; }
+.drawer p { margin:0 0 16px; color:var(--quiet); }
+.drawer input { width:100%; padding:11px; border:1px solid #afb7bd; font-size:16px; margin:3px 0 15px; }
+.drawer .evidence { display:inline-block; padding-block:8px; margin-bottom:18px; font-weight:600; }
+.drawer .line[aria-pressed=true] { font-weight:650; }
+.time-chart { display:grid; padding:0 3vw 16px; align-content:center; min-height:100%; }
+.time-row { display:grid; grid-template-columns:clamp(120px,24vw,260px) minmax(190px,1fr); align-items:center; min-height:var(--row); }
+.time-row button:not(.life,.moment) { display:flex; gap:9px; align-items:center; text-align:start; padding:2px 10px 2px 0; font-size:13px; }
+.time-row button:hover { text-decoration:underline; }
+.track { position:relative; align-self:stretch; background:linear-gradient(to right,#e9edef 1px,transparent 1px) left/20% 100%; }
+.track .life,.track .moment { position:absolute; top:50%; transform:translateY(-50%); display:block; background:var(--branch); height:7px; border-radius:4px; min-width:2px; }
+.track .moment { height:13px; width:13px; border:2px solid white; border-radius:50%; transform:translate(-50%,-50%); }
+.time-row:first-child { position:sticky; top:0; z-index:2; background:white; min-height:40px; }
+.axis { display:flex; justify-content:space-between; color:var(--quiet); font-variant-numeric:tabular-nums; font-size:12px; }
+.axis span { white-space:nowrap; width:0; display:flex; justify-content:center; }
+.playback { padding-block:8px; gap:14px; }
+.playback button { background:var(--ink); color:white; border-radius:50%; flex:none; width:40px; height:40px; }
+.playback input { flex:1; min-width:60px; accent-color:var(--ink); }
+.playback output { min-width:4ch; font-variant-numeric:tabular-nums; }
+.central .summary { font-size:13px; margin-top:10px; color:var(--ink); }
+.map .caption { font-size:13px; font-weight:550; }
+.map .node::before { border:1px solid white; }
+@media(max-width:850px) {
+ .explorer>nav { flex-direction:column; gap:4px; align-items:stretch; padding:12px 16px 0; }
+ .views { justify-content:space-between; gap:0 12px; font-size:13px; }
+ .explorer>.key { padding-inline:12px; }
+ .tools { padding:0 6px; }
+ .time-chart { padding-inline:12px 20px; }
+ .axis { font-size:11px; }
+}
+@media(max-width:480px) {
+ .views { gap:0 10px; font-size:12px; }
+ .views>* { height:36px; }
+ .time-row { grid-template-columns:104px minmax(172px,1fr); }
+ .time-row button:not(.life,.moment) { font-size:12px; }
+ .explorer>.key,.branches button { font-size:12px; }
+ .drawer { padding-inline:18px; }
+ .central bdi { font-size:19px; }
+ .node.central .caption { max-width:142px; }
+ .tree .central .summary { display:none; }
+ .branches { mask-image:linear-gradient(to right,#000 94%,transparent); }
+ .playback { gap:8px; padding-inline:12px; }
+ .playback span { display:none; }
+}
+@media print { .explorer { display:none; } }
+@media screen {
+ .explorer + .report-shell .report-topline {
+   position:sticky; top:0; z-index:6; background:#fff; gap:4px 14px;
+   letter-spacing:normal; padding-block:12px; border-color:var(--line);
+ }
+ .report-topline .return { font-size:14px; color:var(--ink); text-decoration:none; }
+ .report-topline .return:hover { text-decoration:underline; }
+ .explorer + .report-shell :target { scroll-margin-top:72px; }
+ .explorer + .report-shell li:target { background:var(--accent-soft); }
+}
+@media print { .return { display:none; } }
 </style>
 </head>
 <body>
@@ -213,7 +347,19 @@ figcaption { font:.8125rem/1.65 var(--sans); color:var(--muted); margin-top:8px;
     </dl>
     <p class="report-note">&lt;State a material limitation or caveat, or omit this paragraph.&gt;</p>
   </div>
-  <!-- Sample layout. Keep the subject and relationships known in this case. When removing
+  <!-- Use unique HTML IDs. The subject links to findings. For each other person give
+       data-via (the next card ID toward the subject), data-step (up one generation,
+       down one, or across the same generation relative to that card) and href (the
+       specific evidence row). Use uncertain on a tentative card and its connector.
+       Give one display path per person. Keep additional links in the evidence table.
+       Optional data-group names a branch and is inherited unless overridden. By
+       default each immediate relative starts a branch. Add data-born and data-died
+       only for known exact years already shown for deceased people. Remove unused
+       attributes. Do not copy private details into hidden fields or comments.
+       For a large family, use simple tree-row groups without decorative connectors
+       and state the relationship in each card. Keep the written tree useful alone.
+
+       Sample layout. Keep the subject and relationships known in this case. When removing
        a node, remove its connector, corresponding evidence row and unused links. Remove
        spouse-group if there is no spouse. Shared children alone cannot establish marriage,
        nor marriage the spouse's parenthood. Put a sole known parent in the first column
@@ -221,16 +367,24 @@ figcaption { font:.8125rem/1.65 var(--sans); color:var(--muted); margin-top:8px;
        explicitly and optionally use uncertain for dashed lines. Adapt rows and connectors
        for larger families and keep the text description in sync. For one person, use one
        node without connectors and proceed with the report. -->
-  <figure class="family-tree" aria-labelledby="tree-title" aria-describedby="tree-description">
+  <figure class="family-tree"
+    data-title="&lt;Family name or short report title&gt;"
+    data-family="Family" data-tree="Tree" data-time="Time" data-places="Places"
+    data-records="Records" data-groups="Groups" data-search="Search" data-report="Read report ↓"
+    data-close="Close" data-filter="Choose a branch to see its members and their path to the subject."
+    data-all="Everyone" data-query="Search people, events and sources" data-empty="No matches"
+    data-evidence="View evidence" data-reset="Reset" data-in="Zoom in" data-out="Zoom out"
+    data-year="Events through" data-all-years="All years" data-play="Play years" data-pause="Pause"
+    aria-labelledby="tree-title" aria-describedby="tree-description">
     <div class="tree-heading"><h2 id="tree-title">&lt;Family tree&gt;</h2><span>&lt;Which part of the tree is shown&gt;</span></div>
     <div class="tree-row">
-      <a class="person-card" href="#relationship-parent-1">
+      <a class="person-card" id="person-parent-1" data-via="subject" data-step="up" href="#relationship-parent-1">
         <span class="person-role">&lt;First parent's relationship to the subject&gt;</span>
         <bdi class="person-name" dir="auto">&lt;First parent's name&gt;</bdi>
         <span class="person-years">&lt;Known years and qualifications&gt;</span>
         <span class="person-status">&lt;Confidence in this relationship&gt;</span>
       </a>
-      <a class="person-card" href="#relationship-parent-2">
+      <a class="person-card" id="person-parent-2" data-via="subject" data-step="up" href="#relationship-parent-2">
         <span class="person-role">&lt;Second parent's relationship to the subject&gt;</span>
         <bdi class="person-name" dir="auto">&lt;Second parent's name&gt;</bdi>
         <span class="person-years">&lt;Known years and qualifications&gt;</span>
@@ -239,12 +393,12 @@ figcaption { font:.8125rem/1.65 var(--sans); color:var(--muted); margin-top:8px;
     </div>
     <div class="tree-connectors" aria-hidden="true"><span class="mother-branch"></span></div>
     <div class="tree-row spouse-group">
-      <div class="person-card subject">
+      <a class="person-card subject" id="subject" href="#findings">
         <span class="person-role">&lt;Subject of this research&gt;</span>
         <bdi class="person-name" dir="auto">&lt;Subject's name&gt;</bdi>
         <span class="person-years">&lt;Known years and qualifications&gt;</span>
-      </div>
-      <a class="person-card" href="#relationship-spouse">
+      </a>
+      <a class="person-card" id="person-spouse" data-via="subject" data-step="across" href="#relationship-spouse">
         <span class="person-role">&lt;Spouse of the subject&gt;</span>
         <bdi class="person-name" dir="auto">&lt;Spouse's name&gt;</bdi>
         <span class="person-years">&lt;Known years and qualifications&gt;</span>
@@ -253,7 +407,7 @@ figcaption { font:.8125rem/1.65 var(--sans); color:var(--muted); margin-top:8px;
     </div>
     <div class="tree-connectors" aria-hidden="true"></div>
     <div class="tree-row child-row">
-      <a class="person-card" href="#relationship-child">
+      <a class="person-card" id="person-child" data-via="subject" data-step="down" href="#relationship-child">
         <span class="person-role">&lt;Child of the subject&gt;</span>
         <bdi class="person-name" dir="auto">&lt;Child's name&gt;</bdi>
         <span class="person-years">&lt;Known years and qualifications&gt;</span>
@@ -318,12 +472,15 @@ figcaption { font:.8125rem/1.65 var(--sans); color:var(--muted); margin-top:8px;
 </table></div>
 <p>&lt;Why the records refer to one person. Which namesakes were excluded and how.&gt;</p>
 
-<!-- One event or period per row. Use ordinary dates, e.g. March–August 1919. -->
+<!-- One event or period per row. Link to the person card by ID. Include data-year
+     only for an established year. Optional data-lat and data-lon on the row are
+     verified decimal degrees for the historical locality marked with class="place".
+     Do not geocode guesses, private addresses or living/unknown people. -->
 <h2 id="chronology">&lt;Timeline&gt;</h2>
 <div class="table-wrap" tabindex="0" role="region" aria-label="&lt;Timeline table, scroll if needed&gt;"><table>
   <thead><tr><th scope="col">&lt;When&gt;</th><th scope="col">&lt;What happened and where&gt;</th><th scope="col">&lt;Confidence&gt;</th></tr></thead>
   <tbody>
-    <tr><td class="d">&lt;Period&gt;</td><td>&lt;Event and place&gt;</td><td class="t"><span class="tag ok">&lt;Documented&gt;</span></td></tr>
+    <tr id="event-1" data-person="subject" data-year="&lt;Year&gt;" data-lat="&lt;Latitude&gt;" data-lon="&lt;Longitude&gt;"><td class="d">&lt;Period&gt;</td><td>&lt;Event&gt; · <span class="place">&lt;Place&gt;</span></td><td class="t"><span class="tag ok">&lt;Documented&gt;</span></td></tr>
   </tbody>
 </table></div>
 
@@ -338,7 +495,7 @@ figcaption { font:.8125rem/1.65 var(--sans); color:var(--muted); margin-top:8px;
 
 <!-- Key records found, e.g. parish registers, civil acts, revision lists, certificates,
      questionnaires and case files. -->
-<h2>&lt;Records about the person&gt;</h2>
+<h2 id="records">&lt;Records about the person&gt;</h2>
 <div class="table-wrap" tabindex="0" role="region" aria-label="&lt;Records table, scroll if needed&gt;"><table>
   <thead><tr><th scope="col">&lt;Document&gt;</th><th scope="col">&lt;When and by whom&gt;</th><th scope="col">&lt;What it establishes&gt;</th><th scope="col">&lt;Where held&gt;</th></tr></thead>
   <tbody>
@@ -440,5 +597,578 @@ figcaption { font:.8125rem/1.65 var(--sans); color:var(--muted); margin-top:8px;
 </main>
 <footer class="report-footer"><span>&lt;Case name or short credit&gt;</span><a href="#top">&lt;Back to top ↑&gt;</a></footer>
 </div>
+<script id="family-explorer">
+(() => {
+  "use strict";
+  // All case information is in the printable document. Never interpret it as markup.
+  const figure = document.querySelector(".family-tree");
+  if (!figure || !window.ResizeObserver || !window.HTMLDialogElement) return;
+  const labels = figure.dataset;
+  const words = (el, selector) => el.querySelector(selector)?.textContent.trim() || "";
+  const number = value => /^-?\d+(\.\d+)?$/.test(value) ? +value : null;
+  const cards = [...figure.querySelectorAll(".person-card[id]")];
+  const people = cards.map(card => ({
+    id: card.id, card, name: words(card, ".person-name"), role: words(card, ".person-role"),
+    years: words(card, ".person-years"), status: words(card, ".person-status"),
+    born: number(card.dataset.born), died: number(card.dataset.died),
+    via: card.dataset.via, step: card.dataset.step, group: card.dataset.group,
+    target: document.getElementById((card.getAttribute("href") || "").slice(1)),
+    weak: card.classList.contains("uncertain"), children: [], events: []
+  }));
+  const byId = new Map(people.map(p => [p.id, p]));
+  const root = people.find(p => p.card.classList.contains("subject"));
+  if (!root || root.via || !root.name || byId.size !== people.length) return;
+  // A single display path per person. Other documented links remain in the evidence table.
+  for (const p of people) {
+    if (p === root) continue;
+    p.parent = byId.get(p.via);
+    if (!p.parent || !p.target || !["up","down","across"].includes(p.step)) return;
+    p.parent.children.push(p);
+  }
+  const palette = ["#456da0","#43826a","#a86b24","#86598a","#ac5653","#367e8f"];
+  const groups = new Map();
+  const order = [root];
+  root.depth = root.level = 0;
+  root.color = "#17191d";
+  for (const p of order) {
+    for (const child of p.children) {
+      child.depth = p.depth + 1;
+      child.level = p.level + (child.step === "up" ? -1 : child.step === "down" ? 1 : 0);
+      if (!child.group) {
+        child.group = p.group || child.name;
+        if (p === root && groups.has(child.group)) {
+          const base = child.name + " · " + (child.years || child.role || child.id);
+          child.group = base;
+          let n = 2;
+          while (groups.has(child.group)) child.group = base + " (" + n++ + ")";
+        }
+      }
+      if (!groups.has(child.group)) groups.set(child.group, palette[groups.size % palette.length]);
+      child.color = groups.get(child.group);
+      order.push(child);
+    }
+  }
+  if (order.length !== people.length) return;
+  const events = [];
+  for (const row of document.querySelectorAll("tr[data-person][id]")) {
+    const person = byId.get(row.dataset.person);
+    if (!person || row.cells.length < 2) continue;
+    const event = {
+      person, row, year:number(row.dataset.year), label:row.cells[1].textContent.trim(),
+      date:row.cells[0].textContent.trim(), place:words(row,".place"),
+      lat:number(row.dataset.lat), lon:number(row.dataset.lon)
+    };
+    event.mapped = !!event.place && event.lat !== null && event.lon !== null &&
+      Math.abs(event.lat) <= 90 && Math.abs(event.lon) <= 180;
+    person.events.push(event);
+    events.push(event);
+  }
+
+  if (people.length === 1 && !events.some(e => e.mapped || e.year !== null)) return;
+
+  function el(tag, cls, text) {
+    const item = document.createElement(tag);
+    if (cls) item.className = cls;
+    if (text) item.textContent = text;
+    return item;
+  }
+  function button(text, action, cls) {
+    const b = el("button", cls, text);
+    b.type = "button";
+    b.onclick = action;
+    return b;
+  }
+  function link(text, target, cls) {
+    const a = el("a", cls, text);
+    a.href = "#" + encodeURIComponent(target.id);
+    a.onclick = () => { if (drawer.open) drawer.close(); };
+    return a;
+  }
+  function dot(color) {
+    const mark = el("i", "dot");
+    mark.style.setProperty("--branch", color);
+    return mark;
+  }
+  function line(control, title, detail, color) {
+    control.className = "line";
+    if (color) control.append(dot(color));
+    const name = el("bdi", "", title);
+    control.append(name, el("span","",detail));
+    return control;
+  }
+  const explorer = el("section","explorer");
+  explorer.id = "explorer";
+  explorer.setAttribute("aria-label", labels.family);
+  const nav = el("nav"), views = el("div","views");
+  nav.setAttribute("aria-label",labels.family);
+  nav.append(link(labels.title,document.getElementById("top"),"brand"),views);
+  const stage = el("div","stage"), viewport = el("div","viewport"), tools = el("div","tools");
+  viewport.tabIndex = 0;
+  viewport.setAttribute("role","region");
+  stage.append(viewport,tools);
+  const key = el("div","key"), branches = el("div","branches");
+  key.append(branches,link(labels.report,document.getElementById("report-content"),"read"));
+  const drawer = el("dialog","drawer"), playback = el("div","playback");
+  explorer.append(nav, stage, playback, key, drawer);
+  let mode = "family", active = "", zoom = 1, timer, through = Infinity;
+  let shown = people, filtered = events;
+  const inGroup = e => !active || e.person.group === active;
+  const tabs = new Map();
+
+  function stop() {
+    clearInterval(timer);
+    timer = null;
+    play.textContent = "▶";
+    play.setAttribute("aria-label", labels.play);
+  }
+  function panel(title, ...content) {
+    stop();
+    const header = el("header"), close = button("×", () => drawer.close());
+    close.setAttribute("aria-label",labels.close);
+    header.append(el("h2","",title),close);
+    drawer.setAttribute("aria-label",title);
+    drawer.replaceChildren(header,...content);
+    if (!drawer.open) drawer.showModal();
+    drawer.scrollTop = 0;
+    close.focus();
+  }
+  drawer.onclick = e => {
+    const r = drawer.getBoundingClientRect();
+    if (e.target === drawer && (e.clientX < r.left || e.clientX > r.right)) drawer.close();
+  };
+  function profile(p) {
+    const detail = el("p","",[p.role,p.years,p.status].filter(Boolean).join(" · "));
+    const contents = [detail];
+    if (p.target) contents.push(link(labels.evidence,p.target,"evidence"));
+    for (const event of p.events) contents.push(line(link("",event.row),event.label,event.date,p.color));
+    for (const relative of [p.parent,...p.children].filter(q => shown.includes(q))) {
+      contents.push(line(button("",() => profile(relative)),relative.name,relative.role,relative.color));
+    }
+    panel(p.name,...contents);
+  }
+  function choose(group) {
+    active = group;
+    const included = new Set([root]);
+    if (active) {
+      for (const p of people) {
+        if (p.group !== active) continue;
+        for (let q = p; q && !included.has(q); q = q.parent) included.add(q);
+      }
+    }
+    shown = active ? people.filter(p => included.has(p)) : people;
+    filtered = events.filter(inGroup);
+    branches.replaceChildren();
+    for (const [name,color] of groups) {
+      if (groups.size < 2) break;
+      if (active && name !== active) continue;
+      const b = button(name,() => choose(active ? "" : name));
+      b.prepend(dot(color)," ");
+      if (active) b.append(" ×");
+      b.setAttribute("aria-pressed", name === active);
+      branches.append(b);
+    }
+    if (drawer.open) drawer.close();
+    select(mode);
+  }
+  function groupList() {
+    const list = [el("p","",labels.filter)];
+    for (const [group,color] of [["",root.color],...groups]) {
+      const count = group ? people.filter(p => p.group === group).length : people.length;
+      const option = line(button("",() => choose(group)),group || labels.all,String(count),color);
+      option.setAttribute("aria-pressed",group === active);
+      list.push(option);
+    }
+    panel(labels.groups,...list);
+  }
+  function search() {
+    const field = el("input"), list = el("div");
+    field.type = "search";
+    field.placeholder = labels.query;
+    field.setAttribute("aria-label",labels.query);
+    const fold = value => value.normalize("NFC").toLocaleLowerCase();
+    field.oninput = () => {
+      const term = fold(field.value.trim());
+      list.replaceChildren();
+      for (const p of shown) {
+        if (fold([p.name,p.years,p.role].join(" ")).includes(term))
+          list.append(line(button("",() => profile(p)),p.name,p.years || p.role,p.color));
+      }
+      if (term) {
+        for (const e of filtered) {
+          if (fold(e.label + " " + e.date).includes(term))
+            list.append(line(link("",e.row),e.label,e.date,e.person.color));
+        }
+        for (const source of document.querySelectorAll(".src li[id]")) {
+          if (fold(source.textContent).includes(term)) list.append(link(source.textContent,source,"line"));
+        }
+      }
+      if (!list.childElementCount) list.append(el("p","",labels.empty));
+    };
+    field.oninput();
+    panel(labels.search,field,list);
+    field.focus();
+  }
+  for (const view of ["family","tree","time","places"]) {
+    const tab = button(labels[view], () => select(view));
+    tabs.set(view,tab);
+    views.append(tab);
+  }
+  const records = document.getElementById("records") || document.getElementById("sources");
+  if (records) views.append(link(labels.records,records));
+  if (groups.size > 1) {
+    views.append(button(labels.groups,groupList));
+  }
+  views.append(button(labels.search,search));
+  function select(view) {
+    stop();
+    const previous = new Map();
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      for (const mark of viewport.querySelectorAll("[data-key]"))
+        previous.set(mark.dataset.key, mark.getBoundingClientRect());
+    }
+    through = Infinity;
+    zoom = 1;
+    tabs.get("tree").hidden = shown.length < 2;
+    tabs.get("time").hidden = !shown.some(hasTime);
+    tabs.get("places").hidden = !filtered.some(e => e.mapped);
+    mode = tabs.get(view).hidden ? "family" : view;
+    for (const [name,tab] of tabs) tab.setAttribute("aria-pressed", name === mode);
+    viewport.setAttribute("aria-label", labels[mode]);
+    render();
+    if (previous.size && viewport.animate && previous.size < 400) {
+      // Move the same person between views, fading in the new labels and connectors.
+      for (const mark of viewport.querySelectorAll("[data-key]")) {
+        const from = previous.get(mark.dataset.key);
+        if (!from) continue;
+        const to = mark.getBoundingClientRect();
+        const dx = from.left-to.left+(from.width-to.width)/2;
+        const dy = from.top-to.top+(from.height-to.height)/2;
+        mark.animate([{translate:dx+"px "+dy+"px"},{translate:"0 0"}],
+          {duration:420,easing:"cubic-bezier(.2,.7,.25,1)"});
+      }
+      for (const layer of viewport.querySelectorAll("svg,.caption,.track"))
+        layer.animate([{opacity:0},{opacity:1}],{duration:360});
+    }
+  }
+
+  // Draw only explicit edges, in either a radial overview or generation rows.
+  function svg(tag, attrs) {
+    const item = document.createElementNS("http://www.w3.org/2000/svg",tag);
+    for (const [k,v] of Object.entries(attrs)) item.setAttribute(k,v);
+    return item;
+  }
+  function canvas(w,h,cls) {
+    const plane = el("div","plane " + cls);
+    plane.style.width = w + "px";
+    plane.style.height = h + "px";
+    const drawing = svg("svg",{"aria-hidden":true});
+    plane.append(drawing);
+    viewport.replaceChildren(plane);
+    return {plane,drawing};
+  }
+  function node(plane,x,y,name,detail,color,size,action) {
+    const b = button("",action,"node"), caption = el("span","caption");
+    b.style.left = x + "px";
+    b.style.top = y + "px";
+    b.style.setProperty("--branch",color);
+    b.style.setProperty("--size",size + "px");
+    b.dir = document.documentElement.dir || "auto";
+    b.setAttribute("aria-label",[name,detail].filter(Boolean).join(", "));
+    caption.append(el("bdi","",name));
+    if (detail) caption.append(el("small","",detail));
+    b.append(caption);
+    plane.append(b);
+    return b;
+  }
+  // Keep the whole diagram visible. Crowded names appear on focus or hover.
+  function avoidOverlaps(plane) {
+    const bounds = plane.getBoundingClientRect(), used = [];
+    const boxes = [...plane.querySelectorAll(".node")].map(b => ({
+      b, rect:b.lastChild.getBoundingClientRect(), point:b.getBoundingClientRect()
+    }));
+    function fits(r, self) {
+      if (r.left < bounds.left || r.right > bounds.right || r.top < bounds.top || r.bottom > bounds.bottom)
+        return false;
+      if (used.some(a => r.left < a.right+4 && r.right > a.left-4 &&
+        r.top < a.bottom+4 && r.bottom > a.top-4)) return false;
+      return !boxes.some(other => {
+        if (other.b === self) return false;
+        const x = other.point.left+16, y = other.point.top+16;
+        return x > r.left-7 && x < r.right+7 && y > r.top-7 && y < r.bottom+7;
+      });
+    }
+    for (const {b,rect:r,point} of boxes) {
+      const above = {left:r.left,right:r.right,top:point.top+6-r.height,bottom:point.top+6};
+      if (fits(r,b) || b.classList.contains("central")) used.push(r);
+      else if (fits(above,b)) {
+        b.classList.add("above");
+        used.push(above);
+      } else {
+        b.classList.add("crowded");
+        if (r.bottom > bounds.bottom) b.classList.add("above");
+      }
+      if (r.left < bounds.left) b.lastChild.style.left = bounds.left-point.left+"px";
+      if (r.right > bounds.right) b.lastChild.style.right = point.right-bounds.right+"px";
+    }
+  }
+  function family(w,h) {
+    const radial = mode === "family";
+    const visible = new Set(shown), nodes = order.filter(p => visible.has(p));
+    const levels = new Map();
+    for (const p of nodes) {
+      p.next = p.children.filter(q => visible.has(q));
+      if (!levels.has(p.level)) levels.set(p.level,[]);
+      levels.get(p.level).push(p);
+    }
+    for (const p of [...nodes].reverse()) p.weight = p.next.reduce((n,q) => n+q.weight,0) || 1;
+    const depth = Math.max(1,...nodes.map(p => p.depth));
+    const low = Math.min(...levels.keys()), high = Math.max(...levels.keys());
+    const width = w*zoom;
+    const height = Math.max(h,radial ? 0 : (high-low)*74+142)*zoom;
+    const {plane,drawing} = canvas(width,height,mode);
+    root.x = width/2;
+    root.y = height/2 - 20;
+    root.start = root.next.length === 2 ? -Math.PI/2 : -Math.PI;
+    root.arc = 2*Math.PI;
+    const rx = Math.max(50, Math.min(width-92,(height-135)*1.4)/2);
+    const ry = Math.max(50, Math.min(width*1.25,height-135)/2);
+    for (const p of nodes) {
+      let start = p.start;
+      for (const q of p.next) {
+        q.start = start;
+        q.arc = p.arc*q.weight/p.weight;
+        start += q.arc;
+        const angle = q.start + q.arc/2;
+        const ratio = depth === 1 ? 1 : (q.depth-1)/(depth-1);
+        const firstX = Math.min(rx*.64,Math.max(130,rx/depth));
+        const firstY = Math.min(ry*.62,Math.max(98,ry/depth));
+        q.x = width/2 + Math.cos(angle)*(firstX + ratio*(rx-firstX));
+        q.y = height/2 - 20 + Math.sin(angle)*(firstY + ratio*(ry-firstY));
+      }
+    }
+    if (!radial) {
+      for (const [level,row] of levels) {
+        const gap = width/row.length;
+        row.forEach((p,i) => {
+          p.x = width/2 + gap*(i-(row.length-1)/2);
+          p.y = 30 + (height-160)*(level-low)/Math.max(1,high-low);
+          if (high === low) p.y = height/2-35;
+        });
+      }
+    }
+    for (const p of nodes.slice(1)) {
+      const q = p.parent, mid = (p.y+q.y)/2;
+      const path = radial ? "Q"+(p.x*.54+q.x*.46)+","+(p.y*.46+q.y*.54)+" "+p.x+","+p.y :
+        p.y === q.y ? "L"+p.x+","+p.y :
+        "C"+q.x+","+mid+" "+p.x+","+mid+" "+p.x+","+p.y;
+      drawing.append(svg("path",{d:"M"+q.x+","+q.y+path,fill:"none",stroke:p.color,
+        "stroke-opacity":.46,"stroke-width":1.2,"stroke-dasharray":p.weak ? "4 4" : "none"}));
+    }
+    for (const p of nodes) {
+      const b = node(plane,p.x,p.y,p.name,[p.years || p.role,p.weak && p.status].filter(Boolean).join(" · "),p.color,
+        p === root ? 16 : Math.max(6,13-p.depth*1.6),() => profile(p));
+      b.dataset.key = p.id;
+      if (p === root) {
+        b.classList.add("central");
+        if (!radial && high === 0) {
+          const note = words(document,".subtitle");
+          if (note && note.length <= 145) b.lastChild.append(el("small","summary",note));
+        }
+      }
+      else {
+        b.style.setProperty("--type", Math.max(12,(radial ? 18 : 23)-p.depth*2)+"px");
+        b.style.setProperty("--label", Math.max(84,Math.min(205,radial ? width*.29 : width/levels.get(p.level).length-8))+"px");
+      }
+      if (p.status && !p.weak) b.setAttribute("aria-label",b.getAttribute("aria-label")+", "+p.status);
+    }
+    avoidOverlaps(plane);
+  }
+
+  function dates(p) {
+    return [p.born,p.died,...p.events.filter(inGroup).map(e => e.year)]
+      .filter(year => year !== null);
+  }
+  function hasTime(p) { return dates(p).length > 0; }
+  function time() {
+    // Keep each branch contiguous and the starting person between branches.
+    const rows = [], visible = new Set(shown);
+    function visit(p) {
+      const next = p.children.filter(q => visible.has(q));
+      const split = Math.ceil(next.length/2);
+      next.slice(0,split).forEach(visit);
+      if (hasTime(p)) rows.push(p);
+      next.slice(split).forEach(visit);
+    }
+    visit(root);
+    const years = rows.flatMap(dates);
+    const start = Math.min(...years), end = Math.max(...years);
+    const step = Math.max(1,Math.ceil((end-start)/5));
+    const at = year => (year-start)*20/step;
+    const chart = el("div","time-chart");
+    chart.dir = "ltr";
+    chart.style.setProperty("--row",Math.min(48,Math.max(20,(viewport.clientHeight-64)/rows.length))+"px");
+    const scale = el("div","time-row"), axis = el("div","axis");
+    for (let i=0;i<=5;i++) axis.append(el("span","",String(start+i*step)));
+    scale.append(el("span"),axis);
+    chart.append(scale);
+    for (const p of rows) {
+      const row = el("div","time-row"), track = el("div","track");
+      const name = button(p.name,()=>profile(p));
+      name.dir = "auto";
+      const mark = dot(p.color);
+      mark.dataset.key = p.id;
+      name.prepend(mark);
+      track.style.setProperty("--branch",p.color);
+      if (p.born !== null && p.died !== null && p.died > p.born) {
+        const life = button("",()=>profile(p),"life");
+        life.style.left = at(p.born)+"%";
+        life.style.width = at(p.died)-at(p.born)+"%";
+        life.title = p.name+" · "+p.years;
+        life.setAttribute("aria-label",life.title);
+        track.append(life);
+      }
+      for (const year of new Set(dates(p))) {
+        const matching = p.events.filter(e => e.year === year && inGroup(e));
+        const marker = matching.length === 1 ? link("",matching[0].row,"moment") :
+          button("",()=>profile(p),"moment");
+        marker.title = [p.name,year,...matching.map(e => e.label)].join(" · ");
+        marker.setAttribute("aria-label",marker.title);
+        marker.style.left = at(year)+"%";
+        track.append(marker);
+      }
+      row.append(name,track);
+      chart.append(row);
+    }
+    viewport.replaceChildren(chart);
+  }
+
+  // Natural Earth 1:50m land, simplified in twentieths of a degree. No tiles or geocoding.
+  const land = "M2849 214l26 73 14-2 17 14 22 81 47 26 19 43 18-2 5 22 46 50 9 54-13 56-33 43-27 79-41 8-34 16 4 8-18-18-11 5-5-3 4-9-27 18-43-9-32-22-1-18-16-15 7-4-22 4 6-12-8-17-8 20-16 2 21-33-3-20-43 47-28-48-62-21-105 16-33 14-15 18-73 1-40 22-57-16 0-15 14-6 0-30-50-110 13 6-8-18 15 14-16-37 12-51 3 12 51-37 86-21 27-30-2-19 14-14 12 21 1-26 23 4-6-18 12-1-4-6 10-1 6-17 7 5 1-10 28 1 15 14-3 12 11-12 21 8-5-15 24-39 42-7-15-18 62 20 17-7 4 11 9-9 8 8-20 19-10 32 76 49 25 5 18-31 6-74 15-33zM3566 347l7 15-27 0 4-11 16-4zM3284 405l20 10 35 31-40-20-15-21zM2555 -17l19-14-9 16 13 11-20-2 11 24-15-13-5-28 12-21-6 27zM-509 -1418l-15 9-37-1 9-8 43 0zM2346 -169l38-41 7-16 3 16-48 41zM2438 -237l24 11-23 17-1-28zM2463 -181l-15-15 17-24 6 4-8 35zM2486 -251l25 7 4 23-29-30zM2771 165l-18 3 9-17 13-3-4 17zM2564 57l47 6 5 14-19-10-39 3 6-13zM2456 172l-35 7-25-5 16-9 34 8 12-11-2 10zM2379 190l32 4 5 8-37-12zM2355 163l28 10-47 7 7-13 16 8-4-12zM2121 33l15 18-3 10-30-20 18-8zM437 -1170l22-2 7 3-11 4-8 1-4 5-3 0 4-4-6-2 2-3-3-2zM405 -1570l64 7-7 3 36 5-42 9-37-3 14-9-28-12zM1243 -1617l-22 9-35-3 8-6 49 0zM1006 -1619l28 5-66 12-35-4 73-13zM1005 -1384l-27 9-12-6 13-9 26 6zM465 -781l5 5 13 3 3 9 5 1 1 3-5 0-6-8-8-1-1-2-7-5-8-1 8-4zM689 -712l-29 21-14-8 13-9 30-4zM382 -1157l-6 3 0 4 2 2-15 10 3-4-4-3 1-6 8-6 5 0 2-1 4 1zM252 -1121l-1 8-7 4 4 3-6 2-1 8-4 1-4-9-7 0-3-3-1-5-2-2 6-1 3-4 4 0 1 4 2 1 3-4-2-1 7-3 8 1zM-2467 1477l62 3-15 7-26 1-21-11zM-2549 1469l44 4-12 3 26-1 14 10-72-16zM-2046 1442l135 3-52 6-83-9zM-1487 1462l-4 10-31-9 14-7 21 6zM-3600 -1431l33 0 17 7-50 4 0-11zM-1475 867l-13-2 7-29 13 8-7 23zM-1236 -982l-25-2-29-14 33 4 21 12zM-1222 -919l7 4 9-11 9 7-16 7-16-2 19-26 0 15-12 6zM-1567 -366l40 3 3 5-20 4-23-12zM-3094 -1147l50-5-35 17-15-12zM-2671 -1127l28 17-7-2-3 3 13 5 0 9-34-21 9-2-10-1 4-8zM-2662 -1080l19 1-8 6 18-10-7 18-15-1 7-1-14-13zM3038 86l10 1-6 22-33 16-42-12 30-3 5-10 2 10 14-1 20-23zM2546 168l-57 35-17 2 2-13 30-19 42-5zM2894 813l32 10 38-6-4 46-14-7-9 16-16-1-26-43-1-15zM1867 -1621l90 7-15 2 2 7-67 5-47-7 37-14zM1900 -1602l60 2-7 5 46-2-18 11 18 7-138-11 39-12zM2058 -1585l-10 8 28-6 31 11-121 11 46-26 26 2zM2764 -1522l52 9 14-10 77 12-27 10-34-13 17 15-81 6-43-14 25-15zM2822 -1477l48 12-76-4 28-8zM2923 -1504l46-4 47 5-35 8-58-9zM3454 689l32 16 8 32 17 7-2-14 13 23 23 7 26-6-13 31-16-1-5 19-31 29-13-6 10-24-28-16 17-10 7-20-7-14 7 0-9-3-2-14-10-7 3 9-27-38zM3462 826l25-4-3 15-33 32 11 8-21-3-16 11-9 32-34 16-52-14 37-37 54-25 24-42 8-5 6 0 3 16zM2509 -195l23 50-8 19-10-19-7 33-2-9-23-7 2-20-11-8-5 8-16-7-13 16 6-20 24-15 7 13 34-19-1-15zM2412 -370l33 1 5 27-22 36 7 23 41 6 5 26-29-27 0 14-16-15-23 3 6-17-17-4-7-28 12 3 5-48zM2648 7l34 10 2 29 18 21 56-37 132 47 25 19 0 12 41 18-17 13 33 42 45 24-11 8-51-12-34-39-31-11-17-2-1 15-28 0 24 11-15 12-30-3-21-26-23 7-4-20 2-1 4 1 3-1-12-5-5-25-88-38-2-15-18 21-20-26 35-4 4-10-32 3-7-14-19-3 28-21zM2498 -20l-23 14-71 1-3 16 12 16 19-10 37-1-42 22 30 50-25 7 0-13-14-12 3-15-8-2-8 6 4 53-18 0 1-31-16-27 29-73 17-8 57 10 23-17-4 14zM2147 120l27 16 35 3 8-11 34 11 9 14 28 3 4 19-134-21-53-17 17-19 25 2zM1905 -111l46 7 59 60 11-1 40 33-10 8 22-2-4 18 18 9 6 31 15-4 13 14-6 54-22-6-1 8-60-55-60-100-60-56-7-18zM2309 -99l36-40 5 21 35 11-20 7 6 12-21 5 6 9-15 2 20 26-5 5 24 21-22-2-7 37-25 21 5 12-12 24-25 11-7-18-13 4-13-10-24 12-3-13-29 1-5-34-17-16-1-39 11-11 31 13 6-27 30-8 20-29 29-7zM1379 -1534l-152 28-56 16-38 24-47-1-11-8 55-24-14-3 62-15 173-23 28 6zM1065 -1464l64 0-21 13-2 12 47 24-79-1-6-1 15-6-15-8-39-5 36-28zM2855 -1088l9 49 30 66-13-12-19 1-11 29 21 28-3 6-3-10-14-3-10 16 2-106-11-21 3-22 15-2-4-17 8-2zM2876 -882l31-5-4 14 14 5-38 10-14 18-55-11 13 15-22 7-4-23 11-14 19 0 6-42 43 26zM2825 -827l15 38-21 26-2 49-10 10-10 6 0-15-20 21-3-10-10 10-23 0-5-9 1 15-23 16-11-10 5-12-13-3-49 9-3 9-25-3 40-30 60-2 19-36 9-2-8 8 7 7 21-9 30-34 3-35 9-12 14 7-6-7 9-2zM2687 -685l8 9-11 11-11-5-17 15-15-12 18-15 28-3zM2614 -679l20 7 6 14-26 38 2-14-4 10-9-4 8-29-6-7 2 10-12 3-3-14 22-14zM2439 -499l-24 60-12-34 29-33 7 7zM2218 -400l-17 31-27-2-1-15 12-12 33-2zM1600 -196l14 9 23 41-4 17-19 9-17-17-3-27 8-28 7 2-9-6zM984 242l24 71-4 6-11-9-6 57-43 129-42 15-21-11-16-52 23-50-8-50 10-24 38-6 31-25 0-20 17-8 8-23zM-3181 1596l-56-2-49-9 38-10 67 21zM-1395 1592l-41-3 101-21-60 24zM-904 1576l31 1 13 19-135 20-92-1 19-13 60-12-7-4 11-14 22-11 57-5 49 11-28 9zM-1186 1604l-26 15-73-4-50-9 102 1 21-12 26 9zM-1408 1376l42 42 1 18-19 15-77-2 57-4-29 0 17-7-31-5-33 10-28-6 64-10-17-4 7-2 57 2-27-10 32-5-43-7-8-19 35-6zM-1408 1055l37-1 1 11 24 16 42 13-26 7-108-9 32-1-11-9 6-9 6 14 24 2-22-11 15-11-21-3 1-9zM-1637 -463l41 5 113 55-71 6 9-16-17-2-13-17-62-12 0-9-61 16 17-16 44-10zM358 -1603l88 2 14-8 84 11-65 14-121-19zM336 -1598l92 23-45 7-49 36-54-18 58-8-64-3 69-7-14-2 7-3-73 8-36-14 21 0-24-4-10-12 60-2-23 6 28 4 18-8 30 15-10-14 19-4zM193 -818l-2 35-18 4-9-39 21-7 8 7zM190 -856l1 13-7 15-13-19 19-9zM313 -765l-11 31-53-22 2-5 4-3 3 3 8-3 24 3 6-2 6 0 8-3 3 1zM-1087 -1406l49 14-37 7-23-9 11-12zM-2544 -1013l34 7 44 37-34-5-3-2 6-5 1-3-15 5-20-9 8-5-34-10 8-9-18-2 23 1zM-1469 -394l70 1 32 22-54 6-8 12-12-12-48-3 41-3-6-18-15-5zM-1013 5l45 1-9 22-33 8-3-31zM-62 -1170l-21 18 47 3-30 22 13 2-23 3 43 11 8 17 23 12 4 10-7-3-8 1 18 7-4 9 32 3-1 13-24 13 20 5-140 23 28-23 21 0 14-11-17 7-37-7 23-16-14-5 9-7 30-3-2-17-15-8 11-8-40 4 9-24-13 1 3-6-13 17 11-28-19 1 23-37 38 1zM-165 -1103l42-1 14 14-18 10 1 35-60 15-21-6 9-6-9-2 31-10-22 3 19-13-23-4 10-8-9-9 30 0 8-8-12-1 10-9zM-3596 -1379l89 25 10 7-1 15 17 7 6-4-16-13 55 3 41 18-34 5 6 6-33-4 12 13-17 4 13 8-15 3-46-10-13-13-46-1-11-11 8-7-23 4 7 14-13 9 4-78zM-366 -1323l74-5-10 6 30 12 1 9-102 33-80-9 21-16-49-4 43-4-12-3 13-5-53-2 24-4-11-2 8-7 20 6-9-11 30 8-5 7 10 9 19-17 14 7 13-9 14 9-3-8zM3324 1550l62-1 1 1-52 7-11-7zM1081 -1616l48-4 25 4-73 0zM-3112 -380l-9-15 4-11 21 16-16 10zM-1732 -1420l36-1 2-12-24-7 32-1-27-13 28-2-24-6 77-12 26 19-19 9 13-3-7 11 22-11 25 11-2-9 24 3-18-7 30-3 37 8-17 12 33-7-19 7 10 0-6 10 23-11-7 7 51-2 9 4-29 9 40-4-25 12 12-1-3 7 27-14 32 5-31 11 44-5 13 11-41 5 51 5-52 8 125 32-13 9 32-5 16 8-25 5 11 7-13 8-16-4-3 18-36-16 19-11-28 6-23-13-18 4 11 10-22-6-6 1 41 28 25 1 8 6-11 3 24 12-5 9-11-10 11 17-9 5-76-21 58 30-6 7-101-24-13-7 12-4-37-20-29-5-43 12-26-7 16-17 38 12-7-9 45-4-17-13 44-22-33-29-20-7-35 7 19-10-68-28-7 4 12 4-6 5-51-3 15 7-98-6-12-8-30 4-31-16 46 1-51-8-7-11 27-29 74-8-33 21 9 17 24 11-32 7zM-1390 -1660l166 13-150 21 78-4-145 28 30 1-17 6-110 5 47 9-81-1 83 8-39 4 24 3-56 8-10 12-71 1 81 9-56 14-35-11 6 5-146-1 55-14-24-12 70 9 18-2 20-11-45 10-14-9 27-5-12-7-55 7 15-11 71 0 30-5-53 0 16-1-56-16-2-8 120 13 8-1-58-13 123-11-37-2 36-10-165 19-29-3 66-10-88 10-31-5 55-3 31-5-93 5-8-1 48-9-82-2 133-7-31-4 34-5 110 12-61-11 74-6-23-5 78 8 9-1-31-8 152 0zM-1904 -1438l73 34-15-1 6 4-18 8 50 4-17 3 20 21 19-20 25 9 4 10-9 7 19 15 33-29 17-2-13-22 63 4-8 3 27 6-11 6 14 3-26 6 25 19-3 9-39 14-23-12-6-2-5 3 25 14-57-6 15 8-30 15-46-12-34 0 88 15-21 20-39 1-15 11-58-11 60 17-33 10 8 4-12 1 0 8-13-4 6 3-37 34-4 29 12 15 5-9 18 0 15 29-7 8 44-6 98 32 7 10 59 1 11 57 24 9-4 13 15-4 15 11-7-12 8-5 8 8 9-21-11-35-14-13 38-13 25-24-7-25-32-18 24-27-6-17-12 1 14-15-13-15 89-3 46 26 39 3-4 18-20 1 18 3 8 12-16 11 35 0 1 12-14 5 13-3 8-9 6 10 27-16 7 7 10-20 9 1-8-8 19-9-5 5 27 16-11 3 22 8-14 6 19-2-13 9 26 2-11 8 23 10-23 4 43 20-5 15 17-5 6 2-8 8 12-8 37 12-60 19 1 8 59-18 1 14 28 0 3 16-10 2 13 7-57 18-32 21-128 1-63 40-27-5 24 7-29 26-19 5-42 20 7 4-15 7 23-9 29-22 17-4 15-6 34-26 66-18 19 3 6 11-49 11 40 6-12 12 9 1 6 16 70 19-65 15-24 21-13-6 1-14 55-17-30 0 11-10-7-2-49 16 2 6-21 9-14-3-29 16-17 28 22 13-29-2-2 8-50 13 3-6-2-4-3 29-16 17-12-11 9-10-8 4-2 6 10 21-18 26 6-16-14-15 10-16-14 5 4 23-13-7-5 1 5-8-1-2-5 10 21 10-17-5 16 22-2 1-5-4-12-3 15 9 10 0 9 22-8-17 3 11-19-3 20 8-8 10-18-4 12 14-19 2-11 16-57 30-13 26 28 87-9 31-12 2-32-47 1-28-28-24-25 8-6-12-48 1 0-9-47 8 19 5-6 9 11 12-94-20-18 12-5-6-17 21-16-1-16 27-6-2 12 28-14 69 39 76 29 13 58-6 16-18 8-33 66-12 5 12-18 27-3 28-4-12-6 10 1 34-12 15 79-2 32 15-10 79 35 47 21 3 39-15 25 10 21 22-2-12 25-18 8-27 8-6 9 7 5-11 17 0 34-23 9 8-16 10 7 18-10 17 10 15 11-13-8-25 33-10-10-9 6-6 7 14 25 7 5 13 38-3 22 12 28-9-11-3 48-2-20 4 3 10 39 14-16 15 6 4 23-4 27 17 3 27 13-8 16 25 5-9 52 2 4 11 6-9 53 34 10 39 16 20-42 50-13 4 14 1 21-13 10 21 22-5-7 18 31-38 14-2 55 22-1 29 9-15 1 7 16-8 69 9 56 41 33 5 13 37-10 45-58 72-12-1-6 98-37 86-21 19-52 2-82 46 7 5-8 60-42 53-23 17 29-33-14-8-27 62-30 30-41 5-33-8-12-16 7-15-2-10-7 24 0 13 28 21-5 11 13 21-29 30-83 7-1 42-53-2 1 26 12 7 12-7 4 12-27-1 13 6-19 12-8 29-26 5-13 16 16 19 19 3-8 14 9 2-33 20-9 21-15-5-7 5 12 3-21 29 21 14-48 9-10 23-22-11 12 3 11-14-21 7-5 6-10-4 6-10 25-3-24-1-8 10-11-4 8-3 3-4-18 3-6-11 36 3-1-11-12-5 11 7-18 5-32-27 9-7 10 9 7 3 3-9-7 7-13-13 16-12-2-12-8 8 7-18-12-10 24 3-6-10-19 1 10-2-3-16-28-2 35-26-9 16 13-8-2 15 5-13-3-8 16-1-9-7 14-10-11-9 10-38 7 3-8-10 9-5 1-3-26 5-7-13 14-38-8-37 29-45 15-49-1-74 17-52 11-97-5-62-112-75-56-121-25-37-23-14-4-28 32-41-2-11-9 13-13-10 17-60 24-8 6-23 30-31-8-6 3-48-21-29 13-2-34-17-20 16 9 14-17 6-4-14-51-12-3-13-30-22 3 13-10-6-3-24-38-36 3-9-20 3-58-16-50-41-9-5 7 6-18-8-32 15-139-54-41-33 6-30-12-23-45-48-27-14 2-16-57-49-18-44-38-14 8 38 60 66 18 47 25 17-12 12-41-39-7-27-52-31 19 1 0-15-32-26-36-71-64-26-37-59 9 1-5-10 15-1-29 1-14-18-13-29 6-22-10-27 11-68 16 1-17-3 4-13-17-29 38 5-7 16 12-11-10 15 8 0 8-17-19-23-1-2 6-1 1-2-21-3 7-3-6-9-16 4-3-18-25 7-8-11-24-2 20-11-23 1 8-14 15 6-6-16-22 21 1-22-22-13 24 6-12-12-8 0-12 12-16-9 14-11-16-3 18-21-10 8 1-6-2-7 1-4-10 23-10-8 0-19-21 11 11-13-38-19-4-10 9-5-17-3 3-9-15 2-14-20 5 23-16-3-5-13-17 0 19 12-11 4-64-26 16-6-9-3-94 0-15-7 4-6-24 3-13-5 5-7-34 3 5-5-16 7 6 3-8 4 14 0-10 10-70 15 18-10-16-1 11-19 44-3-19-5 8-7-67 24 7 6-31 17 15 8-101 53-97 25 33-21 28 2 0-10 57-24-1-18 14-15-28 11-6-5 8-3-14 1-3 11-28-13-36 8 10-9-15-24 9-8-15 9 3 5-27 4-29-15 35-7-30-1-21-14 35-31 69-9-11-16 12-7-36 8-69-4-16-11 16-3-39-7 73-19 14 0 2 1-8 7 7 2 53-2-16-3-15-11 5-1 15 10 27 1-131-39 12-11 53-5 33-24 41 1 9-4-14-3 8-3 65-12 17 6-7 5 255 15 159 28-13-8 30-12 10 4-5 5 92-17-48 11-29 14 14 1 18-13 59-6 23-10-6-6 45 23 24-15 4 16 52-9 156 28-24 12 102-4 41 15-10 3 25 14-14-28 44-16-59 6 7-6 44-6 33 17 44 6 78-1-5-5 21 8 9-2-30-12 16-4 28 5-5 5 15-4-8 15 19 10-20-1 12 9-5-7 13 0 3-6-4-15 40-12-23-4 23-12-52-9-10-10 13-7-12-9 26-15zM-1640 -1259l-20 15-18-5 10-9 28-1zM-1898 -1513l27 20-20 0-41-8 34-12zM-2218 -1575l31 8-79 0 48-8zM-2106 -1458l-18-8-15-4 47-2-14 14zM-2020 -1475l78-1-27 17 38 5-1 17-34 0 2 8-19 2-71-28 51-3-8-6 14 0-33-6 20 1-10-6zM-1716 -1317l26 8 49 16 3 13 33 4-16 7-45-14-42 21-7-12-29 2 19-11 9-34zM-1535 -1365l33 2-2 14-40-1 9-15zM-1617 -1473l73 3 22 12-68 3-27-18zM-1954 -1529l-4 14 11 7-13 7-55-6 31-7-72 2 37-4-24-10 7-3 39 11 6-5-27-7 64 1zM-2069 -1586l69 11 20 15-110-6-10-4 33-5-45-7 43-4zM-1884 -1627l107 24 23-4-4 5 18 4-6 6 45 6-51 12-9-6 1 9-15-1-1 8-25-8 11 9-38-1-55-15 57-8-76 1-13-2 27-7-47-8 42 2 8-3-43-2 17-1-8-7 40 3-26-9 40-3-19-4zM-1938 -1535l74 0-7 6 85 3-42 2 50 15 135-8 50 8-15 8 20 3-51 9-31-9-19 8-141-3-32-34-76-8zM-1967 -1575l68 13-41 6-27-19zM-2266 -1556l74-5-25 4 13 7-35 3-27-9zM-2311 -1547l-16 4 8 9-26 8-15-2 2-8-40 19-60-6 76-23 71-1zM-2166 -1521l56 7-12 12-128 14-38-5 67-12-131 0 49-9-40 1 43-5-33-1 37-4-21-3 17-4 118 20-24-18 29-8 11 15zM-1863 -1483l56 6-35 22-42 0 13 6-33 8-9-33 50-9zM-1962 -1397l36 10 21 10-27 8-59-12 30-8-1-8zM-2290 -1452l29-8 36 6-9 8 34-14 44 27 10-5-19-25 35-1 22 8 20 24-2 11 72 25-51 3 7 9 26 0-22 8-75-13-56 15-71 4-14-14-56-4-14-13 111-5-119-7-16-6 62-11-74-5 13-16 36-10 47-5-6 14zM-2430 -1491l80 6 42 15-149 48-60-18 41-35-18-12 64-4zM-1109 -1031l-12 4 5 6-20 29 12-10 14 2-13 8 18 2-2 8 17-9 18 5-10 18 21-5-16 13 4 7 16-9-4 28-11 1 0-10-11 5 6-11-7-8-32 20 20-16-89 0 18-17-16-1 23-9-4-8 23-32 32-11zM-897 -1642l-38-5-12-5 49 2 1 8zM-599 -1671l83 6-124 3-1 2 139-3 72 11-168 11 175 2-39 23 69-17 164 3-106 19 16 2-11 4-73 5 23 16-43 11-12 19 45 0-24 2 47 14-85 4 55 12 6 18-54 2 25 1 3 8 17-7 15 13-62 1 40 9-6 8-34 4-63-12 14 6-55 8 68-5 42 10-5 16-47-19-40 7 37-4 2 8-10 2 65 13-11 7 15-2 5 19-18 2-1-8-18 8-24-15-27-7-24-2 29 8-55 5 8 3-21 8 51 1-23 7 5 1 104-2-86 28-90 13-27-8 4 9-50 31-24 0 4 6-42 11 9-14-17-2 8 3-15 5 6 6-39 3 11 4-30 6 18 11-28 4 20 3 1 8-17 14-15-3 10 5-5 4-21 1 16 3 1 14-19 27-17-2 16 11-16 5-10-2 4-7-24 1 13-9-26 1 4-12-47 9 9-5-31-12 9-10-29-7 10-12-12 5-23-24 26-4-29 0 32-10-17-10 5 8-24 12-13-23 29-9-29 7-17-12 44-17-48 15 4-10 20-5-26-2-2-8 64-3-63 0 12-13 31 3 9-7-45 2 7-6 38 0 1-11 16 0-16-1 16-17-85-13 77 6-21-12 15 0-42-6 26-8-33 2 6-4-10-11 4 9-10 9-33-2 15-16-15-2 17-8-18-3 7-7-16-4-3-12-20 0 20-8-46-16 1-7-96-13-100 5-24-6 28-5-61-8 98-9-62 1-69-15 139-19 33-19-60-4 115-17 5-12 15-3 77 11-53-13 94-7 18 4 2 10 11-13 69 8-29-11 19 0 106 13 8-13-24-6 84 0-103-4 331-12zM-1140 1267l-40 17 4 6-23-1-44 18 8 4-11 6 6 5 29-2-10 7-33-2 1 9-22-8-7 7 7 4-19-1-2 10-14 2-3 15 16 0-12 4 6 5 44-3-16 4 36 29-9 5 18 3-9 8 20 7-20 8 18 3-24 4 31 1-12 11 26 7-2 7-38-3 24 11-21 12 23 0-72 20 19 3-137 24-142 1 38 15 51 3-24 10-131-7-20 2 83 14-57 5-70-16 11 8-10 1 57 21 94-2-7 10-62 2 65 2 26 15 88-4 167 19-76 7 25 8 87-3-44 7 31 9-5 8 39 1 110-25 155-5-5 10 14 1 141-32 304-19-254-27 43-23 103-22 213-18-9-4 26-17 58-9-33-1 5-3-10-6 99-21 10-13-27-7 30 3 12-12 32 14 19-2-1-14 36-3 7 3-10 10 101-2 10 9 194-30 51 11 27-14 101 10 18-7 8 14 33-1 13-12 26 11 20-8 50 12 122-20 8-8-7-15 16-4 38 21 71 9 26-27 127-31 36 15 17-15-15-4 42 3-4-15 66-12 71 15-21 1 7 4-14 7 7 1 268 10 9 14-7 16-15 2 4 10-37 8 40 4-55 54 16 3 80-34 40-35 47 0 68-33 109-22 151-12 146 3 66-16 136 21 29-16 44-6 51 19-32 14 126-9-24 7 134-20 52 15 43-18 57-2 19 8 19-7 168 15 17 5-12 14 40-5 22 15 77 0 7 9 36 1 16-11 32 14 86 10 48 31-4-12 13-3 156 22 8 9-16 5 3 9-35-3 28 7-6 6-62-2 25 9-47 10-11-10 0 13 12 10-40-3-20 17-30 2 38 10-7 22 41 20-10 5 28-3 33 13-88 4-20-7 6 10-22 0-20 15 14 4-40 8 42 1-4 18 65 17-48 6 69-3 77 14-19 4 9 2 238 20 0 113-7200 0 0-113 471 17-20-6 17-1-171-9 28-2-24-10-186-20 296 15 129-22-34-10 15-5-62-8 10-3 171-6-52-10 48-11-158-21-7-2 43-8-80-6 6-17 166 14 31-7-13-7 66 2-26-14-57-3 84 1-19-6 57-11 54 4-7-4 117-17 403-4 12-12 25 11-15 11 48-4 1-12 27 3-21 17 256 0-86-28 79-4-80-6-4-12 244 12 42-12 12 2-4 9 124 12 18-2 2-10 17 3-2-9 33 11 39-1-4 8 155-14 33-6 16-15-37-53 35-6-9-6 14-26-17 0 1-9 20 4 0-12 40-15 15-18 135-34zM360 -1187l10-1 2 1-4 1-2 4-26 9-16 0 12 1 2 2-5 1 2 5-1 6-2 0-1 2 2 6-3 5 1 4-11 17-3 2-4-2-19 1 1 2-4 0-7 4 3 6-4 3-17 1-8-1 1-7-10-11 7 1-3-4 4 0 1-3-10-6-7-11-2 0-1-5-3 0-1-5-5-3 0-5-4 0-2-13 1-2 4 1-11-3-4-4-1-7-1 3-3 2 1 4-5 6-13-2-28 19-28 2-23-11 0-8 10 3 5-3-9-2 10-9-25 8 2-8 35-19-37 17 11-9-11-7 10-5-13-7 41 2 11-5-46 2-8-14 2-2 20 2 15-1-33-4 60-14-27 1 16-8 21 5-9-6 9-9 28 4 15-1-2-2 2-1 12-4-3-2 5-2-3-1-8 3 3 1-2 2-18 5-10-4 20-14 22-8-7 1 1-3 3-2 13-4 3 2 4 0 8-5-10 3-5-2 2-5 9-7 7-1-5-3 17-2 8-2-19 1-1-4 3-4 8-3 7 0-6-2 41-12-18-6 55-13-21-2 35-18 29-7-1 8 13-11-4 12 13-3-3-8 27 1-12-8 27-2 13 7 28-20 21 4-15 14 29-16 2 10 31-13 1 16 13-12 42 10-43 4 18 8 46-4 29 10-6 8 54-3 102 30 5 17-22 11-29 5-63-7-14-4-6 1-2-1 1-1-26-4-4-5-21-1 11 5 8 4 7 0 0 3 9 2-6 2 15 2 12 6 2 4-4 5-4 2 8 8 1 4 2 1-2 1 0 3 4 2 12 1 10 4 4 4 22 4 10-3 2-3-2-4-15-2-12-8-1-3 5-1 2-3 5-1 17 6 35 6 6-3 8-1-3-4-10-7-1-2 1-3 11-3 7-4 16-3 14-8 8 2 13 0 8 3-2 3 6-1 5 3 0-5 8-8-1-6-13-6 8-20-17-8 51 3 16 13-36 9 20 10 12 2 23-4 4-12 18-6 73-9 28-13 14 0-25 15 116-15 1 11 13 2 24-13-16-12 15-5 66 6 86 24 13-12-45-12 8-24-13-7 32-12 23-25 44 1 24 4-19 25 17 10-2 40 20 9-45 31 4 5-51-2 61 11 54-30-7-13 14-9 27-3 16 11-2 13 35 4-26-3 8-10-7-13-77-6-4-12 15-16-25-17 38-14-4-13 16 4-6 23 9 4 51 6 14 0-59-19 43 0-16-4 22-6 92 14-19 22 17-6-6 14 8 2 13-9-12-11 8-12-54-16-5-21 126-7-22 9 0 2 18 5-16-6 33-8-31-10 25-1-29-6 33-7-9-3 143-16-26-1 8-2 108-3 22 4-4 5 6-3 0-4-21-7 56 1-14-9 62-17 41 7-37 6 65 3-21 9 94-4 55 16-6 7-22-6 26 8-17 9-155 44 114-19-24-1 12-4 56 2 9 11-7 10 3 4 7 0-9-3 17-16 88 0 26 12 56 2 21-6-4-9 23-2 91 13-10 4 13 4-17 3 18 9-31-6 65 33 33-24 21 10 48-3 37 9 6-9 35 2-13-9 17-5-21-3 39-5-6-6 109 9-36 6 48-3-33 12 41-13 45 4 10 5-22 4 72 17 124-2 24 9-1 14 21 4 9 14-10 7 14-7 0-10 33-6 93-1 35 19 19-1 9-6-17-10 7-9 108 4 82 18 0 79-30 9-32-10-11 1 17 4-23-2-30 5 30-4 44 11 4 16 22 16-9 9-42-10-83 27-50 30-22-13-60 15 2-13-28 13-24-4-36 39 26 6-10 11 12 20-10 4 4-9-8 0-11 8-8 12 8 15-41 11 0 21-32 2-7 25-27 17-24-85 9-30 17-22 29-4 75-49 33-9 10-28 24-4-41-1-5 20-59 18 5-8-12 2 10-19-64 4-56 37-3 6 20 7-76 6 18-6-52-11-18 10-123 0-147 86 31 7-2 16 19-10-8 15 26-8-2 8 5-15 22 1 31 19-10 4 13 18-20 28-8 48-92 91-47 23-27-11-41 31-1 17-43 21-3 12 40 43-4 37-53 18-5-17 9-14-12-18 17-4-7-17-39-7 17-11-8-2 4-15-20-9-64 25 13-13-11-3 20-19-8-9-57 35-24 1-3 15 26 7 7 18 29-14 38 9-6 11-43 13-21 27 22 12 12 32 20 17-27-6-9 3 13-1 24 22-34 13 38 8-12 7 9 0-10 7 3 17-17 6-13 27-10-3 6 9-15 5 9 2 0 12-35 19-28 30-36 4-8 9-15-16 1 18-63 17-1 21-14-12 6-12-27-8-38 18-22 41 64 71 13 56-9 25-48 18 0 12-9-7 8 11-14-7 6 12-21 15-7 1 6-29-29-10-1-12-8 5-11-26-34-9 1-16-19 2-15 82 12-1 11 42 22 7 34 32 5 46 15 32-14 0-44-31-24-71-36-36 12-69-23-97-18-17-2 14-11-1-16 21-1-8-14 4 1-12-10 10 8-31-11-35-2 8-9-9 10-2-34-27-9-31-7-11-11 6-7-20-7 35-5-12-9 14-1-11-3 12-6-8-6 10-2-10-11 9 2-10-5-4 0 10-22 12-2 19-30 11-60 64-39 17-9 108-18 15 9 7-20 2-18 20-19-16-64-151-14-68-1-32 10-6-11 1 5-11-12 0-4 22-30 6-31-29 25-5 6-11-34 1-8-10 8-6-25-1-22-34-101 10-72-11-21-30-42 13-61-27-31-47-21-6-3 9-17 1-6 12 49 55 13 37 4-24 11 2-5 31 16 8 41-4 45-44 5 38 42 19 21 24-27 38-12 3-1 25-46 23-9 16-49 12-8 16-71 32-94 29-14-13-19-84-31-46-29-24-17-55-18-12-47-75-12 0 7-30-15 36-35-44 4 20 63 100-2 20 23 19 12 64 22 15 19 50 34 19 43 45-16 17 48 21 117-31 9 3-4 28 3-2 4 3-9 1-59 117-154 143-21 40-9 28 15 19-5 29 9 31 17 13 5 83-20 33-104 65 18 52-2 37-53 30-8 57-91 91-46 20-60-1-51 16-33-12-10-27 10-7-3-15-65-109-10-77-53-89-1-43 42-96-17-40 8-14-22-45 15-5-16-1-71-104 12-5 1-14 9 6 4-3-14-7 13-51-5-19-14-1-15-16 1 7-31-3 2 7-15 1-13-26-35-20-114 37-24-12-42 3-45 17-14-5-85-56-24-51-34-25 6-15-17 3-17-13 7-3-6-17 7 4 19-4-20 2-22-28 20-20 9-36-8-36 6-18-18-12 24-60 59-81 55-30 19-63 47-28 20-37 12-2 13 14 55 2 63-28 169-17 14 12 15-2-13 12 12 20-21 21 5 9 98 27 10 19 65 23 21-10 2-28 31-15 72 28 76 14 41-15 30 11 38-11 30-59-4-35 8-10-30 0-38 15-31-15-31 13-15-11-28 0 14-7-20 1 0-20-19-6 2-1 0-5 1-1 3 2 1 4 2-1 2 1 6-2-5-1-3-4 5-4-4-1 1-3-3-4 4-5-16 2 2-11 11-8 11-1 4 3 5-1 2-1-2-2 2 0 3 0-1 3 21-1 1 0-5-3 3-2 18-2-10-1-5-3-1-1 2-4 42 2 4-4 17-9 22-5 27 1 5-2 3 0-1 3 4 3 5 2 10-1 3 5 4 4 8-2 5 3 27 6 21-4 7 2 9 1 23-9 6-6 1-5-7-16-31-14-23-17-10-2-7-6-7 0-6-5-11-4 6-3-5-1 3-2 7 4 9-3-1-3 7-9 1-1 2 2 2-3 6 0-8-6-4 0-3-5 15 0-1-3 16-5-1-4-11 2-2 0 4-2-3 0-8 3-13 1-15 7-5-1-14 3-9 4-4 5-4 1 6-4-1-3-8 5 0 4 3 6 9 8 14-3 9 1-4 7-11 1-8-2-7 6-13 2-3 3-8 3-9-3 3-7-1-4-13-5-6 0-2-1 23-11-1-3-3 1-5-3-14 2-13-4-1 0 4-3-9-2 16 2 5-3-5 1-6-2-2-7-4-4 3 5-1 6-6 0 0-3-3 3-12 2-3 6-9 8-11 3-1 2 3 5-4 10-10 2 1-5-3 1-3 8 2 0-5 5-2 16-2 2-6 0-4 4-1 9-8 6 10 8 0 4 4 6 17 6-2 5-16-2-13 3-5 5-10 4-11 8 1-4 11-7-14 1-5-5-15-3-6 3-6-2-8 5-7-1 2 7 7 1 3 4-9-4-3 0 4 5 0 3-6-5-4-1 0 3 4 3 0 1-5-2-2-4-8-4-1-2 1-2-5 2-1 9 15 18-4 1 0-3-5-1-1 1 1 2 1 2 2 0-10 4 14 4 9 6 5 1 1 3 0 9-10-7-9 3 9 9-15-2 8 22-9-7-5 6-7-11-4 6-16-23 6-6 5 0 3-3 22 6 4 0 1-3-15-5-2 2-7-1-10 2-2-4-1 3-2 0-9-10 3-2 4 1 0-3-6 1-10-7-9-14-9-5-2-2 3 0-2-5 2-6 0-9 3-8-8-3-6-6-5-3 0-1-3 0-14-7-15-4 13 3-16-11-10-3-8 1-1-3-15-10-2-2 7 0-9-7-2-2-1-8-6-4-5-1-7 10-2 0-4-5-3-8 6-3-3-2-4 1-5-1-3 2-16 4 0 4 5 6-2 3-2-1-1 3 3 10 6 4 17 9 9 17 11 9 12 6 20 1 0 3-5 3 0 2 41 17 10 9 1 2-3 6-5-3-5-7-9-1-4-3-5 1-6 6-3 8 12 7 1 8-11 4-1 8-5 3-5 6-8-2 0-3 5-6 0-2 6-3 0-4-2-1-8-20-15-5 0-4-4-4-8 1 2-3-8-1-6-9-13 0-9-4-20-17-7-2-3 0 0-3-9-8-4 0 0-5-4-6-2-9-29-9-53 27-41-11-16 8 0 25-51 23-21 26 11 15-46 39-45 2-26 13-24-25-43 5 7-27-12-5 5-2 4-7-14 6 16-39 0-30-10-18 30-12 114 8 10-4 8-40 5 3 3 6 3 2-12-26-19-11 7-7-51-12-8-15 66-2-9-21 45 5-4-5 24-8 7-17 50-9-16-3 16 2-4-10 30-26 33-1 9-8 17 6 2-10 24 7-23-15-1-22-9-4 0-20 21-2-2-7-17 6 7-7 40-13-3 4 2 2-1 4-4 5 0 8 13 3-4 4-4 1-2-2-3 2-2 7-4 2-8 5 8 17 1 1-4 3 6-1 1 2 11 2 5-2 1 2-5 4 1 2 11 1 8-4 6 0 10-6 9 1 8 5 5 0 5 7 13 3-1-3-12-2-2-5 11 5 36-8 7-5 14-4 17-2 13 3 1 1-7-2 4 6 4 2 11-1 9-5 2-5 9-1 6-3 6-6 2-4-1 5-9 7 12 1 1-10-4-7 0-17 0-3 6-4 2-6 6-5 16-3 12 8 3 4 7 3 6-1 9-5-2-11 5-11-4-1-5 3-7-2-5-6 4-3-4 0-1-2 1-2 0-4 12-2-1-1 7-2 21-1 1-3 48 5 3-3 0-5 6 2 3-3 9 0 4-3 19 3 1-2-9-5-13 0-8-4-3-3 2 1 1-2-3-2-21 5-5-2-13 3 0-4-3 4-9-1 2 2-6 2-2-2-24 7-20 0-9 4-1-1 5-3-6-4-3 3-6 0 0-2 3-2-2-1 2-2-15-2-1-2-4 1-3-1-2-7 4-11-1-1 2-1-7-8 2-6-4-2-1-4 7-9 4 0-2-3 15-2-1-3 2 0-1-1 2 0 3-3 21-8 19-15 15-1-1-2 2-1-2-3 2-7-14-3-1-2 1-2-5 1-14-1-12 2-7-2-4 1-3-1-3 5-3 0 1 1-5 0 0 3-7 0 1 3-4-1 3 3-8 7 7 7-10 5-5 7-17 5-4 3-7-1-6 5-9 1-1 3-5 1 4 0-1 2-6 2-5-1 1 3-1 1 3 1-8 3-5 0 1 2 4 2-3 2-3 6 2 3-5 0-1 2 2 18 7 1 1 2 6-1 4 4 8 3 0 2 5 1 4 5-20 10zM1024 -942l-26 10-11 2 0 2-3 0 1 2-11 4 1 4-5-1-7 4-9 1-1 2-4-2 2 3-4 7-5 8-2-2-5 5-1 4 6 2 6 5 3 11 4-7-3 8-1 9 5 5 1 2 13 15 8 6 13 17 7 4 8 2 3 4-9 0-7 2-5 12 1 5-4 6-3-2-1 1-2 6 0 8 5 15 53 21 44-4-2-43-3-5-7-3-4 2-1-4 3-3 7 1-3-2 1-5-10-2 1 5-5-6-1-7 4-13 4 5 9 0 5 3 11-1-2-3 8 0 0-4-12-9-5-12-2-1-12 1-4 2-3 6 2 1-1 9-8-14 0-4 4-9-1-4-14-2-6-6-6 0 0-7-9-14-12-4 1-4 2 0 9-1 7 3 7-1-5-1-6-6 8-9 21-1 15 1-9-4 8-13-2-6 2-3-5-6-8-1-7 3-19-5z";
+  const play = button("▶",() => {
+    if (timer) { stop(); return; }
+    if (+slider.value === +slider.max) slider.value = 0;
+    slider.oninput();
+    play.textContent = "Ⅱ";
+    play.setAttribute("aria-label",labels.pause);
+    timer = setInterval(() => {
+      slider.stepUp();
+      slider.oninput();
+      if (+slider.value >= +slider.max) stop();
+    },900);
+  });
+  const slider = el("input"), yearLabel = el("output");
+  slider.type = "range";
+  slider.min = 0;
+  slider.setAttribute("aria-label",labels.year);
+  playback.append(play,el("span","",labels.year),slider,yearLabel);
+  function places(w,h) {
+    const mapped = filtered.filter(e => e.mapped);
+    const years = [...new Set(mapped.map(e => e.year).filter(y => y !== null))].sort((a,b)=>a-b);
+    playback.hidden = years.length < 2;
+    slider.max = years.length;
+    slider.value = through === Infinity ? years.length : years.indexOf(through);
+    const width = w*zoom, height = h*zoom;
+    const {plane,drawing} = canvas(width,height,"map");
+    const lats = mapped.map(e=>e.lat), lons = mapped.map(e=>e.lon);
+    const west = Math.min(...lons), east = Math.max(...lons), north = Math.max(...lats), south = Math.min(...lats);
+    const cx = (west+east)/2, cy = (north+south)/2;
+    const aspect = Math.max(.25,Math.cos(cy*Math.PI/180));
+    const scale = Math.min(width*.78/Math.max(4,(east-west)*aspect),height*.66/Math.max(3,north-south));
+    const x = lon => width/2+(lon-cx)*scale*aspect;
+    const y = lat => height/2-(lat-cy)*scale;
+    drawing.append(svg("path",{d:land,transform:"translate("+x(0)+" "+y(0)+") scale("+
+      scale*aspect/20+" "+scale/20+")",fill:"#eff2f3",stroke:"#dce3e5","stroke-width":1,
+      "vector-effect":"non-scaling-stroke","fill-rule":"evenodd"}));
+    function marks() {
+      yearLabel.textContent = through === Infinity ? labels.allYears : String(through);
+      slider.setAttribute("aria-valuetext", yearLabel.textContent);
+      plane.querySelectorAll(".node").forEach(n => n.remove());
+      const clusters = [];
+      for (const e of mapped) {
+        if (through !== Infinity && (e.year === null || e.year > through)) continue;
+        const px = x(e.lon), py = y(e.lat);
+        let cluster = clusters.find(c => Math.hypot(c.x-px,c.y-py)<27);
+        if (!cluster) {
+          cluster = {x:px,y:py,items:[]};
+          clusters.push(cluster);
+        }
+        cluster.items.push(e);
+      }
+      for (const c of clusters) {
+        const places = [...new Set(c.items.map(e => e.place))];
+        const title = places.length === 1 ? places[0] : places[0]+" +"+(places.length-1);
+        const colors = c.items.map(e => e.person.color).sort();
+        const b = node(plane,c.x,c.y,title,c.items.length > 1 ? String(c.items.length) : "",
+          colors[0],Math.min(32,10+6*Math.sqrt(c.items.length)),
+          () => panel(places.join(" · "),...c.items.map(e =>
+            line(link("",e.row),e.person.name+" · "+e.label,e.date,e.person.color))));
+        const slice = 100/colors.length;
+        b.style.setProperty("--branch","conic-gradient("+colors.map((color,i) =>
+          color+" "+i*slice+"% "+(i+1)*slice+"%").join(",")+")");
+        b.dataset.key = c.items[0].person.id;
+        b.title = places.join(", ");
+      }
+      avoidOverlaps(plane);
+    }
+    slider.oninput = () => { through = years[+slider.value] ?? Infinity; marks(); };
+    marks();
+  }
+
+  function render() {
+    viewport.dir = "ltr";
+    playback.hidden = mode !== "places" ||
+      new Set(filtered.filter(e=>e.mapped && e.year !== null).map(e=>e.year)).size < 2;
+    const w = viewport.clientWidth, h = viewport.clientHeight;
+    if (!w || !h) return;
+    tools.hidden = mode === "time";
+    viewport.className = "viewport " + (mode === "time" ? "" : "pan");
+    if (mode === "time") time();
+    else if (mode === "places") places(w,h);
+    else family(w,h);
+    viewport.scrollLeft = mode === "time" ? 0 : (viewport.scrollWidth-w)/2;
+    viewport.scrollTop = mode === "time" ? 0 : Math.max(0,(viewport.scrollHeight-h)/2);
+    minus.disabled = zoom <= 1;
+    plus.disabled = zoom >= 8;
+  }
+  function changeZoom(factor) {
+    const x = (viewport.scrollLeft + viewport.clientWidth/2)/viewport.scrollWidth;
+    const y = (viewport.scrollTop + viewport.clientHeight/2)/viewport.scrollHeight;
+    zoom = Math.min(8,Math.max(1,zoom*factor));
+    render();
+    if (factor) {
+      viewport.scrollLeft = x*viewport.scrollWidth - viewport.clientWidth/2;
+      viewport.scrollTop = y*viewport.scrollHeight - viewport.clientHeight/2;
+    }
+  }
+  const minus = button("−",()=>changeZoom(1/1.5),"zoom");
+  const plus = button("+",()=>changeZoom(1.5),"zoom");
+  minus.setAttribute("aria-label",labels.out);
+  plus.setAttribute("aria-label",labels.in);
+  tools.append(minus,button(labels.reset,()=>changeZoom(0)),plus);
+  let drag;
+  viewport.onpointerdown = e => {
+    if (e.pointerType !== "mouse" || e.button !== 0 || e.target.closest("button,a")) return;
+    viewport.setPointerCapture(e.pointerId);
+    drag = [e.clientX+viewport.scrollLeft,e.clientY+viewport.scrollTop];
+    viewport.classList.add("drag");
+  };
+  viewport.onpointermove = e => {
+    if (drag) viewport.scrollTo(drag[0]-e.clientX,drag[1]-e.clientY);
+  };
+  viewport.onlostpointercapture = () => { drag = null; viewport.classList.remove("drag"); };
+  document.querySelector(".report-shell").before(explorer);
+  const top = document.querySelector(".report-topline");
+  if (top) top.prepend(link(labels.family+" ↑",explorer,"return"));
+  const back = document.querySelector('.report-footer a[href="#top"]');
+  if (back) back.href = "#explorer";
+  choose("");
+  let size = "";
+  new ResizeObserver(() => {
+    const next = stage.clientWidth + "x" + stage.clientHeight;
+    if (next !== size) render();
+    size = next;
+  }).observe(stage);
+})();
+</script>
 </body>
 </html>
