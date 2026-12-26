@@ -149,6 +149,8 @@ Insufficient data, dependent sources or an unresolved conflict.
 
 Status describes the result of verification. Keep useful `single-source` or `unresolved` findings and interim conclusions while seeking distinguishing evidence and exploring other branches.
 
+Before raising statuses across a report or branch, consider an independent pass if a reader is available and delegation is authorized. Give the reader the originals and the list of claims without the author's conclusions, and ask for errors and overstatements. In one contributor's case such a pass found 18, including two premature `corroborated` statuses and a wrong name attached to an unnamed child. The pass checks the work; it adds no independent chain.
+
 ## The `confidence` field
 
 Use qualitative `low`, `moderate` or `high` and always explain in `rationale`. Confidence is neither status nor a probability. Avoid percentages and increases based on dependent copies. Audit warns on nonempty values outside that scale.
