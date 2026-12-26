@@ -10,6 +10,7 @@ Pages and descriptions below were read on 26 December 2026. PDF links were check
 |---|---|---|
 | 1782–1858 | Revision lists (§4) | Lutheran personal books and parish registers |
 | Early 19th century to 1926 | Surname index for Lutherans (§3), Saaga by parish for others (§2) | AIS for files outside Saaga (§6) |
+| 1897 | Census fragments for some Livland districts (§4) | Personal books for the same parish |
 | 1926–1949 | Family registers (§5) | Personal books up to 1940, incomplete after 1926 |
 | 1940–1991 | Memento volumes and Memoriaal (§7) | Archival file cited in the entry |
 | Burial, any period | Kalmistuveeb and war graves (§8) | Cemetery manager |
@@ -37,6 +38,12 @@ The [church book section](https://www.ra.ee/dgs/explorer.php?tid=1&tbn=1&lev=yes
 | armulaualiste nimekiri | Communicants | Presence of confirmed adults; usually no ages or unconfirmed children |
 | pihileht | Orthodox confession list | Household and presence in a year |
 
+### Estonian congregations in St Petersburg Governorate
+
+Church books of Estonian settlers there may be in Russian archives. [E-Archive](http://earchive-estlatrus.eu/) was a joint portal of Estonian, Latvian and St Petersburg partners, built in 2012–2014. Its [project page](https://web.archive.org/web/20211227094434/http://earchive-estlatrus.eu/about-project) describes 19th-century documents on Estonia, Riga, Vidzeme, Latgale, St Petersburg and the Pskov and Leningrad regions. Church books were one of its document types.
+
+The portal timed out on 26 December 2026. An [archived catalogue page](https://web.archive.org/web/20220126220607/http://earchive-estlatrus.eu/collections) from January 2022 opens, but no archived images were found or tested. Use the catalogue to recover a call number, then look for the file at its holder. For example, a search result for the portal described births of 1907–1917 in the Estonian congregation at Teshkovo, Gubanitsy (Губаницы) parish, as ЦГИА СПб ф. 2294 оп. 1 д. 211. The file was not opened. Fond 2294 collects Lutheran registers of St Petersburg and its governorate.
+
 ## 3. Surname index to Lutheran personal books
 
 The [Nimeregister](https://nimeregister.ra.ee/) searches surnames and links to Saaga. It indexes **personal books of Lutheran parishes, not birth, marriage and death registers**. Its [overview](https://nimeregister.ra.ee/about.php) sets these limits:
@@ -52,7 +59,7 @@ To see whether a book is indexed, look for the green «Nimeregister» link besid
 
 An index entry is a locator. Read the page, then confirm births, marriages and deaths in the parish registers.
 
-## 4. Revision lists
+## 4. Revision lists and the 1897 census
 
 The [Saaga section «Hingeloendid»](https://www.ra.ee/dgs/explorer.php?tid=34&tbn=1&lev=yes&hash=66780e5ee06887df13afe5a36a19dbfe) holds the local counterpart of ревизские сказки. The main collections are EAA.1864 (Estland) and EAA.1865 (Livland). A few manor and family fonds are listed beside them. Lists are arranged by parish, manor, village and family, and give family members, farmhands, status and age.
 
@@ -63,6 +70,19 @@ The [Saaga section «Hingeloendid»](https://www.ra.ee/dgs/explorer.php?tid=34&t
 The index covers 106 parishes. Its authors report nearly complete survival for northern Estonia and gaps in older lists for the south. It omits files with only transfer sheets and later township membership lists. Further lists may sit in township, manor or court fonds.
 
 In northern Estonia surname-giving books date from 1835. An earlier list may have no surname to search. Follow the manor, farm, given names and ages, and keep the link to a later surnamed family as a separate claim.
+
+### 1897 census fragments held in Riga
+
+The [census section of Raduraksti](https://raduraksti.arhivi.lv/collections/1:8), the Latvian State Historical Archives site, lists files 249–252 for districts now in Estonia. Titles are in Latvian and use Latvian place names.
+
+| Section | Files listed |
+|---|---|
+| [Pērnavas apriņķis](https://raduraksti.arhivi.lv/collections/1:8:2554) (Pärnu) | Pärnu town and rural townships (249, part 1); townships of Pärnu and Saaremaa districts (249, part 2) |
+| [Ārensburgas apriņķis](https://raduraksti.arhivi.lv/collections/1:8:2555) (Kuressaare, Saaremaa) | Files 249 (part 2), 250, 251 and 252, including Leisi and Abruka |
+| [Tērbatas apriņķis](https://raduraksti.arhivi.lv/collections/1:8:2556) (Tartu) | Townships of Tartu and Saaremaa districts (250) |
+| [Veru apriņķis](https://raduraksti.arhivi.lv/collections/1:8:2557) (Võru) | Correspondence of the Võru census commission and lists of people counted in **Saaremaa** district (252, part 1) |
+
+The Võru title does not promise census sheets for Võru residents. No section for Viljandi district or Estland Governorate appeared in the list. Every file title carries an asterisk that the pages read do not explain. Only the listings were checked: images need a free account, and township coverage is unknown. A person missing here has not been shown to be absent from the census.
 
 ## 5. Family registers, 1926–1949
 
