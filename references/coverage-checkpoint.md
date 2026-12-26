@@ -8,6 +8,8 @@ python3 scripts/coverage_checkpoint.py --case-dir /path/to/case \
   --search-log /path/to/case/search-2.csv
 ```
 
+Regenerate stale plans if an anchor was removed or reassigned. When several snapshots share a route marker, an explicit recommendation takes priority over a generic suggestion in either order.
+
 The main `search-log.csv` is always included. Repeat `--search-log` for additional parts with distinct IDs. Supply at least one plan or task list. Transfer specific assignments missing from the plans to a private JSON array like this one. The tool does not parse free-form notes.
 
 ```json

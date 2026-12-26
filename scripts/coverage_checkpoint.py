@@ -96,6 +96,24 @@ def reconcile(rows, targets, person, token, title, locator):
     return attempts, context, outside, mismatches
 
 
+def current_assignments(plans, tasks, anchors):
+    """Check all snapshots before deduplication, keeping the strongest route reason."""
+    rank = {"regional": 0, "terms": 1, "jurisdiction": 2, "cited-host": 3, "gedcom": 4, "archive": 5}
+    chosen = {}
+    for entry in assignments(plans, tasks):
+        scope, kind, _, item = entry
+        person = scope["person"]
+        if person not in anchors:
+            raise ValueError("Unknown person in plan")
+        if scope.get("artifact") and scope["artifact"] not in anchors[person]:
+            raise ValueError("Missing or reassigned anchor artifact. Regenerate the plan from this case")
+        token = item["marker"]
+        if token not in chosen or (kind == "route" and
+                rank[item["reason"]] > rank[chosen[token][3]["reason"]]):
+            chosen[token] = entry
+    return chosen.values()
+
+
 def checkpoint(case, plans, tasks=(), logs=(), full=False):
     _, people = sf.read_register(case / "person-register.csv", "person_id")
     _, artifacts = sf.read_register(case / "artifact-register.csv", "artifact_id")
@@ -104,23 +122,23 @@ def checkpoint(case, plans, tasks=(), logs=(), full=False):
         for person in sf.split_ids(artifact["person_ids"]):
             if person in valid:
                 valid[person].add(artifact["artifact_id"])
+    # Match the planner's anchor rules. A one-way link is usable for planning
+    # only when the artifact has no explicit attribution to another person.
+    unassigned = {a["artifact_id"] for a in artifacts if not a["person_ids"].strip()}
+    anchors = {p["person_id"]: valid[p["person_id"]] | (set(sf.split_ids(p.get("source_artifact_ids"))) & unassigned)
+               for p in people}
     view = sf.coverage_view.build_view([case / "search-log.csv", *logs])
     if any(v["missing_columns"] for v in view["inputs"]):
         raise ValueError("Use full case search log columns")
     rows = [e["row"] for e in view["selected"]]
     targets = {r["search_id"]: set(sf.split_ids(r["target_person_ids"])) for r in rows}
-    counts, checks, seen, linked = Counter(), [], set(), set()
+    counts, checks, linked = Counter(), [], set()
     optional = 0
     persons = set()
-    for scope, kind, title, item in assignments(plans, tasks):
+    for scope, kind, title, item in current_assignments(plans, tasks, anchors):
         person = scope["person"]
-        if person not in valid:
-            raise ValueError("Unknown person in plan")
         persons.add(person)
         token = item["marker"]
-        if token in seen:
-            continue
-        seen.add(token)
         locator = (item.get("locator") or item.get("url") or "") if kind != "archival" else ""
         attempts, context, outside, mismatches = reconcile(rows, targets, person, token, title, locator)
         linked.update(r["search_id"] for r in attempts)
@@ -152,7 +170,7 @@ def checkpoint(case, plans, tasks=(), logs=(), full=False):
         if kind == "task" and locator:
             check["locator"] = locator
         checks.append(check)
-    if not seen:
+    if not persons:
         raise ValueError("No checks supplied")
     relevant = [r for r in rows if persons.intersection(targets[r["search_id"]])]
     fields = ("search_id", "source_or_domain", "result_status", "blocker", "artifact_ids", "next_step")

@@ -83,6 +83,32 @@ class Checkpoint(unittest.TestCase):
         view = cp.checkpoint(self.case, [], [tasks])
         self.assertEqual(view["counts"], {"searched-scope-only": 1, "review-context": 1})
 
+    def test_anchor_must_still_belong_to_target(self):
+        self.scope["artifact"] = "A-1"
+        self.data["citations"][0]["marker"] = cp.sf.marker(self.scope, "citation", "copy.pdf")
+        self.plan.write_text(json.dumps(self.data), encoding="utf-8")
+        cp.checkpoint(self.case, [self.plan])
+        self.write("person-register", [{"person_id": "P-1", "source_artifact_ids": "A-1"}])
+        self.write("artifact-register", [{"artifact_id": "A-1", "person_ids": ""}])
+        cp.checkpoint(self.case, [self.plan])
+        for rows in ([], [{"artifact_id": "A-1", "person_ids": "P-10"}]):
+            self.write("artifact-register", rows)
+            with self.assertRaisesRegex(ValueError, "anchor"):
+                cp.checkpoint(self.case, [self.plan])
+
+    def test_new_citation_survives_either_plan_order(self):
+        url = "https://example.org"
+        self.data["routes"] = [{"url": url, "label": "Portal", "reason": "terms",
+                                "marker": cp.sf.marker(self.scope, "route", [url, "Portal"])}]
+        self.plan.write_text(json.dumps(self.data), encoding="utf-8")
+        second = self.case / "fresh.json"
+        self.data["routes"][0]["reason"] = "cited-host"
+        second.write_text(json.dumps(self.data), encoding="utf-8")
+        for paths in ([second, self.plan], [self.plan, second]):
+            view = cp.checkpoint(self.case, paths)
+            self.assertEqual(view["optional_routes"], 0)
+            self.assertEqual([c["reason"] for c in view["checks"] if c["kind"] == "route"], ["cited-host"])
+
     def test_optional_routes_and_stale_scope(self):
         url = "https://example.org"
         self.data["routes"] = [{"url": url, "label": "Portal", "reason": "regional",
