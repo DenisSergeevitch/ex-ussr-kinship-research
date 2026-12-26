@@ -1,6 +1,6 @@
 # ex-USSR Kinship Research
 
-![ex-USSR Kinship Research のカバー画像](docs/cover.jpg)
+[![家系図、史料、年表、地図を含むレポートのサンプル動画（MP4）](docs/report-demo.gif)](docs/report-demo.mp4?raw=true)
 
 Languages: [English](README.md) / [Русский](README.ru.md) / [Беларуская](README.be.md) / [Қазақша](README.kk.md) / [Українська](README.uk.md) / [Polski](README.pl.md) / [Deutsch](README.de.md) / [Română](README.ro.md) / [Eesti](README.et.md) / [Latviešu](README.lv.md) / [Lietuvių](README.lt.md) / [ქართული](README.ka.md) / [Հայերեն](README.hy.md) / [Azərbaycanca](README.az.md) / [Кыргызча](README.ky.md) / [Тоҷикӣ](README.tg.md) / [Türkmençe](README.tk.md) / [O‘zbekcha](README.uz.md) / [日本語](README.ja.md)
 

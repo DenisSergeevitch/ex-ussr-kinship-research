@@ -1,5 +1,9 @@
 # Release history
 
+## 1.86.0 — 2026-12-26
+
+- Preview the interactive family report in all 20 README languages. The looping header shows a fictional family, relationship evidence, a timeline and a map. Select the preview to open the MP4.
+
 ## 1.85.0 — 2026-12-26
 
 - Open standalone HTML reports with an interactive family overview. Explore generations, filter branches and search people, events and sources. Follow a relative to the evidence for that relationship.

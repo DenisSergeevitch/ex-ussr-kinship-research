@@ -1,5 +1,5 @@
 skill: ex-ussr-kinship-research
-version: "1.85.0"
+version: "1.86.0"
 
 should_trigger:
   - "Помоги доказать, что Иван Петров из метрической записи 1897 года — мой прадед."
