@@ -109,6 +109,14 @@ class Checkpoint(unittest.TestCase):
             self.assertEqual(view["optional_routes"], 0)
             self.assertEqual([c["reason"] for c in view["checks"] if c["kind"] == "route"], ["cited-host"])
 
+    def test_archive_review_flag_survives_replay(self):
+        token = cp.sf.marker(self.scope, "archival", "source-key")
+        self.data["archival_citations"] = [{"key": "source-key", "locator": "ГАСО",
+                                           "marker": token, "verify_repository": True}]
+        self.plan.write_text(json.dumps(self.data), encoding="utf-8")
+        view = cp.checkpoint(self.case, [self.plan])
+        self.assertTrue(next(c for c in view["checks"] if c["marker"] == token)["verify_repository"])
+
     def test_optional_routes_and_stale_scope(self):
         url = "https://example.org"
         self.data["routes"] = [{"url": url, "label": "Portal", "reason": "regional",

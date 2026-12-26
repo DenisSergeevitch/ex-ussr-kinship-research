@@ -164,7 +164,7 @@ def checkpoint(case, plans, tasks=(), logs=(), full=False):
             check["other_or_unassigned"] = outside
         if suggestion:
             check["suggestion"] = True
-        for key in ("after_review", "reason", "url", "finding_aid", "ambiguous"):
+        for key in ("after_review", "reason", "url", "finding_aid", "ambiguous", "verify_repository"):
             if key in item:
                 check[key] = item[key]
         if kind == "task" and locator:
