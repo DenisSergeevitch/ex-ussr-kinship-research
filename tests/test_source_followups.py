@@ -125,6 +125,14 @@ class Followups(unittest.TestCase):
         self.assertFalse(any("ф. 51" in r["label"] for r in data["routes"] if r["reason"] == "gedcom"))
         self.assertTrue(all(h["ambiguous"] and not h["archive_lines"] for h in hits[3:]))
 
+    def test_shared_archive_initials_with_place_context(self):
+        for place, expected in (("Саратовская область", "Саратовской"), ("Екатеринбург", "Свердловской")):
+            scope = {"place": place, "year": 1880, "record": "parish"}
+            routes = list(sf.routes(scope, ["belarus"], place, [], set(), "ГАСО ф. 48", {}))
+            selected = [r["label"] for r in routes if r["reason"] == "archive"]
+            self.assertEqual(len(selected), 1)
+            self.assertIn(expected, selected[0])
+
     def test_scoped_family_link_with_multiple_contexts_and_inventory_reuse(self):
         path = self.case / "one.ged"
         path.write_text("0 HEAD\n1 SOUR Test\n1 GEDC\n2 VERS 5.5.1\n1 CHAR UTF-8\n"

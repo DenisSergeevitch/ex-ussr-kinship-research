@@ -131,7 +131,7 @@ def routes(scope, regions, title, rows, valid_ids, reference, links):
     # A shared host on a large portal is too broad to select a collection.
     cited_hosts = {host(url) for url in links if url.lower().startswith(("https://", "http://"))}
     if reference:
-        direct = [r for r in direct if citation_leads.compatible(r.label, reference)]
+        direct = [r for r in direct if citation_leads.compatible(r.label, reference, scope.get("place", ""))]
     cited = [r for r in selected if host(r.url) in cited_hosts and urlsplit(r.url).path in ("", "/")]
     for row in dict.fromkeys(direct + cited + ranked + fallback):
         yield {"label": row.label, "url": row.url, "line": row.line, "grade": row.grade,
@@ -303,10 +303,7 @@ def include_archival(result, archival, rows, valid_ids):
         ref = lead["reference"]
         shared = ref.upper().startswith(("ГАСО ", "ГАВО "))
         if shared:
-            qualifier = re.search(r"\b(?:смоленск|саратов|свердлов|екатеринбург|вологд|владимир|волгоград)\w*",
-                                  value + " " + scope["place"], re.I)
-            if qualifier:
-                ref += " " + qualifier[0]
+            ref += " " + citation_leads.region(value + " " + scope["place"])
         matches = [r for r in archive_matches(catalogue, ref)
                    if citation_leads.compatible(r.label, ref)] if ref else []
         check = {"key": key, "locator": value, "from": [origin], "ambiguous": lead["ambiguous"],

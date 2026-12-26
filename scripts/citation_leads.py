@@ -24,11 +24,23 @@ KYIV = re.compile(r"\b(ЦДІАК)\b[\s.,:;]*(?:України\b)?[\s.,:;]*(?:м
 OPIS = re.compile(r"(?:\bв?оп(?:\.|\b)|\bопись\b|\bопис\b|/)\s*№?\s*(\d+\w?)", re.I)
 
 
-def compatible(label, reference):
+def region(text):
+    match = re.search(r"\b(смоленск|саратов|свердлов|екатеринбург|вологд|владимир|волгоград)", text, re.I)
+    if not match:
+        return ""
+    stem = match[1].casefold()
+    return "свердлов" if stem == "екатеринбург" else stem
+
+
+def compatible(label, reference, place=""):
     """Do not prioritize a finding aid explicitly limited to another inventory."""
     requested, listed = OPIS.search(reference), OPIS.search(label)
-    if reference.upper().startswith(("ГАСО ", "ГАВО ")) and not FOND.search(label):
-        return False
+    if re.match(r"^(ГАСО|ГАВО)\b", reference, re.I):
+        area = region(reference) or region(place)
+        if area and area not in label.casefold():
+            return False
+        if not FOND.search(label) and not (area and "архив" in label.casefold()):
+            return False
     return (not (requested and listed)
             or requested[1].casefold().lstrip("0") == listed[1].casefold().lstrip("0"))
 
