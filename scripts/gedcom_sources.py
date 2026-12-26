@@ -30,6 +30,8 @@ REFERENCE_TAGS = {"SOUR", "NOTE", "SNOTE", "OBJE", "REPO"}
 CITATION_TAGS = {"SOUR", "PAGE", "TITL", "CALN", "REPO", "_ARCHIVE", "_FOND", "_OPIS", "_DELO"}
 ARCHIVE_WORDS = re.compile(r"(?i)(?:\b(?:fond|fonds|opis|folio|archive|фонд|опись|справа|архив)\b|(?:^|\s)(?:ф|оп|д|л)\.[ \t]*\d)")
 URL = re.compile(r"https?://[^\s<>\"']+", re.IGNORECASE)
+EVENTS = set("BIRT BAPM CHR CHRA MARR MARB MARC MARL MARS DIV DIVF ANUL ENGA DEAT BURI CREM CENS RESI "
+             "EVEN IMMI EMIG ADOP NATU BARM BASM BLES CONF FCOM GRAD ORDN PROB RETI WILL".split())
 POINTER = re.compile(r"^@[^@\s]+@$")
 SECRET_KEY_PART = re.compile(r"(?i)(?:^|[_-])(?:token|secret|password|passwd|pass|credential|signature|sig|authorization|auth|session|api[_-]?key|key|code)(?:$|[_-])")
 SECRET_ASSIGNMENT = re.compile(
@@ -314,7 +316,7 @@ def inventory(path, people, families, all_records=False):
         subject = by_id[next(iter(selected_people))]
         # Preserve event context once per cited event, without walking other people.
         events = {node.line: node for root in roots for node in root.children
-                  if node.tag in {"BIRT", "BAPM", "CHR", "MARR", "DEAT", "BURI", "CENS", "RESI", "EVEN", "IMMI", "EMIG"}}
+                  if node.tag in EVENTS}
         details = {}
         for item in findings:
             path = item["path"]

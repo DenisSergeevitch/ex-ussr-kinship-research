@@ -161,6 +161,8 @@ def supplied(args, person_ids):
     owners = {args.xref, *selection["linked_families"]}
     links = {}
     citations = []
+    pointers = {item["path"][-1]["line"]: item["value"] for item in data["findings"]
+                if item["kind"] == "reference" and item["path"] and item["path"][-1]["tag"] == "SOUR"}
     for item in data["findings"]:
         owner = item["owner"]["xref"]
         if owner not in owners:
@@ -171,7 +173,7 @@ def supplied(args, person_ids):
                 origin["url_lines"] = item["url_lines"]
             links.setdefault(item["value"], []).append(origin)
         else:
-            lead = citation_leads.extract(item, selection.get("event_details", {}))
+            lead = citation_leads.extract(item, selection.get("event_details", {}), pointers)
             if lead:
                 citations.append(lead)
     return links, data["diagnostics"], citations
@@ -287,17 +289,23 @@ def include_archival(result, archival, rows, valid_ids):
     catalogue = list(find_sources.catalogue((find_sources.REFERENCES / "seed-sources.md").read_text(encoding="utf-8")))
     existing = {r["line"]: r for r in result["routes"]}
     primary = [r for r in result["routes"] if r["reason"] == "archive"]
-    text_leads, promoted, seen = [], [], set()
+    text_leads, promoted, seen = [], [], {}
     for lead in archival:
         value, origin = lead["locator"], lead["origin"]
-        key = fingerprint([value, origin])
+        # Derived context may be absent from a saved inventory. Preserve the same check
+        # across upgrades, keeping separate events and distinct source uses independent.
+        key = fingerprint([value, origin["owner"], origin.get("event_line"), origin.get("citation_line")])
         if key in seen:
+            if origin not in seen[key]["from"]:
+                seen[key]["from"].append(origin)
             continue
-        seen.add(key)
-        matches = archive_matches(catalogue, lead["reference"]) if lead["reference"] else []
-        check = {"locator": value, "from": [origin], "ambiguous": lead["ambiguous"],
+        ref = lead["reference"]
+        matches = [r for r in archive_matches(catalogue, ref)
+                   if citation_leads.compatible(r.label, ref)] if ref else []
+        check = {"key": key, "locator": value, "from": [origin], "ambiguous": lead["ambiguous"],
                  "archive_lines": [r.line for r in matches],
                  **annotate(scope, "archival", key, rows, valid_ids)}
+        seen[key] = check
         text_leads.append(check)
         for row in matches:
             if row.line not in existing:
