@@ -91,6 +91,10 @@ If strokes are indistinct, check zoom and available downloads for the chosen fra
 
 For image URLs from the viewer or its network log, associate URL, thumbnail and frame by available attributes, number and contents. Compare heading, pagination, act number or other visible markers. Network request order alone does not establish frame order. Apply the same check to alternate-resolution URLs. Save the archival unit link, frame locator and actual URL for the copy obtained. Verify URL pattern, availability and provenance on this material. Hash the bytes of the saved file with SHA-256.
 
+### One frame from a large remote archive
+
+If the source permits partial downloads, a trusted ZIP reader with HTTP range support can retrieve one image. Confirm the server returns 206 and the requested byte range. Use the central directory to select a regular image, limit compressed and expanded sizes, and save to a fresh local name. Reject links and unsafe paths. Check the size and CRC-32 against the directory to detect transfer errors. Preserve the original and convert a copy of JPEG XL frames if needed. Record the archive URL, member name and access date.
+
 ## Faded pages
 
 Preserve the original separately. If zoom is insufficient, try gentle contrast adjustment or one color channel on a copy of the needed fragment. Compare with the original. Excessive sharpening, binarization and generative processing can erase faint strokes or introduce false detail. If marks remain insufficient, flag a gap or use a better available copy. Match tool and extent of processing to legibility and task.
