@@ -92,6 +92,39 @@ class Followups(unittest.TestCase):
         self.assertFalse(any("ф." in r["label"] or "фонд" in r["label"]
                              for r in data["routes"] if r["reason"] == "gedcom"))
 
+    def test_marker_tracks_source_identity_across_reexports(self):
+        path = self.case / "reexport.ged"
+
+        def marker(xref="S1", number="2749", link="scan1", extra=""):
+            path.write_text("0 HEAD\n1 SOUR Test\n1 GEDC\n2 VERS 5.5.1\n1 CHAR UTF-8\n"
+                            f"0 @I2@ INDI\n{extra}0 @I1@ INDI\n1 CENS\n2 SOUR @{xref}@\n3 PAGE арк. 17\n"
+                            f"0 @{xref}@ SOUR\n1 TITL ДАХмО ф. 226 оп. 79 спр. {number}\n"
+                            f"1 NOTE https://example.org/{link}\n0 TRLR\n", encoding="utf-8")
+            data = self.invoke("--gedcom", str(path), "--xref", "@I1@")
+            return next(c["marker"] for c in data["archival_citations"] if c["locator"] == "арк. 17")
+
+        original = marker()
+        self.assertEqual(original, marker(extra="1 NOTE unrelated line\n"))
+        self.assertNotEqual(original, marker(xref="S2"))
+        self.assertNotEqual(original, marker(number="2747"))
+        self.assertNotEqual(original, marker(link="scan2"))
+
+    def test_citation_variants_and_rejected_readings(self):
+        path = self.case / "variants.ged"
+        path.write_text("0 HEAD\n1 SOUR Test\n1 GEDC\n2 VERS 5.5.1\n1 CHAR UTF-8\n0 @I1@ INDI\n"
+                        "1 NOTE дахмо ф 226 оп 79 спр 2746\n1 NOTE ДАХмО 226 / 79 / 2747\n"
+                        "1 NOTE ЦДІАК ф. 51 оп 30 спр. 19313\n1 NOTE ДАТА 12/08/99\n"
+                        "1 NOTE помилкове посилання ЦДІАК ф. 51 оп 3\n"
+                        "1 NOTE можливо ДАХмО ф. 226\n1 NOTE ДАХмО ф. 226 спр. 1 чи 2\n0 TRLR\n",
+                        encoding="utf-8")
+        data = self.invoke("--gedcom", str(path), "--xref", "@I1@")
+        hits = data["archival_citations"]
+        self.assertEqual(len(hits), 6)
+        self.assertTrue(hits[0]["archive_lines"])
+        self.assertEqual(hits[0]["archive_lines"], hits[1]["archive_lines"])
+        self.assertFalse(any("ф. 51" in r["label"] for r in data["routes"] if r["reason"] == "gedcom"))
+        self.assertTrue(all(h["ambiguous"] and not h["archive_lines"] for h in hits[3:]))
+
     def test_scoped_family_link_with_multiple_contexts_and_inventory_reuse(self):
         path = self.case / "one.ged"
         path.write_text("0 HEAD\n1 SOUR Test\n1 GEDC\n2 VERS 5.5.1\n1 CHAR UTF-8\n"

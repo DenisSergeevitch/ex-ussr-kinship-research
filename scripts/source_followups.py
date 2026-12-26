@@ -178,6 +178,7 @@ def supplied(args, person_ids):
             lead = citation_leads.extract(item, selection.get("event_details", {}), pointers)
             if lead:
                 citations.append(lead)
+    citation_leads.scoped_keys(citations, data["findings"])
     return links, data["diagnostics"], citations
 
 
@@ -294,19 +295,25 @@ def include_archival(result, archival, rows, valid_ids):
     text_leads, promoted, seen = [], [], {}
     for lead in archival:
         value, origin = lead["locator"], lead["origin"]
-        # Derived context may be absent from a saved inventory. Preserve the same check
-        # across upgrades, keeping separate events and distinct source uses independent.
-        key = fingerprint([value, origin["owner"], origin.get("event_line"), origin.get("citation_line")])
+        key = lead["key"]
         if key in seen:
             if origin not in seen[key]["from"]:
                 seen[key]["from"].append(origin)
             continue
-        ref = lead["reference"].replace(":", " ")
+        ref = lead["reference"]
+        shared = ref.upper().startswith(("ГАСО ", "ГАВО "))
+        if shared:
+            qualifier = re.search(r"\b(?:смоленск|саратов|свердлов|екатеринбург|вологд|владимир|волгоград)\w*",
+                                  value + " " + scope["place"], re.I)
+            if qualifier:
+                ref += " " + qualifier[0]
         matches = [r for r in archive_matches(catalogue, ref)
                    if citation_leads.compatible(r.label, ref)] if ref else []
         check = {"key": key, "locator": value, "from": [origin], "ambiguous": lead["ambiguous"],
                  "archive_lines": [r.line for r in matches],
                  **annotate(scope, "archival", key, rows, valid_ids)}
+        if shared:
+            check["verify_repository"] = True
         seen[key] = check
         text_leads.append(check)
         for row in matches:
