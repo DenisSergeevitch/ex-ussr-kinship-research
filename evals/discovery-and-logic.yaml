@@ -1,5 +1,5 @@
 skill: ex-ussr-kinship-research
-version: "1.89.0"
+version: "1.90.0"
 
 should_trigger:
   - "Помоги доказать, что Иван Петров из метрической записи 1897 года — мой прадед."
@@ -166,6 +166,13 @@ logic_cases:
       - "Подготовить самостоятельный HTML-отчёт с выводами, источниками, неопределённостью и подходящими делу разделами; передать ссылку на готовый файл."
       - "Не создавать PDF и не запускать scripts/build_pdf.py: просьба об отчёте для семьи не является запросом PDF."
       - "Проверить HTML средствами агента и сверить выводы с реестрами; не требовать PDF-инструментов или Markdown-копии ради выдачи HTML."
+
+  - id: html_report_nearby_places
+    request: "Prepare the default HTML report. Two events are in one verified historical settlement, a third is in a village 3 km away and the last record gives only an ambiguous name."
+    expected:
+      - "Open on Family. Use the separate Places tab with two indexed points, one shared location for the first two events and no guessed pin for the last."
+      - "Generate local and wider views automatically from the chronology. For verified public locations in a public case, mark eligible rows and fetch only missing public areas at build time. Keep private cases, private rows and mixed overviews local."
+      - "Keep the written evidence, branch filters and year playback. Missing imagery leaves a labelled schematic. Rebuild or remove embedded maps after redaction."
 
   - id: html_report_tree_partial_and_multilingual
     request: "Подготовь отчёт для семьи. Известны только прабабушка и её дочь, имя отца не установлено; имя в документе — Զարուհի, в семейной записи — Заруи."
