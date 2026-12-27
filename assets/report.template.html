@@ -24,7 +24,7 @@
 <html lang="&lt;report language tag&gt;" dir="&lt;ltr or rtl&gt;">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-g55NlC4IVwflRvQdH08FGAfe3hzYg02xnnDxna6TwEc='; style-src 'unsafe-inline'; img-src file: data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-BMRRD19Yebgc1O5NK2VWE1deQ/oMfzJIRxrl2YxOCrk='; style-src 'unsafe-inline'; img-src file: data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>&lt;Full name and short description of the research&gt;</title>
 <style>
@@ -61,12 +61,12 @@ h1 { overflow-wrap:anywhere; grid-column:1; font:400 clamp(3rem,7vw,5.75rem)/1.0
 .tree-heading h2 { font:400 1.75rem/1.3 var(--serif); color:var(--ink); letter-spacing:-.025em; border:0; padding:0; margin:0; }
 .tree-heading>span { color:var(--muted); font:.75rem/1.5 var(--sans); }
 .tree-row { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--tree-gap); }
-.person-card { min-width:0; overflow-wrap:anywhere; display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 12px; padding:10px 14px 12px; border:0; border-top:1px solid var(--line); border-bottom:1px solid var(--line); background:var(--paper); text-decoration:none; transition:background-color 160ms ease; }
+.person-card { min-width:0; overflow-wrap:anywhere; display:grid; grid-template-columns:minmax(0,1fr); gap:4px 12px; padding:10px 14px 12px; border:0; border-top:1px solid var(--line); border-bottom:1px solid var(--line); background:var(--paper); text-decoration:none; transition:background-color 160ms ease; }
 a.person-card:hover { background:var(--accent-soft); }
 .person-role { grid-column:1/-1; color:var(--muted); font:600 .75rem/1.4 var(--sans); letter-spacing:.07em; text-transform:none; }
-.person-name { grid-column:1/-1; color:var(--ink); font:400 1.375rem/1.3 var(--serif); letter-spacing:normal; overflow-wrap:anywhere; }
-.person-years { color:var(--muted); font:.75rem/1.6 var(--sans); font-variant-numeric:tabular-nums; }
-.person-status { color:var(--accent); font:600 .75rem/1.6 var(--sans); }
+.person-name { grid-column:1/-1; color:var(--ink); font:400 1.375rem/1.3 var(--serif); letter-spacing:normal; overflow-wrap:anywhere; white-space:pre-line; }
+.person-years { grid-column:1/-1; min-width:0; white-space:normal; color:var(--muted); font:.75rem/1.6 var(--sans); font-variant-numeric:tabular-nums; }
+.person-status { grid-column:1/-1; min-width:0; white-space:normal; color:var(--accent); font:600 .75rem/1.6 var(--sans); }
 .person-card.subject { background:var(--accent-soft); border-top:3px solid var(--accent); border-bottom:1px solid var(--accent); padding-top:8px; }
 .person-card.subject .person-role { color:var(--accent); }
 .person-card.subject .person-status { grid-column:1/-1; font-weight:400; color:var(--muted); }
@@ -104,6 +104,10 @@ main>p { max-width:72ch; }
 .table-wrap { max-width:100%; overflow-x:auto; margin:16px 0 20px; }
 table { width:100%; border-collapse:collapse; font:.875rem/1.65 var(--sans); }
 th,td { text-align:start; vertical-align:top; border-bottom:1px solid var(--line); padding:12px 0; padding-inline-end:16px; }
+@media screen {
+ th,td { min-width:7em; overflow-wrap:anywhere; }
+ th:first-child,td:first-child { min-width:5em; }
+}
 th { color:var(--muted); font:600 .75rem/1.5 var(--sans); text-transform:none; letter-spacing:.04em; border-bottom:1px solid var(--ink); }
 th:last-child,td:last-child { padding-inline-end:0; }
 td.d { width:18%; min-width:90px; }
@@ -245,11 +249,8 @@ figcaption { font:.8125rem/1.65 var(--sans); color:var(--muted); margin-top:8px;
  display:flex; flex-direction:column; align-items:center; background:#fffffff5;
  padding:2px 4px; border-radius:3px; line-height:1.22; text-align:center;
 }
-.caption bdi { font-size:var(--type,15px); font-weight:500; letter-spacing:-.025em; }
+.caption bdi { font-size:var(--type,15px); font-weight:500; letter-spacing:-.025em; white-space:pre-line; }
 .caption small { margin-top:3px; font-size:12px; color:var(--quiet); }
-.node.central .caption { top:calc(50% + 13px); max-width:min(310px,75vw); }
-.central bdi { font-size:clamp(22px,2.6vw,40px); line-height:1.08; letter-spacing:-.045em; }
-.central small { font-size:14px; }
 .node.above .caption { top:auto; bottom:calc(50% + 10px); }
 .node.crowded:not(:hover,:focus-visible) .caption { visibility:hidden; }
 .node.crowded:is(:hover,:focus-visible) .caption { box-shadow:0 2px 14px #1826401f; padding:7px; }
@@ -310,8 +311,6 @@ figcaption { font:.8125rem/1.65 var(--sans); color:var(--muted); margin-top:8px;
  .time-row button:not(.life,.moment) { font-size:12px; }
  .explorer>.key,.branches button { font-size:12px; }
  .drawer { padding-inline:18px; }
- .central bdi { font-size:19px; }
- .node.central .caption { max-width:142px; }
  .tree .central .summary { display:none; }
  .branches { mask-image:linear-gradient(to right,#000 94%,transparent); }
  .playback { gap:8px; padding-inline:12px; }
@@ -358,6 +357,12 @@ figcaption { font:.8125rem/1.65 var(--sans); color:var(--muted); margin-top:8px;
        attributes. Do not copy private details into hidden fields or comments.
        For a large family, use simple tree-row groups without decorative connectors
        and state the relationship in each card. Keep the written tree useful alone.
+
+       For independent branches in the same report, use one .person-card.subject
+       without data-via per tree. A root can set data-group to label its tree.
+       Use distinct group labels to filter namesakes, even in the same settlement.
+       Keep paths and connectors within each tree. In .person-name you can put a
+       safe settlement on a new line after the name and any known birth year.
 
        Sample layout. Keep the subject and relationships known in this case. When removing
        a node, remove its connector, corresponding evidence row and unused links. Remove
@@ -616,27 +621,35 @@ figcaption { font:.8125rem/1.65 var(--sans); color:var(--muted); margin-top:8px;
     weak: card.classList.contains("uncertain"), children: [], events: []
   }));
   const byId = new Map(people.map(p => [p.id, p]));
-  const root = people.find(p => p.card.classList.contains("subject"));
-  if (!root || root.via || !root.name || byId.size !== people.length) return;
+  const roots = people.filter(p => p.card.classList.contains("subject"));
+  if (!roots.length || roots.some(p => p.via || !p.name) || byId.size !== people.length) return;
+  const rootSet = new Set(roots);
   // A single display path per person. Other documented links remain in the evidence table.
   for (const p of people) {
-    if (p === root) continue;
+    if (rootSet.has(p)) continue;
     p.parent = byId.get(p.via);
     if (!p.parent || !p.target || !["up","down","across"].includes(p.step)) return;
     p.parent.children.push(p);
   }
   const palette = ["#456da0","#43826a","#a86b24","#86598a","#ac5653","#367e8f"];
   const groups = new Map();
-  const order = [root];
-  root.depth = root.level = 0;
-  root.color = "#17191d";
+  const order = [];
+  for (const r of roots) {
+    r.depth = r.level = 0;
+    r.color = "#17191d";
+    if (r.group) {
+      if (!groups.has(r.group)) groups.set(r.group, palette[groups.size % palette.length]);
+      r.color = groups.get(r.group);
+    }
+    order.push(r);
+  }
   for (const p of order) {
     for (const child of p.children) {
       child.depth = p.depth + 1;
       child.level = p.level + (child.step === "up" ? -1 : child.step === "down" ? 1 : 0);
       if (!child.group) {
         child.group = p.group || child.name;
-        if (p === root && groups.has(child.group)) {
+        if (rootSet.has(p) && !p.group && groups.has(child.group)) {
           const base = child.name + " · " + (child.years || child.role || child.id);
           child.group = base;
           let n = 2;
@@ -748,7 +761,7 @@ figcaption { font:.8125rem/1.65 var(--sans); color:var(--muted); margin-top:8px;
   }
   function choose(group) {
     active = group;
-    const included = new Set([root]);
+    const included = new Set();
     if (active) {
       for (const p of people) {
         if (p.group !== active) continue;
@@ -772,7 +785,7 @@ figcaption { font:.8125rem/1.65 var(--sans); color:var(--muted); margin-top:8px;
   }
   function groupList() {
     const list = [el("p","",labels.filter)];
-    for (const [group,color] of [["",root.color],...groups]) {
+    for (const [group,color] of [["","#17191d"],...groups]) {
       const count = group ? people.filter(p => p.group === group).length : people.length;
       const option = line(button("",() => choose(group)),group || labels.all,String(count),color);
       option.setAttribute("aria-pressed",group === active);
@@ -899,7 +912,7 @@ figcaption { font:.8125rem/1.65 var(--sans); color:var(--muted); margin-top:8px;
     }
     for (const {b,rect:r,point} of boxes) {
       const above = {left:r.left,right:r.right,top:point.top+6-r.height,bottom:point.top+6};
-      if (fits(r,b) || b.classList.contains("central")) used.push(r);
+      if (fits(r,b)) used.push(r);
       else if (fits(above,b)) {
         b.classList.add("above");
         used.push(above);
@@ -912,20 +925,37 @@ figcaption { font:.8125rem/1.65 var(--sans); color:var(--muted); margin-top:8px;
     }
   }
   function family(w,h) {
-    const radial = mode === "family";
-    const visible = new Set(shown), nodes = order.filter(p => visible.has(p));
+    const radial = mode === "family", visible = new Set(shown);
+    const trees = roots.filter(root => visible.has(root)).map(root => {
+      const nodes = [root];
+      for (const p of nodes) {
+        p.next = p.children.filter(q => visible.has(q));
+        for (const child of p.next) nodes.push(child);
+      }
+      return nodes;
+    });
+    // Share one layout routine between a single tree and a grid of independent trees.
+    const cols = trees.length > 1 && w >= 1040 ? 2 : 1;
+    const rows = Math.ceil(trees.length / cols);
+    const levels = shown.map(p => p.level);
+    const minHeight = radial ? 0 : (Math.max(...levels)-Math.min(...levels))*74+142;
+    const width = w*zoom/cols;
+    const height = Math.max(h/rows,minHeight,rows > 1 ? (radial ? 430 : 330) : 0)*zoom;
+    const {plane,drawing} = canvas(width*cols,height*rows,mode);
+    trees.forEach((nodes,i) => drawTree(plane,drawing,nodes,radial,width,height,
+      i%cols*width,Math.floor(i/cols)*height,trees.length === 1));
+    avoidOverlaps(plane);
+  }
+  function drawTree(plane,drawing,nodes,radial,width,height,left,top,single) {
+    const root = nodes[0];
     const levels = new Map();
     for (const p of nodes) {
-      p.next = p.children.filter(q => visible.has(q));
       if (!levels.has(p.level)) levels.set(p.level,[]);
       levels.get(p.level).push(p);
     }
     for (const p of [...nodes].reverse()) p.weight = p.next.reduce((n,q) => n+q.weight,0) || 1;
     const depth = Math.max(1,...nodes.map(p => p.depth));
     const low = Math.min(...levels.keys()), high = Math.max(...levels.keys());
-    const width = w*zoom;
-    const height = Math.max(h,radial ? 0 : (high-low)*74+142)*zoom;
-    const {plane,drawing} = canvas(width,height,mode);
     root.x = width/2;
     root.y = height/2 - 20;
     root.start = root.next.length === 2 ? -Math.PI/2 : -Math.PI;
@@ -956,6 +986,10 @@ figcaption { font:.8125rem/1.65 var(--sans); color:var(--muted); margin-top:8px;
         });
       }
     }
+    for (const p of nodes) {
+      p.x += left;
+      p.y += top;
+    }
     for (const p of nodes.slice(1)) {
       const q = p.parent, mid = (p.y+q.y)/2;
       const path = radial ? "Q"+(p.x*.54+q.x*.46)+","+(p.y*.46+q.y*.54)+" "+p.x+","+p.y :
@@ -970,7 +1004,7 @@ figcaption { font:.8125rem/1.65 var(--sans); color:var(--muted); margin-top:8px;
       b.dataset.key = p.id;
       if (p === root) {
         b.classList.add("central");
-        if (!radial && high === 0) {
+        if (single && !radial && high === 0) {
           const note = words(document,".subtitle");
           if (note && note.length <= 145) b.lastChild.append(el("small","summary",note));
         }
@@ -981,7 +1015,6 @@ figcaption { font:.8125rem/1.65 var(--sans); color:var(--muted); margin-top:8px;
       }
       if (p.status && !p.weak) b.setAttribute("aria-label",b.getAttribute("aria-label")+", "+p.status);
     }
-    avoidOverlaps(plane);
   }
 
   function dates(p) {
@@ -999,7 +1032,7 @@ figcaption { font:.8125rem/1.65 var(--sans); color:var(--muted); margin-top:8px;
       if (hasTime(p)) rows.push(p);
       next.slice(split).forEach(visit);
     }
-    visit(root);
+    for (const root of roots) if (visible.has(root)) visit(root);
     const years = rows.flatMap(dates);
     const start = Math.min(...years), end = Math.max(...years);
     const step = Math.max(1,Math.ceil((end-start)/5));
@@ -1126,20 +1159,32 @@ figcaption { font:.8125rem/1.65 var(--sans); color:var(--muted); margin-top:8px;
     else if (mode === "places") places(w,h);
     else family(w,h);
     viewport.scrollLeft = mode === "time" ? 0 : (viewport.scrollWidth-w)/2;
-    viewport.scrollTop = mode === "time" ? 0 : Math.max(0,(viewport.scrollHeight-h)/2);
+    const forest = roots.length > 1 && (mode === "family" || mode === "tree");
+    viewport.scrollTop = mode === "time" || forest ? 0 : Math.max(0,(viewport.scrollHeight-h)/2);
     minus.disabled = zoom <= 1;
     plus.disabled = zoom >= 8;
   }
-  function changeZoom(factor) {
-    const x = (viewport.scrollLeft + viewport.clientWidth/2)/viewport.scrollWidth;
-    const y = (viewport.scrollTop + viewport.clientHeight/2)/viewport.scrollHeight;
+  function changeZoom(factor, x = viewport.clientWidth/2, y = viewport.clientHeight/2) {
+    const rx = (viewport.scrollLeft + x)/viewport.scrollWidth;
+    const ry = (viewport.scrollTop + y)/viewport.scrollHeight;
     zoom = Math.min(8,Math.max(1,zoom*factor));
     render();
     if (factor) {
-      viewport.scrollLeft = x*viewport.scrollWidth - viewport.clientWidth/2;
-      viewport.scrollTop = y*viewport.scrollHeight - viewport.clientHeight/2;
+      viewport.scrollLeft = rx*viewport.scrollWidth - x;
+      viewport.scrollTop = ry*viewport.scrollHeight - y;
     }
   }
+  viewport.addEventListener("wheel", e => {
+    // Preserve browser zoom, sideways scrolling, and the path down to the written report.
+    if (mode === "time" || e.ctrlKey || e.metaKey || e.shiftKey || !e.cancelable ||
+        !e.deltaY || Math.abs(e.deltaX) > Math.abs(e.deltaY) ||
+        (zoom <= 1 && e.deltaY > 0) || (zoom >= 8 && e.deltaY < 0)) return;
+    const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? viewport.clientHeight : 1;
+    const rect = viewport.getBoundingClientRect();
+    const factor = Math.max(.5,Math.min(2,Math.exp(-e.deltaY*unit*.0015)));
+    e.preventDefault();
+    changeZoom(factor,e.clientX-rect.left,e.clientY-rect.top);
+  }, {passive:false});
   const minus = button("−",()=>changeZoom(1/1.5),"zoom");
   const plus = button("+",()=>changeZoom(1.5),"zoom");
   minus.setAttribute("aria-label",labels.out);

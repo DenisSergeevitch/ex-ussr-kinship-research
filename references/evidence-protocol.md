@@ -282,7 +282,7 @@ Distinguish image defects from derivative-text defects. Zero OCR, HTR or draft t
 
 ## Connected tree for the reader
 
-When the user requests only connected family, separate research candidates from the tree linked to the starting people. Documented internal links of another family do not establish its bridge to the user’s family. Never invent intervening generations for connectivity. In a research report present hypotheses separately with qualifications.
+When the user requests only connected family, separate research candidates from the tree linked to the starting people. Documented internal links of another family do not establish its bridge to the user’s family. Never invent intervening generations for connectivity. In a research report present hypotheses separately with qualifications. A shared surname, settlement or witness role alone cannot connect families. Keep independent branches separate, even in the same village. Cite the evidence for any link across branches.
 
 The task determines inclusion, which may permit documentary links or explicitly attributed family testimony. Preserve a family account’s provenance and evidential weight. Absence of a document alone neither removes an accepted link nor makes it documentary. For GEDCOM apply the separate export rules in `gedcom.md`.
 
