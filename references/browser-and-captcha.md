@@ -84,6 +84,8 @@ A “digitized” label or ЭФП (electronic use collection) establishes neithe
 
 If viewing requires registration or a subscription purchase, prepare the list of needed files and leave that step to the user under §§4–5a. Use an existing lawful session within scope. Check which inquiry services the archive supports (`source-strategy.md` §11). Restrictions at one archive do not generalize to others.
 
+Some archive portals offer a notice when a file is digitized. Mention it when a relevant file is unavailable. The subscription uses the user's account and contact details, so subscribe only if the user asks, in the user's own session (§§4–5a). Record the file reference and the date in the working plan as awaiting digitization. The site may not confirm the request. Check the subscription in the account if possible.
+
 For time-limited paid access, prepare files and book sections before activation and check when time starts and payment is credited. Size the session to task and agreed terms without a mandatory separate schedule.
 
 ## 5d. Assigned searching in the user’s browser
