@@ -27,7 +27,7 @@
 <html lang="&lt;report language tag&gt;" dir="&lt;ltr or rtl&gt;">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HgXcUlZ1oRT1EQP4/YG76VJYS1wtGgONcDEwuvF40Dc='; style-src 'unsafe-inline'; img-src file: data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/trerlBXjiryHNbz6UREgApdEWRUZZzvSugy3ht0xbY='; style-src 'unsafe-inline'; img-src file: data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>&lt;Full name and short description of the research&gt;</title>
 <style>
@@ -264,11 +264,12 @@ figcaption { font:.8125rem/1.65 var(--sans); color:var(--muted); margin-top:8px;
 .explorer .plane.tree .caption { background:transparent; box-shadow:none; }
 .explorer .plane.tree .node.selected .caption { background:transparent; }
 .explorer .plane.tree .caption bdi { overflow-wrap:normal; word-break:normal; hyphens:manual; }
-.explorer .stage.tree-with-ruler .viewport { left:calc(var(--scrollbar-space,16px) + 36px); }
-.generation-ruler { position:absolute; top:0; bottom:0; left:var(--scrollbar-space,16px); width:36px; z-index:6; pointer-events:none; overflow:hidden; border-right:1px dashed #aeb3b8; color:#5a6167; font:10.5px/1.12 var(--sans); font-variant-numeric:tabular-nums; }
+.explorer .stage.tree-with-ruler .viewport { left:36px; }
+.generation-ruler { position:absolute; top:0; bottom:0; left:0; width:36px; z-index:6; pointer-events:none; overflow:hidden; border-right:1px dashed #aeb3b8; color:#5a6167; font:10px/1.12 var(--sans); font-variant-numeric:tabular-nums; }
 .generation-ruler[hidden] { display:none; }
-.generation-ruler .tick { position:absolute; right:5px; transform:translateY(-50%); white-space:pre; text-align:right; letter-spacing:0; }
-.generation-ruler .tick::after { content:""; position:absolute; right:-5px; top:50%; width:4px; border-top:1px dashed #aeb3b8; }
+.generation-ruler .tick { position:absolute; left:50%; transform:translate(-50%,-50%); display:flex; align-items:center; gap:1px; white-space:nowrap; letter-spacing:0; }
+.generation-ruler .approx { font-size:9px; line-height:1; }
+.generation-ruler .years { display:flex; flex-direction:column; align-items:center; line-height:1.12; }
 .tools { position:absolute; inset:auto 28px 26px auto; gap:0; padding:0; z-index:8; }
 .tools button { background:#fffffff0; min-width:38px; min-height:38px; padding:4px 9px; }
 .tools button:hover,.key button:hover,.drawer button:hover,.drawer a:hover { background:#f2f5f6; }
@@ -453,8 +454,8 @@ figcaption { font:.8125rem/1.65 var(--sans); color:var(--muted); margin-top:8px;
        against a shared generation ruler on the left. The ruler is a fixed overlay beside
        the viewport (it stays put during horizontal panning and tracks vertical scrolling and
        zoom) and is rebuilt on every render from the currently visible trees. Keep the
-       ruler narrow: stack each label over three lines (≈, period start, period end) so one
-       year fits per line, and leave a blank left gutter equal to the page scrollbar width.
+       ruler narrow: show the period as two lines of years, centered on the horizontal guide,
+       with ≈ vertically centered to their left and the whole group centered in the ruler.
        Draw subtle grey dashed generation guides across all trees; calculate approximate year
        ranges per generation from the displayed people (exact born years, years in
        .person-name or .person-years, or event years), not from a one-time precomputed value. Use one uniform
@@ -845,9 +846,6 @@ figcaption { font:.8125rem/1.65 var(--sans); color:var(--muted); margin-top:8px;
   const treeRulerEl = el("div","generation-ruler");
   treeRulerEl.hidden = true;
   stage.append(treeRulerEl);
-  const scrollbarSpace = () => Math.max(0, window.innerWidth - document.documentElement.clientWidth);
-  explorer.style.setProperty("--scrollbar-space", scrollbarSpace() + "px");
-  window.addEventListener("resize", () => explorer.style.setProperty("--scrollbar-space", scrollbarSpace() + "px"));
   let treeRulerRows = [];
   function setActive(id) {
     for (const mark of viewport.querySelectorAll("[data-key].selected")) mark.classList.remove("selected");
@@ -1153,15 +1151,15 @@ figcaption { font:.8125rem/1.65 var(--sans); color:var(--muted); margin-top:8px;
     const inYears = p.years.match(/(?:1[5-9]\d{2}|20\d{2})/);
     return inYears ? +inYears[0] : null;
   }
-  function yearSpanLabel(rowNodes) {
+  function yearSpanParts(rowNodes) {
     let years = rowNodes.map(approximateYear).filter(y => y !== null && Number.isFinite(y));
     if (!years.length)
       years = rowNodes.flatMap(p => p.events.map(e => e.year))
         .filter(y => y !== null && Number.isFinite(y));
     years.sort((a,b) => a - b);
-    if (!years.length) return "≈\n?";
+    if (!years.length) return ["?"];
     const lo = years[0], hi = years[years.length-1];
-    return lo === hi ? "≈\n" + lo : "≈\n" + lo + "\n" + hi;
+    return lo === hi ? [String(lo)] : [String(lo),String(hi)];
   }
   function positionTreeRuler() {
     if (!treeRulerEl || treeRulerEl.hidden) return;
@@ -1204,7 +1202,12 @@ figcaption { font:.8125rem/1.65 var(--sans); color:var(--muted); margin-top:8px;
         const y = shared.y(level);
         guide.append(svg("line",{x1:0, y1:y, x2:totalWidth, y2:y,
           stroke:"#8d9398", "stroke-opacity":.28, "stroke-width":1, "stroke-dasharray":"2 6"}));
-        const tick = el("span","tick",yearSpanLabel(allNodes.filter(p => p.level === level)));
+        const tick = el("span","tick");
+        tick.append(el("span","approx","≈"));
+        const yearsBox = el("span","years");
+        for (const year of yearSpanParts(allNodes.filter(p => p.level === level)))
+          yearsBox.append(el("span","",year));
+        tick.append(yearsBox);
         treeRulerRows.push({y, el:tick});
         treeRulerEl.append(tick);
       }
