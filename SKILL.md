@@ -2,7 +2,7 @@
 name: ex-ussr-kinship-research
 description: Research family history and test kinship claims in the former USSR, USSR and Russian Empire. Use personal records, parish registers, civil, military, migration, deportation and repression records, and unindexed scans to distinguish namesakes, build evidence chains and report findings. Read existing trees as leads and export source-cited GEDCOM on request. Reply in the user's language. Excludes tracking living people, finding current contacts or addresses, accessing closed records, bypassing protections and asserting biological kinship without independent confirmation.
 metadata:
-  version: "1.89.0"
+  version: "1.90.0"
   compatibility: Works with Codex, Claude Code and other Agent Skills runtimes. An in-app browser or web search, PDF/DOCX/image reading and file creation are useful. Use available search, catalogues/APIs and local materials. If one tool is unavailable, continue other checks.
   language: "en"
   reply_language: "user"
@@ -214,6 +214,8 @@ Deliver standalone `<case>/report.html` with the interactive family explorer and
 Explain reliability plainly throughout, including summaries. Distinguish corroboration, hypotheses, gaps and contradictions. Separate historical context from family evidence. Before sharing with family, read as a newcomer for confusing names, unexplained terms, contradictions and register consistency. Preserve sources and relationship evidence when editing biographies (`references/research-coordination.md`). The same agent or an optional independent reader can review within privacy and coordination rules. Apply Language and `references/privacy-and-safety.md` §8 in every format. Redact `living` and `unknown` throughout sharing copies and flag unverified prior sharing.
 
 **When rendering HTML, SVG charts or PDF:** Before creating or updating `report.html`, running `scripts/kinship_charts.py` or exporting `report.pdf`, open `references/reporting.md` for HTML layout, connected-tree, localization, SVG chart privacy (`living` and `unknown` date hiding, neutral parent branches, no Ahnentafel numbers) and PDF rules. Skip `references/reporting.md` for plain-text or Markdown replies.
+
+Generate maps automatically in the separate **Places** tab from verified, safe chronology coordinates. Follow [reporting.md](references/reporting.md#places) to run `scripts/report_maps.py` after filling or revising HTML. Fetch missing public historical areas during generation only. Keep private cases local and the finished report offline.
 
 # Handling difficulties
 

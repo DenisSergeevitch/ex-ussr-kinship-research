@@ -100,6 +100,8 @@ check staged files before contributing, especially if moving an existing case.
 
 The agent prepares a complete HTML report, for example `my-case/report.html`, using `assets/report.template.html` or its existing tools. The default report opens with an interactive family overview. Switch to a generation tree, filter a branch, or search for a person and follow their links to the evidence. When the data allows, explore a timeline and play through dated events on an offline map. The full written report follows the charts and remains readable without JavaScript and in print. The tree follows the available evidence; missing relatives do not delay the report. Open it directly in a browser or share the HTML with its local images. Short answers may remain text or Markdown; an explicitly requested format takes precedence. A family-facing report does not imply PDF.
 
+In **Places**, select a settlement to see its local and wider maps. Nearby villages have separate entries. The agent prepares maps from verified event locations, using local data first. In public research it can download missing [Protomaps](https://docs.protomaps.com/basemaps/downloads) areas during generation. The provider can infer the general area. Private cases stay local. The report makes no map requests when opened. Without detailed coverage it shows a schematic. [Map preparation and privacy](references/reporting.md#places)
+
 Only when you explicitly request PDF, the agent can export the same HTML:
 
 ```bash
@@ -191,6 +193,7 @@ assets/                          case intake, CSV registers, final report templa
                                  photos README template, research-state template, HTML report template (report.template.html),
                                  example ЦАНО vital-record request (cano-vital-record-request.template.docx)
 scripts/                         init_case.py, hash_artifact.py, audit_evidence.py, build_pdf.py
+                                 report_maps.py (offline Places maps and optional local GeoNames lookup)
                                  register_add.py (append register rows with next free ID and reference checks)
                                  build_register_db.py (optional private SQLite snapshot of case registers)
                                  familysearch.py, gwar.py, register_search.py, scan_montage.py (needs Pillow)

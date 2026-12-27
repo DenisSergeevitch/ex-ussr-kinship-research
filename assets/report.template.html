@@ -7,7 +7,10 @@
   Preserve original names, scripts, diacritics and quotations. Use bdi and local lang/dir
   for mixed-language text. Keep IDs, fragment targets and CSS classes stable.
   Translate the figure's UI labels too. Escape untrusted text and attribute values.
-  Leave the final script and its SHA-256 content policy unchanged. Use no external code, fonts, map tiles or analytics.
+  Keep the final script and SHA-256 content policy unchanged. Load no remote
+  code, fonts, tiles or analytics. Run scripts/report_maps.py after filling the
+  chronology and after edits or redaction (references/reporting.md). Keep the
+  two offline map comments, even in a report with no locations.
   The print exporter removes this exact script before checking the static report.
   Omit inapplicable blocks, empty fields, unused links and images. A single person or an
   incomplete tree is valid. Adapt generation count to the evidence. Give each link its own
@@ -24,7 +27,7 @@
 <html lang="&lt;report language tag&gt;" dir="&lt;ltr or rtl&gt;">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-BMRRD19Yebgc1O5NK2VWE1deQ/oMfzJIRxrl2YxOCrk='; style-src 'unsafe-inline'; img-src file: data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-V+6xj0Hel/rMrXijW9elULQ4g3Y146a3FKIo91JBA7k='; style-src 'unsafe-inline'; img-src file: data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>&lt;Full name and short description of the research&gt;</title>
 <style>
@@ -294,8 +297,65 @@ figcaption { font:.8125rem/1.65 var(--sans); color:var(--muted); margin-top:8px;
 .playback input { flex:1; min-width:60px; accent-color:var(--ink); }
 .playback output { min-width:4ch; font-variant-numeric:tabular-nums; }
 .central .summary { font-size:13px; margin-top:10px; color:var(--ink); }
-.map .caption { font-size:13px; font-weight:550; }
-.map .node::before { border:1px solid white; }
+.stage.in-places {
+ display:grid; grid-template-columns:clamp(235px,22vw,315px) minmax(0,1fr);
+ grid-template-rows:minmax(0,1fr) auto; grid-template-areas:"index map" "index credit";
+ border-block:1px solid var(--rule);
+}
+.in-places .viewport { position:relative; grid-area:map; background:#f4f6f5; }
+.in-places .tools { bottom:40px; inset-inline-end:0; z-index:3; gap:1px; }
+.in-places .tools button { box-shadow:0 1px 3px #14263a19; }
+.map-index { grid-area:index; overflow:auto; padding:10px 12px; border-inline-end:1px solid var(--rule); }
+.map-index button,.map-index a {
+ display:flex; text-decoration:none; align-items:center; gap:10px; text-align:start;
+ width:100%; min-height:46px; padding:10px 12px; border-radius:6px; margin:2px 0;
+}
+.map-index bdi { flex:1; font-weight:550; }
+.map-index small,.map-index a>span { font-variant-numeric:tabular-nums; color:var(--quiet); font-size:12px; }
+.map-index button:hover,.map-index a:hover,.map-lens button:hover { background:#f3f5f6; }
+.map-index button[aria-pressed=true] { background:#e9f1fb; color:#204e85; }
+.map-index a { margin:0; padding-block:8px; align-items:baseline; min-height:34px; font-size:13px; }
+.map-index a bdi { font-weight:400; }
+.map-index .index-title { margin:10px 6px 3px; border-top:1px solid var(--rule); padding:14px 6px 2px; color:var(--quiet); font-size:13px; font-weight:550; }
+.map-lens { position:absolute; grid-area:map; inset:12px 12px auto auto; z-index:4; display:flex;
+ background:#fff; border-radius:8px; padding:3px; box-shadow:0 1px 5px #16334824; }
+.map-lens button { font-size:13px; font-weight:550; border-radius:6px; padding:8px 13px; }
+.map-lens button[aria-pressed=true] { background:#203c56; color:white; }
+.map-credit { grid-area:credit; display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px 12px;
+ padding:6px 12px; color:#505f67; background:#fff; font-size:12px; border-top:1px solid var(--rule); }
+.map-credit a { text-underline-offset:2px; }
+.map .sheet { position:absolute; display:block; max-width:none; user-select:none; pointer-events:none; }
+.map .scale-bar { position:absolute; color:#1b3443; text-align:center; font-size:12px; font-weight:600;
+ line-height:1.55; text-shadow:0 0 2px #fff,0 0 4px #fff; white-space:nowrap; }
+.map .scale-bar::after { content:""; display:block; height:5px; border:solid currentColor; border-width:0 2px 2px; }
+.map .spot { position:absolute; transform:translate(-50%,-50%); border:2px solid #fff; width:15px; height:15px;
+ background:var(--branch); border-radius:50%; box-shadow:0 0 0 1px #18293c2b; }
+.map .spot.current { width:20px; height:20px; border:3px solid white; box-shadow:0 0 0 2px #205cab; }
+.map .pin { position:absolute; width:max-content; transform:translate(-50%,-50%); background:white; font-size:15px; line-height:1.2;
+ font-weight:550; border:1px solid #aeb9c4; border-radius:6px; padding:6px 10px; max-width:min(182px,44vw);
+ box-shadow:0 2px 5px #172f431e; }
+.map .pin[aria-pressed=true],.map .pin:hover,.map .pin:focus-visible { color:white; background:#1b5194;
+ border-color:#fff; z-index:2; }
+.map .pin:focus-visible { outline:3px solid #06284b; }
+.map .spot:focus-visible { outline:3px solid #06284b; outline-offset:3px; }
+@media(max-width:780px) {
+ .stage.in-places { grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto minmax(0,30%);
+   grid-template-areas:"map" "credit" "index"; }
+ .in-places .tools { grid-area:map; bottom:6px; }
+ .map-credit { font-size:11px; gap:2px 8px; padding:5px 10px; }
+ .map-index { border-inline-end:none; border-top:1px solid var(--rule); padding:3px 8px 8px; }
+ .map-index .place-buttons { display:flex; flex-wrap:wrap; gap:2px; }
+ .map-index button { width:auto; padding:6px 9px; gap:6px; font-size:13px; min-height:36px; }
+ .map-index button small { display:none; }
+ .map-index a { padding:5px 8px; }
+ .map-index .index-title { margin:4px 2px 0; padding:6px 6px 2px; font-size:12px; }
+ .map-index .index-title.matches { display:none; }
+ .map .pin { font-size:13px; padding:5px 8px; }
+ .map-lens { inset:7px 7px auto auto; }
+ .map-lens button { padding:7px 11px; font-size:12px; }
+}
+@media(min-width:781px) { :root[dir=rtl] .in-places .tools { left:0; right:auto; } }
+
 @media(max-width:850px) {
  .explorer>nav { flex-direction:column; gap:4px; align-items:stretch; padding:12px 16px 0; }
  .views { justify-content:space-between; gap:0 12px; font-size:13px; }
@@ -375,6 +435,9 @@ figcaption { font:.8125rem/1.65 var(--sans); color:var(--muted); margin-top:8px;
   <figure class="family-tree"
     data-title="&lt;Family name or short report title&gt;"
     data-family="Family" data-tree="Tree" data-time="Time" data-places="Places"
+    data-overview="All places" data-local="Local" data-area="Wider area" data-unplaced="Location unresolved"
+    data-modern="Modern geography · Settlement centres" data-schematic="Approximate positions · Schematic"
+    data-kilometres="km" data-metres="m"
     data-records="Records" data-groups="Groups" data-search="Search" data-report="Read report ↓"
     data-close="Close" data-filter="Choose a branch to see its members and their path to the subject."
     data-all="Everyone" data-query="Search people, events and sources" data-empty="No matches"
@@ -480,7 +543,9 @@ figcaption { font:.8125rem/1.65 var(--sans); color:var(--muted); margin-top:8px;
 <!-- One event or period per row. Link to the person card by ID. Include data-year
      only for an established year. Optional data-lat and data-lon on the row are
      verified decimal degrees for the historical locality marked with class="place".
-     Do not geocode guesses, private addresses or living/unknown people. -->
+     Do not geocode guesses, private addresses or living/unknown people.
+     Only in a public case, add data-map="public" to verified public localities
+     eligible for a regional download. Omit it for local-only processing. -->
 <h2 id="chronology">&lt;Timeline&gt;</h2>
 <div class="table-wrap" tabindex="0" role="region" aria-label="&lt;Timeline table, scroll if needed&gt;"><table>
   <thead><tr><th scope="col">&lt;When&gt;</th><th scope="col">&lt;What happened and where&gt;</th><th scope="col">&lt;Confidence&gt;</th></tr></thead>
@@ -601,6 +666,10 @@ figcaption { font:.8125rem/1.65 var(--sans); color:var(--muted); margin-top:8px;
 
 </main>
 <footer class="report-footer"><span>&lt;Case name or short credit&gt;</span><a href="#top">&lt;Back to top ↑&gt;</a></footer>
+</div>
+<div id="place-maps" hidden>
+<!-- offline map images -->
+<!-- end offline map images -->
 </div>
 <script id="family-explorer">
 (() => {
@@ -841,6 +910,7 @@ figcaption { font:.8125rem/1.65 var(--sans); color:var(--muted); margin-top:8px;
     }
     through = Infinity;
     zoom = 1;
+    focusPlace = ""; lensMode = "local";
     tabs.get("tree").hidden = shown.length < 2;
     tabs.get("time").hidden = !shown.some(hasTime);
     tabs.get("places").hidden = !filtered.some(e => e.mapped);
@@ -1094,63 +1164,194 @@ figcaption { font:.8125rem/1.65 var(--sans); color:var(--muted); margin-top:8px;
   slider.min = 0;
   slider.setAttribute("aria-label",labels.year);
   playback.append(play,el("span","",labels.year),slider,yearLabel);
+  // Use the ordinary event rows as the only source of place and person identity.
+  const index = el("aside","map-index"), lens = el("div","map-lens"), credit = el("div","map-credit");
+  index.setAttribute("aria-label",labels.places);
+  stage.append(index,lens,credit);
+  const pictures = new Map();
+  const keyOf = (lat,lon) => Number(lat)+","+Number(lon);
+  for (const img of document.querySelectorAll("#place-maps img[data-view]")) {
+    const d = img.dataset;
+    if (!img.getAttribute("src")?.startsWith("data:image/webp;base64,") ||
+        ![d.x,d.y,d.world].every(n=>Number.isFinite(+n)) || +d.world<=0) continue;
+    const id = d.view === "all" ? "all" : d.view+":"+keyOf(d.lat,d.lon);
+    pictures.set(id,img);
+  }
+  let focusPlace = "", lensMode = "local";
   function places(w,h) {
-    const mapped = filtered.filter(e => e.mapped);
-    const years = [...new Set(mapped.map(e => e.year).filter(y => y !== null))].sort((a,b)=>a-b);
+    const rows = filtered.filter(e => e.mapped);
+    const years = [...new Set(rows.map(e=>e.year).filter(y=>y!==null))].sort((a,b)=>a-b);
     playback.hidden = years.length < 2;
     slider.max = years.length;
     slider.value = through === Infinity ? years.length : years.indexOf(through);
-    const width = w*zoom, height = h*zoom;
-    const {plane,drawing} = canvas(width,height,"map");
-    const lats = mapped.map(e=>e.lat), lons = mapped.map(e=>e.lon);
-    const west = Math.min(...lons), east = Math.max(...lons), north = Math.max(...lats), south = Math.min(...lats);
-    const cx = (west+east)/2, cy = (north+south)/2;
-    const aspect = Math.max(.25,Math.cos(cy*Math.PI/180));
-    const scale = Math.min(width*.78/Math.max(4,(east-west)*aspect),height*.66/Math.max(3,north-south));
-    const x = lon => width/2+(lon-cx)*scale*aspect;
-    const y = lat => height/2-(lat-cy)*scale;
-    drawing.append(svg("path",{d:land,transform:"translate("+x(0)+" "+y(0)+") scale("+
-      scale*aspect/20+" "+scale/20+")",fill:"#eff2f3",stroke:"#dce3e5","stroke-width":1,
-      "vector-effect":"non-scaling-stroke","fill-rule":"evenodd"}));
-    function marks() {
-      yearLabel.textContent = through === Infinity ? labels.allYears : String(through);
-      slider.setAttribute("aria-valuetext", yearLabel.textContent);
-      plane.querySelectorAll(".node").forEach(n => n.remove());
-      const clusters = [];
-      for (const e of mapped) {
-        if (through !== Infinity && (e.year === null || e.year > through)) continue;
-        const px = x(e.lon), py = y(e.lat);
-        let cluster = clusters.find(c => Math.hypot(c.x-px,c.y-py)<27);
-        if (!cluster) {
-          cluster = {x:px,y:py,items:[]};
-          clusters.push(cluster);
-        }
-        cluster.items.push(e);
+    yearLabel.textContent = through === Infinity ? labels.allYears : String(through);
+    slider.setAttribute("aria-valuetext", yearLabel.textContent);
+    slider.oninput = () => { through=years[+slider.value] ?? Infinity; render(); };
+
+    // Never collapse distinct coordinates just because their symbols touch on screen.
+    const sites = new Map(), uncertain = [];
+    for (const e of filtered) {
+      if (through!==Infinity && (e.year===null || e.year>through)) continue;
+      if (!e.mapped) {
+        if (e.place) uncertain.push(e);
+        continue;
       }
-      for (const c of clusters) {
-        const places = [...new Set(c.items.map(e => e.place))];
-        const title = places.length === 1 ? places[0] : places[0]+" +"+(places.length-1);
-        const colors = c.items.map(e => e.person.color).sort();
-        const b = node(plane,c.x,c.y,title,c.items.length > 1 ? String(c.items.length) : "",
-          colors[0],Math.min(32,10+6*Math.sqrt(c.items.length)),
-          () => panel(places.join(" · "),...c.items.map(e =>
-            line(link("",e.row),e.person.name+" · "+e.label,e.date,e.person.color))));
-        const slice = 100/colors.length;
-        b.style.setProperty("--branch","conic-gradient("+colors.map((color,i) =>
-          color+" "+i*slice+"% "+(i+1)*slice+"%").join(",")+")");
-        b.dataset.key = c.items[0].person.id;
-        b.title = places.join(", ");
-      }
-      avoidOverlaps(plane);
+      const id = keyOf(e.lat,e.lon);
+      if (!sites.has(id)) sites.set(id,{id,lat:e.lat,lon:e.lon,items:[]});
+      sites.get(id).items.push(e);
     }
-    slider.oninput = () => { through = years[+slider.value] ?? Infinity; marks(); };
-    marks();
+    const points = [...sites.values()];
+    for (const s of points) {
+      s.name = [...new Set(s.items.map(e=>e.place))].join(" / ");
+      s.color = s.items[0].person.color;
+    }
+    if (focusPlace && !sites.has(focusPlace)) focusPlace="";
+    const picked = sites.get(focusPlace) || (points.length===1 ? points[0] : null);
+    function records(s) {
+      panel(s.name,...s.items.map(e=>line(link("",e.row),e.person.name+" · "+e.label,e.date,e.person.color)));
+    }
+    function visit(s,detail=false) {
+      stop();
+      if (detail && picked===s) { records(s); return; }
+      focusPlace=s?.id || "";
+      lensMode="local";
+      zoom=1;
+      render();
+      index.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
+    }
+    const buttons=el("div","place-buttons"), more=el("div");
+    index.replaceChildren(buttons,more);
+    if (points.length>1) {
+      const all=button(labels.overview,()=>visit(null));
+      all.setAttribute("aria-pressed",!picked);
+      buttons.append(all);
+    }
+    for (const site of points) {
+      const option=button("",()=>visit(site,true));
+      const dated=site.items.map(e=>e.year).filter(y=>y!==null).sort((a,b)=>a-b);
+      const dates=dated.length ? dated[0]+(dated[0]!==dated[dated.length-1] ? "–"+dated[dated.length-1] : "") : "";
+      option.append(dot(site.color),el("bdi","",site.name),el("small","",dates));
+      option.setAttribute("aria-pressed",picked===site);
+      buttons.append(option);
+    }
+    const eventLink = e => line(link("",e.row),e.person.name+" · "+e.label,e.date,e.person.color);
+    if (picked) more.append(el("p","index-title matches",labels.records),...picked.items.map(eventLink));
+    if (uncertain.length) more.append(el("p","index-title",labels.unplaced),...uncertain.map(eventLink));
+    const local = picked && pictures.get("local:"+picked.id);
+    const area = picked && pictures.get("area:"+picked.id);
+    lens.hidden=!(local && area);
+    if (!lens.hidden) {
+      lens.replaceChildren();
+      for (const mode of ["local","area"]) {
+        const control=button(labels[mode],()=>{
+          stop(); lensMode=mode; zoom=1; render();
+          lens.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
+        });
+        control.setAttribute("aria-pressed",lensMode===mode);
+        lens.append(control);
+      }
+    }
+    const sheet=picked ? ((lensMode==="area" ? area : local) || local || area) : pictures.get("all");
+    credit.replaceChildren(el("span","",sheet ? labels.modern : labels.schematic));
+    if (sheet) {
+      const data=el("span");
+      const source=el("a","","© OpenStreetMap contributors");
+      source.href="https://www.openstreetmap.org/copyright";
+      source.rel="noreferrer";
+      data.append(source," · Protomaps · Natural Earth");
+      credit.append(data);
+    }
+    if (!points.length) { viewport.replaceChildren(el("p","",labels.empty)); return; }
+    const width=w*zoom,height=h*zoom;
+    const {plane,drawing}=canvas(width,height,"map");
+    if (sheet) {
+      const {x,y,world}=sheet.dataset;
+      const sw=+sheet.getAttribute("width"), sh=+sheet.getAttribute("height");
+      for (const s of points) {
+        const delta=s.lon/360+.5-x;
+        s.x=(delta-Math.round(delta))*world;
+        s.y=(.5-Math.asinh(Math.tan(s.lat*Math.PI/180))/(2*Math.PI)-y)*world;
+      }
+      let ratio=Math.max(w/sw,h/sh);
+      if (sheet.dataset.view==="all") {
+        for (const s of points)
+          ratio=Math.min(ratio,w*.39/Math.max(1,Math.abs(s.x)),h*.40/Math.max(1,Math.abs(s.y)));
+      }
+      ratio*=zoom;
+      const raster=el("img","sheet");
+      raster.src=sheet.src; raster.alt=""; raster.draggable=false;
+      Object.assign(raster.style,{width:sw*ratio+"px",height:sh*ratio+"px",
+        left:(width-sw*ratio)/2+"px",top:(height-sh*ratio)/2+"px"});
+      plane.style.overflow="hidden";
+      plane.prepend(raster);
+      for (const s of points) {
+        s.x=width/2+s.x*ratio; s.y=height/2+s.y*ratio;
+      }
+      const kmPerPixel=40075.016686/Math.cosh(Math.PI*(1-2*y))/(world*ratio);
+      const magnitude=Math.pow(10,Math.floor(Math.log10(Math.min(w*.24,120)*kmPerPixel)));
+      const km=[5,2,1].map(n=>n*magnitude).find(n=>n/kmPerPixel<=Math.min(w*.24,120));
+      if (km && Number.isFinite(km)) {
+        const bar=el("span","scale-bar",km>=1 ? km+" "+labels.kilometres : Math.round(km*1000)+" "+labels.metres);
+        Object.assign(bar.style,{left:"15px",bottom:"11px",width:km/kmPerPixel+"px"});
+        plane.append(bar);
+      }
+    } else {
+      // A small built-in schematic still works when no detailed extract was available.
+      const lats=points.map(s=>s.lat), lons=points.map(s=>s.lon);
+      const west=Math.min(...lons),east=Math.max(...lons),north=Math.max(...lats),south=Math.min(...lats);
+      const cx=picked?.lon ?? (west+east)/2,cy=picked?.lat ?? (north+south)/2;
+      const aspect=Math.max(.12,Math.cos(cy*Math.PI/180));
+      const k=Math.min(width*.72/Math.max(picked ? 3 : .09,(picked ? 0 : east-west)*aspect),
+        height*.62/Math.max(picked ? 2 : .07,picked ? 0 : north-south));
+      const x=lon=>width/2+(lon-cx)*k*aspect, y=lat=>height/2-(lat-cy)*k;
+      drawing.append(svg("path",{d:land,transform:"translate("+x(0)+" "+y(0)+") scale("+k*aspect/20+" "+k/20+")",
+        fill:"#edf1ed",stroke:"#b9c9c4","stroke-width":1,"vector-effect":"non-scaling-stroke","fill-rule":"evenodd"}));
+      for (const s of points) {s.x=x(s.lon); s.y=y(s.lat);}
+    }
+    const visible=points.filter(s=>s.x>=1 && s.x<=width-1 && s.y>=1 && s.y<=height-1);
+    const used=visible.map(s=>[s.x-13,s.y-13,s.x+13,s.y+13]);
+    used.push([0,height-50,145,height],[width-170,height-55,width,height]);
+    if (!lens.hidden) used.push([width-204,0,width,62]);
+    const occupied=(x,y,b,h)=>used.some(([l,t,r,d])=>x+b>l && x-b<r && y+h>t && y-h<d);
+    // Keep every dot on its coordinate. Only label positions can move.
+    for (const s of visible.sort((a,b)=>Number(b===picked)-Number(a===picked) || a.y-b.y)) {
+      const spot=button("",()=>visit(s,true),"spot"+(picked===s ? " current" : ""));
+      spot.style.setProperty("--branch",s.color);
+      spot.setAttribute("aria-label",s.name);
+      Object.assign(spot.style,{left:s.x+"px",top:s.y+"px"});
+      plane.append(spot);
+      const label=button(s.name,()=>visit(s,true),"pin");
+      label.dir=document.documentElement.dir || "auto";
+      label.setAttribute("aria-pressed",picked===s);
+      label.tabIndex=-1;
+      plane.append(label);
+      const dx=label.offsetWidth/2+5,dy=label.offsetHeight/2+5;
+      const neighbours=visible.filter(q=>Math.hypot(s.x-q.x,s.y-q.y)<28).sort((a,b)=>a.x-b.x || a.y-b.y);
+      const slot=neighbours.indexOf(s);
+      const fan=neighbours.length<2 ? [] : s.x<dx*2+32 ? [[0,-dy-21],[dx+22,0],[0,dy+21]] :
+        s.x>width-dx*2-32 ? [[0,-dy-21],[-dx-22,0],[0,dy+21]] :
+        [[-dx-24,0],[dx+22,-dy-18],[dx+22,dy+18],[0,dy+31]];
+      const candidates=[...fan.slice(slot,slot+1),[0,-dy-20],[0,dy+20],[dx+20,0],[-dx-20,0],[dx+14,dy+17],[-dx-14,-dy-17],
+        [dx+14,-dy-17],[-dx-14,dy+17],[0,-dy-69],[0,dy+69],[dx+42,dy+48],[-dx-42,dy+48]];
+      const pos=candidates.map(([a,b])=>[Math.max(dx,Math.min(width-dx,s.x+a)),s.y+b]).find(([x,y])=>
+        x>=dx && x+dx<=width && y>=dy && y+dy<=height && !occupied(x,y,dx,dy));
+      if (!pos) { label.remove(); continue; }
+      const [x,y]=pos;
+      used.push([x-dx,y-dy,x+dx,y+dy]);
+      Object.assign(label.style,{left:x+"px",top:y+"px"});
+      const leader={x1:s.x,y1:s.y,x2:x,y2:y};
+      drawing.append(svg("line",{...leader,stroke:"white","stroke-width":3}),
+        svg("line",{...leader,stroke:s.color,"stroke-width":1.5}));
+    }
   }
 
   function render() {
     viewport.dir = "ltr";
     playback.hidden = mode !== "places" ||
       new Set(filtered.filter(e=>e.mapped && e.year !== null).map(e=>e.year)).size < 2;
+    stage.classList.toggle("in-places",mode === "places");
+    index.hidden = credit.hidden = mode !== "places";
+    lens.hidden = true;
     const w = viewport.clientWidth, h = viewport.clientHeight;
     if (!w || !h) return;
     tools.hidden = mode === "time";

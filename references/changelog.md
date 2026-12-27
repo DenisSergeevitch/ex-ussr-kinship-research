@@ -1,5 +1,10 @@
 # Release history
 
+## 1.90.0 — 2026-12-27
+
+- Keep nearby settlements separate in the Places tab. Select a locality to switch between local and wider maps and follow its events to the written evidence. Repeated events share a map. Unresolved locations stay unpinned.
+- Generate map backgrounds from verified chronology coordinates. Use local extracts first and fetch missing public historical areas only during preparation. Private cases stay local. The report opens offline and keeps a schematic when detail is unavailable.
+
 ## 1.89.0 — 2026-12-27
 
 - Keep independent family trees separate in offline HTML reports and zoom with the mouse wheel. Give dates and long evidence labels their own rows so they stay readable on narrow cards. ([#618](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/issues/618), [#620](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/620))
