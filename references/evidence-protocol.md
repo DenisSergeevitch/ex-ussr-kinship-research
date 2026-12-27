@@ -200,6 +200,10 @@ A marriage entry is strong evidence. Supplement with children’s births, househ
 
 Establish shared parentage for each person. A common surname, household or patronymic is insufficient.
 
+Two independent baptism entries name the same parents, one for child A and one for B. Verify the parents’ identities beyond matching names and assess each parent–child link separately. Keep both `independence_group` values. If neither entry names the other child, explain in `rationale` why they form one complete chain for A and B sharing both recorded parents (`single-source`, possibly high confidence). A third baptism naming only child C adds no second chain for A and B.
+
+Look for a family list explicitly naming A and B as children of that couple, or separate records that together establish the same links again. Check the origin of the relationship details before counting a second independent chain. A list naming only their shared mother can support the maternal links alone.
+
 ### Grandparent and grandchild
 
 Establish and show each of the two parent–child edges separately.
