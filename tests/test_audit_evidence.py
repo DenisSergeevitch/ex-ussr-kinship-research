@@ -75,6 +75,66 @@ class AuditCase(unittest.TestCase):
             ARTIFACT.format(id="A-0002", group=second_group, claims="C-0001"),
         )
 
+    def test_chronology_opt_in_strict_json_and_privacy(self):
+        self.update_row("person-register.csv", "P-0001", birth_estimate="1928")
+        self.update_row("person-register.csv", "P-0002", birth_estimate="1908-03-12",
+                        death_estimate="1888", living_status="unknown", preferred_label="Не выводить имя")
+        self.append("relationship-register.csv", RELATION.format(
+            id="R-0001", claims="", artifacts="", groups="", status="single-source"))
+        before = {f: f.read_bytes() for f in self.case.glob("*.csv")}
+        default = self.run_script("audit_evidence.py", "--strict", "--json")
+        self.assertEqual(default.returncode, 0, default.stdout)
+        self.assertNotIn("chronology", json.loads(default.stdout)["summary"])
+
+        flags = ("--check-chronology", "--strict")
+        result = self.run_script("audit_evidence.py", *flags, "--json")
+        self.assertEqual(result.returncode, 1)
+        report = json.loads(result.stdout)
+        self.assertEqual(len(report["errors"]), 2)
+        self.assertIn("[CHR001] P-0002", report["errors"][0])
+        self.assertIn("[CHR002] R-0001", report["errors"][1])
+        self.assertEqual(report["summary"]["chronology"]["biological_links"], 1)
+        text = self.run_script("audit_evidence.py", "--check-chronology")
+        self.assertEqual(text.returncode, 1)
+        for error in report["errors"]:
+            self.assertIn(error, text.stdout)
+        for value in ("Не выводить имя", "1908-03-12", "1888"):
+            self.assertNotIn(value, text.stdout + result.stdout)
+        self.assertEqual(self.audit(*flags), report)
+        self.assertEqual(before, {f: f.read_bytes() for f in self.case.glob("*.csv")})
+
+    def test_chronology_warning_exit_and_limits(self):
+        self.update_row("person-register.csv", "P-0001", birth_estimate="1800", death_estimate="1915")
+        flags = ("--check-chronology", "--json")
+        result = self.run_script("audit_evidence.py", *flags)
+        self.assertEqual(result.returncode, 0)
+        self.assertIn("[CHR005]", json.loads(result.stdout)["warnings"][0])
+        self.assertEqual(self.run_script("audit_evidence.py", *flags, "--strict").returncode, 1)
+        self.assertEqual(self.run_script("audit_evidence.py", *flags, "--strict", "--max-lifespan", "115").returncode, 0)
+        for args in [("--max-lifespan", "120"), (*flags, "--max-posthumous-days", "-1"),
+                     (*flags, "--min-parent-age", "60", "--max-parent-age", "50")]:
+            self.assertEqual(self.run_script("audit_evidence.py", *args).returncode, 2)
+
+    def test_chronology_parent_and_posthumous_thresholds(self):
+        self.update_row("person-register.csv", "P-0001", birth_estimate="1880-04-01", death_estimate="1900-01-01")
+        self.update_row("person-register.csv", "P-0002", birth_estimate="1900-04-01")
+        self.append("relationship-register.csv", RELATION.format(
+            id="R-0001", claims="", artifacts="", groups="", status="single-source"))
+        flags = ("--check-chronology", "--strict")
+        self.assertEqual(self.audit(*flags)["warnings"], [])
+        for flag, value, code in [("--min-parent-age", "21", "CHR003"), ("--max-parent-age", "19", "CHR004"),
+                                  ("--max-posthumous-days", "89", "CHR006")]:
+            with self.subTest(flag=flag):
+                self.assertIn(code, self.audit(*flags, flag, value)["warnings"][0])
+
+    def test_chronology_optional_columns_and_unparsed_estimates(self):
+        self.update_row("person-register.csv", "P-0001", birth_estimate="about 1881 (age 43 in 1924)")
+        self.assertEqual(self.audit("--check-chronology")["summary"]["chronology"]["skipped_estimates"], 1)
+        (self.case / "person-register.csv").write_text("person_id\nP-0001\nP-0002\n", encoding="utf-8")
+        result = self.audit("--check-chronology")
+        self.assertEqual(result["errors"] + result["warnings"], [])
+        self.assertEqual(result["summary"]["chronology"]["skipped_estimates"], 0)
+
     def test_person_sources_and_search_targets_resolve_in_the_case(self):
         self.append("artifact-register.csv", ARTIFACT.format(id="A-0001", group="G1", claims=""))
         self.update_row("person-register.csv", "P-0001", source_artifact_ids="A-0001; A-9999")
