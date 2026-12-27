@@ -75,6 +75,13 @@ class DownloadTests(unittest.TestCase):
         self.assertIn("/imageloadfull/", self.images[-1])
         self.assertEqual(len(list(self.out.rglob("*.jpg"))), 6)
 
+    def test_progress_with_legacy_windows_stdout(self):
+        self.out = self.root / "сканы"
+        with io.TextIOWrapper(io.BytesIO(), encoding="cp1252") as stream:
+            with patch.object(sys, "stdout", stream):
+                self.assertEqual(self.cli(DOC), 0)
+        self.assertEqual(len(self.images), 2)
+
     def test_resume_and_repair(self):
         self.mode = "interrupt"
         self.assertEqual(self.cli(DOC), 1)

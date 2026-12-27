@@ -123,7 +123,7 @@ def download(args, out, client, unpack_hits):
                         "document": metadata, "variant": variant,
                         "pages": page_list(client, kind, number, unpack_hits)}
                 folder = out / f"{kind}-{number}-{variant}"
-                print(f"{route}: {len(info['pages'])} → {folder}", flush=True)
+                print(f"{route}: {len(info['pages'])} -> {folder.name}", flush=True)
                 save_scans(client, folder, info, variant)
             except SourceError as exc:
                 if exc.status in (401, 403, 429, 500, 502, 503, 504):
