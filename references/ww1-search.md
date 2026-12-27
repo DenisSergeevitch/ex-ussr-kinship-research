@@ -27,6 +27,21 @@ If surname searches poorly distinguish candidates, or a father's name may have e
 
 `documents` searches WWI archival document catalogue entries (`indices: ["gwar_document"]`, `entities: ["document"]`) by title (`--query` / `--text` → `document_name`) and archive call numbers (`--fond` → `fund`, `--opis` → `opis`, `--delo` → `box`). On the public `/documents/` form checked on 08.12.2026, the example above returned one `_type: "document"` entry (`51538784`, РГВИА f. 2325, op. 2, d. 334, `document_date: "1914-08-27"`), while the call-number query alone returned nine entries and the title query alone returned two. Registration builds `https://gwar.mil.ru/documents/view/?id=<_id>` from numeric `_id`. Like card searches, it uses `--out` as a resumable checkpoint and returns catalogue leads that still require checking the underlying document.
 
+### Download selected document or file scans
+
+For local OCR, handwriting recognition or page-by-page review, download all scans of the selected document or archival file first. The `documents` and `page` commands return catalogue data or image links, not the image files needed for local processing.
+
+When saving is permitted, copy the full GWAR viewer link. A document (`/documents/view/?id=123`) and an archival file (`/documents/view/123/`) can share a number without sharing content. The helper checks both the viewer type and ID. It does not accept a person card or a bare number.
+
+```sh
+python3 scripts/gwar.py download "https://gwar.mil.ru/documents/view/?id=51538784" --out "/path/to/case/sources/gwar-scans"
+python3 scripts/gwar.py download -f "/path/to/case/links.txt" --original --out "/path/to/case/sources/gwar-scans"
+```
+
+Pass multiple links or a UTF-8 text file. Duplicate links are combined. The default uses viewer images; `--original` requests the site's “Оригинал” version in a separate folder. Neither label establishes archival originality. The helper pages through `DocumentView`, checks ownership and total counts, and downloads sequentially. It stops on access restrictions or rate limits. If the CDN returns 503, check the normal viewer rather than treating the scans as absent.
+
+Each type/ID/variant folder contains `info.json` with the source URL, extracted metadata and page list. Numbered JPEGs follow numeric document or file positions when available, otherwise response order. These numbers are not archival folios. Repeat the command to resume: matching SHA-256 sidecars allow unchanged local images to be skipped. Use a new output folder if the source list changes. A nonzero exit can leave partial results. Confirm each needed image opens and check its content and foliation before citing it; JPEG markers and checksums alone do not establish readability.
+
 ## Coverage and resumption
 
 `--out` is required and doubles as a checkpoint. It stores raw `hits`, query, record types, the source's exact count, next-page position and `coverage`. The default limit is 1000 cards. Choose the scope by question. When the total exceeds the limit, results are partial. Exit codes:
