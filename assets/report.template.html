@@ -7,7 +7,10 @@
   Preserve original names, scripts, diacritics and quotations. Use bdi and local lang/dir
   for mixed-language text. Keep IDs, fragment targets and CSS classes stable.
   Translate the figure's UI labels too. Escape untrusted text and attribute values.
-  Leave the final script and its SHA-256 content policy unchanged. Use no external code, fonts, map tiles or analytics.
+  Keep the final script and its SHA-256 content policy unchanged when filling the template.
+  Use no external code, fonts or analytics. The report and map work offline by default; the
+  optional OpenStreetMap basemap loads online tiles only after the reader selects it and
+  requires the tile host allowed in the content policy plus visible attribution.
   The print exporter removes this exact script before checking the static report.
   Omit inapplicable blocks, empty fields, unused links and images. A single person or an
   incomplete tree is valid. Adapt generation count to the evidence. Give each link its own
@@ -24,7 +27,7 @@
 <html lang="&lt;report language tag&gt;" dir="&lt;ltr or rtl&gt;">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-g55NlC4IVwflRvQdH08FGAfe3hzYg02xnnDxna6TwEc='; style-src 'unsafe-inline'; img-src file: data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Vs31jzCCvO91r33U26SU9zZNx1Bf8hqK44p9LiZRPCE='; style-src 'unsafe-inline'; img-src file: data: https://a.tile.openstreetmap.fr; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>&lt;Full name and short description of the research&gt;</title>
 <style>
@@ -61,12 +64,12 @@ h1 { overflow-wrap:anywhere; grid-column:1; font:400 clamp(3rem,7vw,5.75rem)/1.0
 .tree-heading h2 { font:400 1.75rem/1.3 var(--serif); color:var(--ink); letter-spacing:-.025em; border:0; padding:0; margin:0; }
 .tree-heading>span { color:var(--muted); font:.75rem/1.5 var(--sans); }
 .tree-row { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--tree-gap); }
-.person-card { min-width:0; overflow-wrap:anywhere; display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 12px; padding:10px 14px 12px; border:0; border-top:1px solid var(--line); border-bottom:1px solid var(--line); background:var(--paper); text-decoration:none; transition:background-color 160ms ease; }
+.person-card { min-width:0; overflow-wrap:anywhere; display:grid; grid-template-columns:minmax(0,1fr); gap:4px 12px; padding:10px 14px 12px; border:0; border-top:1px solid var(--line); border-bottom:1px solid var(--line); background:var(--paper); text-decoration:none; transition:background-color 160ms ease; }
 a.person-card:hover { background:var(--accent-soft); }
 .person-role { grid-column:1/-1; color:var(--muted); font:600 .75rem/1.4 var(--sans); letter-spacing:.07em; text-transform:none; }
-.person-name { grid-column:1/-1; color:var(--ink); font:400 1.375rem/1.3 var(--serif); letter-spacing:normal; overflow-wrap:anywhere; }
-.person-years { color:var(--muted); font:.75rem/1.6 var(--sans); font-variant-numeric:tabular-nums; }
-.person-status { color:var(--accent); font:600 .75rem/1.6 var(--sans); }
+.person-name { grid-column:1/-1; color:var(--ink); font:400 1.375rem/1.3 var(--serif); letter-spacing:normal; overflow-wrap:anywhere; white-space:pre-line; }
+.person-years { grid-column:1/-1; min-width:0; white-space:normal; color:var(--muted); font:.75rem/1.6 var(--sans); font-variant-numeric:tabular-nums; }
+.person-status { grid-column:1/-1; min-width:0; white-space:normal; color:var(--accent); font:600 .75rem/1.6 var(--sans); }
 .person-card.subject { background:var(--accent-soft); border-top:3px solid var(--accent); border-bottom:1px solid var(--accent); padding-top:8px; }
 .person-card.subject .person-role { color:var(--accent); }
 .person-card.subject .person-status { grid-column:1/-1; font-weight:400; color:var(--muted); }
@@ -102,8 +105,9 @@ main>p { max-width:72ch; }
 .legend { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 24px; padding:8px 0 18px; }
 .legend .tag { display:table; margin-bottom:4px; }
 .table-wrap { max-width:100%; overflow-x:auto; margin:16px 0 20px; }
-table { width:100%; border-collapse:collapse; font:.875rem/1.65 var(--sans); }
-th,td { text-align:start; vertical-align:top; border-bottom:1px solid var(--line); padding:12px 0; padding-inline-end:16px; }
+table { width:100%; table-layout:auto; border-collapse:collapse; font:.875rem/1.65 var(--sans); }
+th,td { min-width:7em; text-align:start; vertical-align:top; border-bottom:1px solid var(--line); padding:12px 0; padding-inline-end:16px; word-break:normal; overflow-wrap:break-word; }
+th:first-child,td:first-child { min-width:5em; white-space:nowrap; }
 th { color:var(--muted); font:600 .75rem/1.5 var(--sans); text-transform:none; letter-spacing:.04em; border-bottom:1px solid var(--ink); }
 th:last-child,td:last-child { padding-inline-end:0; }
 td.d { width:18%; min-width:90px; }
@@ -245,11 +249,11 @@ figcaption { font:.8125rem/1.65 var(--sans); color:var(--muted); margin-top:8px;
  display:flex; flex-direction:column; align-items:center; background:#fffffff5;
  padding:2px 4px; border-radius:3px; line-height:1.22; text-align:center;
 }
-.caption bdi { font-size:var(--type,15px); font-weight:500; letter-spacing:-.025em; }
+.caption bdi { font-size:var(--type,15px); font-weight:500; letter-spacing:-.025em; white-space:pre-line; }
 .caption small { margin-top:3px; font-size:12px; color:var(--quiet); }
-.node.central .caption { top:calc(50% + 13px); max-width:min(310px,75vw); }
-.central bdi { font-size:clamp(22px,2.6vw,40px); line-height:1.08; letter-spacing:-.045em; }
-.central small { font-size:14px; }
+/* Root captions use the same typography and visibility as ordinary captions. */
+.node.central .caption bdi { font-size:var(--type,15px); line-height:1.22; letter-spacing:-.025em; color:inherit; }
+.node.central .caption small { font-size:12px; color:var(--quiet); }
 .node.above .caption { top:auto; bottom:calc(50% + 10px); }
 .node.crowded:not(:hover,:focus-visible) .caption { visibility:hidden; }
 .node.crowded:is(:hover,:focus-visible) .caption { box-shadow:0 2px 14px #1826401f; padding:7px; }
@@ -295,6 +299,16 @@ figcaption { font:.8125rem/1.65 var(--sans); color:var(--muted); margin-top:8px;
 .central .summary { font-size:13px; margin-top:10px; color:var(--ink); }
 .map .caption { font-size:13px; font-weight:550; }
 .map .node::before { border:1px solid white; }
+.explorer .plane.map { background-color:#eef4f1; background-repeat:no-repeat; background-position:center; background-size:auto 100%; background-image:var(--local-basemap-landscape,none); }
+.explorer .plane.map.osm { background-image:none !important; }
+.basemap-switch { position:absolute; top:10px; left:12px; z-index:7; display:flex; gap:4px; padding:4px; background:#fffffff0; border:1px solid #d5dde1; border-radius:4px; }
+.basemap-switch[hidden] { display:none; }
+.basemap-switch button { padding:5px 9px; border:1px solid #cfd8dc; background:#fff; border-radius:3px; font:600 12px/1.2 var(--sans); color:#191c20; cursor:pointer; }
+.basemap-switch button[aria-pressed="true"] { background:#e8f0f5; border-color:#7fa5bb; }
+.explorer .plane.map .basemap-tiles { position:absolute; inset:0; z-index:0; overflow:hidden; pointer-events:none; }
+.explorer .plane.map .basemap-tiles img { position:absolute; max-width:none; border:0; user-select:none; }
+.explorer .stage .osm-attribution { position:absolute; right:10px; bottom:56px; z-index:8; font:11px/1.3 var(--sans); color:#30363b; background:#fffffff0; padding:2px 5px; border-radius:2px; text-decoration:none; }
+@media (orientation: portrait) { .explorer .plane.map { background-size:100% auto; background-image:var(--local-basemap-portrait,var(--local-basemap-landscape,none)); } }
 @media(max-width:850px) {
  .explorer>nav { flex-direction:column; gap:4px; align-items:stretch; padding:12px 16px 0; }
  .views { justify-content:space-between; gap:0 12px; font-size:13px; }
@@ -310,8 +324,6 @@ figcaption { font:.8125rem/1.65 var(--sans); color:var(--muted); margin-top:8px;
  .time-row button:not(.life,.moment) { font-size:12px; }
  .explorer>.key,.branches button { font-size:12px; }
  .drawer { padding-inline:18px; }
- .central bdi { font-size:19px; }
- .node.central .caption { max-width:142px; }
  .tree .central .summary { display:none; }
  .branches { mask-image:linear-gradient(to right,#000 94%,transparent); }
  .playback { gap:8px; padding-inline:12px; }
@@ -359,6 +371,23 @@ figcaption { font:.8125rem/1.65 var(--sans); color:var(--muted); margin-top:8px;
        For a large family, use simple tree-row groups without decorative connectors
        and state the relationship in each card. Keep the written tree useful alone.
 
+       For several settlements with independent same-surname branches, use a forest:
+       one .person-card.subject root per settlement, no shared artificial ancestor/root card,
+       and data-group="&lt;settlement&gt;" on each root and all cards of its tree. Keep each
+       data-via chain inside its own tree. Connect different settlements only by a documented
+       relationship row with href="#rel-..."; never connect them with an invented root or
+       navigation link. Root captions use the same font size and visibility rules as ordinary
+       captions. Labels in .person-name use two lines: the name and birth year, then
+       "(Settlement)" on the next line; parentheses contain only the settlement and an
+       unknown year is omitted. Isolated people and godparents/witnesses without direct
+       relationship evidence remain separate navigation branches within their settlement
+       and are marked as not kinship.
+
+       The Places map uses an embedded local basemap by default. If present, set the local
+       basemap image via CSS custom properties --local-basemap-landscape and
+       --local-basemap-portrait (data: or local file only); the optional OpenStreetMap
+       switch loads online tiles only after the reader selects it and shows attribution.
+
        Sample layout. Keep the subject and relationships known in this case. When removing
        a node, remove its connector, corresponding evidence row and unused links. Remove
        spouse-group if there is no spouse. Shared children alone cannot establish marriage,
@@ -375,6 +404,7 @@ figcaption { font:.8125rem/1.65 var(--sans); color:var(--muted); margin-top:8px;
     data-all="Everyone" data-query="Search people, events and sources" data-empty="No matches"
     data-evidence="View evidence" data-reset="Reset" data-in="Zoom in" data-out="Zoom out"
     data-year="Events through" data-all-years="All years" data-play="Play years" data-pause="Pause"
+    data-basemap="&lt;Basemap&gt;" data-basemap-local="&lt;Embedded scheme&gt;" data-basemap-osm="&lt;OpenStreetMap (online)&gt;" data-osm-credit="&lt;© OpenStreetMap contributors · OSM France&gt;"
     aria-labelledby="tree-title" aria-describedby="tree-description">
     <div class="tree-heading"><h2 id="tree-title">&lt;Family tree&gt;</h2><span>&lt;Which part of the tree is shown&gt;</span></div>
     <div class="tree-row">
@@ -616,27 +646,36 @@ figcaption { font:.8125rem/1.65 var(--sans); color:var(--muted); margin-top:8px;
     weak: card.classList.contains("uncertain"), children: [], events: []
   }));
   const byId = new Map(people.map(p => [p.id, p]));
-  const root = people.find(p => p.card.classList.contains("subject"));
-  if (!root || root.via || !root.name || byId.size !== people.length) return;
+  const roots = people.filter(p => p.card.classList.contains("subject") && !p.via);
+  if (!roots.length || roots.some(p => !p.name) || byId.size !== people.length) return;
+  const rootSet = new Set(roots);
+  const root = roots[0];
   // A single display path per person. Other documented links remain in the evidence table.
   for (const p of people) {
-    if (p === root) continue;
+    if (rootSet.has(p)) continue;
     p.parent = byId.get(p.via);
     if (!p.parent || !p.target || !["up","down","across"].includes(p.step)) return;
     p.parent.children.push(p);
   }
   const palette = ["#456da0","#43826a","#a86b24","#86598a","#ac5653","#367e8f"];
   const groups = new Map();
-  const order = [root];
-  root.depth = root.level = 0;
-  root.color = "#17191d";
+  const order = [];
+  for (const r of roots) {
+    r.depth = r.level = 0;
+    r.color = "#17191d";
+    if (r.group) {
+      if (!groups.has(r.group)) groups.set(r.group, palette[groups.size % palette.length]);
+      r.color = groups.get(r.group);
+    }
+    order.push(r);
+  }
   for (const p of order) {
     for (const child of p.children) {
       child.depth = p.depth + 1;
       child.level = p.level + (child.step === "up" ? -1 : child.step === "down" ? 1 : 0);
       if (!child.group) {
         child.group = p.group || child.name;
-        if (p === root && groups.has(child.group)) {
+        if (rootSet.has(p) && groups.has(child.group)) {
           const base = child.name + " · " + (child.years || child.role || child.id);
           child.group = base;
           let n = 2;
@@ -712,6 +751,22 @@ figcaption { font:.8125rem/1.65 var(--sans); color:var(--muted); margin-top:8px;
   explorer.append(nav, stage, playback, key, drawer);
   let mode = "family", active = "", zoom = 1, timer, through = Infinity;
   let shown = people, filtered = events;
+  let basemap = "local", osmAttr = null;
+  const basemapSwitch = el("div","basemap-switch");
+  basemapSwitch.setAttribute("role","group");
+  basemapSwitch.setAttribute("aria-label",labels.basemap || "Картооснова");
+  const baseLocal = button(labels.basemapLocal || "Схема (встроенная)",() => setBasemap("local"));
+  const baseOsm = button(labels.basemapOsm || "OpenStreetMap (онлайн)",() => setBasemap("osm"));
+  baseLocal.setAttribute("aria-pressed","true");
+  baseOsm.setAttribute("aria-pressed","false");
+  basemapSwitch.append(baseLocal,baseOsm);
+  stage.append(basemapSwitch);
+  function setBasemap(next) {
+    basemap = next;
+    baseLocal.setAttribute("aria-pressed",String(next === "local"));
+    baseOsm.setAttribute("aria-pressed",String(next === "osm"));
+    render();
+  }
   const inGroup = e => !active || e.person.group === active;
   const tabs = new Map();
 
@@ -748,7 +803,7 @@ figcaption { font:.8125rem/1.65 var(--sans); color:var(--muted); margin-top:8px;
   }
   function choose(group) {
     active = group;
-    const included = new Set([root]);
+    const included = new Set(roots.filter(r => !active || !r.group || r.group === active));
     if (active) {
       for (const p of people) {
         if (p.group !== active) continue;
@@ -772,7 +827,7 @@ figcaption { font:.8125rem/1.65 var(--sans); color:var(--muted); margin-top:8px;
   }
   function groupList() {
     const list = [el("p","",labels.filter)];
-    for (const [group,color] of [["",root.color],...groups]) {
+    for (const [group,color] of [["",roots[0]?.color || "#17191d"],...groups]) {
       const count = group ? people.filter(p => p.group === group).length : people.length;
       const option = line(button("",() => choose(group)),group || labels.all,String(count),color);
       option.setAttribute("aria-pressed",group === active);
@@ -899,7 +954,7 @@ figcaption { font:.8125rem/1.65 var(--sans); color:var(--muted); margin-top:8px;
     }
     for (const {b,rect:r,point} of boxes) {
       const above = {left:r.left,right:r.right,top:point.top+6-r.height,bottom:point.top+6};
-      if (fits(r,b) || b.classList.contains("central")) used.push(r);
+      if (fits(r,b)) used.push(r);
       else if (fits(above,b)) {
         b.classList.add("above");
         used.push(above);
@@ -911,7 +966,105 @@ figcaption { font:.8125rem/1.65 var(--sans); color:var(--muted); margin-top:8px;
       if (r.right > bounds.right) b.lastChild.style.right = point.right-bounds.right+"px";
     }
   }
+  function forestFamily(w,h) {
+    const radial = mode === "family";
+    const visible = new Set(shown);
+    const trees = roots.map(r => {
+      const arr = [], stack = [r];
+      while (stack.length) {
+        const p = stack.pop();
+        if (!visible.has(p)) continue;
+        arr.push(p);
+        for (const c of p.children) if (visible.has(c)) stack.push(c);
+      }
+      return {root:r, nodes:arr};
+    }).filter(t => t.nodes.length);
+    if (!trees.length) return;
+    const cols = trees.length > 1 ? Math.min(2, Math.max(1, Math.floor(w / 520))) : 1;
+    const rows = Math.ceil(trees.length / cols);
+    const baseCellW = Math.max(380, (w / cols));
+    const baseCellH = radial ? 430 : 330;
+    const width = Math.max(w, cols * baseCellW) * zoom;
+    const height = Math.max(h, rows * baseCellH) * zoom;
+    const {plane,drawing} = canvas(width,height,mode);
+    const cellW = width / cols, cellH = height / rows;
+    const rootSet = new Set(roots);
+    for (let ti = 0; ti < trees.length; ti++) {
+      const tree = trees[ti];
+      const col = ti % cols, row = Math.floor(ti / cols);
+      const cellX = col * cellW, cellY = row * cellH;
+      const cx0 = cellX + cellW / 2;
+      const cy0 = cellY + cellH / 2 - (radial ? 8 : 0);
+      const nodes = tree.nodes;
+      for (const p of nodes) p.next = p.children.filter(q => visible.has(q));
+      if (radial) {
+        for (const p of [...nodes].reverse()) p.weight = p.next.reduce((n,q) => n+q.weight, 0) || 1;
+        const rp = tree.root;
+        rp.x = cx0; rp.y = cy0;
+        rp.start = rp.next.length === 2 ? -Math.PI/2 : -Math.PI;
+        rp.arc = 2*Math.PI;
+        const maxDepth = Math.max(1, ...nodes.map(p => p.depth || 0));
+        const rx = Math.max(46, Math.min(cellW/2 - 48, (cellH - 100) * .72));
+        const ry = Math.max(42, Math.min(cellH/2 - 48, cellW/2 - 62));
+        for (const p of nodes) {
+          let start = p.start;
+          for (const q of p.next) {
+            q.start = start;
+            q.arc = p.arc * q.weight / p.weight;
+            start += q.arc;
+            const angle = q.start + q.arc / 2;
+            const ratio = maxDepth === 1 ? 1 : (q.depth - 1) / Math.max(1, maxDepth - 1);
+            const firstX = Math.min(rx * .60, Math.max(54, rx / maxDepth));
+            const firstY = Math.min(ry * .60, Math.max(48, ry / maxDepth));
+            q.x = cx0 + Math.cos(angle) * (firstX + ratio * (rx - firstX));
+            q.y = cy0 + Math.sin(angle) * (firstY + ratio * (ry - firstY));
+          }
+        }
+      } else {
+        const levels = new Map();
+        for (const p of nodes) {
+          if (!levels.has(p.level)) levels.set(p.level, []);
+          levels.get(p.level).push(p);
+        }
+        const low = Math.min(...levels.keys()), high = Math.max(...levels.keys());
+        const span = Math.max(1, high - low);
+        for (const [level, rowNodes] of levels) {
+          const gap = (cellW - 64) / Math.max(1, rowNodes.length);
+          rowNodes.forEach((p,i) => {
+            p.x = cellX + 32 + gap * (i + .5);
+            p.y = cellY + 54 + (cellH - 98) * (level - low) / span;
+            if (high === low) { p.x = cx0; p.y = cellY + cellH/2; }
+          });
+        }
+      }
+      for (const p of nodes) {
+        if (!p.parent || !visible.has(p.parent)) continue;
+        const q = p.parent, mid = (p.y + q.y) / 2;
+        const path = radial ? "Q"+(p.x*.54+q.x*.46)+","+(p.y*.46+q.y*.54)+" "+p.x+","+p.y :
+          p.y === q.y ? "L"+p.x+","+p.y :
+          "C"+q.x+","+mid+" "+p.x+","+mid+" "+p.x+","+p.y;
+        drawing.append(svg("path",{d:"M"+q.x+","+q.y+path,fill:"none",stroke:p.color,
+          "stroke-opacity":.46,"stroke-width":1.2,"stroke-dasharray":p.weak ? "4 4" : "none"}));
+      }
+      for (const p of nodes) {
+        const isRoot = rootSet.has(p);
+        const b = node(plane,p.x,p.y,p.name,[p.years || p.role,p.weak && p.status].filter(Boolean).join(" · "),p.color,
+          isRoot ? 16 : Math.max(6,13-(p.depth||0)*1.6),() => profile(p));
+        b.dataset.key = p.id;
+        if (isRoot) {
+          b.classList.add("central");
+        } else {
+          const sibCount = Math.max(1, nodes.filter(q => q.level === p.level).length);
+          b.style.setProperty("--type", Math.max(11,(radial ? 15 : 17)-(p.depth||0)*1.2)+"px");
+          b.style.setProperty("--label", Math.max(72,Math.min(150,radial ? cellW*.2 : (cellW-56)/sibCount-6))+"px");
+        }
+        if (p.status && !p.weak) b.setAttribute("aria-label",b.getAttribute("aria-label")+", "+p.status);
+      }
+    }
+    avoidOverlaps(plane);
+  }
   function family(w,h) {
+    if (roots.length > 1) { forestFamily(w,h); return; }
     const radial = mode === "family";
     const visible = new Set(shown), nodes = order.filter(p => visible.has(p));
     const levels = new Map();
@@ -999,7 +1152,7 @@ figcaption { font:.8125rem/1.65 var(--sans); color:var(--muted); margin-top:8px;
       if (hasTime(p)) rows.push(p);
       next.slice(split).forEach(visit);
     }
-    visit(root);
+    for (const r of roots) visit(r);
     const years = rows.flatMap(dates);
     const start = Math.min(...years), end = Math.max(...years);
     const step = Math.max(1,Math.ceil((end-start)/5));
@@ -1074,11 +1227,52 @@ figcaption { font:.8125rem/1.65 var(--sans); color:var(--muted); margin-top:8px;
     const cx = (west+east)/2, cy = (north+south)/2;
     const aspect = Math.max(.25,Math.cos(cy*Math.PI/180));
     const scale = Math.min(width*.78/Math.max(4,(east-west)*aspect),height*.66/Math.max(3,north-south));
+    const osmMode = basemap === "osm";
+    const merc = lat => Math.log(Math.tan(Math.PI/4+lat*Math.PI/360))*180/Math.PI;
     const x = lon => width/2+(lon-cx)*scale*aspect;
-    const y = lat => height/2-(lat-cy)*scale;
-    drawing.append(svg("path",{d:land,transform:"translate("+x(0)+" "+y(0)+") scale("+
-      scale*aspect/20+" "+scale/20+")",fill:"#eff2f3",stroke:"#dce3e5","stroke-width":1,
-      "vector-effect":"non-scaling-stroke","fill-rule":"evenodd"}));
+    const y = lat => osmMode ? height/2-(merc(lat)-merc(cy))*scale*aspect : height/2-(lat-cy)*scale;
+    plane.classList.toggle("osm", osmMode);
+    if (osmMode) {
+      const pxPerLon = scale * aspect;
+      const z = Math.max(0, Math.min(19, Math.round(Math.log2(Math.max(1e-6, pxPerLon*360/256)))));
+      const nTiles = Math.pow(2,z);
+      const tileSize = pxPerLon * 360 / nTiles;
+      const layers = el("div","basemap-tiles");
+      const invMerc = v => Math.atan(Math.sinh(v*Math.PI/180))*180/Math.PI;
+      const west = cx - (width/2)/pxPerLon, east = cx + (width/2)/pxPerLon;
+      const north = Math.min(85.05112878, invMerc(merc(cy)+(height/2)/pxPerLon));
+      const south = Math.max(-85.05112878, invMerc(merc(cy)-(height/2)/pxPerLon));
+      const tileY = lat => (1-Math.log(Math.tan(lat*Math.PI/180)+1/Math.cos(lat*Math.PI/180))/Math.PI)/2*nTiles;
+      const tx0 = Math.floor((west+180)/360*nTiles), tx1 = Math.floor((east+180)/360*nTiles);
+      const ty0 = Math.floor(tileY(north)), ty1 = Math.floor(tileY(south));
+      let count = 0;
+      for (let ty=ty0; ty<=ty1 && count<120; ty++) {
+        for (let tx=tx0; tx<=tx1 && count<120; tx++) {
+          if (ty < 0 || ty >= nTiles) continue;
+          const ntx = ((tx % nTiles) + nTiles) % nTiles;
+          const img = el("img");
+          img.alt = ""; img.draggable = false; img.loading = "lazy";
+          img.src = "https://a.tile.openstreetmap.fr/osmfr/"+z+"/"+ntx+"/"+ty+".png";
+          const westLon = tx/nTiles*360-180;
+          const northLat = Math.atan(Math.sinh(Math.PI*(1-2*ty/nTiles)))*180/Math.PI;
+          img.style.left = (width/2+(westLon-cx)*pxPerLon)+"px";
+          img.style.top = (height/2-(merc(northLat)-merc(cy))*pxPerLon)+"px";
+          img.style.width = (tileSize+.5)+"px";
+          img.style.height = (tileSize+.5)+"px";
+          layers.append(img);
+          count++;
+        }
+      }
+      plane.append(layers);
+      const at = el("a","osm-attribution",labels.osmCredit || "© OpenStreetMap contributors · OSM France");
+      at.href = "https://www.openstreetmap.org/copyright";
+      at.target = "_blank"; at.rel = "noopener noreferrer";
+      stage.append(at); osmAttr = at;
+    } else {
+      drawing.append(svg("path",{d:land,transform:"translate("+x(0)+" "+y(0)+") scale("+
+        scale*aspect/20+" "+scale/20+")",fill:"#eff2f3",stroke:"#dce3e5","stroke-width":1,
+        "vector-effect":"non-scaling-stroke","fill-rule":"evenodd"}));
+    }
     function marks() {
       yearLabel.textContent = through === Infinity ? labels.allYears : String(through);
       slider.setAttribute("aria-valuetext", yearLabel.textContent);
@@ -1116,6 +1310,8 @@ figcaption { font:.8125rem/1.65 var(--sans); color:var(--muted); margin-top:8px;
 
   function render() {
     viewport.dir = "ltr";
+    if (osmAttr) { osmAttr.remove(); osmAttr = null; }
+    basemapSwitch.hidden = mode !== "places";
     playback.hidden = mode !== "places" ||
       new Set(filtered.filter(e=>e.mapped && e.year !== null).map(e=>e.year)).size < 2;
     const w = viewport.clientWidth, h = viewport.clientHeight;
@@ -1156,6 +1352,25 @@ figcaption { font:.8125rem/1.65 var(--sans); color:var(--muted); margin-top:8px;
     if (drag) viewport.scrollTo(drag[0]-e.clientX,drag[1]-e.clientY);
   };
   viewport.onlostpointercapture = () => { drag = null; viewport.classList.remove("drag"); };
+  function zoomAt(factor, clientX, clientY) {
+    const rect = viewport.getBoundingClientRect();
+    const cxAbs = Math.max(0, Math.min(viewport.clientWidth, clientX - rect.left));
+    const cyAbs = Math.max(0, Math.min(viewport.clientHeight, clientY - rect.top));
+    const rx = (viewport.scrollLeft + cxAbs) / Math.max(1, viewport.scrollWidth);
+    const ry = (viewport.scrollTop + cyAbs) / Math.max(1, viewport.scrollHeight);
+    const next = Math.min(8, Math.max(1, zoom * factor));
+    if (next === zoom) return;
+    zoom = next;
+    render();
+    viewport.scrollLeft = rx * viewport.scrollWidth - cxAbs;
+    viewport.scrollTop = ry * viewport.scrollHeight - cyAbs;
+  }
+  viewport.addEventListener("wheel", e => {
+    if (mode === "time") return;
+    e.preventDefault();
+    const factor = Math.max(0.5, Math.min(2, Math.exp(-e.deltaY * 0.0015)));
+    zoomAt(factor, e.clientX, e.clientY);
+  }, { passive:false });
   document.querySelector(".report-shell").before(explorer);
   const top = document.querySelector(".report-topline");
   if (top) top.prepend(link(labels.family+" ↑",explorer,"return"));

@@ -1,5 +1,9 @@
 # Release history
 
+## Unreleased
+
+- Extend the HTML report template and viewer for multi-settlement reports: independent per-settlement trees (forest) without an artificial shared ancestor, two-line `Name, birth year` / `(Settlement)` labels, ordinary caption styling for root people, mouse-wheel zoom, readable table/card layout, and an offline embedded basemap with an optional user-selected OpenStreetMap online switch and attribution. Update reporting, connected-tree and GEDCOM guidance for same-surname branches in different settlements.
+
 ## 1.88.0 — 2026-12-26
 
 - Distinguish the Trans-Baikal household survey from the imperial census. Compare both sides of each sheet and check monthly parish totals against missed or partly read entries. ([#583](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/583), [#599](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/599))
