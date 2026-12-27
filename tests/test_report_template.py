@@ -62,7 +62,7 @@ class ReportTemplateFeatures(unittest.TestCase):
             "treeRulerEl.hidden = !treeMode;",
             'return lo === hi ? [String(lo)] : [String(lo),String(hi)];',
             ".explorer .stage.tree-with-ruler .viewport { left:36px; }",
-            ".generation-ruler .tick { position:absolute; left:50%; transform:translate(-50%,-50%);",
+            ".generation-ruler .tick { position:absolute; right:20%; transform:translateY(-50%) scaleX(.88); transform-origin:100% 50%;",
             ".generation-ruler .years { display:flex; flex-direction:column; align-items:center;",
             "function yearSpanParts(",
             "yearSpanParts(allNodes.filter(p => p.level === level))",

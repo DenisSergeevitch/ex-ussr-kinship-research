@@ -265,10 +265,10 @@ figcaption { font:.8125rem/1.65 var(--sans); color:var(--muted); margin-top:8px;
 .explorer .plane.tree .node.selected .caption { background:transparent; }
 .explorer .plane.tree .caption bdi { overflow-wrap:normal; word-break:normal; hyphens:manual; }
 .explorer .stage.tree-with-ruler .viewport { left:36px; }
-.generation-ruler { position:absolute; top:0; bottom:0; left:0; width:36px; z-index:6; pointer-events:none; overflow:hidden; border-right:1px dashed #aeb3b8; color:#5a6167; font:10px/1.12 var(--sans); font-variant-numeric:tabular-nums; }
+.generation-ruler { position:absolute; top:0; bottom:0; left:0; width:36px; z-index:6; pointer-events:none; overflow:hidden; border-right:1px dashed #aeb3b8; color:#5a6167; font:9px/1.12 var(--sans); font-variant-numeric:tabular-nums; }
 .generation-ruler[hidden] { display:none; }
-.generation-ruler .tick { position:absolute; left:50%; transform:translate(-50%,-50%); display:flex; align-items:center; gap:1px; white-space:nowrap; letter-spacing:0; }
-.generation-ruler .approx { font-size:9px; line-height:1; }
+.generation-ruler .tick { position:absolute; right:20%; transform:translateY(-50%) scaleX(.88); transform-origin:100% 50%; display:flex; align-items:center; gap:1px; white-space:nowrap; letter-spacing:0; }
+.generation-ruler .approx { font-size:8px; line-height:1; }
 .generation-ruler .years { display:flex; flex-direction:column; align-items:center; line-height:1.12; }
 .tools { position:absolute; inset:auto 28px 26px auto; gap:0; padding:0; z-index:8; }
 .tools button { background:#fffffff0; min-width:38px; min-height:38px; padding:4px 9px; }
@@ -455,7 +455,8 @@ figcaption { font:.8125rem/1.65 var(--sans); color:var(--muted); margin-top:8px;
        the viewport (it stays put during horizontal panning and tracks vertical scrolling and
        zoom) and is rebuilt on every render from the currently visible trees. Keep the
        ruler narrow: show the period as two lines of years, centered on the horizontal guide,
-       with ≈ vertically centered to their left and the whole group centered in the ruler.
+       with ≈ vertically centered to their left, and leave a right gap of about one fifth of
+       the ruler width before the vertical dashed border.
        Draw subtle grey dashed generation guides across all trees; calculate approximate year
        ranges per generation from the displayed people (exact born years, years in
        .person-name or .person-years, or event years), not from a one-time precomputed value. Use one uniform
