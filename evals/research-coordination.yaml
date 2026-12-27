@@ -103,3 +103,33 @@ logic_cases:
       - "Прежняя отметка соответствует 09:00Z и находится в прошлом; сохранить её. Время изменения копии само по себе не устанавливает время прежней проверки."
       - "Для новой проверки использовать фактическое время часов с зоной или смещением, а дату источника сохранить отдельно в имеющейся точности, без вымышленного дня и часового пояса."
       - "Проверять подозрительное время с учётом смысла поля и часов среды; исправлять только установленную ошибку с сохранением исходного значения и основания."
+
+  - id: request_shared_thread
+    request: "Three independent questions went to one archive in a single thread. Its reply fully answers only the second. An authorized clarification for the first went out in the same thread. What is still open?"
+    expected:
+      - "Keep three question IDs. Link shared messages to the relevant IDs. After reviewing the answer, close only the second. The clarification belongs to the first. The third remains unanswered."
+
+  - id: request_form_timeout
+    request: "An institutional form timed out just after submission. No receipt is visible. Should we submit it again?"
+    expected:
+      - "Record sending as unconfirmed. Check available receipts or portal history within existing permissions. Do not assume failure or resubmit automatically."
+
+  - id: request_receipt_and_registration
+    request: "An archive sent an automatic acknowledgment, then assigned an incoming number. The same notice was forwarded to a second mailbox. How many questions have been answered?"
+    expected:
+      - "None. Distinguish acknowledgment from registration. Record the number once, retain the pending question and avoid counting the forwarded copy as another event."
+
+  - id: request_quote_and_documents
+    request: "The user authorized a price inquiry only. One reply quotes a fee and asks for identification documents. What should the handoff say?"
+    expected:
+      - "Preserve both decisions on the current row. Record the amount, currency and scope as a quote. Flag the document request for review. Do not order, pay or send documents."
+
+  - id: request_referral
+    request: "The city archive says it forwarded a question to the regional archive. We need to follow up there. Which registration can we report?"
+    expected:
+      - "Record the referral and link the two institutions' questions. Do not infer receipt or registration at the regional archive. Check for its own confirmation before any repeat inquiry."
+
+  - id: request_late_notice
+    request: "During a handoff we find an older registration notice for a question already answered and closed. The log lacks that notice. Should the question return to the waiting list?"
+    expected:
+      - "Append the missing event with its historical date and a new event ID. Preserve the closed state. Count the question once and do not schedule a follow-up solely because of this notice."
