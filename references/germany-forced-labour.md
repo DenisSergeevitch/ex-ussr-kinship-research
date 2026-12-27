@@ -42,6 +42,7 @@ Choose the correspondence channel and language under `correspondence.md`. Verify
 ## 5. Records at the place of removal and identity checks
 
 - Look for lists of those taken and those who returned among Extraordinary State Commission (ЧГК) materials at ГАРФ and the regional archive of the place of removal. Check inventories for contents and access.
+  For Belarus, also check [regional ЧГК reports](regional-source-routes.md#belarusian-memorial-books-and-wartime-losses). Record whether a list names people taken away, those who returned or those still missing on the reporting date. Absence from a return list alone does not establish death.
 - Consider occupation authorities' fonds, including ф. 3206 ЦДАВО and district or municipal administrations in regional archives (`seed-sources.md`). A contributor found name lists of people who departed or were sent to Germany. Use the document and context to establish why the list was made, circumstances of departure and area covered. Bound negative results to the population actually checked.
 - For repatriates' filtration files see the captivity, forced removal, Ostarbeiter and filtration section of `source-strategy.md`. Check access rights and custodian requirements for the actual file.
 - A German record and a Soviet list can help test identity. Country of custody alone cannot establish independence. Trace the particular information under `evidence-protocol.md`.
