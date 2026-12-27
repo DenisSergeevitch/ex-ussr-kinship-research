@@ -51,11 +51,19 @@ When forced to stop, save results, actual coverage and next useful step. Environ
 - **Justify repeat passes.** Consider unchanged material and previous reports when choosing recheck scope. A full integrity check may be warranted after transfer, on suspected corruption or under an agreed preservation plan. Check new material on its own merits. Honor preservation requirements. A previous checksum does not establish the file’s current state.
 - **Measure comparisons.** Counts of cards, scripts, batches or successful technical checks do not establish reading quality or savings. When comparing approaches or justifying complexity by savings, compare findings, omissions, search/resumption time or maintenance cost on relevant tasks. Use observations or a small targeted example. Fulfilling a direct request does not require a separate measurement project. Label unmeasured savings hypothetical.
 
+## Choosing workers for long searches
+
+When delegation is available and authorized, divide work by the skills needed. A lower-cost reader can extract candidate rows from local text. A vision-capable reader can inspect selected frames using the [scan handoff below](#extended-scan-reading). Try a small known example before relying on a reader for unfamiliar handwriting. Choose by observed accuracy and cost. Use the same approach in one session if it works better.
+
+- Give each reader the question, minimum permitted material and a clear range. Limit access to reading where possible. Model choice grants no permission to send private files to an external service.
+- Ask for the exact locator, relevant wording, uncertainty, contrary evidence, coverage and next unread point. Keep raw page dumps out of the main conversation. Follow up on a gap instead of counting a few empty queries as full coverage.
+- The lead checks decisive passages, resolves namesakes and conflicting readings, and coordinates register writes as above. Preserve the original chain for a scan, its OCR and any repeated readings under the [evidence protocol](evidence-protocol.md).
+
 ## Extended scan reading
 
 If sequential image reading inflates context, split the selected range into small portions by year, section or frame group. Choose size by legibility, environment and useful output. No universal frame threshold or mandatory model applies.
 
-- If delegation is available and authorized, give the reader a specific range, question, target name/place forms, accessible images or permitted local copies, and reading rules. Choose by demonstrated quality on the material as well as cost. Without subagents use the same small batches in available tools.
+- If delegation is available and authorized, give the reader a specific range, question, target name/place forms, accessible images or permitted local copies, and reading rules. Use the same small batches when working alone.
 - Return compact text mapping frame/folio and source ID to entry and relevant fields, doubts, actual range and gaps. Links and coordinates let the lead reopen the row with context. A brief handoff does not establish full reading of every frame. Verify disputed readings under `field-lessons.md` on checking visual readings.
 - **Update actual coverage in the existing plan.** Find earlier passes by stable archival reference and specific copy. Do not automatically transfer coverage between differing copies. Record range, purpose, rectos/versos checked, gaps, and whether material was merely obtained, skimmed, substantively read or left partial. Hand off range and next point. Correct overstated coverage while preserving history.
 - Use contact sheets for navigation. Verify material entries or exclusions on individual legible frames in context. Revisit a previously clear portion for a new question, a better image or a specific ambiguity.
