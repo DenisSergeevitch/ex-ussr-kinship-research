@@ -22,6 +22,8 @@ If an inventory search returns only adjacent years, try the parish name and targ
 | Follow the uyezd to candidate Minsk or Hrodna inventories | `Метрические книги в архивах Беларуси — каталог Д. Кудинова` |
 | Match a POW camp number to its dates, changing locations and archive citations | `«Лагеря советских военнопленных в Беларуси» (1941–1944)` |
 | Candidate localities, parishes and archival references | `Radzima.net` |
+| Trace wartime displacement and postwar return by district or transport | `GWAR: WWI civilian refugees and return lists` |
+| Check a possible wartime stay in Vilna, including its suburbs | `LVIA: Vilnius passport records, 1916–1918 (f. 641)` |
 | Relevant indexes for the specific place, period and document type | `Янка / Janka` |
 | Find a person in selected archival files or inventories | `АИС «Скарб» / Skarb` |
 | Locate village lists and parish extracts by locality | `Дапаможнік / Dapamozhnik` |
