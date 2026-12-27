@@ -22,6 +22,9 @@ If an inventory search returns only adjacent years, try the parish name and targ
 | Follow the uyezd to candidate Minsk or Hrodna inventories | `Метрические книги в архивах Беларуси — каталог Д. Кудинова` |
 | Match a POW camp number to its dates, changing locations and archive citations | `«Лагеря советских военнопленных в Беларуси» (1941–1944)` |
 | Candidate localities, parishes and archival references | `Radzima.net` |
+| Find Vitebsk regional biographies and units from the Soviet–Afghan War | `Витебская областная библиотека: Афганистан. Без права на забвение` |
+| Check a possible Grodno connection to Afghan War service | `Гродно: воины-интернационалисты` |
+| Trace Belarusian student memorial essays to their sources | `РЦЭК: Книга памяти об Афганской войне` |
 | Relevant indexes for the specific place, period and document type | `Янка / Janka` |
 | Find a person in selected archival files or inventories | `АИС «Скарб» / Skarb` |
 | Locate village lists and parish extracts by locality | `Дапаможнік / Dapamozhnik` |
