@@ -42,6 +42,10 @@ def query_body(fields, offset, size, entities, builder="Heroes"):
 
 def fetch_page(client, fields, offset, size, entities, builder="Heroes"):
     data = client.request("/gt_data/?builder=" + builder, query_body(fields, offset, size, entities, builder))
+    return unpack_hits(data)
+
+
+def unpack_hits(data):
     if isinstance(data, dict) and "response" in data:
         data = data["response"]
     box = data.get("hits") if isinstance(data, dict) else None
@@ -331,6 +335,12 @@ def parser():
     page = commands.add_parser("page", help="Найти скан и координаты строк по pages_id")
     page.add_argument("--pages", nargs="+", type=positive, required=True)
     page.add_argument("--out", required=True)
+    download = commands.add_parser("download", help="Скачать сканы документов и дел по ссылкам GWAR")
+    download.add_argument("docs", nargs="*", help="Полные ссылки на документы или дела")
+    download.add_argument("-f", "--file", type=Path, help="Текст UTF-8 со ссылками")
+    download.add_argument("-o", "--out", required=True, help="Папка для сканов вне папки навыка")
+    download.add_argument("--max-pages", type=positive, default=1000, help="Лимит сканов на один документ или дело")
+    download.add_argument("--original", action="store_true", help="Версия «Оригинал» вместо изображения из просмотра")
     return root
 
 
@@ -385,6 +395,9 @@ def main(argv=None):
             output_json(result, path)
             return exit_code(result)
         path = outside_skill(args.out)
+        if args.command == "download":
+            from gwar_download import download
+            return download(args, path, source_client("/documents/"), unpack_hits)
         if args.command == "page":
             result = pages(source_client(), args.pages)
             output_json(result, path)
