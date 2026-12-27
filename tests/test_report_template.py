@@ -30,8 +30,12 @@ class ReportTemplateFeatures(unittest.TestCase):
             "basemapSwitch",
             "https://a.tile.openstreetmap.fr/osmfr/",
             "osm-attribution",
+            "function ensureTiles()",
+            "tilesUpdate = ensureTiles",
+            'viewport.addEventListener("scroll"',
         ):
             self.assertIn(marker, script)
+        self.assertNotIn("count<120", script)
 
     def test_template_css_avoids_squeezed_text_and_special_subject_box(self):
         for marker in (

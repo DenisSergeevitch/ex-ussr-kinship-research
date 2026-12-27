@@ -27,7 +27,7 @@
 <html lang="&lt;report language tag&gt;" dir="&lt;ltr or rtl&gt;">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Vs31jzCCvO91r33U26SU9zZNx1Bf8hqK44p9LiZRPCE='; style-src 'unsafe-inline'; img-src file: data: https://a.tile.openstreetmap.fr; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vxQM6OPGqsMwtlXYpQBAtxDhwGgLlCe+f5L85OVvfsU='; style-src 'unsafe-inline'; img-src file: data: https://a.tile.openstreetmap.fr; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>&lt;Full name and short description of the research&gt;</title>
 <style>
@@ -751,7 +751,7 @@ figcaption { font:.8125rem/1.65 var(--sans); color:var(--muted); margin-top:8px;
   explorer.append(nav, stage, playback, key, drawer);
   let mode = "family", active = "", zoom = 1, timer, through = Infinity;
   let shown = people, filtered = events;
-  let basemap = "local", osmAttr = null;
+  let basemap = "local", osmAttr = null, tilesUpdate = null;
   const basemapSwitch = el("div","basemap-switch");
   basemapSwitch.setAttribute("role","group");
   basemapSwitch.setAttribute("aria-label",labels.basemap || "Картооснова");
@@ -1238,32 +1238,52 @@ figcaption { font:.8125rem/1.65 var(--sans); color:var(--muted); margin-top:8px;
       const nTiles = Math.pow(2,z);
       const tileSize = pxPerLon * 360 / nTiles;
       const layers = el("div","basemap-tiles");
-      const invMerc = v => Math.atan(Math.sinh(v*Math.PI/180))*180/Math.PI;
-      const west = cx - (width/2)/pxPerLon, east = cx + (width/2)/pxPerLon;
-      const north = Math.min(85.05112878, invMerc(merc(cy)+(height/2)/pxPerLon));
-      const south = Math.max(-85.05112878, invMerc(merc(cy)-(height/2)/pxPerLon));
-      const tileY = lat => (1-Math.log(Math.tan(lat*Math.PI/180)+1/Math.cos(lat*Math.PI/180))/Math.PI)/2*nTiles;
-      const tx0 = Math.floor((west+180)/360*nTiles), tx1 = Math.floor((east+180)/360*nTiles);
-      const ty0 = Math.floor(tileY(north)), ty1 = Math.floor(tileY(south));
-      let count = 0;
-      for (let ty=ty0; ty<=ty1 && count<120; ty++) {
-        for (let tx=tx0; tx<=tx1 && count<120; tx++) {
-          if (ty < 0 || ty >= nTiles) continue;
-          const ntx = ((tx % nTiles) + nTiles) % nTiles;
-          const img = el("img");
-          img.alt = ""; img.draggable = false; img.loading = "lazy";
-          img.src = "https://a.tile.openstreetmap.fr/osmfr/"+z+"/"+ntx+"/"+ty+".png";
-          const westLon = tx/nTiles*360-180;
-          const northLat = Math.atan(Math.sinh(Math.PI*(1-2*ty/nTiles)))*180/Math.PI;
-          img.style.left = (width/2+(westLon-cx)*pxPerLon)+"px";
-          img.style.top = (height/2-(merc(northLat)-merc(cy))*pxPerLon)+"px";
-          img.style.width = (tileSize+.5)+"px";
-          img.style.height = (tileSize+.5)+"px";
-          layers.append(img);
-          count++;
+      const loaded = new Map();
+      function ensureTiles() {
+        const pad = tileSize * 1.5;
+        const left = Math.max(0, viewport.scrollLeft - pad);
+        const right = Math.min(width, viewport.scrollLeft + viewport.clientWidth + pad);
+        const top = Math.max(0, viewport.scrollTop - pad);
+        const bottom = Math.min(height, viewport.scrollTop + viewport.clientHeight + pad);
+        if (right <= left || bottom <= top) return;
+        const tx0 = Math.floor(((left - width/2)/pxPerLon + cx + 180)/360*nTiles);
+        const tx1 = Math.floor(((right - width/2)/pxPerLon + cx + 180)/360*nTiles);
+        const m0 = merc(cy) - (top - height/2)/pxPerLon;
+        const m1 = merc(cy) - (bottom - height/2)/pxPerLon;
+        const ty0 = Math.max(0, Math.floor((1 - m0/180)/2*nTiles));
+        const ty1 = Math.min(nTiles-1, Math.floor((1 - m1/180)/2*nTiles));
+        for (let ty=ty0; ty<=ty1; ty++) {
+          for (let tx=tx0; tx<=tx1; tx++) {
+            const ntx = ((tx % nTiles) + nTiles) % nTiles;
+            const key = ntx+"/"+ty;
+            if (loaded.has(key)) continue;
+            const img = el("img");
+            img.alt = ""; img.draggable = false;
+            img.src = "https://a.tile.openstreetmap.fr/osmfr/"+z+"/"+ntx+"/"+ty+".png";
+            const westLon = tx/nTiles*360-180;
+            const northLat = Math.atan(Math.sinh(Math.PI*(1-2*ty/nTiles)))*180/Math.PI;
+            img.style.left = (width/2+(westLon-cx)*pxPerLon)+"px";
+            img.style.top = (height/2-(merc(northLat)-merc(cy))*pxPerLon)+"px";
+            img.style.width = (tileSize+.5)+"px";
+            img.style.height = (tileSize+.5)+"px";
+            layers.append(img);
+            loaded.set(key,img);
+          }
+        }
+        if (loaded.size > 600) {
+          const keep = new Set();
+          for (let ty=Math.max(0,ty0-2); ty<=Math.min(nTiles-1,ty1+2); ty++)
+            for (let tx=tx0-2; tx<=tx1+2; tx++)
+              keep.add(((tx%nTiles)+nTiles)%nTiles+"/"+ty);
+          for (const [key,img] of loaded) {
+            if (loaded.size <= 500) break;
+            if (keep.has(key)) continue;
+            img.remove(); loaded.delete(key);
+          }
         }
       }
       plane.append(layers);
+      tilesUpdate = ensureTiles;
       const at = el("a","osm-attribution",labels.osmCredit || "© OpenStreetMap contributors · OSM France");
       at.href = "https://www.openstreetmap.org/copyright";
       at.target = "_blank"; at.rel = "noopener noreferrer";
@@ -1311,6 +1331,7 @@ figcaption { font:.8125rem/1.65 var(--sans); color:var(--muted); margin-top:8px;
   function render() {
     viewport.dir = "ltr";
     if (osmAttr) { osmAttr.remove(); osmAttr = null; }
+    tilesUpdate = null;
     basemapSwitch.hidden = mode !== "places";
     playback.hidden = mode !== "places" ||
       new Set(filtered.filter(e=>e.mapped && e.year !== null).map(e=>e.year)).size < 2;
@@ -1323,6 +1344,7 @@ figcaption { font:.8125rem/1.65 var(--sans); color:var(--muted); margin-top:8px;
     else family(w,h);
     viewport.scrollLeft = mode === "time" ? 0 : (viewport.scrollWidth-w)/2;
     viewport.scrollTop = mode === "time" ? 0 : Math.max(0,(viewport.scrollHeight-h)/2);
+    if (tilesUpdate) tilesUpdate();
     minus.disabled = zoom <= 1;
     plus.disabled = zoom >= 8;
   }
@@ -1371,6 +1393,14 @@ figcaption { font:.8125rem/1.65 var(--sans); color:var(--muted); margin-top:8px;
     const factor = Math.max(0.5, Math.min(2, Math.exp(-e.deltaY * 0.0015)));
     zoomAt(factor, e.clientX, e.clientY);
   }, { passive:false });
+  let tileFrame = 0;
+  viewport.addEventListener("scroll", () => {
+    if (!tilesUpdate || tileFrame) return;
+    tileFrame = requestAnimationFrame(() => {
+      tileFrame = 0;
+      if (tilesUpdate) tilesUpdate();
+    });
+  });
   document.querySelector(".report-shell").before(explorer);
   const top = document.querySelector(".report-topline");
   if (top) top.prepend(link(labels.family+" ↑",explorer,"return"));
