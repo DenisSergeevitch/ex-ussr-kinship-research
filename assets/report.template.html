@@ -262,7 +262,7 @@ figcaption { font:.8125rem/1.65 var(--sans); color:var(--muted); margin-top:8px;
 .explorer .node.selected .caption { visibility:visible; box-shadow:0 2px 14px #1826401f; padding:7px; }
 .explorer .dot.selected { box-shadow:0 0 0 2px #fff, 0 0 0 5px #235e97; }
 .explorer .plane.tree .caption { background:transparent; box-shadow:none; }
-.explorer .plane.tree .node.selected .caption { background:transparent; }
+.explorer .plane.tree .node.selected .caption { background:#fff; box-shadow:0 2px 14px #1826401f; }
 .explorer .plane.tree .caption bdi { overflow-wrap:normal; word-break:normal; hyphens:manual; }
 .explorer .stage.tree-with-ruler .viewport { left:36px; }
 .generation-ruler { position:absolute; top:0; bottom:0; left:0; width:36px; z-index:6; pointer-events:none; overflow:hidden; border-right:1px dashed #aeb3b8; color:#5a6167; font:9px/1.12 var(--sans); font-variant-numeric:tabular-nums; }
@@ -462,7 +462,9 @@ figcaption { font:.8125rem/1.65 var(--sans); color:var(--muted); margin-top:8px;
        .person-name or .person-years, or event years), not from a one-time precomputed value. Use one uniform
        caption font size across the Generations view, small enough that at least one part of
        each name fits without arbitrary mid-word breaks; keep captions transparent in this
-       view so guide lines sit below the text. Keep each tree's rows at their natural height
+       view so guide lines sit below the text; when a person is selected and the sidebar is
+       open, give only that selected caption an opaque white background, returning it to
+       transparent when the sidebar closes. Keep each tree's rows at their natural height
        (do not stretch a smaller tree to match a taller neighbour). Increase spacing between
        independent trees while keeping the radial Family view compact and free of horizontal
        scrolling.

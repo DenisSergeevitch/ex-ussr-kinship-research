@@ -68,6 +68,7 @@ class ReportTemplateFeatures(unittest.TestCase):
             "yearSpanParts(allNodes.filter(p => p.level === level))",
             ".generation-ruler {",
             ".explorer .plane.tree .caption { background:transparent; box-shadow:none; }",
+            ".explorer .plane.tree .node.selected .caption { background:#fff; box-shadow:0 2px 14px #1826401f; }",
             ".explorer .plane.tree .caption bdi { overflow-wrap:normal; word-break:normal; hyphens:manual; }",
             'treeFontSize+"px"',
             "const gapX = trees.length > 1 && cols > 1 ? 48*zoom : 0;",
