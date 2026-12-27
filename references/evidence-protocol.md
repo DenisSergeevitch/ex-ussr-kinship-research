@@ -227,6 +227,12 @@ Look for a family list explicitly naming A and B as children of that couple, or 
 
 Establish and show each of the two parent–child edges separately.
 
+In a longer line, well-supported edges above one that is still `hypothesis` or `unresolved` connect those people to each other, not to the subject. Along that path keep them as candidate ancestors, count documented generations only up to the open edge, and say so when an edge is only `single-source`.
+
+Judge each path separately. In a pedigree with cousin marriages the same ancestor may be reached by several paths. An open or refuted edge on one path does not lower an ancestor who is also reached by another path whose every edge is supported. Name the path that carries the conclusion, and do not count two paths as independent evidence when they rest on the same record.
+
+Prioritize the check that would settle the most. If an edge is refuted, withdraw only people with no other path to the subject, and keep their records.
+
 ### Adoptive, guardianship, step and household relationships
 
 Preserve the source’s exact category. Never recast legal or household relationships as biological.
