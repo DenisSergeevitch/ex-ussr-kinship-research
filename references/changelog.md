@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Extend the HTML report template and viewer for multi-settlement reports: independent per-settlement trees (forest) without an artificial shared ancestor, two-line `Name, birth year` / `(Settlement)` labels, ordinary caption styling for root people, mouse-wheel zoom, readable table/card layout, and an offline embedded basemap with an optional user-selected OpenStreetMap online switch and attribution. Update reporting, connected-tree and GEDCOM guidance for same-surname branches in different settlements.
+- Extend the HTML report template and viewer for multi-settlement reports: independent per-settlement trees (forest) without an artificial shared ancestor, two-line `Name, birth year` / `(Settlement)` labels, ordinary caption styling for root people, mouse-wheel zoom, readable table/card layout, and an offline embedded basemap with an optional user-selected OpenStreetMap online switch and attribution; online map tiles are requested only for the visible viewport and loaded on pan/zoom. Update reporting, connected-tree and GEDCOM guidance for same-surname branches in different settlements.
 
 ## 1.88.0 — 2026-12-26
 
