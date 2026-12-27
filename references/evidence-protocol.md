@@ -180,6 +180,25 @@ If early death could distinguish namesakes, start with available death entries i
 
 Attributing a record to a person and proving a relationship edge are separate conclusions with their own sources. Established identity does not make all edges `corroborated`. A document explicitly naming kinship does not resolve namesakes. A patronymic suggests a candidate father without proving paternity. Keep `single-source` or `unresolved` until the edge meets the appropriate evidence criteria.
 
+### Check life dates and parentage
+
+To screen the existing registers for date conflicts, you can run `python3 scripts/audit_evidence.py --case-dir PATH --check-chronology`. Use `--json` for the same coded messages in `errors` and `warnings`. An error returns exit code 1. A warning alone does so only with `--strict`. The check leaves the records and their evidence grades unchanged.
+
+| Code | Interpretation |
+|---|---|
+| CHR001 | Every supported death date precedes every supported birth date. |
+| CHR002 | Even the earliest possible biological parent birth year is the same as or later than the child's latest possible birth year. Check identities, dates and link direction. |
+| CHR003, CHR004 | All possible ages at the child's birth fall below or above the review limits (default 14–70 completed years). |
+| CHR005 | Even the shortest possible lifespan exceeds 110 completed years. Check for merged namesakes. |
+| CHR006 | The earliest possible birth is more than 366 days after the parent's latest possible death. Allow for posthumous births. |
+| CHR007 | The year ranges admit conflicting orderings. Resolve date precision before drawing conclusions. |
+
+Only CHR001 and CHR002 are errors. The other codes prompt review. Set nonnegative integer thresholds with `--min-parent-age`, `--max-parent-age`, `--max-lifespan` and `--max-posthumous-days` alongside `--check-chronology`. These defaults flag cases for review. They do not establish historical or biological limits.
+
+- Use `birth_estimate` and `death_estimate` for the actual events. Distinguish baptism, burial and registration dates. Accepted forms include `1895-04-17`, `17.04.1895`, `1895-04`, `1895`, inclusive `1890–1895` (also hyphen or em dash), `before 1895` / `до 1895` and `after 1895` / `после 1895` (exclusive). A missing day or month spans its full calendar interval.
+- Compare unmarked dates only on a common calendar basis. The helper uses Gregorian calendar arithmetic and performs no calendar conversion. Reconcile Old and New Style against the originals. Explicit calendar labels, dual dates, invalid values, free text and estimates such as `около 1895` or `about 1895` have no inferred bounds. Review these manually. The summary counts skipped nonempty estimates separately from blanks.
+- Parent checks require `relationship_type=parent-of` (A parent, B child) and explicit `biological_legal_household=biological`. They skip contradicted links and ambiguous, legal, adoptive and household roles. The summary counts eligible links even when some dates are missing. Preserve the recorded role. An unflagged link may lack usable dates and does not establish kinship.
+
 ### Comparing proposed parents
 
 Compare competing parent–child links in the existing case notes using identifying details, dates, places, source provenance and the roles each record actually states. Distinguish a conflicting reading from a conflict between identified people. A later marriage or a spouse named in a different record may explain an apparent conflict with parentage. Choose an available record likely to name the child with the relevant parent or to distinguish the families, and record what the result would resolve.

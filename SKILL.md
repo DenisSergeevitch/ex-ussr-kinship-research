@@ -195,6 +195,8 @@ python3 "/path/to/installed-skill/scripts/audit_evidence.py" --case-dir "/path/t
 
 Verify register–report links, independence and grounds for statuses. The audit checks registers, IDs in existing `final-report.md` and `report.html` (or `--report`), and explicit Markdown status fields. No Markdown copy required. Use repeated `--search-log` for selected parts. An unreadable log is an error. Read warnings about status or confidence near IDs in prose and HTML tables in context, including quoted or historical claims. Spot checks cannot certify the report or dictate a format. Reconcile dates, conclusions, other status text and stale notes. Investigate warnings against sources, fix broken links and preserve open questions. **Never promote a status to pass.** `single-source`, `hypothesis` and `unresolved` are valid. Check GEDCOM separately against registers under `references/gedcom.md`.
 
+For a register with possible date conflicts or merged namesakes, the optional [`--check-chronology` audit](references/evidence-protocol.md#check-life-dates-and-parentage) checks life dates and explicitly biological parent links. Review uncertain dates and calendar styles manually.
+
 Add `--verify-local-files` when a local checksum check is warranted (`references/research-coordination.md`, “Justify repeat passes”; unchanged cases need not re-hash every update). Before delivery confirm material citations, visible contradictions, accurate coverage and exclusion of unnecessary living-person data; state incomplete coverage while reporting established findings and continuing research.
 
 ## Step 11. Write up findings
