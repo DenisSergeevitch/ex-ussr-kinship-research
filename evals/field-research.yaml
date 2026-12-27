@@ -45,3 +45,15 @@ logic_cases:
     request: "The Polish surname dictionary shows a concentration near a border. Is that evidence that this family crossed it in the nineteenth century?"
     expected:
       - "Use the 2014 PESEL frequencies for possible search variants. Establish any move from dated records of the family."
+  - id: rural_school_candidates
+    request: "A relative remembers a primary school near a ferry with two grades in one room. Two schools in today's district fit. How can we locate the teacher's school in 1959/60?"
+    expected:
+      - "Check the ferry, boundaries and school network for that year. Retain both candidates pending evidence. Seek a dated staff list or appointment order naming the teacher and school."
+  - id: graduate_placement_namesake
+    request: "A teacher training college assigned a graduate to School 2. School 5 lists a teacher with the same surname and initials. Did she transfer?"
+    expected:
+      - "Keep the placement and possible namesake separate. Check actual employment at each school and compare additional identifiers. Seek a transfer order before asserting a transfer."
+  - id: boarding_staff_gap
+    request: "A teacher appears in 1959 and 1962. The only list for 1960 covers classroom teachers and omits her. A relative recalls boarding duties. Was her service continuous?"
+    expected:
+      - "Record the two dated observations. Leave both continuity and interruption open. Check boarding staff records, appointment orders or payrolls for the gap."
