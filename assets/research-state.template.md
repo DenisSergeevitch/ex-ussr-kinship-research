@@ -19,6 +19,10 @@ Adapt this optional outline to the case, or continue an existing plan. Keep the 
 <!-- person_id or description, reason for exclusion and supporting artifacts. -->
 -
 
+## Correspondence (optional)
+<!-- Point to the existing private log or requests/request-register.csv if used. Keep the history there. -->
+- Log location:
+
 ## Open questions for the user
 -
 
