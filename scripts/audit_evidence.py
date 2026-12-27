@@ -1028,6 +1028,7 @@ def main() -> int:
         if args.check_chronology:
             stats = summary["chronology"]
             print(f"- хронология: биологических связей={stats['biological_links']}, "
+                  f"связей с родителями без проверки (не biological)={stats['unchecked_parent_links']}, "
                   f"не разобрано непустых дат={stats['skipped_estimates']}")
         if args.verify_local_files:
             counts = summary["local_files"]

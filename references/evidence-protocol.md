@@ -182,7 +182,7 @@ Attributing a record to a person and proving a relationship edge are separate co
 
 ### Check life dates and parentage
 
-To screen the existing registers for date conflicts, you can run `python3 scripts/audit_evidence.py --case-dir PATH --check-chronology`. Use `--json` for the same coded messages in `errors` and `warnings`. An error returns exit code 1. A warning alone does so only with `--strict`. The check leaves the records and their evidence grades unchanged.
+To screen the existing registers for date conflicts, you can run `python3 scripts/audit_evidence.py --case-dir PATH --check-chronology`. Use `--json` for the same coded messages in `errors` and `warnings`. An error returns exit code 1. A warning alone does so only with `--strict`. The check leaves the records and their evidence grades unchanged. The summary also counts parent links with any other role, such as `biological-or-legal-as-recorded`: their dates were not compared.
 
 | Code | Interpretation |
 |---|---|

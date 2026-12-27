@@ -121,11 +121,12 @@ def chronology(persons: list[dict[str, str]], relationships: Iterable[dict[str, 
         dates[pid] = birth, death
         check_lifetime(pid, birth, death, limits, errors, warnings)
 
-    biological_links = 0
+    biological_links = other_links = 0
     for row in relationships:
         if row.get("relationship_type") != "parent-of" or row.get("status", "").casefold() == "contradicted":
             continue
         if row.get("biological_legal_household", "").casefold() != "biological":
+            other_links += 1
             continue
         a, b = row.get("person_a_id"), row.get("person_b_id")
         if a not in dates or b not in dates or a == b:
@@ -135,4 +136,5 @@ def chronology(persons: list[dict[str, str]], relationships: Iterable[dict[str, 
         birth, death = dates[a]
         check_parent(label, birth, death, dates[b][0], limits, errors, warnings)
 
-    return {"biological_links": biological_links, "skipped_estimates": skipped_dates}
+    return {"biological_links": biological_links, "unchecked_parent_links": other_links,
+            "skipped_estimates": skipped_dates}
