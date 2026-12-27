@@ -24,6 +24,9 @@ If an inventory search returns only adjacent years, try the parish name and targ
 | Candidate localities, parishes and archival references | `Radzima.net` |
 | Trace wartime displacement and postwar return by district or transport | `GWAR: WWI civilian refugees and return lists` |
 | Check a possible wartime stay in Vilna, including its suburbs | `LVIA: Vilnius passport records, 1916–1918 (f. 641)` |
+| Find Vitebsk regional biographies and units from the Soviet–Afghan War | `Витебская областная библиотека: Афганистан. Без права на забвение` |
+| Check a possible Grodno connection to Afghan War service | `Гродно: воины-интернационалисты` |
+| Trace Belarusian student memorial essays to their sources | `РЦЭК: Книга памяти об Афганской войне` |
 | Relevant indexes for the specific place, period and document type | `Янка / Janka` |
 | Find a person in selected archival files or inventories | `АИС «Скарб» / Skarb` |
 | Locate village lists and parish extracts by locality | `Дапаможнік / Dapamozhnik` |

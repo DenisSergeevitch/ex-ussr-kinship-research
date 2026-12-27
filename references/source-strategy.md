@@ -553,6 +553,15 @@ For city sources see `saint-petersburg-leningrad.md`. Choose checks for the ques
 
 ### Military service (optional, for someone who served)
 
+**Battle of Borodino (1812)**
+
+- [ ] Use the [museum index](https://www.borodino.ru/spetsialistam/uchastniki-srazheniya/) as a lead. Match the regiment and rank **at the battle**, not at retirement. Look for a dated campaign entry in an officer’s service list or a named casualty or award record for a soldier. Distinguish service in the 1812 campaign from presence at Borodino. A regiment’s participation alone cannot place an individual there. An officer index cannot rule out an enlisted man.
+
+**Soviet–Afghan War (1979–1989): Belarus**
+
+- [ ] For a deceased participant, start with the [Vitebsk library’s personal index](https://afgan.vlib.by/index.php/mtree-lib). Compare the biography with the unit’s deployment dates and any named award document or photograph caption. Record why the person appears in a regional source: birthplace, enlistment and burial may point to different districts.
+- [ ] Check the [Belarus regional routes](regional-source-routes.md) for Grodno lists and student memorial essays. The label «воин-интернационалист» alone does not identify a conflict. Look for a posting, unit and dates placing the person in Afghanistan. A family interview repeated in an essay and a library profile is one account.
+
 **Great Patriotic War / career personnel, 1939–1945**
 
 - [ ] «Память народа» (`pamyat-naroda.ru`): search the full name, then inspect each grouped document (service card index, award index, award citations and orders including the reverse with superior officers' decisions, long-service decrees, officers database, «Дорога памяти»). For an actual CAPTCHA follow `browser-and-captcha.md` §5: one permitted attempt in the internal browser, then if needed give the user the tab and a prepared request. Continue available sources.
