@@ -2,7 +2,7 @@
 name: ex-ussr-kinship-research
 description: Research family history and test kinship claims in the former USSR, USSR and Russian Empire. Use personal records, parish registers, civil, military, migration, deportation and repression records, and unindexed scans to distinguish namesakes, build evidence chains and report findings. Read existing trees as leads and export source-cited GEDCOM on request. Reply in the user's language. Excludes tracking living people, finding current contacts or addresses, accessing closed records, bypassing protections and asserting biological kinship without independent confirmation.
 metadata:
-  version: "1.88.0"
+  version: "1.89.0"
   compatibility: Works with Codex, Claude Code and other Agent Skills runtimes. An in-app browser or web search, PDF/DOCX/image reading and file creation are useful. Use available search, catalogues/APIs and local materials. If one tool is unavailable, continue other checks.
   language: "en"
   reply_language: "user"
@@ -194,6 +194,8 @@ python3 "/path/to/installed-skill/scripts/audit_evidence.py" --case-dir "/path/t
 ```
 
 Verify register–report links, independence and grounds for statuses. The audit checks registers, IDs in existing `final-report.md` and `report.html` (or `--report`), and explicit Markdown status fields. No Markdown copy required. Use repeated `--search-log` for selected parts. An unreadable log is an error. Read warnings about status or confidence near IDs in prose and HTML tables in context, including quoted or historical claims. Spot checks cannot certify the report or dictate a format. Reconcile dates, conclusions, other status text and stale notes. Investigate warnings against sources, fix broken links and preserve open questions. **Never promote a status to pass.** `single-source`, `hypothesis` and `unresolved` are valid. Check GEDCOM separately against registers under `references/gedcom.md`.
+
+For a register with possible date conflicts or merged namesakes, the optional [`--check-chronology` audit](references/evidence-protocol.md#check-life-dates-and-parentage) checks life dates and explicitly biological parent links. Review uncertain dates and calendar styles manually.
 
 Add `--verify-local-files` when a local checksum check is warranted (`references/research-coordination.md`, “Justify repeat passes”; unchanged cases need not re-hash every update). Before delivery confirm material citations, visible contradictions, accurate coverage and exclusion of unnecessary living-person data; state incomplete coverage while reporting established findings and continuing research.
 

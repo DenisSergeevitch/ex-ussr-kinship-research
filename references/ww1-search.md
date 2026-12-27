@@ -27,9 +27,41 @@ If surname searches poorly distinguish candidates, or a father's name may have e
 
 `documents` searches WWI archival document catalogue entries (`indices: ["gwar_document"]`, `entities: ["document"]`) by title (`--query` / `--text` → `document_name`) and archive call numbers (`--fond` → `fund`, `--opis` → `opis`, `--delo` → `box`). On the public `/documents/` form checked on 08.12.2026, the example above returned one `_type: "document"` entry (`51538784`, РГВИА f. 2325, op. 2, d. 334, `document_date: "1914-08-27"`), while the call-number query alone returned nine entries and the title query alone returned two. Registration builds `https://gwar.mil.ru/documents/view/?id=<_id>` from numeric `_id`. Like card searches, it uses `--out` as a resumable checkpoint and returns catalogue leads that still require checking the underlying document.
 
+### Download selected document or file scans
+
+For OCR or handwriting review of a specific document, use `download` when you need the full sequence. Prefer the smaller document over a whole archival file when it covers the question. Use `page` for an individual scan link. Keep downloads and metadata private.
+
+When saving is permitted, copy the full GWAR viewer link. A document (`/documents/view/?id=123`) and an archival file (`/documents/view/123/`) can share a number without sharing content. The helper checks both the viewer type and ID. It does not accept a person card or a bare number.
+
+```sh
+python3 scripts/gwar.py download "https://gwar.mil.ru/documents/view/?id=51538784" --out "/path/to/case/sources/gwar-scans"
+python3 scripts/gwar.py download -f "/path/to/case/links.txt" --original --out "/path/to/case/sources/gwar-scans"
+```
+
+Pass selected links directly or in a UTF-8 text file. Duplicates are combined. `--original` requests the site’s “Оригинал” version instead of the default viewer images and saves it separately. Neither label establishes archival originality. The helper checks page ownership and counts in `DocumentView`, then downloads sequentially. For a record over `--max-pages` (default 1000), it reports the count before downloading images. Increase the limit only when the full record is relevant and permitted. Respect access restrictions and rate limits. A CDN 503 leaves availability unresolved.
+
+Each type/ID/variant folder contains `info.json` with the source URL, extracted metadata and page list. Numbered JPEGs follow numeric document or file positions when available, otherwise response order. These numbers are not archival folios. Repeat the command to resume. SHA-256 sidecars allow unchanged local images to be skipped. Use a new output folder if the source list changes. A nonzero exit can leave partial results. Confirm each needed image opens and check its content and foliation before citing it. JPEG markers and checksums alone do not establish readability.
+
+## Civilian refugees and Vilnius passports
+
+**Trace each stage of displacement.** Use GWAR’s `documents` search alongside military name indexes. Surnames may appear only inside a list. Search separately for the prewar district, place of refuge and destination. Include postwar years. For example, [#616](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/616) reports a Grodno governorate refugee document dated 21 August 1920. See the catalogue row in `seed-sources.md` for both GWAR references.
+
+```sh
+python3 scripts/gwar.py documents --query "беженцы Гродненской губернии" --out "/path/to/case/sources/gwar-grodno-refugees.json"
+python3 scripts/gwar.py documents --query "списки беженцев" --out "/path/to/case/sources/gwar-refugee-lists.json"
+```
+
+Try `возвращение беженцев` for the return journey. Check the heading and date of each list, including return trains. Distinguish registration for assistance, planned departure, dispatch and confirmed arrival. Record the train number, household head, named companions and unnamed dependants separately. Check continuation sheets and cancellations. A planned route does not establish arrival.
+
+The [Onlíner guide](https://people.onliner.by/2026/06/01/poisk-predkov-onlajn) notes that people from what is now Belarus may appear under Polish or Lithuanian labels. Search historical place spellings and relevant relief organizations without inferring ethnicity from a heading. For refugees from the Kingdom of Poland, check [AAN 2/51/0, series 1.6](https://www.szukajwarchiwach.gov.pl/seria?_Seria_cur=1&_Seria_delta=45&_Seria_id_serii=485666&_Seria_nameofjsp=jednostki&_Seria_resetCur=false&p_p_id=Seria&p_p_lifecycle=0&p_p_mode=view&p_p_state=normal), including unit 285, «Katalog terytorialny wychodźców z Królestwa Polskiego». Keep the address in exile separate from the home village.
+
+**Test a Vilna connection.** For a person in Vilnius or its suburbs in 1916–1918, search [EAIS](https://eais.archyvai.lt/repo-ext/search?archive=102&fond=641&series=2) under LVIA, fond 641 (`Lietuvos karinės valdybos viršininkas`), inventory 2. If the filters do not persist, select the archive and enter the numbers manually. Check file descriptions and browse available images where names are not indexed. Record file and folio, including the reverse, separately from the viewer frame.
+
+The [archive description](https://lvia.archyvai.lrv.lt/lt/naujienos/lvia-dokumentai-parodoje-baltupiai-nuo-cedrono-iki-betono-zEZ/) distinguishes police certificates, registration cards, surrendered Russian imperial passports and uncollected Ober Ost passports. Identify the document type before inferring issuance or collection. Compare the portrait, age, birthplace and address where present with independent family records. Registration in Vilnius alone proves neither refugee status nor birthplace.
+
 ## Coverage and resumption
 
-`--out` is required and doubles as a checkpoint. It stores raw `hits`, query, record types, the source's exact count, next-page position and `coverage`. The default limit is 1000 cards. Choose the scope by question. When the total exceeds the limit, results are partial. Exit codes:
+For card and document catalogue searches, `--out` is required and doubles as a checkpoint. It stores raw `hits`, query, record types, the source's exact count, next-page position and `coverage`. The default limit is 1000 cards. Choose the scope by question. When the total exceeds the limit, results are partial. Exit codes:
 
 - `0` — complete results.
 - `3` — partial results saved and usable: limit reached, later page failed, or incomplete input to `places`/`surnames`. Resume when useful.

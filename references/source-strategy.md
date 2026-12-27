@@ -145,6 +145,19 @@ Start with [full-text search](https://www.nli.org.il/en/newspapers/search) acros
 4. **Verify the notice.** Check the page image, column boundaries, heading, signatories and any continuation. Distinguish the event date from the issue date and the person placing an inquiry from the person sought. Record title, issue date, printed page, column, article or page URL, original wording and translation. Treat reprints of one announcement as one account.
 
 The [contributor](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/566) reviewed the [NLI guide](https://www.nli.org.il/en/at-your-service/reference/newspapers-search-guide) and search help on 24 December 2026. The example queries were not tested. Log missing issues, on-site restrictions and unreadable pages separately from searches that returned no matches.
+
+### Provincial gazettes and local newspapers
+
+«Губернские ведомости» name ordinary peasants as well as officials. Find digitized titles through `seed-sources.md`. Search by settlement, volost, uyezd, employer or parish as well as by surname, with spelling variants. After a hit, read neighboring issues.
+
+- **Sections to read.** Look for autumn lists of people eligible as jurors (by uyezd, some grouped by volost), conscripts whose whereabouts were unknown, searches for lost passports and discharge papers, and land auctions.
+- **Lists are scattered across issues.** In «Новгородские губернские ведомости» for 1900, № 87 (15 Nov.), p. 1 has the 1901 list for Крестецкий уезд, with peasants under volost headings. № 66 (2 Sept.), p. 2 names conscripts and lost passports. Lists for other uyezds were in № 69 (Валдайский, whose heading prints 1900 rather than 1901), 71 (Демянский), 74 (Череповецкий), 75 (Боровичи session), 77 (Тихвинский) and 78 (Устюжнский). The Новгородский уезд list was not found in the pages read.
+- **Limits of a juror list.** It covers only eligible men, so a missing name proves nothing.
+- **Control query.** Before trusting a zero, search for a word that must be there (`search-result-validation.md`). In НЭБ «Новгород» in the text field found no issue of this gazette. That failed control leaves text coverage uncertain. A surname miss is inconclusive. In that case read the page images or run local OCR. The macOS Vision recipe in `field-lessons.md` §7 read these 1900 pages usably, with errors in pre-reform letters.
+- **Zemstvo and agronomic surveys.** Some name householders by village. A [1912 cattle survey](https://rusneb.ru/catalog/000199_000009_003796082/) of 10 villages in Новгородский уезд has a column «Имя и фамилия домохозяина». Some entries use an initial and a patronymic form. Try that variant and check whether it functions as a surname. The survey lists owners of the cattle examined, not every household.
+
+The [contributor](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/603) reported these НЭБ observations on 26 December 2026. Other provinces' gazettes were not checked.
+
 ### Europeana
 
 [Europeana](https://www.europeana.eu/) offers a secondary route to descriptions and digital objects at multiple institutions. Select surnames, historical place names and description languages appropriate to the question. Distinguish metadata search from search of available full-text layers: the [Search API guide](https://europeana.atlassian.net/wiki/spaces/EF/pages/2385739812) and the [IIIF and full-text guide](https://europeana.atlassian.net/wiki/spaces/EF/pages/1627914244) describe different coverage. Some objects lack full text. An empty search cannot exclude an image-only or unindexed mention.
@@ -204,7 +217,7 @@ For example, the [Domanovichi post](https://dapamoznik.blogspot.com/2026/07/1893
 Choose a route by question, place, period and document type. The project describes coverage of historical Belarusian lands and migration destinations, with gaps across places and years. Different interfaces may lead to one document. Assess independence for the specific information.
 
 - **Name databases.** [Internal search](https://db.zhnivo.com/by/belarus-genealogical-databases/) recommends Russian spelling, then refinement by name, place and document type. Use `|` for alternatives in one field and `*` for any number of characters. Choose language and OCR/HTR variants supported by the material.
-- **«Шуфлядка».** [Full-text search](https://db.zhnivo.com/by/shuflyadka/) of recognized inventories, parish registers, directories, books and newspapers can locate a person, place or institution. The page describes quotes for a phrase, `*` for a word prefix and `=` for an uninflected form. The project claims support for historical spelling without guaranteeing every variant. Use the document language and justified former place names. Machine readings can be wrong.
+- **«Шуфлядка».** [Full-text search](https://db.zhnivo.com/by/shuflyadka/) of recognized inventories, parish registers, directories, books and newspapers can locate a person, place or institution. The page describes quotes for a phrase, `*` for a word prefix and `=` for an uninflected form. The project claims support for historical spelling without guaranteeing every variant. Use the document language and justified former place names. On 26 December 2026 the contributor got nothing for a phrase with several asterisks, although the spelled-out phrase was there. Test wildcards on a known entry before logging a miss. Machine readings can be wrong.
 - **«Шляхта».** [Surname search in lists](https://db.zhnivo.com/by/nobility/) leads to publications about the szlachta and nobility. A surname alone establishes neither origins, estate/status nor descent from the listed family. Check the article, its source and the relationship chain.
 
 When selecting books, check the place's jurisdiction in the event year using [АТД](https://zhnivo.com/atd/), [project maps](https://map.zhnivo.com/by/) and their cited sources. Allow for parish, boundary and name changes per `ex-ussr-locale-guide.md`. АТД says it draws on research tables, lists of inhabited places and other directories. A modern mapping or undated result does not establish historical affiliation. Useful searches can proceed before all administrative levels are known.
@@ -378,7 +391,7 @@ Check addresses and search formats marked unverified before use. Verify changing
 - [ ] Account for existing materials. If still unclear, ask the one general intake question (SKILL.md, step 1, point 6). Record the answer or pending question and continue immediately.
 - [ ] Use internal search on relevant family pages, trees and memorial databases with known family details. An absent page needs no user response.
 - [ ] Try the mother's, wife's or grandmother's maiden surname. Female lines often lead to additional documents.
-- [ ] Cemeteries and obituaries: cemetery registers, headstones (appropriate sources in `seed-sources.md`, see §6), public funeral agency reports on recently deceased relatives (`field-lessons.md` §5) and local newspaper obituaries. For relating a headstone surname to a military candidate see `field-lessons.md` §4. Adjacent graves alone cannot establish kinship.
+- [ ] Cemeteries and obituaries: cemetery registers, headstones (appropriate sources in `seed-sources.md`, see §6), public funeral agency reports on recently deceased relatives (`field-lessons.md` §5) and local newspaper obituaries. For notices naming peasants see [provincial gazettes](#provincial-gazettes-and-local-newspapers). For relating a headstone surname to a military candidate see `field-lessons.md` §4. Adjacent graves alone cannot establish kinship.
 - [ ] Search for photographs (`references/photo-search.md`).
 - [ ] Check key applicable collections in `seed-sources.md`. Base selections and omissions on question, coverage and access.
 - [ ] For aggregators establish coverage by archive, place, period and record type. An absent collection cannot yield a negative result for that collection. Natives may appear in other regions' records.
@@ -513,6 +526,7 @@ When an act identifies someone as clergy or a student at a religious school, est
   - **US naturalization dates.** Distinguish emigration from arrival. The [1906 Act, §4](https://www.govinfo.gov/content/pkg/STATUTE-34/pdf/STATUTE-34-Pg596.pdf#page=2) calls for an arrival date, but the [model petition, §27, items 5 and 10](https://www.govinfo.gov/content/pkg/STATUTE-34/pdf/STATUTE-34-Pg596.pdf#page=9) dates emigration beside the arrival port and gives separate starts for continuous US and state residence. Record each field and the witnesses’ periods of personal knowledge as written. A later start of continuous residence allows an earlier stay. To test a manifest contact, seek an address from the time of the voyage.
 - [ ] Return migration and consular registrations: draft requests.
 - [ ] For temporary stays abroad consider local vital registers, directories and arrivals lists. For German routes before 1918 see the relevant subsection of `seed-sources.md`. A place of origin can help select rows with distorted surnames. Read the actual entry for date and meaning of an arrival, treatment or stay. Assess identity, permanent residence and migration separately.
+- [ ] Staff of Russian embassies, missions and consulates, the clergy of their churches and their families can appear in the host country's census with ages, birthplaces and household. Some registers of mission churches abroad are in the St Petersburg consistory fond. The [ЦГИА СПб list of inventories for ф. 19](https://spbarchives.ru/infres/-/archive/cgia/19) describes оп. 123 as metric books of Orthodox churches, including churches at Russian missions abroad. The [contributor](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/619) also reports a mission church’s clergy returns in оп. 113. Verify the unit and dates. Establish the church's jurisdiction for the period before choosing a fond. For appointments and service see “Clergy and their families” above.
 - [ ] For Russian emigrants, seek records of the Russian Historical Archive Abroad in Prague at [ГАРФ](https://statearchive.ru/2044). The [Khabarovsk Krai State Archive guide](https://guides.rusarchives.ru/node/19980) describes БРЭМ documents, including emigrants' personal files, fond Р-830, 1932–1947. Verify the file in the inventory and with the custodian.
 - [ ] For Baltic moves after 1944 select records by event place and time. Raduraksti pre-revolutionary books and 1897 census records cannot establish a later move. Search documented prior localities for births and earlier events, and the identified destination custodian for later acts. Check current access and archival transfer per `government-portals.md`. Avoid assuming the entire Soviet period is closed or unpublished.
 
@@ -539,6 +553,15 @@ For city sources see `saint-petersburg-leningrad.md`. Choose checks for the ques
 - [ ] Revision lists and family lists of Jewish communities.
 
 ### Military service (optional, for someone who served)
+
+**Battle of Borodino (1812)**
+
+- [ ] Use the [museum index](https://www.borodino.ru/spetsialistam/uchastniki-srazheniya/) as a lead. Match the regiment and rank **at the battle**, not at retirement. Look for a dated campaign entry in an officer’s service list or a named casualty or award record for a soldier. Distinguish service in the 1812 campaign from presence at Borodino. A regiment’s participation alone cannot place an individual there. An officer index cannot rule out an enlisted man.
+
+**Soviet–Afghan War (1979–1989): Belarus**
+
+- [ ] For a deceased participant, start with the [Vitebsk library’s personal index](https://afgan.vlib.by/index.php/mtree-lib). Compare the biography with the unit’s deployment dates and any named award document or photograph caption. Record why the person appears in a regional source: birthplace, enlistment and burial may point to different districts.
+- [ ] Check the [Belarus regional routes](regional-source-routes.md) for Grodno lists and student memorial essays. The label «воин-интернационалист» alone does not identify a conflict. Look for a posting, unit and dates placing the person in Afghanistan. A family interview repeated in an essay and a library profile is one account.
 
 **Great Patriotic War / career personnel, 1939–1945**
 

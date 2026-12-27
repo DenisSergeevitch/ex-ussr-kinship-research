@@ -1,5 +1,5 @@
 skill: ex-ussr-kinship-research
-version: "1.88.0"
+version: "1.89.0"
 
 # Reasoning cases, not executable model evaluations.
 logic_cases:
@@ -90,3 +90,10 @@ logic_cases:
     expected:
       - "Keep the family citation and its context. Review the unassigned search, pending access and actual filters. Another person's result cannot close this search."
       - "Check the groom's identity and origin first. Test 1808–1809 if age is in completed years. Seek household and birth evidence without assuming birthplace or parents."
+
+  - id: searcharchives_overlapping_modes
+    request: "Fictional case. The oblast archive is missing from SearchArchives. A village search returns 12 distinct file links. The digitized filter returns five of those same links and two document hits. A general surname search fails to load. No title shown names the family. Have we checked 19 files and ruled the family out?"
+    expected:
+      - "Report 12 distinct file links and two document hits separately. The five repeated links add no files. No images are known to have been read."
+      - "Keep the failed surname search open. Log modes, resources and tabs checked. Search surname and place variants separately. Check central holdings for the district and the oblast archive’s own inventories."
+      - "Follow promising results to the custodian, verify jurisdiction and call number and read available pages. A title search cannot exclude the family."

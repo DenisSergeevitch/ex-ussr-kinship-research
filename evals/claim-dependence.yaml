@@ -1,5 +1,5 @@
 skill: ex-ussr-kinship-research
-version: "1.7.0"
+version: "1.89.0"
 
 # Условные ситуации для содержательной проверки, не автоматические unit-тесты.
 logic_cases:
@@ -64,3 +64,10 @@ logic_cases:
       - "Attribute arrival to the certificate and continuous state residence to the petitioner. Preserve the witnesses’ duration without inferring a move date."
       - "An earlier stay in Boston remains possible. Neither the address in May 1910 nor kinship is established for the candidate."
       - "Seek a contemporary directory or other record of the candidate’s address and separate evidence of kinship."
+
+  - id: dependence_siblings_complementary_baptisms
+    request: "Вымышленный пример. В двух независимо составленных записях о крещении указаны одни и те же отец и мать. В первой назван только ребёнок А, во второй только Б. Личности установлены, противоречий нет. Третья запись той же пары называет только ребёнка В. Достаточно ли трёх групп для corroborated по выводу, что у А и Б оба записанных родителя общие? Что изменится, если независимый от метрик семейный список прямо называет А и Б детьми обоих родителей? А если в нём названа только общая мать?"
+    expected:
+      - "Keep both origin groups. Assess each parent–child link separately. For A and B sharing both recorded parents, explain in rationale that the two entries form one complete chain (single-source, possibly high confidence)."
+      - "C’s baptism adds no independent confirmation for A and B. Recorded roles alone do not establish biology."
+      - "Check the origin of the family list’s relationship details. An independent list explicitly naming both children and both parents can corroborate that claim in the absence of material conflicts. A list naming only their mother supports only the maternal links. Residence alone does not establish kinship."

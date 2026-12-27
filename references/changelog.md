@@ -1,5 +1,15 @@
 # Release history
 
+## 1.89.0 — 2026-12-27
+
+- Keep independent family trees separate in offline HTML reports and zoom with the mouse wheel. Give dates and long evidence labels their own rows so they stay readable on narrow cards. ([#618](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/issues/618), [#620](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/620))
+- Compare sibling claims across baptism records without double-counting evidence. An optional chronology audit flags date conflicts in life events and explicit biological parent links. ([#602](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/602), [#607](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/607))
+- Download selected GWAR scans with page limits, ownership checks and resumable files. Follow civilian displacement, return journeys and Vilnius passport records. ([#604](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/604), [#616](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/616))
+- Trace Soviet teachers through district school lists and appointment records. Track unanswered questions within one archive reply and delegate focused checks without losing source details. ([#606](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/606), [#608](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/608), [#609](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/issues/609))
+- Search provincial newspapers and Ukrainian catalogue tabs with spelling variants and coverage checks. Consider short patronymics, estate owners, mission churches and changing village forms. ([#603](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/603), [#612](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/612), [#619](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/619))
+- Find Danish census images, regional publications, marriage indexes and surname leads. Check tree and distribution clues against the underlying records. ([#611](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/611), [#613](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/613), [#614](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/614))
+- Trace Leningrad blockade records, Belarusian memorial and burial sources, Borodino participants and Soviet–Afghan War biographies to their origins. ([#610](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/610), [#615](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/615), [#617](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/617))
+
 ## 1.88.0 — 2026-12-26
 
 - Distinguish the Trans-Baikal household survey from the imperial census. Compare both sides of each sheet and check monthly parish totals against missed or partly read entries. ([#583](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/583), [#599](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/599))

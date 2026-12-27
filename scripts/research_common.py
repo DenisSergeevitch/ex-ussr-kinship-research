@@ -286,14 +286,16 @@ class SourceClient:
             urllib.request.HTTPSHandler(context=context or ssl.create_default_context()),
         )
 
-    def request(self, path, body=None, as_json=True):
+    def request(self, path, body=None, as_json=True, *, jpeg=False):
         url = self.base + path
         # The only POSTs in these helpers are source searches, never tree mutations.
         data = None if body is None else json.dumps(body, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
         headers = {
             "User-Agent": "ex-ussr-kinship-research/1.6 (source research)",
-            "Accept": "application/json" if as_json else "text/html",
+            "Accept": "image/jpeg" if jpeg else ("application/json" if as_json else "text/html"),
         }
+        if jpeg:
+            headers["Referer"] = self.referer
         if body is not None:
             headers.update({"Content-Type": "application/json", "Referer": self.referer, "Origin": self.base})
         waited = False
@@ -316,7 +318,7 @@ class SourceClient:
                 if exc.fp is not None:
                     with suppress(OSError):  # Preserve the HTTP status if closing the connection fails.
                         exc.close()
-                if exc.code in (401, 403, 429):
+                if exc.code in (401, 403, 429) or (jpeg and exc.code == 503):
                     raise SourceError(f"HTTP {exc.code}: запросы остановлены; проверьте доступ или лимит.", exc.code) from exc
                 if exc.code not in (500, 502, 503, 504) or attempt == 2:
                     raise SourceError(f"HTTP {exc.code}: источник недоступен.", exc.code) from exc
@@ -338,6 +340,17 @@ class SourceClient:
                     raise SourceError("Сетевая ошибка или ошибка TLS; проверьте доступ к источнику.") from exc
             else:
                 try:
+                    if jpeg:
+                        if len(raw) > MAX_RESPONSE_BYTES or response_status != 200:
+                            raise SourceError("Invalid or oversized image response.")
+                        if not raw.startswith(b"\xff\xd8\xff"):
+                            if raw.lstrip().startswith(b"<"):
+                                raise SourceError("GWAR: вместо изображения получена страница. Проверьте доступ.", 403)
+                            self._parse(raw, False)  # Detect an embedded CAPTCHA as well.
+                            raise SourceError("Expected a JPEG scan.")
+                        if b"\xff\xd9" not in raw[-64:]:
+                            raise SourceError("Truncated JPEG scan.", retryable=True)
+                        return raw
                     return self._parse(raw, as_json)
                 except SourceError as exc:
                     if not exc.retryable or response_status != 200 or attempt == 2:

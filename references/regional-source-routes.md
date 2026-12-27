@@ -22,11 +22,30 @@ If an inventory search returns only adjacent years, try the parish name and targ
 | Follow the uyezd to candidate Minsk or Hrodna inventories | `Метрические книги в архивах Беларуси — каталог Д. Кудинова` |
 | Match a POW camp number to its dates, changing locations and archive citations | `«Лагеря советских военнопленных в Беларуси» (1941–1944)` |
 | Candidate localities, parishes and archival references | `Radzima.net` |
+| Trace wartime displacement and postwar return by district or transport | `GWAR: WWI civilian refugees and return lists` |
+| Check a possible wartime stay in Vilna, including its suburbs | `LVIA: Vilnius passport records, 1916–1918 (f. 641)` |
+| Find Vitebsk regional biographies and units from the Soviet–Afghan War | `Витебская областная библиотека: Афганистан. Без права на забвение` |
+| Check a possible Grodno connection to Afghan War service | `Гродно: воины-интернационалисты` |
+| Trace Belarusian student memorial essays to their sources | `РЦЭК: Книга памяти об Афганской войне` |
 | Relevant indexes for the specific place, period and document type | `Янка / Janka` |
 | Find a person in selected archival files or inventories | `АИС «Скарб» / Skarb` |
 | Locate village lists and parish extracts by locality | `Дапаможнік / Dapamozhnik` |
+| Identify candidate districts from surnames in «Памяць» books | `Дапаможнік / Archonline` |
+| Search casualties and registered war graves separately | `Книга Памяти Республики Беларусь` |
+| Match a Minsk grave number to a casualty list | `Книга памяти города Минска` |
+| Trace a Brest Fortress defender by reported fate | `Брестская крепость: Книга «Память»` |
+| Locate occupation-era losses and witness statements by district | `Беларусь: акты ЧГК` |
+| Cross-check a burial outside Belarus by country and locality | `Дорога памяти: поиск по местам захоронений` |
 | Relevant name, text or locality route | `Жніво / Zhnivo` |
 | Candidate searches in published pages and parish map | `hryc.by` |
+
+### Belarusian memorial books and wartime losses
+
+If the home district is unknown, try Belarusian surname variants in Archonline where accessible. Check why the district book lists each person. Birthplace, residence, enlistment and burial can point to different places. A cluster helps target a district search. It cannot establish kinship. Count an index entry and the passage it copies once.
+
+For a missing soldier, search the national casualty index by name, then search burial sites by settlement even if the name search fails. Compare the burial number, dates and named list with a wartime loss report or reburial record. A grave may contain unidentified victims. A name on a Brest Fortress memorial slab does not by itself establish death or burial there; check the separate lists by fate.
+
+For civilian losses, identify the district and oblast when the commission compiled its report, then check the modern jurisdiction. Read the signed report alongside its annexes. Distinguish witness testimony, household lists, estimates and individual identifications. For deportations see [forced labour research](germany-forced-labour.md).
 
 ### Grodno royal estates before the parish registers
 

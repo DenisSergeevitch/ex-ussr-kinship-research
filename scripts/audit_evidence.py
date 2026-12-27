@@ -16,11 +16,13 @@ from pathlib import Path
 from typing import Iterable
 
 if __package__:
+    from .chronology import Limits, chronology
     from .hash_artifact import sha256_file
     from .research_common import bounded_report_text, checked_directory, configure_utf8_stdio
     from .register_search import is_url_locator
 else:
     sys.path.insert(0, str(Path(__file__).resolve().parent))  # python -I omits the script directory.
+    from chronology import Limits, chronology
     from hash_artifact import sha256_file
     from research_common import bounded_report_text, checked_directory, configure_utf8_stdio
     from register_search import is_url_locator
@@ -618,7 +620,27 @@ def parse_args() -> argparse.Namespace:
         action="store_true",
         help="Возвращать ненулевой код также при предупреждениях",
     )
-    return parser.parse_args()
+    group = parser.add_argument_group("Хронология")
+    group.add_argument("--check-chronology", action="store_true",
+                       help="Сопоставить даты жизни и явно биологические связи parent-of")
+    thresholds = {
+        "min_parent_age": "Минимальный возраст родителя в полных годах",
+        "max_parent_age": "Максимальный возраст родителя в полных годах",
+        "max_lifespan": "Верхняя граница продолжительности жизни в полных годах",
+        "max_posthumous_days": "Порог проверки числа дней от смерти родителя до рождения ребёнка",
+    }
+    defaults = Limits()
+    for key, label in thresholds.items():
+        group.add_argument("--" + key.replace("_", "-"), type=int, metavar="N",
+                           help=f"{label} (по умолчанию {getattr(defaults, key)})")
+    args = parser.parse_args()
+    overrides = {key: getattr(args, key) for key in thresholds if getattr(args, key) is not None}
+    if overrides and not args.check_chronology:
+        parser.error("для изменения порогов нужен --check-chronology")
+    args.limits = Limits(**overrides)
+    if any(value < 0 for value in overrides.values()) or args.limits.min_parent_age > args.limits.max_parent_age:
+        parser.error("пороги должны быть неотрицательными, минимальный возраст не может превышать максимальный")
+    return args
 
 
 def main() -> int:
@@ -967,6 +989,9 @@ def main() -> int:
     if artifacts_without_search_rows is not None:
         summary["artifacts_without_search_rows"] = artifacts_without_search_rows
 
+    if args.check_chronology:
+        summary["chronology"] = chronology(persons, relationships, args.limits, errors, warnings)
+
     if args.verify_local_files:
         summary["local_files"] = verify_local_files(case_dir, artifacts, errors, warnings)
 
@@ -1000,6 +1025,10 @@ def main() -> int:
             line = ", ".join(f"{status}={counts[status]}" for status in sorted(counts))
             pending = sum(counts.get(status, 0) for status in open_statuses)
             print(f"- {label}: {line or 'нет'}; без кроссподтверждения: {pending}")
+        if args.check_chronology:
+            stats = summary["chronology"]
+            print(f"- хронология: биологических связей={stats['biological_links']}, "
+                  f"не разобрано непустых дат={stats['skipped_estimates']}")
         if args.verify_local_files:
             counts = summary["local_files"]
             print(f"- локальные файлы: совпало={counts['matched']}, расхождений={counts['mismatched']}, "
