@@ -1,5 +1,9 @@
 # Release history
 
+## Unreleased
+
+- Polish interactive family-tree presentation without changing research data: highlight the selected person while the profile sidebar is open, focus the tree when navigating relatives or profile history, add fixed Back/Forward history buttons to the sidebar, refine spacing between independent trees, and align independent trees in Generations against one shared generation ruler. Captions in Generations use one uniform font size, transparent backgrounds above subtle guide lines, and natural per-tree row heights. Keep wheel zoom inside the graphical views and place zoom controls clear of scrollbars.
+
 ## 1.90.0 — 2026-12-27
 
 - Keep nearby settlements separate in the Places tab. Select a locality to switch between local and wider maps and follow its events to the written evidence. Repeated events share a map. Unresolved locations stay unpinned.
