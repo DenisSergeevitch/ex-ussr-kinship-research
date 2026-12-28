@@ -17,6 +17,7 @@ import zipfile
 import xml.etree.ElementTree as ET
 from collections import defaultdict
 from pathlib import Path
+from typing import NamedTuple
 
 from research_common import configure_utf8_stdio, SourceError, outside_skill
 
@@ -66,12 +67,19 @@ def check_package(payload: bytes):
             raise ValueError("зашифрованный XLSX не поддерживается")
 
 
-def check_worksheet_order(payload: bytes, part: str):
+class XlsxContext(NamedTuple):
+    sheet_state: str
+    date_system: str
+    hidden_rows: set[int]
+
+
+def check_worksheet_order(payload: bytes, part: str) -> set[int]:
     # openpyxl's streaming reader assumes ordered rows/cells and can silently
     # discard repeated or descending references. Reject those before results.
     from defusedxml.ElementTree import iterparse
     from openpyxl.utils.cell import coordinate_from_string, column_index_from_string
 
+    hidden_rows = set()
     row_number = 0
     column_number = 0
     with zipfile.ZipFile(io.BytesIO(payload)) as archive, archive.open(part) as source:
@@ -83,6 +91,9 @@ def check_worksheet_order(payload: bytes, part: str):
                     raise ValueError("некорректный порядок строк XLSX")
                 check_row_size(number, 0, 0)
                 row_number, column_number = number, 0
+                # Read-only openpyxl yields values but omits row dimensions.
+                if element.get("hidden", "").strip() in ("1", "true"):
+                    hidden_rows.add(number)
             elif event == "start" and tag == "c":
                 reference = element.get("r")
                 if reference:
@@ -96,6 +107,7 @@ def check_worksheet_order(payload: bytes, part: str):
                 column_number = column
             if event == "end":
                 element.clear()
+    return hidden_rows
 
 
 def normalize(value: str) -> str:
@@ -171,13 +183,18 @@ def read_json_table(payload: bytes, records_key: str | None):
 
 
 def read_table(path: Path, payload: bytes, sheet: str | None, records_key: str | None = None):
+    """Keep the original (header, rows, sheet) interface for direct callers."""
+    return _read_table_with_context(path, payload, sheet, records_key)[:3]
+
+
+def _read_table_with_context(path: Path, payload: bytes, sheet: str | None, records_key: str | None):
     suffix = path.suffix.lower()
     if suffix != ".json" and records_key is not None:
         raise ValueError("--records-key применяется только к JSON")
     if suffix == ".json":
         if sheet is not None:
             raise ValueError("--sheet применяется только к XLSX")
-        return read_json_table(payload, records_key)
+        return (*read_json_table(payload, records_key), None)
     if suffix == ".csv":
         if sheet is not None:
             raise ValueError("--sheet применяется только к XLSX")
@@ -203,7 +220,7 @@ def read_table(path: Path, payload: bytes, sheet: str | None, records_key: str |
                 text_size += header_text + sum(len(value) for value in row)
                 check_text_size(text_size)
                 result.append((start, row))
-        return header, result, None
+        return header, result, None, None
     if suffix != ".xlsx":
         raise ValueError("поддерживаются CSV, XLSX и JSON")
     check_package(payload)
@@ -229,7 +246,8 @@ def read_table(path: Path, payload: bytes, sheet: str | None, records_key: str |
         part = getattr(book[name], "_worksheet_path", None)
         if not isinstance(part, str):
             raise ValueError("неподдерживаемый потоковый лист XLSX")
-        check_worksheet_order(payload, part)
+        hidden_rows = check_worksheet_order(payload, part)
+        context = XlsxContext(book[name].sheet_state, "1904" if book.epoch.year == 1904 else "1900", hidden_rows)
         # Do not trust a producer's dimensions: they can hide cells or invent
         # millions of empty rows. Bound the actual stream, preserving row gaps.
         book[name].reset_dimensions()
@@ -256,7 +274,7 @@ def read_table(path: Path, payload: bytes, sheet: str | None, records_key: str |
             if any(cell.data_type == "f" for cell in row):
                 raise ValueError(f"формула в строке {number}: сохраните копию со значениями")
             result.append((number, ["" if cell.value is None else str(cell.value) for cell in row]))
-        return header, result, name
+        return header, result, name, context
     except (ET.ParseError, SyntaxError, DefusedXmlException, InvalidFileException, CellCoordinatesException,
             KeyError, TypeError, IndexError, OverflowError, NotImplementedError) as exc:
         raise ValueError("некорректный или неподдерживаемый XLSX") from exc
@@ -268,7 +286,7 @@ def read_table(path: Path, payload: bytes, sheet: str | None, records_key: str |
 def analyze(path: Path, sheet: str | None, name_columns: list[str], variants: list[str], group_columns: list[str], contains: bool = False, records_key: str | None = None):
     is_json = path.suffix.lower() == ".json"
     payload = read_payload(path)
-    header, source_rows, sheet = read_table(path, payload, sheet, records_key)
+    header, source_rows, sheet, xlsx = _read_table_with_context(path, payload, sheet, records_key)
     header = [name.strip() for name in drop_trailing_empty(header)]
     if any(not name for name in header) or len(set(header)) != len(header):
         raise ValueError("заголовки должны быть непустыми и уникальными")
@@ -283,6 +301,7 @@ def analyze(path: Path, sheet: str | None, name_columns: list[str], variants: li
         raise ValueError("укажите непустые варианты поиска")
     rows = []
     examined = 0
+    hidden_examined = 0
     empty_search_fields = {column: 0 for column in name_columns}
     for number, values in source_rows:
         if not is_json:
@@ -290,6 +309,8 @@ def analyze(path: Path, sheet: str | None, name_columns: list[str], variants: li
             if not values:
                 continue
         examined += 1
+        row_hidden = xlsx is not None and number in xlsx.hidden_rows
+        hidden_examined += int(row_hidden)
         if len(values) > len(header):
             raise ValueError(f"строка {number}: полей больше, чем заголовков")
         values += [""] * (len(header) - len(values))
@@ -311,6 +332,8 @@ def analyze(path: Path, sheet: str | None, name_columns: list[str], variants: li
         key = tuple(normalize(data[column]) for column in group_columns)
         entry = {"row": number, "values": data, "matched_variants": found,
                  "matched_columns": [column for column in search_values if column in matched_columns], "key": key}
+        if xlsx:
+            entry["row_hidden"] = row_hidden
         if is_json:
             entry["record_index"] = number - 1
         rows.append(entry)
@@ -330,6 +353,10 @@ def analyze(path: Path, sheet: str | None, name_columns: list[str], variants: li
         "rows_examined": examined, "groups": groups, "ungrouped_matches": ungrouped,
         "notice": "Группы — совпадения полей, а не установленные личности или родство. Проверьте исходные записи и охват.",
     }
+    if xlsx:
+        result["source"]["sheet_state"] = xlsx.sheet_state
+        result["source"]["date_system"] = xlsx.date_system
+        result["hidden_rows_examined"] = hidden_examined
     if is_json:
         result["source"]["records_key"] = records_key
         result["empty_search_fields"] = empty_search_fields
