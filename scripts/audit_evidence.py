@@ -1028,6 +1028,7 @@ def main() -> int:
         if args.check_chronology:
             stats = summary["chronology"]
             print(f"- хронология: биологических связей={stats['biological_links']}, "
+                  f"связей с родителями без проверки (не biological)={stats['unchecked_parent_links']}, "
                   f"не разобрано непустых дат={stats['skipped_estimates']}")
             forms = stats.get("unparsed_date_forms") or {}
             if forms:
