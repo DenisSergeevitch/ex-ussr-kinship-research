@@ -153,6 +153,10 @@ Status describes the result of verification. Keep useful `single-source` or `unr
 
 When revising several claim statuses, an authorized second reader can check the relevant originals and claims before seeing the proposed conclusions. Share only permitted material. The rereading may expose overstatements but adds no independent evidence chain.
 
+## Keeping a replaced `rationale`
+
+A corrected `rationale` otherwise overwrites the reasoning that earned the earlier status, and a later reader cannot tell why a claim moved. When a claim changes, append the previous text to `claims-history.csv` as one row: `seq` is the next number for that claim, `moved` is today, and `date` is the date of the old text when known. Never edit or remove a row already there; the file is a log, not a register. `register_edit.py` appends the row itself when it replaces a `rationale`.
+
 ## The `confidence` field
 
 Use qualitative `low`, `moderate` or `high` and always explain in `rationale`. Confidence is neither status nor a probability. Avoid percentages and increases based on dependent copies. Audit warns on nonempty values outside that scale.

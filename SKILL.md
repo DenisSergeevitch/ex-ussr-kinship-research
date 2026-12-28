@@ -96,10 +96,12 @@ Use ordinary agent tools under existing write coordination or these optional hel
 
 - [SQLite snapshot](references/register-sqlite.md) for private joins across registers or cases. Edit the CSVs and rebuild after changes.
 - `register_add.py` appends rows to any of the five registers, sharing the `register_search.py` lock. It assigns IDs, checks references and declared group backing, and reports pending claim references. Unassessed artifacts can have an empty group and default to `lead-only`. It neither assesses evidence nor raises status. Audit under Step 10.
+- `register_edit.py` changes fields of a row already in a register, sharing the same lock. It writes only that row and keeps every other record byte for byte, so a one-field fix stays legible in a diff; a register with stray quotes or line breaks is refused. Replacing a claim's `rationale` appends the previous text to `claims-history.csv` (template in `assets/`), keeping the reasoning behind the earlier status. It neither assesses evidence nor raises status. Audit under Step 10.
 - `hash_artifact.py` computes local SHA-256.
 
 ```bash
 python3 "/path/to/installed-skill/scripts/register_add.py" --case-dir "/path/to/case" --register artifact --json "/path/to/new-artifact.json"
+python3 "/path/to/installed-skill/scripts/register_edit.py" --case-dir "/path/to/case" --register claim --id C-0012 --set status=single-source --dry-run
 python3 "/path/to/installed-skill/scripts/hash_artifact.py" "/path/to/file"
 ```
 

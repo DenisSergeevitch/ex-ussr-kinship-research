@@ -22,7 +22,7 @@ The builder uses Python's standard library. The second command is an optional wa
 | `artifact_persons`, `artifact_claims`, `person_artifacts` | People mentioned on an artifact, claims listed on an artifact, and sources declared by a person. Each direction reflects its own CSV field. |
 | `relationship_persons`, `relationship_claims`, `relationship_artifacts` | Both endpoints (roles `a` and `b`), cited claims and supporting or contradicting artifacts. |
 | `search_persons`, `search_artifacts` | Search targets and artifacts returned. Searches with no result stay in `searches`. |
-| `claim_history` | Optional project extension `claims-history.csv`, keyed by `(case_id, claim_id, seq)`. Requires `claim_id`, integer `seq` and `text`. Accepts `date` and `moved`. |
+| `claim_history` | Optional `claims-history.csv` (template in `assets/`, rows appended by `register_edit.py`), keyed by `(case_id, claim_id, seq)`. Requires `claim_id`, integer `seq` and `text`. Accepts `date` and `moved`. |
 | `v_claim_evidence`, `v_person_claims`, `v_person_artifacts` | Cited records with roles and independence groups, claims about a person, and records mentioning a person. |
 | `v_dangling_refs` | Source row, CSV column and target ID for each reference missing in its own case. |
 | `register_text` | One case-folded text per register row, keyed by `(case_id, register, id)`, with `ё` written as `е`. Use it to look for a reference, place or name in any column. |
