@@ -104,12 +104,38 @@ def check_parent(label: str, parent: Span, death: Span, child: Span, limits: Lim
                         f"больше {limits.max_posthumous_days} дней. Сверьте даты и характер связи.")
 
 
+# Показываем только запись, целиком собранную из цифр, знаков и слов о дате.
+# Любой другой текст может назвать человека или место: его считаем, но не показываем.
+_WORDS = "|".join((
+    "около ок до после не позже ранее раньше между или год года году нач начало кон конец сер середина примерно "
+    "about abt circa ca before bef after aft between bet and or early late est cal "
+    "янв января январь фев февр февраля февраль мар марта март апр апреля апрель мая май июн июня июнь июл июля июль "
+    "авг августа август сен сент сентября сентябрь окт октября октябрь ноя нояб ноября ноябрь дек декабря декабрь "
+    "jan january feb february mar march apr april may jun june jul july aug august sep sept september "
+    "oct october nov november dec december"
+).split())
+DATE_FORM = re.compile(
+    rf"(?:9+(?!9)(?:-?(?:е|х|s)\b|\s?(?:гг?|вв?)\b)?|\b(?:{_WORDS})\b"
+    r"|\b(?:ст\.\s?ст|н\.\s?ст|с\.\s?ст)\b|\b[сc]\b\.?(?=\s?9)|\bи\b(?=\s?9)"
+    r"|\b[ivx]+\b(?=\s?вв?\b|\.\s?9)|\bвв?\b|[\s.,;:/()\[\]?~≈<>+\-–—])*"
+)
+WITH_NOTE = "<дата с примечанием>"
+
+
+def date_form(value: str) -> str:
+    """Вид записи: цифры заменены на 9, посторонний текст скрыт."""
+    form = re.sub(r"\s+", " ", re.sub(r"\d", "9", value.strip().casefold()))
+    dated = re.search(r"9|\b[ivx]+ ?вв?\b", form)
+    return form if dated and len(form) <= 40 and DATE_FORM.fullmatch(form) else WITH_NOTE
+
+
 def chronology(persons: list[dict[str, str]], relationships: Iterable[dict[str, str]],
-               limits: Limits, errors: list[str], warnings: list[str]) -> dict[str, int]:
+               limits: Limits, errors: list[str], warnings: list[str]) -> dict[str, object]:
     """Добавляет замечания к общей проверке. В вывод попадают только коды записей."""
     counts = Counter(row.get("person_id") for row in persons)
     dates: dict[str, tuple[Span, Span]] = {}
     skipped_dates = 0
+    unparsed_forms: Counter[str] = Counter()
     for row in persons:
         pid = row.get("person_id")
         # Повторы уже диагностированы при проверке реестра. Не выбираем одну из записей.
@@ -118,6 +144,9 @@ def chronology(persons: list[dict[str, str]], relationships: Iterable[dict[str, 
         born, died = row.get("birth_estimate", ""), row.get("death_estimate", "")
         birth, death = parse_estimate(born), parse_estimate(died)
         skipped_dates += int(bool(born) and birth == UNKNOWN) + int(bool(died) and death == UNKNOWN)
+        for value, span in ((born, birth), (died, death)):
+            if value and span == UNKNOWN:
+                unparsed_forms[date_form(value)] += 1
         dates[pid] = birth, death
         check_lifetime(pid, birth, death, limits, errors, warnings)
 
@@ -135,4 +164,9 @@ def chronology(persons: list[dict[str, str]], relationships: Iterable[dict[str, 
         birth, death = dates[a]
         check_parent(label, birth, death, dates[b][0], limits, errors, warnings)
 
-    return {"biological_links": biological_links, "skipped_estimates": skipped_dates}
+    # Формы, которые проверка не читает: по ним видно, какие даты стоит привести к понятному виду.
+    return {
+        "biological_links": biological_links,
+        "skipped_estimates": skipped_dates,
+        "unparsed_date_forms": dict(unparsed_forms.most_common(10)),
+    }

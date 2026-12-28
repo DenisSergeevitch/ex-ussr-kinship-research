@@ -5,7 +5,7 @@ from __future__ import annotations
 import unittest
 from datetime import date
 
-from scripts.chronology import Limits, Span, chronology, parse_estimate
+from scripts.chronology import Limits, Span, chronology, date_form, parse_estimate
 
 
 def person(pid, birth="", death=""):
@@ -58,6 +58,35 @@ class ChronologyTests(unittest.TestCase):
         self.assertEqual([s.split()[0] for s in failures], [f"[{c}]" for c in errors], failures)
         self.assertEqual([s.split()[0] for s in notices], [f"[{c}]" for c in warnings], notices)
         return stats
+
+    def test_unread_dates_are_grouped_by_form_without_showing_the_date(self):
+        stats = self.check([
+            person("A", "около 1895"),
+            person("B", "около 1900", "ок. 1950"),
+            person("C", "1895-04-17", "17.04.1950"),
+        ])
+        self.assertEqual(stats["skipped_estimates"], 3)
+        self.assertEqual(stats["unparsed_date_forms"], {"около 9999": 2, "ок. 9999": 1})
+
+    def test_free_text_in_a_date_field_is_counted_but_never_shown(self):
+        stats = self.check([
+            person("A", "1895 (по записи Тестова, с. Примерное)"),
+            person("B", "1901, see Testov", "около 1950"),
+        ])
+        self.assertEqual(stats["unparsed_date_forms"], {"<дата с примечанием>": 2, "около 9999": 1})
+
+    def test_only_dates_and_date_words_are_shown(self):
+        for value, form in (
+            ("Около 1895", "около 9999"), ("17 апреля 1895", "99 апреля 9999"), ("апр. 1895", "апр. 9999"),
+            ("1890-е", "9999-е"), ("1890s", "9999s"), ("XII.1895", "xii.9999"), ("кон. XIX в.", "кон. xix в."),
+            ("01.02.1890 ст. ст.", "99.99.9999 ст. ст."), ("с 1890 и 1895 гг.", "с 9999 и 9999 гг."),
+        ):
+            with self.subTest(value):
+                self.assertEqual(date_form(value), form)
+        for value in ("ⒾⓋⒶⓃ 1895", "И. С. Г.", "1895 с. Н", "1895 И. С.", "V. I. 1895 Testov", "Иван, 1895",
+                      "мая", "1" * 200, "1" * 39 + "!", "unknown"):
+            with self.subTest(value):
+                self.assertEqual(date_form(value), "<дата с примечанием>")
 
     def test_normal_family(self):
         self.check([person("A", "1875", "1940"), person("B", "1905", "1990")], [link()])
