@@ -287,6 +287,61 @@ class TableIndexTests(unittest.TestCase):
                 table_index.analyze(path, None, ["name"], ["RepeatedLongText"], [])
 
     @unittest.skipIf(openpyxl is None, "optional openpyxl/defusedxml unavailable")
+    def test_xlsx_hidden_rows_are_searchable_and_counted_before_filtering(self):
+        path = self.path.with_suffix(".xlsx")
+        book = openpyxl.Workbook()
+        sheet = book.active
+        sheet.append(["имя", "семья"])
+        sheet.append(["Анна", "A"])
+        sheet.append(["Мария", "A"])
+        sheet.append(["Анна", None])
+        sheet.append(["Борис", "B"])
+        # Hidden header, match, non-match and blank. Row 6 is a gap.
+        for number in (1, 2, 5, 7):
+            sheet.row_dimensions[number].hidden = True
+        sheet["A8"] = "Иван"
+        book.save(path)
+        book.close()
+
+        header, rows, name = table_index.read_table(path, path.read_bytes(), None)
+        self.assertEqual((header, name, rows[-1][0]), (["имя", "семья"], "Sheet", 8))
+        result = table_index.analyze(path, None, ["имя"], ["Анна"], ["семья"])
+        self.assertEqual(result["source"]["date_system"], "1900")
+        self.assertEqual(result["source"]["sheet_state"], "visible")
+        self.assertEqual(result["rows_examined"], 5)
+        self.assertEqual(result["hidden_rows_examined"], 2)
+        group = result["groups"][0]["rows"]
+        self.assertEqual([(r["row"], r["row_hidden"]) for r in group], [(2, True), (3, False)])
+        self.assertEqual(group[1]["matched_columns"], [])
+        self.assertEqual(result["ungrouped_matches"][0]["row"], 4)
+        self.assertFalse(result["ungrouped_matches"][0]["row_hidden"])
+
+        empty = table_index.analyze(path, None, ["имя"], ["Нет такого имени"], [])
+        self.assertEqual(empty["hidden_rows_examined"], 2)
+        self.assertEqual(empty["ungrouped_matches"], [])
+
+    @unittest.skipIf(openpyxl is None, "optional openpyxl/defusedxml unavailable")
+    def test_xlsx_sheet_state_and_date_system_are_independent_of_row_flag(self):
+        path = self.path.with_suffix(".xlsx")
+        book = openpyxl.Workbook()
+        book.epoch = openpyxl.utils.datetime.CALENDAR_MAC_1904
+        sheet = book.create_sheet("Акты")
+        sheet.sheet_state = "veryHidden"
+        sheet.append(["имя", "дата"])
+        sheet.append(["Анна", 1])
+        sheet["B2"].number_format = "dd.mm.yyyy"
+        book.save(path)
+        book.close()
+
+        result = table_index.analyze(path, "Акты", ["имя"], ["Анна"], [])
+        self.assertEqual(result["source"]["date_system"], "1904")
+        self.assertEqual(result["source"]["sheet_state"], "veryHidden")
+        self.assertEqual(result["hidden_rows_examined"], 0)
+        row = result["ungrouped_matches"][0]
+        self.assertFalse(row["row_hidden"])
+        self.assertEqual(row["values"]["дата"], "1904-01-02 00:00:00")
+
+    @unittest.skipIf(openpyxl is None, "optional openpyxl/defusedxml unavailable")
     def test_xlsx_sheet_selection_rows_and_formula(self):
         path = self.path.with_suffix(".xlsx")
         book = openpyxl.Workbook()
