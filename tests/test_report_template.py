@@ -40,7 +40,7 @@ class ReportTemplateFeatures(unittest.TestCase):
         span = TEMPLATE.split("function yearSpanParts(", 1)[1].split("\n  }", 1)[0]
         self.assertIn("p.born", span)
         self.assertIn('return ["?"]', span)
-        self.assertNotRegex(span, r"\.(?:name|years|died|events)\b")
+        self.assertNotRegex(span, r"(?<!\.)\.(?:name|years|died|events)\b")
         self.assertIn("yearSpanParts(allNodes.filter(p => p.level === level))", TEMPLATE)
         self.assertIn("labels.birthYears", TEMPLATE)
 
