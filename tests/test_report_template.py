@@ -26,3 +26,29 @@ class ReportTemplateFeatures(unittest.TestCase):
         policy = re.search(r'<meta http-equiv="Content-Security-Policy" content="([^"]+)"', TEMPLATE)
         self.assertIsNotNone(policy)
         self.assertIn("img-src file: data:", [rule.strip() for rule in policy.group(1).split(";")])
+
+    def test_sidebar_history_labels_and_reset(self):
+        for label in ("back", "forward"):
+            self.assertRegex(TEMPLATE, rf'data-history-{label}="[^&<>"]+"')
+            self.assertIn("labels.history" + label.title(), TEMPLATE)
+        close = TEMPLATE.split('drawer.addEventListener("close"', 1)[1].split("});", 1)[0]
+        self.assertIn("profileHistory = []", close)
+        self.assertIn("setActive(null)", close)
+        self.assertIn("profileHistory.slice(0, profileIndex + 1)", TEMPLATE)
+
+    def test_generation_ruler_uses_only_explicit_birth_years(self):
+        span = TEMPLATE.split("function yearSpanParts(", 1)[1].split("\n  }", 1)[0]
+        self.assertIn("p.born", span)
+        self.assertIn('return ["?"]', span)
+        self.assertNotRegex(span, r"\.(?:name|years|died|events)\b")
+        self.assertIn("yearSpanParts(allNodes.filter(p => p.level === level))", TEMPLATE)
+        self.assertIn("labels.birthYears", TEMPLATE)
+
+    def test_wheel_zoom_releases_page_at_both_limits(self):
+        wheel = TEMPLATE.split('viewport.addEventListener("wheel"', 1)[1].split("passive:false", 1)[0]
+        self.assertIn("e.preventDefault()", wheel)
+        guard = wheel.split("e.preventDefault()", 1)[0]
+        for condition in ("zoom <= 1 && e.deltaY > 0", "zoom >= 8 && e.deltaY < 0",
+                          "e.ctrlKey", "e.metaKey", "e.shiftKey"):
+            with self.subTest(condition=condition):
+                self.assertIn("return;", guard.split(condition, 1)[1])

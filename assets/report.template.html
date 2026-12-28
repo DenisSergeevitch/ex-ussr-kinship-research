@@ -27,7 +27,7 @@
 <html lang="&lt;report language tag&gt;" dir="&lt;ltr or rtl&gt;">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-V+6xj0Hel/rMrXijW9elULQ4g3Y146a3FKIo91JBA7k='; style-src 'unsafe-inline'; img-src file: data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kZcjta1xWEHso4SaAAvJxuEq6lPZiGtnuFPUYHSLVNA='; style-src 'unsafe-inline'; img-src file: data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>&lt;Full name and short description of the research&gt;</title>
 <style>
@@ -257,7 +257,19 @@ figcaption { font:.8125rem/1.65 var(--sans); color:var(--muted); margin-top:8px;
 .node.above .caption { top:auto; bottom:calc(50% + 10px); }
 .node.crowded:not(:hover,:focus-visible) .caption { visibility:hidden; }
 .node.crowded:is(:hover,:focus-visible) .caption { box-shadow:0 2px 14px #1826401f; padding:7px; }
-.tools { position:absolute; inset:auto 0 5px auto; gap:0; padding:0 16px; }
+.explorer .node.selected { z-index:5; }
+.explorer .node.selected::before { box-shadow:0 0 0 3px #fff, 0 0 0 6px #235e97, 0 0 0 9px #235e9733; }
+.explorer .node.selected .caption { visibility:visible; box-shadow:0 2px 14px #1826401f; padding:7px; }
+.explorer .dot.selected { box-shadow:0 0 0 2px #fff, 0 0 0 5px #235e97; }
+.explorer .plane.tree .caption { background:transparent; box-shadow:none; }
+.explorer .plane.tree .node.selected .caption { background:#fff; box-shadow:0 2px 14px #1826401f; }
+.explorer .plane.tree .caption bdi { overflow-wrap:anywhere; min-width:0; }
+.explorer .stage.tree-with-ruler .viewport { left:36px; }
+.generation-ruler { position:absolute; top:0; bottom:0; left:0; width:36px; z-index:6; overflow:hidden; border-right:1px dashed #aeb3b8; color:#5a6167; font:11px/1.12 var(--sans); font-variant-numeric:tabular-nums; }
+.generation-ruler[hidden] { display:none; }
+.generation-ruler .tick { position:absolute; left:50%; transform:translate(-50%,-50%); white-space:nowrap; }
+.generation-ruler .years { display:flex; flex-direction:column; align-items:center; line-height:1.12; }
+.tools { position:absolute; bottom:26px; inset-inline-end:28px; gap:0; padding:0; z-index:8; }
 .tools button { background:#fffffff0; min-width:38px; min-height:38px; padding:4px 9px; }
 .tools button:hover,.key button:hover,.drawer button:hover,.drawer a:hover { background:#f2f5f6; }
 .tools .zoom { font-size:21px; }
@@ -282,6 +294,11 @@ figcaption { font:.8125rem/1.65 var(--sans); color:var(--muted); margin-top:8px;
 .drawer input { width:100%; padding:11px; border:1px solid #afb7bd; font-size:16px; margin:3px 0 15px; }
 .drawer .evidence { display:inline-block; padding-block:8px; margin-bottom:18px; font-weight:600; }
 .drawer .line[aria-pressed=true] { font-weight:650; }
+.drawer[open] { display:flex; flex-direction:column; overflow:hidden; padding:0 24px; }
+.drawer .drawer-body { flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding:0 0 16px; }
+.drawer .profile-history { flex:0 0 auto; display:flex; gap:8px; margin:0; padding:12px 0 22px; background:#fff; border-top:1px solid var(--line); }
+.drawer .profile-history button { flex:1; min-width:0; overflow-wrap:anywhere; min-height:42px; padding:8px 10px; border:1px solid #cbd5dd; border-radius:4px; background:#f7f9fa; font:600 13px/1.2 var(--sans); color:#191c20; }
+.drawer .profile-history button:disabled { opacity:.45; cursor:default; }
 .time-chart { display:grid; padding:0 3vw 16px; align-content:center; min-height:100%; }
 .time-row { display:grid; grid-template-columns:clamp(120px,24vw,260px) minmax(190px,1fr); align-items:center; min-height:var(--row); }
 .time-row button:not(.life,.moment) { display:flex; gap:9px; align-items:center; text-align:start; padding:2px 10px 2px 0; font-size:13px; }
@@ -303,7 +320,7 @@ figcaption { font:.8125rem/1.65 var(--sans); color:var(--muted); margin-top:8px;
  border-block:1px solid var(--rule);
 }
 .in-places .viewport { position:relative; grid-area:map; background:#f4f6f5; }
-.in-places .tools { bottom:40px; inset-inline-end:0; z-index:3; gap:1px; }
+.in-places .tools { bottom:40px; gap:1px; }
 .in-places .tools button { box-shadow:0 1px 3px #14263a19; }
 .map-index { grid-area:index; overflow:auto; padding:10px 12px; border-inline-end:1px solid var(--rule); }
 .map-index button,.map-index a {
@@ -341,7 +358,7 @@ figcaption { font:.8125rem/1.65 var(--sans); color:var(--muted); margin-top:8px;
 @media(max-width:780px) {
  .stage.in-places { grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto minmax(0,30%);
    grid-template-areas:"map" "credit" "index"; }
- .in-places .tools { grid-area:map; bottom:6px; }
+ .in-places .tools { grid-area:map; bottom:20px; }
  .map-credit { font-size:11px; gap:2px 8px; padding:5px 10px; }
  .map-index { border-inline-end:none; border-top:1px solid var(--rule); padding:3px 8px 8px; }
  .map-index .place-buttons { display:flex; flex-wrap:wrap; gap:2px; }
@@ -354,13 +371,16 @@ figcaption { font:.8125rem/1.65 var(--sans); color:var(--muted); margin-top:8px;
  .map-lens { inset:7px 7px auto auto; }
  .map-lens button { padding:7px 11px; font-size:12px; }
 }
-@media(min-width:781px) { :root[dir=rtl] .in-places .tools { left:0; right:auto; } }
+/* Allow the last node to pan clear of the open sidebar, including in RTL. */
+@media(min-width:620px) {
+ .viewport.profile-open { right:415px; }
+ :root[dir=rtl] .explorer .viewport.profile-open { left:415px; right:0; }
+}
 
 @media(max-width:850px) {
  .explorer>nav { flex-direction:column; gap:4px; align-items:stretch; padding:12px 16px 0; }
  .views { justify-content:space-between; gap:0 12px; font-size:13px; }
  .explorer>.key { padding-inline:12px; }
- .tools { padding:0 6px; }
  .time-chart { padding-inline:12px 20px; }
  .axis { font-size:11px; }
 }
@@ -371,6 +391,7 @@ figcaption { font:.8125rem/1.65 var(--sans); color:var(--muted); margin-top:8px;
  .time-row button:not(.life,.moment) { font-size:12px; }
  .explorer>.key,.branches button { font-size:12px; }
  .drawer { padding-inline:18px; }
+ .drawer[open] { padding-inline:18px; }
  .tree .central .summary { display:none; }
  .branches { mask-image:linear-gradient(to right,#000 94%,transparent); }
  .playback { gap:8px; padding-inline:12px; }
@@ -443,6 +464,8 @@ figcaption { font:.8125rem/1.65 var(--sans); color:var(--muted); margin-top:8px;
     data-all="Everyone" data-query="Search people, events and sources" data-empty="No matches"
     data-evidence="View evidence" data-reset="Reset" data-in="Zoom in" data-out="Zoom out"
     data-year="Events through" data-all-years="All years" data-play="Play years" data-pause="Pause"
+    data-history-back="Back" data-history-forward="Forward"
+    data-birth-years="Known birth years in this row"
     aria-labelledby="tree-title" aria-describedby="tree-description">
     <div class="tree-heading"><h2 id="tree-title">&lt;Family tree&gt;</h2><span>&lt;Which part of the tree is shown&gt;</span></div>
     <div class="tree-row">
@@ -794,6 +817,45 @@ figcaption { font:.8125rem/1.65 var(--sans); color:var(--muted); margin-top:8px;
   explorer.append(nav, stage, playback, key, drawer);
   let mode = "family", active = "", zoom = 1, timer, through = Infinity;
   let shown = people, filtered = events;
+  let profileHistory = [], profileIndex = -1, treeFontSize = 16;
+  const treeRulerEl = el("div","generation-ruler");
+  treeRulerEl.hidden = true;
+  stage.append(treeRulerEl);
+  let treeRulerRows = [];
+  function setActive(id) {
+    for (const mark of viewport.querySelectorAll("[data-key].selected")) mark.classList.remove("selected");
+    if (!id) return;
+    for (const mark of viewport.querySelectorAll("[data-key]"))
+      if (mark.dataset.key === id) mark.classList.add("selected");
+  }
+  function focusPerson(p, center) {
+    viewport.classList.toggle("profile-open",mode !== "places");
+    setActive(p.id);
+    const mark = [...viewport.querySelectorAll("[data-key]")].find(m => m.dataset.key === p.id);
+    if (!mark) return;
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (mode === "time") {
+      const row = mark.closest(".time-row");
+      if (!row) return;
+      const vr = viewport.getBoundingClientRect(), rr = row.getBoundingClientRect();
+      if (rr.top < vr.top) viewport.scrollTo({top:viewport.scrollTop + rr.top - vr.top, behavior:reduce ? "auto" : "smooth"});
+      else if (rr.bottom > vr.bottom) viewport.scrollTo({top:viewport.scrollTop + rr.bottom - vr.bottom, behavior:reduce ? "auto" : "smooth"});
+      return;
+    }
+    const vr = viewport.getBoundingClientRect(), mr = mark.getBoundingClientRect();
+    const available = viewport.clientWidth;
+    const mx = mr.left + mr.width/2, my = mr.top + mr.height/2;
+    const visible = mx >= vr.left + 64 && mx <= vr.left + available - 64 &&
+      my >= vr.top + 64 && my <= vr.bottom - 64;
+    if (!center && visible) return;
+    const left = viewport.scrollLeft + (mx - vr.left) - available/2;
+    const top = viewport.scrollTop + (my - vr.top) - vr.height/2;
+    viewport.scrollTo({
+      left: Math.max(0, Math.min(Math.max(0,viewport.scrollWidth - viewport.clientWidth), left)),
+      top: Math.max(0, Math.min(Math.max(0,viewport.scrollHeight - viewport.clientHeight), top)),
+      behavior: reduce ? "auto" : "smooth"
+    });
+  }
   const inGroup = e => !active || e.person.group === active;
   const tabs = new Map();
 
@@ -809,24 +871,63 @@ figcaption { font:.8125rem/1.65 var(--sans); color:var(--muted); margin-top:8px;
     close.setAttribute("aria-label",labels.close);
     header.append(el("h2","",title),close);
     drawer.setAttribute("aria-label",title);
-    drawer.replaceChildren(header,...content);
+    const body = el("div","drawer-body");
+    body.append(...content);
+    drawer.replaceChildren(header, body);
+    setActive(null);
     if (!drawer.open) drawer.showModal();
-    drawer.scrollTop = 0;
     close.focus();
   }
   drawer.onclick = e => {
     const r = drawer.getBoundingClientRect();
     if (e.target === drawer && (e.clientX < r.left || e.clientX > r.right)) drawer.close();
   };
-  function profile(p) {
+  drawer.addEventListener("close", () => {
+    viewport.classList.remove("profile-open");
+    setActive(null);
+    profileHistory = [];
+    profileIndex = -1;
+  });
+  function profile(p, navigation = "open") {
+    if (!p) return;
+    if (navigation === "open") {
+      if (profileIndex < 0 || profileHistory[profileIndex] !== p.id) {
+        profileHistory = [p.id];
+        profileIndex = 0;
+      }
+    } else if (navigation === "push") {
+      profileHistory = profileHistory.slice(0, profileIndex + 1);
+      if (profileHistory[profileIndex] !== p.id) {
+        profileHistory.push(p.id);
+        profileIndex = profileHistory.length - 1;
+      }
+    }
     const detail = el("p","",[p.role,p.years,p.status].filter(Boolean).join(" · "));
     const contents = [detail];
     if (p.target) contents.push(link(labels.evidence,p.target,"evidence"));
     for (const event of p.events) contents.push(line(link("",event.row),event.label,event.date,p.color));
     for (const relative of [p.parent,...p.children].filter(q => shown.includes(q))) {
-      contents.push(line(button("",() => profile(relative)),relative.name,relative.role,relative.color));
+      contents.push(line(button("",() => profile(relative,"push")),relative.name,relative.role,relative.color));
     }
+    const nav = el("div","profile-history");
+    const backBtn = button(labels.historyBack, () => {
+      if (profileIndex > 0) {
+        profileIndex--;
+        profile(byId.get(profileHistory[profileIndex]),"history");
+      }
+    });
+    backBtn.disabled = profileIndex <= 0;
+    const forwardBtn = button(labels.historyForward, () => {
+      if (profileIndex < profileHistory.length - 1) {
+        profileIndex++;
+        profile(byId.get(profileHistory[profileIndex]),"history");
+      }
+    });
+    forwardBtn.disabled = profileIndex >= profileHistory.length - 1;
+    nav.append(backBtn,forwardBtn);
     panel(p.name,...contents);
+    drawer.append(nav);
+    focusPerson(p, navigation !== "open");
   }
   function choose(group) {
     active = group;
@@ -994,6 +1095,37 @@ figcaption { font:.8125rem/1.65 var(--sans); color:var(--muted); margin-top:8px;
       if (r.right > bounds.right) b.lastChild.style.right = point.right-bounds.right+"px";
     }
   }
+  function treeCaptionFont(nodes) {
+    let size = 16;
+    try {
+      const probe = document.createElement("canvas").getContext("2d");
+      if (!probe) return size;
+      const family = getComputedStyle(explorer).fontFamily || "sans-serif";
+      const avail = 96;
+      for (const p of nodes) {
+        const name = p.name.split("\n")[0].split(",")[0].trim();
+        const parts = name.split(/\s+/).filter(Boolean);
+        if (!parts.length) continue;
+        probe.font = "500 16px " + family;
+        const fit = Math.min(...parts.map(t => probe.measureText(t).width));
+        if (fit > 0) size = Math.min(size, 16 * avail / fit);
+      }
+    } catch (e) {}
+    return Math.max(10, Math.min(16, Math.floor(size * 2) / 2));
+  }
+  // Level is relative to each tree's subject. Never infer births from text or other events.
+  function yearSpanParts(rowNodes) {
+    const years = rowNodes.map(p => p.born).filter(Number.isInteger);
+    if (!years.length) return ["?"];
+    const lo = Math.min(...years), hi = Math.max(...years);
+    return lo === hi ? [String(lo)] : [String(lo),String(hi)];
+  }
+  function positionTreeRuler() {
+    if (!treeRulerEl || treeRulerEl.hidden) return;
+    const offset = viewport.getBoundingClientRect().top - stage.getBoundingClientRect().top;
+    for (const row of treeRulerRows)
+      row.el.style.top = (row.y - viewport.scrollTop + offset) + "px";
+  }
   function family(w,h) {
     const radial = mode === "family", visible = new Set(shown);
     const trees = roots.filter(root => visible.has(root)).map(root => {
@@ -1004,19 +1136,65 @@ figcaption { font:.8125rem/1.65 var(--sans); color:var(--muted); margin-top:8px;
       }
       return nodes;
     });
-    // Share one layout routine between a single tree and a grid of independent trees.
+    if (!radial) {
+      const allNodes = trees.flat();
+      treeFontSize = treeCaptionFont(allNodes);
+      const treeLevels = allNodes.map(p => p.level);
+      const low = Math.min(...treeLevels), high = Math.max(...treeLevels);
+      const rowStep = 92*zoom, topPad = 30*zoom;
+      const totalHeight = topPad + (high-low)*rowStep + 146*zoom;
+      const gapX = trees.length > 1 ? 120*zoom : 0;
+      const widths = trees.map(nodes => {
+        const counts = new Map();
+        for (const p of nodes) counts.set(p.level,(counts.get(p.level)||0)+1);
+        return Math.max(trees.length === 1 ? w : 460,Math.max(...counts.values())*58)*zoom;
+      });
+      const totalWidth = widths.reduce((a,b) => a+b,0) + gapX*Math.max(0,trees.length-1);
+      const {plane,drawing} = canvas(totalWidth,totalHeight,mode);
+      const shared = {y: level => topPad + (level-low)*rowStep};
+      const guide = svg("g",{"class":"generation-guides","aria-hidden":"true"});
+      treeRulerRows = [];
+      treeRulerEl.replaceChildren();
+      for (let level=low; level<=high; level++) {
+        const y = shared.y(level);
+        guide.append(svg("line",{x1:0, y1:y, x2:totalWidth, y2:y,
+          stroke:"#8d9398", "stroke-opacity":.28, "stroke-width":1, "stroke-dasharray":"2 6"}));
+        const tick = el("span","tick");
+        const years = yearSpanParts(allNodes.filter(p => p.level === level));
+        tick.setAttribute("role","img");
+        tick.title = labels.birthYears + " · " + years.join("–");
+        tick.setAttribute("aria-label",tick.title);
+        const yearsBox = el("span","years");
+        for (const year of years) yearsBox.append(el("span","",year));
+        tick.append(yearsBox);
+        treeRulerRows.push({y, el:tick});
+        treeRulerEl.append(tick);
+      }
+      drawing.append(guide);
+      let left = 0;
+      trees.forEach((nodes,i) => {
+        drawTree(plane,drawing,nodes,false,widths[i],totalHeight,left,0,trees.length === 1,shared);
+        left += widths[i] + gapX;
+      });
+      avoidOverlaps(plane);
+      return;
+    }
+    // One shared layout for a single tree or a grid of independent radial trees.
     const cols = trees.length > 1 && w >= 1040 ? 2 : 1;
     const rows = Math.ceil(trees.length / cols);
-    const levels = shown.map(p => p.level);
-    const minHeight = radial ? 0 : (Math.max(...levels)-Math.min(...levels))*74+142;
-    const width = w*zoom/cols;
-    const height = Math.max(h/rows,minHeight,rows > 1 ? (radial ? 430 : 330) : 0)*zoom;
-    const {plane,drawing} = canvas(width*cols,height*rows,mode);
-    trees.forEach((nodes,i) => drawTree(plane,drawing,nodes,radial,width,height,
-      i%cols*width,Math.floor(i/cols)*height,trees.length === 1));
+    const gapX = trees.length > 1 && cols > 1 ? 48*zoom : 0;
+    const gapY = trees.length > 1 && rows > 1 ? 40*zoom : 0;
+    const width = Math.max(240*zoom,(w*zoom - gapX*Math.max(0,cols-1))/cols);
+    const height = Math.max(h/rows, rows > 1 ? 430 : 0)*zoom;
+    const {plane,drawing} = canvas(width*cols + gapX*Math.max(0,cols-1),height*rows + gapY*Math.max(0,rows-1),mode);
+    trees.forEach((nodes,i) => {
+      const col = i%cols, row = Math.floor(i/cols);
+      drawTree(plane,drawing,nodes,true,width,height,
+        col*(width+gapX),row*(height+gapY),trees.length === 1);
+    });
     avoidOverlaps(plane);
   }
-  function drawTree(plane,drawing,nodes,radial,width,height,left,top,single) {
+  function drawTree(plane,drawing,nodes,radial,width,height,left,top,single,shared = null) {
     const root = nodes[0];
     const levels = new Map();
     for (const p of nodes) {
@@ -1051,8 +1229,8 @@ figcaption { font:.8125rem/1.65 var(--sans); color:var(--muted); margin-top:8px;
         const gap = width/row.length;
         row.forEach((p,i) => {
           p.x = width/2 + gap*(i-(row.length-1)/2);
-          p.y = 30 + (height-160)*(level-low)/Math.max(1,high-low);
-          if (high === low) p.y = height/2-35;
+          p.y = shared ? shared.y(level) : 30 + (height-160)*(level-low)/Math.max(1,high-low);
+          if (!shared && high === low) p.y = height/2-35;
         });
       }
     }
@@ -1079,9 +1257,14 @@ figcaption { font:.8125rem/1.65 var(--sans); color:var(--muted); margin-top:8px;
           if (note && note.length <= 145) b.lastChild.append(el("small","summary",note));
         }
       }
-      else {
-        b.style.setProperty("--type", Math.max(12,(radial ? 18 : 23)-p.depth*2)+"px");
-        b.style.setProperty("--label", Math.max(84,Math.min(205,radial ? width*.29 : width/levels.get(p.level).length-8))+"px");
+      if (!radial) {
+        const rowCount = levels.get(p.level).length;
+        b.style.setProperty("--type", treeFontSize+"px");
+        b.style.setProperty("--label", Math.max(104,Math.min(210,width/rowCount-12))+"px");
+      }
+      else if (p !== root) {
+        b.style.setProperty("--type", Math.max(12,18-p.depth*2)+"px");
+        b.style.setProperty("--label", Math.max(84,Math.min(205,width*.29))+"px");
       }
       if (p.status && !p.weak) b.setAttribute("aria-label",b.getAttribute("aria-label")+", "+p.status);
     }
@@ -1347,6 +1530,10 @@ figcaption { font:.8125rem/1.65 var(--sans); color:var(--muted); margin-top:8px;
 
   function render() {
     viewport.dir = "ltr";
+    viewport.classList.remove("profile-open");
+    const treeMode = mode === "tree";
+    stage.classList.toggle("tree-with-ruler",treeMode);
+    treeRulerEl.hidden = !treeMode;
     playback.hidden = mode !== "places" ||
       new Set(filtered.filter(e=>e.mapped && e.year !== null).map(e=>e.year)).size < 2;
     stage.classList.toggle("in-places",mode === "places");
@@ -1359,9 +1546,11 @@ figcaption { font:.8125rem/1.65 var(--sans); color:var(--muted); margin-top:8px;
     if (mode === "time") time();
     else if (mode === "places") places(w,h);
     else family(w,h);
-    viewport.scrollLeft = mode === "time" ? 0 : (viewport.scrollWidth-w)/2;
+    viewport.scrollLeft = mode === "time" || mode === "tree" ? 0 : (viewport.scrollWidth-w)/2;
     const forest = roots.length > 1 && (mode === "family" || mode === "tree");
     viewport.scrollTop = mode === "time" || forest ? 0 : Math.max(0,(viewport.scrollHeight-h)/2);
+    if (drawer.open && profileIndex >= 0) focusPerson(byId.get(profileHistory[profileIndex]),true);
+    positionTreeRuler();
     minus.disabled = zoom <= 1;
     plus.disabled = zoom >= 8;
   }
@@ -1402,6 +1591,14 @@ figcaption { font:.8125rem/1.65 var(--sans); color:var(--muted); margin-top:8px;
     if (drag) viewport.scrollTo(drag[0]-e.clientX,drag[1]-e.clientY);
   };
   viewport.onlostpointercapture = () => { drag = null; viewport.classList.remove("drag"); };
+  let scrollFrame = 0;
+  viewport.addEventListener("scroll", () => {
+    if (scrollFrame) return;
+    scrollFrame = requestAnimationFrame(() => {
+      scrollFrame = 0;
+      positionTreeRuler();
+    });
+  });
   document.querySelector(".report-shell").before(explorer);
   const top = document.querySelector(".report-topline");
   if (top) top.prepend(link(labels.family+" ↑",explorer,"return"));

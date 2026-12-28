@@ -1,5 +1,9 @@
 # Release history
 
+## Unreleased
+
+- Highlight the selected person and navigate relatives with Back and Forward in the report sidebar. The Tree view aligns independent trees by relative generation and shows the known birth years in each row. Zoom buttons stay clear of scrollbars ([#627](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/627)).
+
 ## 1.90.0 — 2026-12-27
 
 - Keep nearby settlements separate in the Places tab. Select a locality to switch between local and wider maps and follow its events to the written evidence. Repeated events share a map. Unresolved locations stay unpinned.
