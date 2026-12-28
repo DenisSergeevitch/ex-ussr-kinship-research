@@ -1,5 +1,5 @@
 skill: ex-ussr-kinship-research
-version: "1.89.0"
+version: "1.91.0"
 
 # Reasoning cases, not executable model evaluations.
 logic_cases:
@@ -16,3 +16,27 @@ logic_cases:
       - "Сохранить обе версии чтения и уточнить, расходятся ли транскрипции или речь о разных документах; проверить доступный оригинал или более качественную копию."
       - "Не считать повторение зависимых копий голосами или независимыми подтверждениями и не присваивать процент по числу сайтов."
       - "Если оригинал недоступен или неразборчив, оставить чтение открытым и выбрать другой документ с нужной связью."
+
+  - id: parent_alternatives_documented_people_unproven_middle_link
+    request: "A fictional case. A 1904 baptism names Stepan's father as Foma Ignatyev of Sosnovka. The family note says Foma was the son of Ignat Lukin of Lesnaya. Extracts from the 1850 and 1858 revision lists name Ignat's father Luka and grandfather Prokop. The extracts cover only the older men of the household, and nobody has checked whether the second list relied on the first. No record found so far names Foma's parents. A draft tree says that five generations are documented because every man in it appears in an archival record. Which links are supported? What should the reader see? What changes if an 1875 marriage record calls the groom Foma Ignatyev of Sosnovka, son of Ignat, son of Petr?"
+    expected:
+      - "Separate the existence of each person from each parent-child link. Foma as Stepan's father and the links from Ignat to Luka and from Luka to Prokop have records, but do not count the two lists as independent until their origin is checked. The link between Foma and Ignat Lukin rests on the family note and a compatible patronymic."
+      - "Keep Ignat, Luka and Prokop as candidate ancestors of Stepan until that link is supported. Do not lower the grades of their own links or carry those grades across the gap. Two generations are documented for Stepan, not five."
+      - "Name the check with the largest effect: a record linking Foma to an identifiable father, such as his baptism, his marriage or a later household list. First read the full household entries behind the 1850 and 1858 extracts."
+      - "Establish whether the 1875 bridegroom is Stepan's father. Check the reading of the grandfather's name and other explanations for the difference. If the groom is the same man and his father was not the son of Luka, record the conflict with the family note, withdraw Ignat Lukin, Luka and Prokop from Stepan's line together, since no other path leads to them, and keep their records in the case. Until both points are settled, keep both candidates."
+
+  - id: parent_alternatives_two_paths_to_one_ancestor
+    request: "A fictional case. Nina's parents, Pavel and Olga, were cousins. Baptism records name each parent on the path Nina – Olga – Vera – Demid. On the other path, Nina's baptism names Pavel and Pavel's baptism names his father Yegor, but only a family story makes Yegor a son of Demid. Baptism records also name Demid's parents, Savva and Irina. A reviewer proposes to mark Demid, Savva and Irina as unproven because the link between Yegor and Demid is unproven. Is that right? What changes if a record shows that Yegor was the son of another man, Trofim? What if the baptism naming Vera's father turns out to be a misread entry about another girl?"
+    expected:
+      - "Judge the two paths separately. Demid, Savva and Irina remain ancestors of Nina through Olga and Vera, with the support of that path. Only Demid's place as Yegor's father, and so the second path and the cousin marriage, is unproven."
+      - "If Yegor was the son of Trofim, remove only the link between Demid and Yegor and record Trofim as a supported or competing father. Demid, Savva and Irina stay in Nina's pedigree through Vera."
+      - "If the entry about Vera's father fails while the link between Yegor and Demid is still only a family story, no fully supported path to Demid is left. Demid, Savva and Irina become candidate ancestors. Their own parent-child links and records keep their grades."
+      - "Do not treat the two paths as two independent proofs of the same descent, and name the path on which each conclusion rests."
+
+  - id: parent_alternatives_bride_missing_after_marriage
+    request: "In a fictional parish Marfa Ignatova of Beryozovka married in 1812. The entry does not name her father. The 1811 confession list has Ignat Savvin of Beryozovka with an unmarried daughter Marfa, 17. She is not in his household in 1813. The list also shows a second Ignat in the village, and I have not read his household. Can I record Ignat Savvin as her father?"
+    expected:
+      - "Treat Ignat Savvin as a candidate. Her age, village, patronymic and absence after the wedding fit, but none of them names him as the bride's father."
+      - "Read the second Ignat's household and look for other girls named Marfa Ignatova. Check for the first Marfa's death or another marriage in 1811-1813, and compare her age with the wife's in the husband's household."
+      - "Check that the 1813 list covers the household and records unmarried daughters of that age before using her absence."
+      - "Keep the daughter and the wife as separate people with a possible identity link. State which finding would confirm or exclude it."

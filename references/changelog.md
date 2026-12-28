@@ -1,5 +1,13 @@
 # Release history
 
+## 1.91.0 — 2026-12-28
+
+- Follow relatives with Back and Forward in the report sidebar. The tree highlights the selected person, aligns generations across trees and shows only known birth years in each row. Scrolling continues past the tree at the zoom limits ([#627](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/627)).
+- See how many parent links the chronology audit could not compare because their biological status was missing or different. Assess each path to an ancestor separately so an uncertain link does not erase a documented route ([#623](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/623), [#624](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/624)).
+- Find couples without surnames by searching for both spouses. Compare households before and after a wedding to identify possible birth families, check alternatives and keep uncertain matches separate ([#629](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/629)).
+- Locate Penza records in free indexes before ordering. Check request routes, prices and access limits in Vologda, Amur and Ulyanovsk, and find Odesa parish books through the archive’s electronic catalogue. Use the Belarusian index prodki.name to find leads for verification in the archive ([#625](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/625), [#626](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/626), [#630](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/630)).
+- Identify matches in hidden XLSX rows, see sheet visibility and distinguish the 1900 and 1904 date systems. New GEDCOM citation tests cover ambiguous call numbers, dates and changes to source identifiers ([#628](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/628), [#631](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/631)).
+
 ## 1.90.0 — 2026-12-27
 
 - Keep nearby settlements separate in the Places tab. Select a locality to switch between local and wider maps and follow its events to the written evidence. Repeated events share a map. Unresolved locations stay unpinned.
