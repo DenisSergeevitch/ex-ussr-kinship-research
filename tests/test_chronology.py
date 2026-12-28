@@ -96,11 +96,14 @@ class ChronologyTests(unittest.TestCase):
         for nature in ("legal", "adoptive", "guardian", "household", "step", "",
                        "biological-or-legal-as-recorded", "unknown"):
             with self.subTest(nature=nature):
-                self.assertEqual(self.check(people, [link(nature)])["biological_links"], 0)
+                stats = self.check(people, [link(nature)])
+                self.assertEqual((stats["biological_links"], stats["unchecked_parent_links"]), (0, 1))
         for kind in ("spouse-of", "sibling-of", "child-of", "guardian-of"):
-            self.check(people, [link(kind=kind)])
+            stats = self.check(people, [link(kind=kind), link("legal", kind=kind)])
+            self.assertEqual(stats["unchecked_parent_links"], 0)
         for status in ("contradicted", "Contradicted"):
-            self.assertEqual(self.check(people, [link(status=status)])["biological_links"], 0)
+            stats = self.check(people, [link(status=status), link("legal", status=status)])
+            self.assertEqual((stats["biological_links"], stats["unchecked_parent_links"]), (0, 0))
 
     def test_legacy_missing_or_ambiguous_ids(self):
         self.check([{"person_id": "A"}, {"person_id": "B"}], [link()])

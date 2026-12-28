@@ -197,7 +197,7 @@ Only CHR001 and CHR002 are errors. The other codes prompt review. Set nonnegativ
 
 - Use `birth_estimate` and `death_estimate` for the actual events. Distinguish baptism, burial and registration dates. Accepted forms include `1895-04-17`, `17.04.1895`, `1895-04`, `1895`, inclusive `1890–1895` (also hyphen or em dash), `before 1895` / `до 1895` and `after 1895` / `после 1895` (exclusive). A missing day or month spans its full calendar interval.
 - Compare unmarked dates only on a common calendar basis. The helper uses Gregorian calendar arithmetic and performs no calendar conversion. Reconcile Old and New Style against the originals. Explicit calendar labels, dual dates, invalid values, free text and estimates such as `около 1895` or `about 1895` have no inferred bounds. Review these manually. The summary counts skipped nonempty estimates separately from blanks.
-- Parent checks require `relationship_type=parent-of` (A parent, B child) and explicit `biological_legal_household=biological`. They skip contradicted links and ambiguous, legal, adoptive and household roles. The summary counts eligible links even when some dates are missing. Preserve the recorded role. An unflagged link may lack usable dates and does not establish kinship.
+- Parent checks require `relationship_type=parent-of` (A parent, B child) and explicit `biological_legal_household=biological`. Contradicted links are excluded from both counts. `biological_links` counts eligible links even when dates are missing. `unchecked_parent_links` counts parent links skipped for a missing or different role, including `biological-or-legal-as-recorded`. Preserve the recorded role. An unflagged link may lack usable dates and does not establish kinship.
 
 ### Comparing proposed parents
 
