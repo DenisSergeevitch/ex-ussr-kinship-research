@@ -360,6 +360,24 @@ class RegisterTest(GedcomCase):
         self.assertEqual(mapping.read_bytes(), before_map)
         return result
 
+    def test_types_the_check_does_not_read_are_named_once(self) -> None:
+        self.relation("R-0001", "P-0001", "spouse-of", "P-0002", "single-source")
+        self.relation("R-0002", "P-0001", "parent-of", "P-0003", "single-source")
+        self.relation("R-0003", "P-0002", "parent-of", "P-0003", "single-source")
+        self.relation("R-0004", "P-0001", "sibling-of", "P-0002", "single-source")
+        self.relation("R-0005", "P-0002", "sibling-of", "P-0003", "single-source")
+        self.relation("R-0006", "P-0001", "associate-of", "P-0003", "hypothesis")
+        self.relation("R-0007", "P-0001", "cousin", "P-0003", "contradicted")
+        self.relation("R-0008", "P-0001", "брат Ивана Тестова", "P-0003", "hypothesis")
+        result = self.check(gedcom(FAMILY), case_dir=self.case)
+        unread = [w for w in result["warnings"] if "с древом не сопоставлены" in w]
+        self.assertEqual(len(unread), 1, result["warnings"])
+        self.assertIn("sibling-of: 2", unread[0])
+        self.assertIn("associate-of: 1", unread[0])
+        self.assertIn("другое: 1", unread[0])
+        self.assertNotIn("cousin", unread[0])
+        self.assertNotIn("Тестова", unread[0])
+
     def test_explicit_map_reconciles_export_without_refn(self) -> None:
         self.relation("R-0001", "P-0001", "spouse-of", "P-0002", "single-source")
         self.add("relationship-register.csv", relationship_id="R-0002", person_a_id="P-0001",

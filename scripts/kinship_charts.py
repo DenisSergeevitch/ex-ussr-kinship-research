@@ -23,11 +23,11 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 if __package__:
-    from .audit_evidence import read_csv, duplicate_ids
+    from .audit_evidence import duplicate_ids, read_csv, skipped_relationship_types
     from .research_common import outside_skill, SourceError, checked_directory, check_private_output, private_bytes
 else:
     sys.path.insert(0, str(Path(__file__).resolve().parent))  # `python -I` omits the script folder.
-    from audit_evidence import read_csv, duplicate_ids
+    from audit_evidence import duplicate_ids, read_csv, skipped_relationship_types
     from research_common import outside_skill, SourceError, checked_directory, check_private_output, private_bytes
 
 MAX_GENERATIONS = 12
@@ -66,6 +66,8 @@ LEGEND = {
         "empty": "в relationship-register.csv нет ни одной рисуемой связи parent-of: "
                  "схемы покажут только корень; заполните реестр связей",
         "isolated": "{pid}: нет связей parent-of в relationship-register.csv; на схемах будет один человек",
+        "skipped": "в реестре связей есть строки, которые схемы не рисуют ({kinds}); они не попадут ни на одну схему",
+        "other-types": "другое",
     },
     "en": {
         "corroborated": "corroborated", "single-source": "single source", "hypothesis": "hypothesis",
@@ -83,6 +85,8 @@ LEGEND = {
         "empty": "No drawable parent-of links in relationship-register.csv. Only the root is shown. "
                  "Fill in the relationship register.",
         "isolated": "{pid}: no parent-of links in relationship-register.csv. Only this person is shown.",
+        "skipped": "The relationship register holds links the charts do not draw ({kinds}). They appear on no chart.",
+        "other-types": "other",
     },
 }
 FONT = "system-ui,-apple-system,'Segoe UI','Noto Sans',Arial,sans-serif"
@@ -104,6 +108,8 @@ class Family:
     nature: dict[tuple[str, str], list[str]] = field(default_factory=dict)
     spouse_nature: dict[tuple[str, str], list[str]] = field(default_factory=dict)
     warnings: list[str] = field(default_factory=list)
+    # For the person who builds the charts: printed, but not written into the SVGs given to the family.
+    notices: list[str] = field(default_factory=list)
     lang: str = "ru"
 
     def warn(self, key: str, **fields: str) -> None:
@@ -191,6 +197,11 @@ def load_family(case_dir: Path, lang: str = "ru") -> tuple[Family, dict[str, str
                 family.spouse_nature[a, b].append(nature)
             add_edge(family.spouses.setdefault(a, []), b, strength)
             add_edge(family.spouses.setdefault(b, []), a, strength)
+    skipped = skipped_relationship_types(
+        (row for row in rel_rows if row["status"].casefold() not in EXCLUDED
+         and row["person_a_id"] in people and row["person_b_id"] in people), LEGEND[lang]["other-types"])
+    if skipped:
+        family.notices.append(LEGEND[lang]["skipped"].format(kinds=skipped))
     for kids in family.children.values():
         kids.sort(key=lambda item: birth_key(people[item[0]], births[item[0]]))
     return family, births
@@ -700,7 +711,7 @@ def build(args: argparse.Namespace) -> tuple[dict[str, str], list[str]]:
         elif chart == "descendancy":
             out[chart] = descendancy(family, args.descendancy_root or args.root, args)
     warnings = list(dict.fromkeys(family.warnings))
-    return {name: with_notes(svg, warnings, args.lang) for name, svg in out.items()}, warnings
+    return {name: with_notes(svg, warnings, args.lang) for name, svg in out.items()}, warnings + family.notices
 
 
 def main(argv: list[str] | None = None) -> int:

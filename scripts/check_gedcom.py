@@ -15,10 +15,10 @@ import sys
 from pathlib import Path
 
 if __package__:
-    from .audit_evidence import duplicate_ids, read_csv
+    from .audit_evidence import duplicate_ids, read_csv, skipped_relationship_types
 else:
     sys.path.insert(0, str(Path(__file__).resolve().parent))  # `python -I` omits the script folder.
-    from audit_evidence import duplicate_ids, read_csv
+    from audit_evidence import duplicate_ids, read_csv, skipped_relationship_types
 
 ESTABLISHED = {"single-source", "corroborated", "strongly-corroborated"}
 
@@ -533,6 +533,11 @@ def check_registers(records: list[Node], case_dir: Path, errors: list[str], warn
                                     f"есть установленная и опровергнутая строки. Сверьте записи: {rows}. "
                                     f"Источники по реестру: {relation_details(found)}")
     in_tree = set(person_of.values())
+    # Сверка сопоставляет с древом только эти типы; об остальных строках молчать нельзя.
+    unread = skipped_relationship_types((r for r in relations if r["status"] != "contradicted"), "другое")
+    if unread:
+        warnings.append("relationship-register.csv: сверка читает parent-of и spouse-of; "
+                        f"остальные строки с древом не сопоставлены ({unread})")
     for r in relations:
         key = (r["person_a_id"], r["person_b_id"])
         if (r["relationship_type"] == "parent-of" and r["status"] in ESTABLISHED

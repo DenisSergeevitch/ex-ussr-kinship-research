@@ -73,8 +73,10 @@ VALID_CLAIM_STATUSES = {
 }
 
 
-# Схемы и сверка GEDCOM читают ровно эти типы; остальные связи они молча пропускают.
+# Схемы и сверка GEDCOM читают ровно эти типы; об остальных строках они сообщают одной строкой.
 DRAWN_RELATIONSHIP_TYPES = {"parent-of", "spouse-of", "spouse"}
+# Тип показываем, только если он похож на код: свободный текст может назвать человека или место.
+RELATIONSHIP_TYPE_CODE = re.compile(r"[a-z]+(?:-[a-z]+){0,3}")
 # Словарь типов открыт (sibling-of, associate-of), поэтому отмечаются только двойники читаемых типов.
 RELATIONSHIP_TYPE_LOOKALIKES = {
     "parent": "parent-of", "father": "parent-of", "mother": "parent-of",
@@ -83,6 +85,15 @@ RELATIONSHIP_TYPE_LOOKALIKES = {
     "husband": "spouse-of", "wife": "spouse-of", "husband-of": "spouse-of", "wife-of": "spouse-of",
     "spouses": "spouse-of", "married-to": "spouse-of",
 }
+
+
+def skipped_relationship_types(rows: Iterable[dict[str, str]], other: str) -> str:
+    """Счёт строк, которые не читают схемы и сверка GEDCOM: `sibling-of: 2, другое: 1`."""
+    counts = Counter(
+        kind if len(kind) <= 30 and RELATIONSHIP_TYPE_CODE.fullmatch(kind) else other
+        for kind in (row["relationship_type"] for row in rows) if kind not in DRAWN_RELATIONSHIP_TYPES
+    )
+    return ", ".join(f"{kind}: {count}" for kind, count in sorted(counts.items()))
 
 
 def relationship_type_warning(value: str) -> str | None:
