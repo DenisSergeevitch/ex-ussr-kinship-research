@@ -35,3 +35,11 @@ logic_cases:
     expected:
       - "Separate candidate locations from full page text. Verify the act, column, surname versus patronymic, role and original image before proposing any relationship."
       - "Check retrieval against known entries in the second volume. A miss cannot establish absence. Avoid needless uploads or downloads."
+
+  - id: transcription_surname_free_couple_common_names
+    request: "В вымышленной деревне Сосновке около 1800 года жили крепостные помещика Орехова Лука Петров и его жена Аграфена Иванова, фамилии нет. Поиск «Лука Петров» в Яндекс Архиве даёт тысячи результатов, а с фильтром по роли «Отец» ничего похожего. Как искать их двор в исповедных ведомостях?"
+    expected:
+      - "Search for both spouses together with the village or estate owner. Try shorter date ranges. Drop terms that might be missing or spelled differently."
+      - "Use «Тип документа» for «исповедные ведомости». The participant filter covers parish registers only and cannot be combined with document type."
+      - "Check the image for both spouses in the same household. Matching names alone cannot establish identity."
+      - "Check recognition coverage of this parish and period before interpreting an empty result. Missing searchable text says nothing about the family’s presence."

@@ -32,3 +32,11 @@ logic_cases:
       - "If Yegor was the son of Trofim, remove only the link between Demid and Yegor and record Trofim as a supported or competing father. Demid, Savva and Irina stay in Nina's pedigree through Vera."
       - "If the entry about Vera's father fails while the link between Yegor and Demid is still only a family story, no fully supported path to Demid is left. Demid, Savva and Irina become candidate ancestors. Their own parent-child links and records keep their grades."
       - "Do not treat the two paths as two independent proofs of the same descent, and name the path on which each conclusion rests."
+
+  - id: parent_alternatives_bride_missing_after_marriage
+    request: "In a fictional parish Marfa Ignatova of Beryozovka married in 1812. The entry does not name her father. The 1811 confession list has Ignat Savvin of Beryozovka with an unmarried daughter Marfa, 17. She is not in his household in 1813. The list also shows a second Ignat in the village, and I have not read his household. Can I record Ignat Savvin as her father?"
+    expected:
+      - "Treat Ignat Savvin as a candidate. Her age, village, patronymic and absence after the wedding fit, but none of them names him as the bride's father."
+      - "Read the second Ignat's household and look for other girls named Marfa Ignatova. Check for the first Marfa's death or another marriage in 1811-1813, and compare her age with the wife's in the husband's household."
+      - "Check that the 1813 list covers the household and records unmarried daughters of that age before using her absence."
+      - "Keep the daughter and the wife as separate people with a possible identity link. State which finding would confirm or exclude it."
