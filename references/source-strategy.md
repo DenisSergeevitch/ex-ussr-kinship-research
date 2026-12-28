@@ -230,6 +230,10 @@ On 04.12.2026 [#413](https://github.com/DenisSergeevitch/ex-ussr-kinship-researc
 
 Open available details for substantial findings: document, folio, link/call number, indexer and comments. Verify relevant fields against the original. Otherwise retain the lead and limitation. A missing row leaves unchecked coverage open. Index, OCR and copy of one document are dependent. Search/help pages of the three web interfaces were read on 01.12.2026 without personal-name queries. Filter behavior and record retrieval were not reproduced. [Database terms](https://db.zhnivo.com/by/belarus-genealogical-databases/) require project consent for automated export of the database or parts of it, regular automated access and commercial access. [Material rules](https://zhnivo.com/copyright/) separately cover mass copying and republication. Stay within the actual limits on the chosen route. A permitted query does not authorize collecting the database.
 
+### prodki.name
+
+Use prodki.name to search info by a person's name https://prodki.name/?mode=name or search for files containing lists of persons from a settlement (https://prodki.name/?mode=place). Start with search by surname, first name and patronymic. Compare dates of the file. Then search for additional documents by settlement name. Response returns a list of matches in json. If match is found, return advice to search for a person or settlement on a site.
+
 ### Geneteka
 
 1. In the [search form](https://geneteka.genealodzy.pl/) choose territory (`Teren`), parish (`Parafia`), record type (births, marriages or deaths) and years (`Zakres lat`). Recheck parish options when switching type before reusing a numerical ID. [#415](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/415) describes one session. Verify actual filtering per `search-result-validation.md`. For historical eastern territories check applicable `Białoruś`, `Litwa` and `Ukraina` sections beyond current Poland. Establish parish/year coverage by record type.
