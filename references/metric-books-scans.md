@@ -52,6 +52,22 @@ Read the full wording of a possible reception. The earlier name may appear only 
 
 Distinguish quick selection, close reading and gaps. Give actual sections, frames, fields and illegible areas. For extended searches save the next section in the existing plan. For coverage and negative results see `research-coordination.md`, “Extended scan reading”, and `evidence-protocol.md`, “Negative findings”.
 
+## Coverage of a book read page by page
+
+For a series of books read whole, keep one row per book in a `book-coverage.csv` inside the case, copied from the [blank CSV](../assets/book-coverage.csv). It replaces the per-book prose about coverage in the plan. The plan keeps the next step and the resumption point (`research-coordination.md`, “Extended scan reading”). Names found, with their frames, stay in the case registers.
+
+- `reference`, `copy_or_link`: archival reference and the exact copy read. Coverage of one copy does not carry over to another.
+- `office_or_title`, `years`, `record_types`: as the book gives them.
+- `entries_range`, `entries_read`: first and last entry number, and how many entries were read.
+- `frames_total`, `frames_read`: frames or PDF pages in the copy, and how many were opened.
+- `illegible`, `to_recheck`: entries that could not be read, and entries to read again.
+- `missing_face_count`, `missing_face_list`: entries whose front side, the one naming the people, is absent from the copy while the back or a neighbor shows that it existed.
+- `missing_entries`: numbers absent from the copy altogether.
+- `certification`: the closing certificate and the number of sheets or entries it states.
+- `status`: `not-started`, `partial` or `read`. `notes`: what remains and anything unusual.
+
+Reconcile the counts before setting `read`: `entries_read` against `entries_range`, and both against the certificate. In one civil marriage series a book held 322 entries under a numbered range of 1-320, another had December entries bound at the front, and a third had grey placeholder frames in place of entries, which a frame count alone would have hidden. Record a gap where it is and do not lower the total. If a book is read in several sittings, update its row.
+
 ## Machine recognition of a series
 
 When a series lacks usable machine text, recognition of selected pages can shortlist frames. Choose a tool for the material and environment. For example, the [achimrabus/crnn-ctc-russian model card](https://huggingface.co/achimrabus/crnn-ctc-russian) describes an Apache-2.0 line model for eighteenth- to twentieth-century Russian handwriting, print and typescript, including pre-reform spelling. It requires separate line images. Segmentation affects quality. The skill does not bundle its code or weights. Alternatives are in the [Transkribus catalog](https://www.transkribus.org/models). Apply source and `privacy-and-safety.md` rules before external upload. Published metrics describe the model’s evaluation set. Assess usefulness on the target series against already-read entries.

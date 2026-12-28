@@ -90,6 +90,7 @@ python3 "/path/to/installed-skill/scripts/init_case.py" --case-dir "/path/to/cas
 Case files (fill progressively; keep unknowns explicit):
 - `case-intake.yaml` (question, scope, inputs, restrictions), `person-register.csv` (distinct candidates), `artifact-register.csv` (documents/results/images), `claims-register.csv` (testable claims), `relationship-register.csv` (proposed `person_id` links).
 - `search-log.csv` (queries, filters, failures, CAPTCHA, next steps; leave `target_person_ids` blank for non-person searches and state scope in `research_goal`/`filters`).
+- Optional `book-coverage.csv` for books read page by page (one row per book; blank header in `assets/`, see `references/metric-books-scans.md`).
 - Case plan e.g. `research-state.md` (checks/blockers; optional template in `assets/`), `final-report.md` (working text), `report.html` (standalone deliverable, Step 12), `photos/` + `photos/README.md` (Step 6a), `report.pdf` (only on explicit request, Step 12).
 
 Use ordinary agent tools under existing write coordination or these optional helpers.
