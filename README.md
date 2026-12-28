@@ -224,7 +224,7 @@ tests/                           unit tests (python3 -m unittest discover -s tes
 
 New sources are welcome in `references/seed-sources.md`. Record verified owner, jurisdiction, collection, provenance, IDs, access, restrictions and check date where known; mark gaps instead of guessing. Keep personal data out of examples.
 
-The default search log is optional. If an existing or explicitly selected log cannot be read, the audit returns an error. When all selected logs parse cleanly, the summary lists artifact IDs without a search-log reference. Use the list to check unlinked finds. User-supplied material may appear there without any action needed.
+The default search log is optional. If an existing or explicitly selected log cannot be read, the audit returns an error. When all selected logs parse cleanly, the summary lists artifact IDs without a search-log reference. Use the list to check unlinked finds. User-supplied material may appear there without any action needed. A second list, `finds_not_used_in_claims`, names finds logged as `found` that mention people of the case but support or contradict no claim or relationship. Read it before a report. It does not have to be empty.
 
 Source-search helpers use Python's standard library and the existing case registers. Run `python3 -m unittest discover -s tests` to check local parsing, GWAR checkpoints, access failures, unresolved coverage and evidence registration against synthetic data. FamilySearch discovery and targeted viewing use the existing lawful browser session; its Python helpers analyze saved fragments. Keep private research files outside this checkout.
 
