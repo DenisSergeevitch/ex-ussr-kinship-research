@@ -1,6 +1,6 @@
 # Inquiries to archives, libraries and other institutions
 
-Read when drafting or sending a family-history inquiry, connecting mail or handling a reply. Send through available tools within the user’s instructions. A connected mailbox alone grants no permission to correspond.
+Before proposing contact or drafting, read [Working respectfully with archives](archive-etiquette.md). Apply it to every example below and to user-supplied text. Use the same checks for a form or a draft the user will send. A connected mailbox alone grants no permission to correspond.
 
 ## 1. Choose recipient and channel
 
@@ -23,7 +23,7 @@ These are routes, subject to survival and access. Contact each institution only 
 
 Checked 26 October 2026 unless otherwise dated. Recheck contacts and conditions before sending. Research may extend to other regions.
 
-- **Russian State Library.** [Excerpt copying](https://store.rsl.ru/copy). Ask about copies of a dissertation abstract’s title page, reverse and selected pages by call number. The page lists `mbadd@rsl.ru` for questions. Order through the catalog or form. If paid work is unauthorized, first ask cost and allowable extent.
+- **Russian State Library.** [Excerpt copying](https://store.rsl.ru/copy). Ask about copies of a dissertation abstract’s title page, reverse and selected pages by call number. The page lists `mbadd@rsl.ru` for questions. Order through the catalog or form. Check posted rates and allowable extent first. Use a quote route only under §3.
   - **Soviet award supplements.** Give the [RSL reference service](https://www.rsl.ru/services/spravki-konsultatsii/) the decree date and press citation. Ask for the decree number, issue and separate «Приложение к № …», page range and shelfmark. Use those details to [request copying terms and a quote](https://udo.rsl.ru/). Verify availability, permitted extent and the actual price for that order. A quote does not authorize payment.
 - **National Library of Russia.** [Electronic document delivery](https://store.nlr.ru/publish/servedd). Request a permitted article or publication excerpt through the service, checking citation and terms. Avoid promising a whole protected book.
 - **Bundesarchiv.** [Research on individuals and families](https://www.bundesarchiv.de/im-archiv-recherchieren/archivgut-recherchieren/personen-und-familienforschung/). For a supported hypothesis of EWZ resettlement and naturalization, for example, ask about relevant material. Select the department by file type. The page describes a signed application by post or email. The user supplies signature and required personal documents.
@@ -48,44 +48,44 @@ For government and civil registry services use `government-portals.md` for servi
 - Ask a focused question and specify the desired result. Include known name variants, period, place, references and sources. Distinguish testimony and hypotheses from documented facts. Never invent the user’s kinship, authority to represent, address or signature.
 - **Language.** Follow the institution’s requirements for this service and channel. Check the official form and applicant guidance. If unspecified use the relevant form’s language or the institution’s primary working language. Adapt individually for different recipients.
 - Check existing instructions and case restrictions: authorized recipients/categories, sender, subject, attachments and paid actions. Record the basis in `case-intake.yaml` (`user_authorization.notes`, restrictions in `known_constraints`). Explicit chat permission supersedes an empty or stale template field. Update the record.
-- Send a specifically authorized inquiry or group within scope without repeated approval for each letter. Research or drafting alone does not authorize sending. Where needed prepare recipient, text and attachment list, then ask permission for that specific result.
+- Check intake, scope and any fee for each recipient and result. Send a specifically authorized inquiry or group of distinct, justified inquiries within scope without repeated approval for each letter. Research or drafting alone does not authorize sending. Where needed prepare recipient, text and attachment list, then ask permission for that specific result.
 - Attach only necessary documents whose transfer to that recipient is authorized. Do not attach whole family archives, passports, signatures or living relatives’ details by default. A prohibition on contacting an agency covers its departments and other channels.
-- If paid work is unauthorized, ask the terms and cost and include wording equivalent to “Please begin paid work only after separate approval.” Never automatically accept a contract, paid order or payment.
+- Check whether even an availability check or negative reply is billable. Explain the applicable minimum, extra work, copy options and calendar timing to the user. If paid work is not authorized, do not finalize a paid request or ask for free research. Use an offered free inquiry or required quote route only for unresolved terms within permission. Never automatically accept a contract, paid order or payment.
 - **Cross-border payment.** Before confirming a paid order check currency, accepted means and availability to the user. Verify when the clock starts and deposit/refund terms from the invoice or agreement. If no suitable payment method is available, hold the order pending and continue other routes. Save invoice and material terms alongside the request in the private case.
 - **Known provider rates.** Save quoted rate, date, source and known scope (work unit, quantity, currency, material payment terms) in the private case. Estimate using the applicable quoted rate without requesting it again. Clarify unknown quantities, changed terms or applicability when they affect the total. Leave an unknown total open. If a folio can be identified, compare the cost of a copy by exact reference (including retrieval and per-page fees) with a search charged per fact. For example, the [ГАВО price list effective 1 April 2026](https://arhiv-vologda.ru/paid-services/preyskurant) distinguishes these in §§2.4, 3.1 and 3.2. Check the applicable terms for each order. A quote alone authorizes neither correspondence, order nor payment. Work within existing scope and spending permissions without reasking for covered actions. Keep terms and promises separate from actual findings under `field-lessons.md` on received research reports.
 - Immediately before sending, check recent case records and accessible sent mail for that inquiry. Continue the existing thread if it already went out. A draft is distinct from a sent message. Use only necessary recipients, including CC/BCC.
 
-Example letter, adapted to the recipient’s language and known facts:
+Example for an accepted search, adapted to the official form. Include an agreed payment statement only where applicable. Keep the cost calculation in the private plan.
 
-> Subject: Request for [event record, full name, period, place]
+> Subject: [event, name, period, place]
 >
-> I am researching the family of [name and variants]. [Source] establishes [brief facts]. [Uncertainty] remains to be verified.
+> Dear archive staff,
 >
-> Do you hold [specific record/file]? Could I obtain [folio copy/extract/reference]? Known reference: [if available]. If the records were transferred, please suggest whom to contact.
+> [Source and reference] places [name and variants] in [place] during [period].
+> Please establish [one fact] from [record series or reference].
 >
-> Please advise on access, required documents, cost and timing. Please begin paid work only after separate approval.
->
+> Thank you for your help.
 > [Applicant’s name and chosen reply address]
 
 ### Choose a request form for the task
 
-Adapt these drafting examples to the institution’s current form. Leave unknowns open and check search periods, documents, copies and costs with the custodian.
+Follow the current form. Resolve missing details with the user and published sources first. Apply the cost and intake checks above to each request.
 
 For a ЦАНО birth, marriage or death inquiry, `assets/cano-vital-record-request.template.docx` is an anonymized contributor example from [PR #83](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/83), with no confirmation it is the current official form. Verify requirements under §1. Its coverage dates, required fields and delivery methods are not universal. For Word output copy it to the private case and fill with an available editor. Retain layout and distinct delivery options, removing inapplicable prompts. Never invent applicant details, signature or delivery preference. For unknown children’s names see below. Send under §3.
 
-- **Event record search.** “Please check for [birth/marriage/death] of [name and variants] in [place, historical and modern name] during [evidence-based years]. Known details include [parents/spouse, source]. Possible parish/denomination or civil registration office: [if known]. Please report the result and provide an extract and copy if available.” Include previous requests and preferred reply method. Choose the range by evidence and archive rules.
+- **Event record search.** “Please check for [birth/marriage/death] of [name and variants] in [place, historical and modern name] during [evidence-based years]. Known details include [parents/spouse, source]. Possible parish/denomination or civil registration office: [if known]. Please report [one requested result].” Include previous requests and preferred reply method. Choose the range by evidence and archive rules.
 - **Children of a known couple with unknown names.** Never invent a name to satisfy a required field. It may restrict the search to that name. Provide known parents, place and justified period. Ask whether children’s entries can be searched and what scope, documents and cost apply. If the form requires a child’s name, ask the institution for its procedure without bypassing restrictions. A negative answer for one name cannot exclude other children.
-- **Copy of a known file.** “Can I obtain a copy of [fonds, inventory, file, folios or excerpt]? Please advise cost and ordering procedure.” If digitization is unknown, ask separately about delivery of existing scans and commissioning new scans.
-- **Household in a household register or census.** “Please check [record type, place, period] for the household of [head’s name and variants]. Could I obtain a copy of its household composition entry?” For an unknown head, ask about surname searches in that specific locality and applicable terms.
+- **Copy of a known file.** “Please supply [format] of [fonds, inventory, file, folios and required reverses].” Check permitted extent, digitization and published prices first. Show both scenarios to the user when digitization is unknown.
+- **Household in a household register or census.** “Please identify the members of the household of [head’s name and variants] in [record type, place, period].” For an unknown head, ask about surname searches in that specific locality and applicable terms.
 - **Additional civil record fields.** If legally eligible, ask whether an extract can include specified information for [event, person, place, period]. Avoid promising presence or release of any field. For process, eligibility and receipt follow `government-portals.md`. If absent from the electronic system, ask the official procedure for finding and entering the record. For Russia’s “Иные сведения” and paper-entry comparison see `russia-records-access.md` §1.
 - **Russian state or municipal archive.** Where documents exist, archival extracts and copies for pensions, benefits and compensation are free under [Law No. 125-ФЗ, art. 26(3)](https://www.consultant.ru/document/cons_doc_LAW_1406/be76d4e65d1676cb6d82f563ad9418f885157e36/). Family-history searches may be paid information services under part 4. For copies from repression or filtration-check files covered by special rules see `russia-records-access.md` §2. State purpose, ask what was checked, and clarify cost where needed under §3.
-- **Departmental file.** For military, medical, employment or student files provide known years, institution/unit, identifiers and catalog reference. Ask about file survival and copying conditions. Supply proof of kinship/authority only under the above rules and existing authorization.
+- **Departmental file.** For military, medical, employment or student files provide known years, institution/unit, identifiers and catalog reference. Specify one result and check access and copying terms. Supply proof of kinship/authority only under the above rules and existing authorization.
 
 Before a paid order, consider relevant catalogs, indexes and lawfully available copies, including local volunteer indexes where useful to refine the inquiry or avoid unnecessary expense. Choose by research value under `source-strategy.md`. Exhausting online sources is unnecessary (`government-portals.md`).
 
 ### Continuing the search
 
-If a negative reply’s coverage is unclear, clarify through the authorized channel. For conclusion limits see “Negative findings” in `evidence-protocol.md`. For next checks use `field-lessons.md` §8 and `source-strategy.md` §2. For namesakes see “Identity resolution” in `evidence-protocol.md`, and for variants and double surnames see `ex-ussr-locale-guide.md` §3.
+Explain the limits of a negative result. Seek clarification in the same thread only when material, unresolved and authorized. Do not initiate a complaint or repeat order. For conclusion limits see “Negative findings” in `evidence-protocol.md`. For next checks use `field-lessons.md` §8 and `source-strategy.md` §2. For namesakes see “Identity resolution” in `evidence-protocol.md`, and for variants and double surnames see `ex-ussr-locale-guide.md` §3.
 
 ## 4. Record the result and handle replies
 
@@ -104,7 +104,9 @@ If a negative reply’s coverage is unclear, clarify through the authorized chan
 
 Continue an existing log if it already tracks these decisions. Otherwise, when several inquiries become hard to follow, copy the [blank CSV](../assets/request-register.csv) to `requests/request-register.csv` inside the private case. Keep a pointer in the working notes. When using a spreadsheet, import correspondence as plain text to prevent formula evaluation. Existing cases need no migration.
 
-### One question per institution, one row per event
+### Track independent questions, one row per event
+
+The log can represent incoming or historical multi-question correspondence. Its rows are neither separate invoices nor instructions to generate additional letters.
 
 - Assign a stable `request_id` to each independently answerable question at an institution. Keep the ID for clarifications. A new question in the same thread gets a new ID. If one letter covers several questions, reuse its `message_ref` on the affected rows. Preserve any existing letter numbers there.
 - Before drafting, compare institution, people, dates and scope with prior questions. Within authorized access, check sent and archived threads and relevant forwarded replies. Match each reply to the questions it addresses. Reuse an existing event when the same message appears in two mailboxes.

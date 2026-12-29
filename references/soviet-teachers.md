@@ -37,7 +37,7 @@ Record the school, settlement, role, supported dates, source and scope of each c
 
 ## Inquiry examples
 
-Follow [the correspondence guidance](correspondence.md) for custody, authorization and replies. Adapt these drafts to the recipient's language. Use the minimum identifying details needed. Omit pupil information and living people's contacts. Ask about access and charges before ordering copies.
+Follow [the correspondence guidance](correspondence.md) for custody, authorization and replies. Adapt these drafts to the recipient's language. Use the minimum identifying details needed. Omit pupil information and living people's contacts. Check the published access and fee rules in [archive etiquette](archive-etiquette.md) before drafting.
 
 ### Archive
 
@@ -45,9 +45,7 @@ Follow [the correspondence guidance](correspondence.md) for custody, authorizati
 >
 > I am researching my family history and trying to identify the primary school in [historical district] where [name and relevant surname variants] taught in [school year].
 >
-> Could you tell me whether district school lists and salary assessment lists or other named staff records survive for that period? I would appreciate any inventory references and advice on consulting them.
->
-> If another institution holds these records, could you direct me there? Please send an estimate and wait for my approval before undertaking any paid work.
+> Please identify the school where [name] taught from the district staff list for [school year].
 >
 > Thank you for your time and help.
 
@@ -55,10 +53,6 @@ Follow [the correspondence guidance](correspondence.md) for custody, authorizati
 
 > Dear school museum team,
 >
-> I am piecing together the teaching career of [name], who may have taught [subject or grades] at [school or former school name] around [years]. Could you tell me whether your school chronicle, staff albums or exhibition notes mention this person?
->
-> A brief reference to the relevant year, page or exhibit would be very helpful. If a photograph identifies the teacher, could you share the wording about them and, if known, who wrote it and when? It would help to know whether it appears on the original photograph or was added to an album later.
->
-> If a copy is available, please let me know the conditions and any cost. Please wait for my approval before starting any paid work. A reference alone would also help me continue the search.
+> My family recalls that [name] taught [subject] at [school] around [years]. Could you identify the entry for this teacher in the school chronicle for [year]?
 >
 > Thank you for preserving the school's history and for any guidance you can offer.

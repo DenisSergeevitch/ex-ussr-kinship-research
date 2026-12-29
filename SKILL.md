@@ -158,7 +158,7 @@ Look for relevant photos during document searches without waiting for a separate
 
 ### 6b. Request information from an institution
 
-For unpublished records, save the question, custodian, call number, years and access options in the plan. Draft when useful or requested, including early for a long lead time. Use `references/correspondence.md` (and `references/government-portals.md` for official portals) to verify the channel, send only within explicit authorization, avoid duplicate retries and log replies. Reuse permission already given. If needed, ask once and continue other checks.
+Before suggesting, drafting, editing or sending an inquiry, apply `references/archive-etiquette.md` and `references/correspondence.md`, even for a draft the user sends. Check public sources, custody, intake, forms, fees and deadlines. Explain one result, cost even without a match, copy options and timing before agreement. Do not assume free checks or turn a plan into bulk mail. For portals see `references/government-portals.md`. Reuse explicit permissions within scope, avoid duplicates and log replies. Do not initiate complaints.
 
 ## Step 7. Evaluate artifacts and extract claims
 
