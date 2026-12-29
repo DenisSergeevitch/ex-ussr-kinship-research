@@ -27,7 +27,7 @@
 <html lang="&lt;report language tag&gt;" dir="&lt;ltr or rtl&gt;">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kZcjta1xWEHso4SaAAvJxuEq6lPZiGtnuFPUYHSLVNA='; style-src 'unsafe-inline'; img-src file: data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-MdZZfMuZgx9M+hg6mRdC0+YuVgTHj0UrVkxpowGeZD8='; style-src 'unsafe-inline'; img-src file: data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>&lt;Full name and short description of the research&gt;</title>
 <style>
@@ -231,7 +231,7 @@ figcaption { font:.8125rem/1.65 var(--sans); color:var(--muted); margin-top:8px;
  content:""; position:absolute; inset:auto 0 3px; height:2px; background:currentColor;
 }
 .stage { flex:1; position:relative; min-height:0; }
-.viewport { position:absolute; inset:0; overflow:auto; overscroll-behavior-inline:contain; }
+.viewport { position:absolute; inset:0; overflow:auto; overscroll-behavior:contain; }
 .plane { position:relative; direction:ltr; isolation:isolate; }
 .plane>svg { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
 .viewport.pan { cursor:grab; }
@@ -1557,18 +1557,23 @@ figcaption { font:.8125rem/1.65 var(--sans); color:var(--muted); margin-top:8px;
   function changeZoom(factor, x = viewport.clientWidth/2, y = viewport.clientHeight/2) {
     const rx = (viewport.scrollLeft + x)/viewport.scrollWidth;
     const ry = (viewport.scrollTop + y)/viewport.scrollHeight;
-    zoom = Math.min(8,Math.max(1,zoom*factor));
+    const next = Math.min(8,Math.max(1,zoom*factor));
+    if (factor && next === zoom) return;
+    zoom = next;
     render();
     if (factor) {
       viewport.scrollLeft = rx*viewport.scrollWidth - x;
       viewport.scrollTop = ry*viewport.scrollHeight - y;
     }
   }
-  viewport.addEventListener("wheel", e => {
-    // Preserve browser zoom, sideways scrolling, and the path down to the written report.
+  stage.addEventListener("wheel", e => {
+    // Preserve browser zoom and sideways scrolling. Keep the vertical wheel focused
+    // on the diagram at every zoom level, including its minimum and maximum; page
+    // scrolling resumes only when the pointer leaves the stage, below the horizontal
+    // scrollbar. In Places, leave the side index free to scroll.
     if (mode === "time" || e.ctrlKey || e.metaKey || e.shiftKey || !e.cancelable ||
         !e.deltaY || Math.abs(e.deltaX) > Math.abs(e.deltaY) ||
-        (zoom <= 1 && e.deltaY > 0) || (zoom >= 8 && e.deltaY < 0)) return;
+        (mode === "places" && !viewport.contains(e.target))) return;
     const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? viewport.clientHeight : 1;
     const rect = viewport.getBoundingClientRect();
     const factor = Math.max(.5,Math.min(2,Math.exp(-e.deltaY*unit*.0015)));
@@ -1584,11 +1589,18 @@ figcaption { font:.8125rem/1.65 var(--sans); color:var(--muted); margin-top:8px;
   viewport.onpointerdown = e => {
     if (e.pointerType !== "mouse" || e.button !== 0 || e.target.closest("button,a")) return;
     viewport.setPointerCapture(e.pointerId);
-    drag = [e.clientX+viewport.scrollLeft,e.clientY+viewport.scrollTop];
+    drag = [e.clientX,e.clientY];
     viewport.classList.add("drag");
   };
   viewport.onpointermove = e => {
-    if (drag) viewport.scrollTo(drag[0]-e.clientX,drag[1]-e.clientY);
+    if (!drag) return;
+    const dx = e.clientX - drag[0], dy = e.clientY - drag[1];
+    drag = [e.clientX,e.clientY];
+    const beforeTop = viewport.scrollTop;
+    viewport.scrollLeft -= dx;
+    viewport.scrollTop = beforeTop - dy;
+    const restY = (beforeTop - dy) - viewport.scrollTop;
+    if (zoom === 1 && restY) window.scrollBy(0, restY);
   };
   viewport.onlostpointercapture = () => { drag = null; viewport.classList.remove("drag"); };
   let scrollFrame = 0;
