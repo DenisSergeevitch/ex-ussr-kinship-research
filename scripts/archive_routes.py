@@ -19,7 +19,12 @@ KYIV = re.compile(r"\b(ЦДІАК)\b[\s.,:;]*(?:України\b)?[\s.,:;]*(?:м
 GRODNO_OFFICE = re.compile(r"^\s*[,(-]?\s*(?:(?:в|у|ў)\s+)?(?:г\.\s*)?(?:гродн[оеа]|гарадні|hrodna|grodno)\b", re.I)
 
 
-INVENTORY = re.compile(r"[\s.,:;]*(?:/|в?оп(?:\.|\b)|опись\b|опис\b|inventory\b)\s*№?\s*(\w+)", re.I)
+INVENTORY_LABEL = r"(?:в?оп(?:\.|\b)|опись\b|опис\b|inventory\b)"
+# A slash may separate the fond from a labelled inventory as well: "ф. 1290/оп. 6".
+# The label itself is never the number, also when the inventory is left blank.
+INVENTORY = re.compile(
+    r"[\s.,:;]*(?:/\s*" + INVENTORY_LABEL + r"?|" + INVENTORY_LABEL + r")\s*№?\s*(?!" + INVENTORY_LABEL + r")(\w+)", re.I
+)
 
 
 def id_key(text):
