@@ -543,7 +543,7 @@ For a seafarer, use relevant work books, competency certificates, seaman's docum
 - For ship history consider registers, port newspapers, Nauticapedia and Royal BC Museum material. Preserve conflicts and follow citations to the underlying record or photograph. Different websites may copy one caption or publication; assess dependence per `evidence-protocol.md`.
 - Rudnev's «Огненные рейсы» includes a section of crew rolls and lists of deceased sailors and young crew members. Treat it as a named publication/transcription route, with the original's provenance and any unverified details explicit (`seed-sources.md`). A book, wreck caption or order book cannot establish unrelated personal or kinship facts.
 
-For city sources see `saint-petersburg-leningrad.md`. Choose checks for the question without requiring every home document, foreign port, namesake or source to be exhausted.
+For city sources see `saint-petersburg-leningrad.md` and `moscow.md`. Choose checks for the question without requiring every home document, foreign port, namesake or source to be exhausted.
 
 ### Jewish communities
 
