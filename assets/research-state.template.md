@@ -12,10 +12,10 @@ Adapt this optional outline to the case, or continue an existing plan. Keep the 
 
 ## Blocked or paused routes
 <!-- Note user-paused branches here with the reason and agreed condition for resuming. -->
-<!-- For parallel checks, keep one current line per target in the existing plan. See browser-and-captcha.md §8.
-Target URL + frame | log IDs | attempts | last check + result | user advice | owner + next action or condition
-Example from a public catalog, omitting private log IDs:
-- [ИАОО file 1025](https://lk.iaoo.ru/archive1/unit/2157674) | … | ≥2 | 2026-12-29, in-app browser after HTTP 500. Card recovered (1912, 421 folios). Images require sign-in and payment. | No specific advice recorded | Check for a permitted copy before retrying.
+<!-- Optional. Keep one current line per target in the existing plan. See browser-and-captcha.md §8.
+ID | Stable link + target | Attempts | Last check | Outcome | Handling | Not before | Instruction from user | Observation + search IDs | Researcher's assessment + action | Context
+Example from a public catalog. Local label for illustration, private log IDs omitted.
+L001 | [ИАОО file 1025, check card and image access](https://lk.iaoo.ru/archive1/unit/2157674) | ≥2 | 2026-12-29T22:28Z | partial | held (paid images) | — | — | HTTP 500, then the in-app browser showed 421 folios for 1912 and a sign-in and payment notice. | Card recovered. Look for a permitted copy. No user action requested. | Owner unassigned. Card read, folios unseen.
 -->
 -
 
