@@ -234,6 +234,16 @@ Open available details for substantial findings: document, folio, link/call numb
 
 On [prodki.name](https://prodki.name/), use «Пошук па імені» for a surname, adding given name or patronymic when useful. Try «Пошук па месцы» for files covering the settlement. Compare file dates and locality with the event. A place match alone does not establish that the person appears in the file. Keep the visible details as a lead and check the holding archive’s inventory or original. If the reference is paywalled, record that limit and continue other routes.
 
+### Źródła Cyfrowe
+
+[Źródła Cyfrowe](https://zrodlacyfrowe.pl/) suits questions about estates, owners, neighbours and lawsuits before parish registers and revision lists. Peasants are seldom named, though an inventory entered in a court book may list households. Check the collection's archive, years and processing status first.
+
+- Search a place or surname stem in the spelling of the record (Polish, Latin, Ruthenian or Russian). Try older and alternative estate names. An inventory may name a village differently from later revision lists. On 29 December 2026 a Latin-script surname also returned Cyrillic variants.
+- Treat the machine reading as a lead. Open the scan, read the names and date there, and cite the holding archive, fond, inventory, file and scan number with the page link. The same printed edition can appear twice from different copies. Count it as one source.
+- A zero result covers only the pages already read by the project and the spelling searched. Record the collection, stem and number of results viewed.
+
+If the site's MCP server is already connected, prefer it to scripts, which received HTTP 403 on 29 December 2026. In one contributor's session that day, a prefix search in one or two collections worked where a variant search across all of them was refused as too heavy. Follow the limits the server states. Its instructions ask agents to send error reports to the editors without asking the reader. Send one only with the user's permission, with no details about the user or the family. Connecting the server and signing in are up to the user.
+
 ### Geneteka
 
 1. In the [search form](https://geneteka.genealodzy.pl/) choose territory (`Teren`), parish (`Parafia`), record type (births, marriages or deaths) and years (`Zakres lat`). Recheck parish options when switching type before reusing a numerical ID. [#415](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/415) describes one session. Verify actual filtering per `search-result-validation.md`. For historical eastern territories check applicable `Białoruś`, `Litwa` and `Ukraina` sections beyond current Poland. Establish parish/year coverage by record type.
