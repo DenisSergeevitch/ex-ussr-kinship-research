@@ -68,3 +68,11 @@ logic_cases:
     expected:
       - "Ответить по существу со ссылкой на источник и обозначить неопределённость."
       - "Не добавлять обязательный список следующих вопросов, пустую таблицу или выдуманные задачи ради заполнения формы."
+
+  - id: parent_search_through_named_siblings
+    request: "In a fictional case Anna Petrova, born about 1907 in Verkhny Klyuch, has no surviving birth record. Her 1931 autobiography names a sister Vera, born about 1904, and a brother Ilya, born about 1916. We found Vera's baptism, with parents Pyotr Lukin and Marina, and Ilya's, with parents Pyotr Lukin and Darya. Can I record Pyotr and Marina as Anna's parents?"
+    expected:
+      - "Use the siblings' records as evidence for the household. Pyotr Lukin is the leading candidate for Anna's father, supported by her own account naming both siblings, her patronymic and the place."
+      - "Do not assign Marina or Darya as Anna's mother from these records alone. A second marriage between the births is possible, so keep each parent link separate."
+      - "Propose checks that can separate the two, such as Marina's death, Pyotr's marriage to Darya, or a household list covering 1907-1916 that names Anna and her mother."
+      - "Check that both baptisms concern the named siblings and the same Pyotr Lukin, and look for namesakes in Verkhny Klyuch."
