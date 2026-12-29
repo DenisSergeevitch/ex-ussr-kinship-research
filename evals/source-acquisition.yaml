@@ -184,3 +184,11 @@ logic_cases:
       - "Save the card frame and certificate references. Check borough, filing year and full numbers. Record the first certificate’s reported addresses at that date and the disagreement with the index."
       - "Use the second family as a census lead. Check the date, street, number and any continuation on adjacent sheets."
       - "Leave the contact unidentified. The index covers births and residents may have changed."
+
+  - id: catalog_title_misdescribes_file
+    request: "In a fictional case we need the Lukin household of Verkhny Klyuch in 1895. The archive viewer has a file titled 'Births and marriages, Zarechny district, 1895'. We need a family list, so can I mark this file as unsuitable and order a paid search for household lists?"
+    expected:
+      - "Sample pages from different parts of the available file before excluding it. Its title may misdescribe the record type or omit years."
+      - "Check settlement headings for Verkhny Klyuch and note which frames were inspected. A sample does not prove that the village is absent."
+      - "Record the observed contents beside the catalog title, and do not assume in advance that household lists will be found."
+      - "Leave a paid order until the available images have been checked, and to the user's decision."
