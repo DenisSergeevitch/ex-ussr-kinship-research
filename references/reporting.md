@@ -53,6 +53,8 @@ Generate PDF **only when explicitly requested**. A request to share with family 
 
 For an explicitly requested PDF, reuse the finished HTML. The exporter strips the exact bundled viewer before static checks. For an older or edited viewer, remove the viewer script from a separate print copy, preserving the report and relative image paths. Keep the original HTML intact.
 
+On Windows, use local paths for the report, images and output. The exporter rejects network shares, mapped network drives and links or junctions in those paths. It embeds local `<img>` files in the temporary print copy. For a graphic needed in the PDF, use an `<img>` element or an embedded data URL.
+
 ```bash
 python3 "/path/to/installed-skill/scripts/build_pdf.py" --html "/path/to/case/report.html" --out "/path/to/case/report.pdf"
 ```

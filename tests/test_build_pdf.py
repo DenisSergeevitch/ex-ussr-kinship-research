@@ -9,8 +9,9 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
-from scripts.build_pdf import check_html, inspect_html, static_report
+from scripts.build_pdf import PRINT_CSP, check_html, embed_images, inspect_html, inspect_report, static_report
 
 SCRIPT = Path(__file__).resolve().parent.parent / "scripts" / "build_pdf.py"
 PROSE = (
@@ -42,6 +43,29 @@ class PdfPreflight(unittest.TestCase):
             with self.subTest(source=source):
                 problems, missing = inspect_html(source, Path("report.html"))
                 self.assertTrue(problems or missing)
+
+    def test_network_images_are_rejected_before_path_lookup(self):
+        windows_share = "\\" * 2 + "invalid.test" + "\\share\\photo.png"
+        encoded_share = "".join(f"%{ord(c):02X}" for c in windows_share)
+        for src in (windows_share, encoded_share, "file://invalid.test/share/photo.png"):
+            with self.subTest(src=src), patch("scripts.build_pdf.local_path") as lookup:
+                problems, _ = inspect_html(f'<img src="{src}">', Path("report.html"))
+                self.assertTrue(problems)
+                lookup.assert_not_called()
+
+    def test_print_embeds_local_images_and_disallows_browser_file_loads(self):
+        with tempfile.TemporaryDirectory() as folder:
+            report = Path(folder) / "report.html"
+            (report.parent / "photo тест.png").write_bytes(b"image")
+            src = '<p>Picture</p>\n<img alt="A &amp; B" src="photo%20тест.png">'
+            problems, missing, images = inspect_report(src, report)
+            self.assertEqual((problems, missing), ([], []))
+            self.assertEqual(
+                embed_images(src, images),
+                '<p>Picture</p>\n<img alt="A &amp; B" src="data:image/png;base64,aW1hZ2U=">',
+            )
+            self.assertIn("img-src data:", PRINT_CSP)
+            self.assertNotIn("file:", PRINT_CSP.split("base-uri")[0])
 
     def test_only_the_bundled_viewer_is_removed_before_printing(self):
         template = (SCRIPT.parent.parent / "assets" / "report.template.html").read_text(encoding="utf-8")
