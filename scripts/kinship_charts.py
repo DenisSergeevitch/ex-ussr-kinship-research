@@ -151,6 +151,16 @@ def relation_key(row):
     return ("spouse-of", *sorted(pair)) if kind in ("spouse", "spouse-of") else (kind, *pair)
 
 
+# Any other value may be another word for the same tie, so it does not separate two rows.
+NOT_BY_BIRTH = {"adoptive", "legal", "step", "foster", "guardian", "household"}
+
+
+def separate_natures(first: str, second: str) -> bool:
+    """Whether one row speaks about descent by birth and the other certainly about a different tie."""
+    first, second = first.strip().casefold(), second.strip().casefold()
+    return first == "biological" and second in NOT_BY_BIRTH or second == "biological" and first in NOT_BY_BIRTH
+
+
 def load_family(case_dir: Path, lang: str = "ru") -> tuple[Family, dict[str, str]]:
     people_rows, errors = read_csv(case_dir / "person-register.csv", {"person_id", "preferred_label"})
     rel_rows, rel_errors = read_csv(case_dir / "relationship-register.csv",
@@ -168,7 +178,10 @@ def load_family(case_dir: Path, lang: str = "ru") -> tuple[Family, dict[str, str
         people[pid] = Person(pid, label or pid, year_span(row, lang))
         births[pid] = row.get("birth_estimate", "")
     family = Family(people, lang=lang)
-    contradicted = {relation_key(row) for row in rel_rows if row["status"].casefold() in EXCLUDED}
+    contradicted: dict[tuple, list[str]] = {}
+    for row in rel_rows:
+        if row["status"].casefold() in EXCLUDED:
+            contradicted.setdefault(relation_key(row), []).append(row.get("biological_legal_household") or "")
     for row in rel_rows:
         a, b, kind, status = row["person_a_id"], row["person_b_id"], row["relationship_type"], row["status"].casefold()
         if status in EXCLUDED:
@@ -176,9 +189,9 @@ def load_family(case_dir: Path, lang: str = "ru") -> tuple[Family, dict[str, str
         if a not in people or b not in people:
             family.warn("missing-person", rid=row.get("relationship_id", ""), a=a, b=b)
             continue
-        nature = row.get("biological_legal_household", "")
+        nature = row.get("biological_legal_household") or ""
         strength = STRENGTH.get(status, "hypothesis")
-        if relation_key(row) in contradicted:
+        if not all(separate_natures(nature, rejected) for rejected in contradicted.get(relation_key(row), ())):
             strength = "hypothesis"
             family.warn("conflict", a=a, b=b)
         if kind == "parent-of":
