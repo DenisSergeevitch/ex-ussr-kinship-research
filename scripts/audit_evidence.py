@@ -712,6 +712,9 @@ def main() -> int:
             if claim_id not in claim_by_id:
                 errors.append(f"{artifact_id}: неизвестный related claim_id {claim_id}")
 
+    # Артефакты, на которые опирается хотя бы одно утверждение или связь, в любой роли.
+    evidence_artifact_ids: set[str] = set()
+
     for claim_id, row in claim_by_id.items():
         status = row.get("status", "")
         if status not in VALID_CLAIM_STATUSES:
@@ -727,6 +730,7 @@ def main() -> int:
         for artifact_id in referenced + contradictory:
             if artifact_id not in artifact_by_id:
                 errors.append(f"{claim_id}: неизвестный artifact_id {artifact_id}")
+        evidence_artifact_ids.update(referenced + contradictory)
 
         groups = artifact_groups(referenced, artifact_by_id)
         for group in unbacked_declared_groups(
@@ -784,6 +788,7 @@ def main() -> int:
         for artifact_id in artifact_refs:
             if artifact_id not in artifact_by_id:
                 errors.append(f"{relation_id}: неизвестный artifact_id {artifact_id}")
+        evidence_artifact_ids.update(artifact_refs)
         # Группа засчитывается, только если за ней стоит артефакт: прямой или через claim_ids.
         backing_ids = split_ids(row.get("supporting_artifact_ids", ""))
         contradictory = set(split_ids(row.get("contradicting_artifact_ids", "")))
@@ -906,6 +911,7 @@ def main() -> int:
     # Журнал поисков необязателен; находка без артефакта — предупреждение.
     search_rows: list[dict[str, str]] = []
     artifacts_without_search_rows: list[str] | None = None
+    finds_not_used: list[str] | None = None
     search_errors: list[str] = []
     search_warnings: list[str] = []
     search_id_parts: dict[str, list[str]] = {}
@@ -954,6 +960,7 @@ def main() -> int:
             errors.append(f"Дублирующийся ID поиска {search_id}: " + ", ".join(sorted(set(parts))))
     if selected_logs:
         searched_artifact_ids: set[str] = set()
+        found_artifact_ids: set[str] = set()
         for row in search_rows:
             for person_id in split_ids(row.get("target_person_ids", "")):
                 if person_id not in person_ids:
@@ -963,6 +970,8 @@ def main() -> int:
                     )
             artifact_ids = split_ids(row.get("artifact_ids", ""))
             searched_artifact_ids.update(artifact_ids)
+            if row.get("result_status", "").strip().casefold() == "found":
+                found_artifact_ids.update(artifact_ids)
             for artifact_id in artifact_ids:
                 if artifact_id not in artifact_by_id:
                     warnings.append(
@@ -977,6 +986,12 @@ def main() -> int:
                 )
         if not search_errors and not search_warnings:
             artifacts_without_search_rows = sorted(artifact_by_id.keys() - searched_artifact_ids)
+            # Находка, которая называет лиц дела, но ни на что не опирается: её ещё не разобрали.
+            finds_not_used = sorted(
+                artifact_id
+                for artifact_id in found_artifact_ids - evidence_artifact_ids
+                if split_ids(artifact_by_id.get(artifact_id, {}).get("person_ids", ""))
+            )
 
     # Сводка готовности: что ещё не снято. Не ошибки — для решения, выдавать ли отчёт.
     summary = {
@@ -988,6 +1003,8 @@ def main() -> int:
     }
     if artifacts_without_search_rows is not None:
         summary["artifacts_without_search_rows"] = artifacts_without_search_rows
+    if finds_not_used is not None:
+        summary["finds_not_used_in_claims"] = finds_not_used
 
     if args.check_chronology:
         summary["chronology"] = chronology(persons, relationships, args.limits, errors, warnings)
@@ -1040,6 +1057,9 @@ def main() -> int:
         if artifacts_without_search_rows:
             print("- артефакты без строки журнала (включая материалы пользователя): "
                   + ", ".join(artifacts_without_search_rows))
+        if finds_not_used:
+            print("- находки из журнала с лицами дела, на которые не опирается ни одно утверждение "
+                  "или связь: " + ", ".join(finds_not_used))
         if errors:
             print("\nОШИБКИ:")
             for item in errors:

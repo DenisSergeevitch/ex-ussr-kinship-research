@@ -681,6 +681,42 @@ class AuditCase(unittest.TestCase):
         path.mkdir()
         self.assertEqual(self.run_script("audit_evidence.py", "--json").returncode, 1)
 
+    def test_a_find_that_no_claim_rests_on_is_listed_in_the_summary(self):
+        self.append("artifact-register.csv", ARTIFACT.format(id="A-0001", group="G1", claims=""))
+        self.append("search-log.csv", "S-0001,,,,q,,,,found,A-0001,,,")
+        result = self.audit()
+        self.assertEqual(result["errors"], [])
+        self.assertEqual(result["summary"]["finds_not_used_in_claims"], ["A-0001"])
+
+        text = self.run_script("audit_evidence.py").stdout
+        self.assertIn("не опирается ни одно утверждение или связь: A-0001", text)
+
+        # A claim that rests on the find takes it off the list.
+        self.append("claims-register.csv",
+                    CLAIM.format(id="C-0001", artifacts="A-0001", groups="G1", status="single-source"))
+        self.assertEqual(self.audit()["summary"]["finds_not_used_in_claims"], [])
+
+    def test_a_relationship_or_a_contradicting_role_also_uses_a_find(self):
+        for number in (1, 2, 3):
+            self.append("artifact-register.csv", ARTIFACT.format(id=f"A-000{number}", group=f"G{number}", claims=""))
+        self.append("search-log.csv", "S-0001,,,,q,,,,found,A-0001;A-0002;A-0003,,,")
+        self.append("relationship-register.csv", RELATION.format(
+            id="R-0001", claims="", artifacts="A-0001", groups="G1", status="single-source"))
+        self.append("claims-register.csv", CLAIM.format(
+            id="C-0001", artifacts="", groups="", status="contradicted").replace(",contradicted,", "A-0002,contradicted,"))
+        result = self.audit()
+        self.assertEqual(result["errors"], [])
+        self.assertEqual(result["summary"]["finds_not_used_in_claims"], ["A-0003"])
+
+    def test_an_unnamed_or_unfound_artifact_stays_off_the_list(self):
+        self.append("artifact-register.csv",
+                    ARTIFACT.format(id="A-0001", group="G1", claims="").replace(",P-0001,", ",,"))
+        self.append("artifact-register.csv", ARTIFACT.format(id="A-0002", group="G2", claims=""))
+        self.append("search-log.csv", "S-0001,,,,q,,,,found,A-0001,,,", "S-0002,,,,q,,,,lead,A-0002,,,")
+        result = self.audit()
+        self.assertEqual(result["errors"], [])
+        self.assertEqual(result["summary"]["finds_not_used_in_claims"], [])
+
     def test_partial_log_selection_checks_readable_rows_without_claiming_missing_links(self):
         self.append("artifact-register.csv", ARTIFACT.format(id="A-0001", group="G1", claims=""))
         self.append("search-log.csv", "S-0001,,,,q,,,,not-found,,,,")
