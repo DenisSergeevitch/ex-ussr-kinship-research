@@ -159,6 +159,49 @@ class KinshipCharts(unittest.TestCase):
         self.assertIn(("P-2", "hypothesis"), family.parents["P-1"])
         self.assertTrue(any("противоречащая" in w for w in family.warnings))
 
+    def test_parent_nature_exception_does_not_hide_spouse_conflict(self):
+        path = self.case / "relationship-register.csv"
+        with path.open("w", encoding="utf-8", newline="") as stream:
+            csv.writer(stream).writerows([
+                ("relationship_id", "person_a_id", "relationship_type", "person_b_id", "status",
+                 "biological_legal_household"),
+                ("R-1", "P-2", "spouse-of", "P-3", "corroborated", "legal"),
+                ("R-2", "P-3", "spouse", "P-2", "contradicted", "biological"),
+            ])
+        family, _ = load_family(self.case)
+        self.assertIn(("P-3", "hypothesis"), family.spouses["P-2"])
+
+    def test_rejected_nature_does_not_weaken_another_established_nature(self):
+        path = self.case / "relationship-register.csv"
+        original = path.read_text(encoding="utf-8")
+        cases = (  # установленная строка, опровергнутая строка, ожидаемая прочность, есть ли противоречие
+            ("biological", "adoptive", "corroborated", False),
+            ("legal", "biological", "corroborated", False),
+            ("biological", "step", "corroborated", False),
+            ("biological", "biological", "hypothesis", True),
+            ("Biological", " biological ", "hypothesis", True),
+            ("biological", "", "hypothesis", True),
+            ("", "adoptive", "hypothesis", True),
+            ("biological-or-legal-as-recorded", "legal", "hypothesis", True),
+            ("adoptive", "legal", "hypothesis", True),
+            ("adoptive", "усыновление", "hypothesis", True),
+        )
+        for held, rejected, strength, conflict in cases:
+            with self.subTest(held=held, rejected=rejected):
+                rows = list(csv.DictReader(io.StringIO(original)))
+                fields = [*rows[0], "biological_legal_household"]
+                for row in rows:
+                    row["biological_legal_household"] = held if row["relationship_id"] == "R-2" else ""
+                rows.append(dict(zip(fields, ("R-8", "P-2", "parent-of", "P-1", "contradicted", rejected))))
+                with path.open("w", encoding="utf-8", newline="") as stream:
+                    writer = csv.DictWriter(stream, fieldnames=fields)
+                    writer.writeheader()
+                    writer.writerows(rows)
+                family, _ = load_family(self.case)
+                self.assertIn(("P-2", strength), family.parents["P-1"])
+                self.assertIn(("P-1", strength), family.children["P-2"])
+                self.assertEqual(any("противоречащая" in w for w in family.warnings), conflict)
+
     def test_natures_do_not_cross_relationship_kinds_or_drop_alternatives(self):
         path = self.case / "relationship-register.csv"
         with path.open(encoding="utf-8", newline="") as stream:
