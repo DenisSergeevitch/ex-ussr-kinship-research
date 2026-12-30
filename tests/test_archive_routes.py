@@ -49,7 +49,8 @@ class ArchiveRoutes(unittest.TestCase):
         self.assertIs(follow.archive_matches, find.archive_matches)
         self.assertFalse(find.archive_matches(self.rows, "ф. 224 оп. 1"))
         for ref, exact in (("ЦДІАК: ф. 224 оп. 1 спр. 312", True),
-                           ("ЦДІАК 224/2/312", False), ("ЦДІАК ф. 2240", False)):
+                           ("ЦДІАК 224/2/312", False), ("ЦДІАК ф. 2240", False),
+                           ("ЦДІАК ф. 224/оп. 1/спр. 312", True), ("ЦДІАК ф. 224/оп. 2/спр. 312", False)):
             matches = find.archive_matches(self.rows, ref)
             self.assertEqual(any("ф. 224," in r.label for r in matches), exact)
         self.assertEqual(find.archive_matches(self.rows, "НИАБ в Гродно ф. 1")[0].label, "НИАБ в г. Гродно")
