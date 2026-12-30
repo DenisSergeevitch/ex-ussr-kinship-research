@@ -1,5 +1,8 @@
 """Real catalogue entries and synthetic search questions, offline."""
+import subprocess
+import sys
 import unittest
+from pathlib import Path
 
 from scripts import find_sources as find, source_followups as follow
 
@@ -46,7 +49,8 @@ class ArchiveRoutes(unittest.TestCase):
         self.assertIs(follow.archive_matches, find.archive_matches)
         self.assertFalse(find.archive_matches(self.rows, "ф. 224 оп. 1"))
         for ref, exact in (("ЦДІАК: ф. 224 оп. 1 спр. 312", True),
-                           ("ЦДІАК 224/2/312", False), ("ЦДІАК ф. 2240", False)):
+                           ("ЦДІАК 224/2/312", False), ("ЦДІАК ф. 2240", False),
+                           ("ЦДІАК ф. 224/оп. 1/спр. 312", True), ("ЦДІАК ф. 224/оп. 2/спр. 312", False)):
             matches = find.archive_matches(self.rows, ref)
             self.assertEqual(any("ф. 224," in r.label for r in matches), exact)
         self.assertEqual(find.archive_matches(self.rows, "НИАБ в Гродно ф. 1")[0].label, "НИАБ в г. Гродно")
@@ -81,3 +85,17 @@ class ArchiveRoutes(unittest.TestCase):
             self.assertTrue(url.startswith("https://"))
             self.assertTrue(set(kinds.split()) <= find.HINTS.keys())
             self.assertLessEqual(int(start), int(end))
+
+
+class DirectRun(unittest.TestCase):
+    """A module run as a command says which script to run instead."""
+
+    def test_modules_refuse_a_direct_run(self):
+        scripts = Path(__file__).resolve().parent.parent / "scripts"
+        for name, expected in (("archive_routes", "find_sources.py"), ("citation_leads", "source_followups.py")):
+            with self.subTest(name=name):
+                done = subprocess.run([sys.executable, str(scripts / f"{name}.py"), "--help"],
+                                      capture_output=True, text=True)
+                self.assertEqual(done.returncode, 1)
+                self.assertIn("is a module", done.stderr)
+                self.assertIn(expected, done.stderr)

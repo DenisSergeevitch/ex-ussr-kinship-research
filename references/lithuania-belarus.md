@@ -18,6 +18,8 @@ For example, the [Wileński Dziennik Wojewódzki, 1938, no. 14, item 146, p. 388
 
 For a postwar household, establish the period «сельсовет» separately. Search its fond for «похозяйственные книги». In a different district the [class B catalogue for Лавненский сельский Совет, ГАГр ф. 2506](https://fond-vopis-sprava.com/en/ga-grodno/2506) lists 1944–1954 for the fond but 1944–1951 for these books. It cites the [official entry](https://fk.archives.gov.by/fond/117044/), which timed out on 26 December 2026. Only the index was checked. Verify the village, surviving years and access with the archive. Compare household roles, patronymics and birth years with earlier records before linking people.
 
+For a person normally resident in interwar Poland on 1 January 1931, look for the gmina’s population questionnaires and residents’ register. The [1930 regulation, §§53–54](https://eli.gov.pl/api/acts/DU/1930/653/text.pdf#page=10) required registration of non-temporary residents from forms 11, 11A and 12 and retention of the questionnaires. [Form 11](https://eli.gov.pl/api/acts/DU/1930/653/text.pdf#page=34) asks for parents’ given names, the mother’s maiden name, previous surnames for a married woman, birthplace and former residence. Older population books could pass into powiat custody. Check the gmina and then the *starostwo* under «ankiety», «rejestr mieszkańców», «księgi ludności», «meldunki», «книги населения» and «регистрация населения». The [1934 regulation](https://eli.gov.pl/api/acts/DU/1934/489/text.pdf#page=22) also describes «karta rodzinna» (form 7). The regulations identify possible records. Survival and actual entries remain unverified.
+
 ## Institutional starting points
 
 | Route | Starting point and verification limit |

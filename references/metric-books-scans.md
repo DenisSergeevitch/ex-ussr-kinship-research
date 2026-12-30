@@ -40,6 +40,8 @@ Use the title page, reference frames and book structure to choose sections, year
 
 For a composite volume worth revisiting, save a map in the plan or beside the scans. Tie it to the exact copy and call number. Record frame spans, parish, dates and section, separating inspected frames from inferred ranges. Sample headings and narrow a change by checking intermediate frames, then verify both sides. Mark unsampled gaps even between matching headings. A short section can intervene or recur elsewhere. A map guides reading and does not establish search coverage.
 
+A catalog title can misidentify the record type. When useful, sample available images from several parts of the file before excluding it. Record the observed headings and frame numbers beside the title. Leave unsampled contents open. In December 2026 [#650](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/650) reported household lists with ages in a file titled as births and marriages.
+
 In consistory copies the parish may be in another archival unit for the same year. Additional acts may follow the certification entry, and filming may switch from single pages to double-page openings. When indicated, establish boundaries from the particular volume under `field-lessons.md`, “Order within a composite volume”.
 
 When registers for the same parish overlap, compare the relevant entries by event type, date, place, participants and roles before skipping a volume or combining counts. Different couples or families can share a date and entry number. One copied entry does not establish that the whole volume is a copy. When entries document the same event, count it once and retain all relevant locators and discrepancies. Flag unresolved matches and explain their effect on the total, giving a range where possible. Assess source independence separately under `evidence-protocol.md`.
@@ -51,6 +53,17 @@ If thumbnails, contact sheets or OCR miss a narrow, well-supported window, consi
 Read the full wording of a possible reception. The earlier name may appear only in the narrative, while the name column gives the new one. Search both forms and allow for an unchanged name. Distinguish the church keeping the register from the officiant’s stated affiliation. Attribute a change of faith only to the person and date documented.
 
 Distinguish quick selection, close reading and gaps. Give actual sections, frames, fields and illegible areas. For extended searches save the next section in the existing plan. For coverage and negative results see `research-coordination.md`, “Extended scan reading”, and `evidence-protocol.md`, “Negative findings”.
+
+## Coverage of a book read page by page
+
+When comparing whole books, the case plan can link to an optional [coverage CSV](../assets/book-coverage.csv). Keep one row per book and copy. Update that row across sessions, keeping the next step and resumption point in the plan under “Extended scan reading” in `research-coordination.md`. Findings and locators stay in the ordinary registers.
+
+- Identify the archival reference, exact copy, office or title, years and record types. Leave unknown totals blank.
+- Keep the entry number range, entries read and frames opened separate. Note illegible entries and those needing another look.
+- Distinguish missing fronts (`missing_face_count` and `missing_face_list`, where the reverse or a neighboring entry shows the front is missing) from entirely missing entries (`missing_entries`).
+- Compare the range and counts with the closing certificate where available. Record discrepancies and gaps in `notes`. Use `not-started`, `partial` or `read` for the coverage of this copy. Opening every frame cannot establish that every entry was read or that the original was complete.
+
+[#639](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/639) reports a book with 322 entries numbered 1–320, December entries bound at the front of another and gray placeholders replacing pages in a third.
 
 ## Machine recognition of a series
 

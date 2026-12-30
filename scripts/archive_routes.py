@@ -19,7 +19,12 @@ KYIV = re.compile(r"\b(ЦДІАК)\b[\s.,:;]*(?:України\b)?[\s.,:;]*(?:м
 GRODNO_OFFICE = re.compile(r"^\s*[,(-]?\s*(?:(?:в|у|ў)\s+)?(?:г\.\s*)?(?:гродн[оеа]|гарадні|hrodna|grodno)\b", re.I)
 
 
-INVENTORY = re.compile(r"[\s.,:;]*(?:/|в?оп(?:\.|\b)|опись\b|опис\b|inventory\b)\s*№?\s*(\w+)", re.I)
+INVENTORY_LABEL = r"(?:в?оп(?:\.|\b)|опись\b|опис\b|inventory\b)"
+# A slash may separate the fond from a labelled inventory as well: "ф. 1290/оп. 6".
+# The label itself is never the number, also when the inventory is left blank.
+INVENTORY = re.compile(
+    r"[\s.,:;]*(?:/\s*" + INVENTORY_LABEL + r"?|" + INVENTORY_LABEL + r")\s*№?\s*(?!" + INVENTORY_LABEL + r")(\w+)", re.I
+)
 
 
 def id_key(text):
@@ -124,3 +129,11 @@ def jurisdiction_matches(rows, text, year, record):
                     if row.label.startswith(destination):
                         matches.setdefault(row, (area, source))
     return matches
+
+
+if __name__ == "__main__":
+    # A direct run reads as a broken command: the module prints nothing and exits 0.
+    raise SystemExit(
+        "archive_routes.py is a module, not a command. Its routes reach the case through "
+        "find_sources.py or source_followups.py."
+    )

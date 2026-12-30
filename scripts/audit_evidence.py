@@ -10,21 +10,23 @@ from html.parser import HTMLParser
 import json
 import os
 import re
+import stat
 import sys
 from collections import Counter
+from contextlib import ExitStack
 from pathlib import Path
 from typing import Iterable
 
 if __package__:
     from .chronology import Limits, chronology
     from .hash_artifact import sha256_file
-    from .research_common import bounded_report_text, checked_directory, configure_utf8_stdio
+    from .research_common import bounded_report_text, checked_directory, configure_utf8_stdio, is_link_stat
     from .register_search import is_url_locator
 else:
     sys.path.insert(0, str(Path(__file__).resolve().parent))  # python -I omits the script directory.
     from chronology import Limits, chronology
     from hash_artifact import sha256_file
-    from research_common import bounded_report_text, checked_directory, configure_utf8_stdio
+    from research_common import bounded_report_text, checked_directory, configure_utf8_stdio, is_link_stat
     from register_search import is_url_locator
 
 MAX_REPORT_BYTES = 16 * 1024 * 1024
@@ -73,8 +75,17 @@ VALID_CLAIM_STATUSES = {
 }
 
 
-# Схемы и сверка GEDCOM читают ровно эти типы; остальные связи они молча пропускают.
+# Схемы и сверка GEDCOM читают ровно эти типы; об остальных строках они сообщают одной строкой.
 DRAWN_RELATIONSHIP_TYPES = {"parent-of", "spouse-of", "spouse"}
+# A lowercase name or place can look like a code. Group custom labels without printing them.
+PUBLIC_RELATIONSHIP_TYPES = DRAWN_RELATIONSHIP_TYPES | {
+    "sibling-of", "associate-of", "same-person-as", "cousin", "nephew-of", "household-with",
+    "godparent-of", "witness-of", "grandparent-of", "aunt-of", "uncle-of", "niece-of",
+}
+
+
+def type_label(kind: str, other: str) -> str:
+    return kind if kind in PUBLIC_RELATIONSHIP_TYPES or kind in RELATIONSHIP_TYPE_LOOKALIKES else other
 # Словарь типов открыт (sibling-of, associate-of), поэтому отмечаются только двойники читаемых типов.
 RELATIONSHIP_TYPE_LOOKALIKES = {
     "parent": "parent-of", "father": "parent-of", "mother": "parent-of",
@@ -83,6 +94,15 @@ RELATIONSHIP_TYPE_LOOKALIKES = {
     "husband": "spouse-of", "wife": "spouse-of", "husband-of": "spouse-of", "wife-of": "spouse-of",
     "spouses": "spouse-of", "married-to": "spouse-of",
 }
+
+
+def skipped_relationship_types(rows: Iterable[dict[str, str]], other: str) -> str:
+    """Счёт строк, которые не читают схемы и сверка GEDCOM: `sibling-of: 2, другое: 1`."""
+    counts = Counter(
+        type_label(kind, other)
+        for kind in (row["relationship_type"] for row in rows) if kind not in DRAWN_RELATIONSHIP_TYPES
+    )
+    return ", ".join(f"{kind}: {count}" for kind, count in sorted(counts.items()))
 
 
 def relationship_type_warning(value: str) -> str | None:
@@ -522,20 +542,58 @@ def local_sha256(case_dir: Path, target: str) -> str | None:
         return None
 
 
+def unchecked_case_file(case_dir: Path, locator: str) -> bool:
+    """Check only metadata for a literal file below the case, without expanding locators."""
+    if not locator or is_url_locator(locator) or locator.startswith("~") or locator.replace("\\", "/").startswith("//"):
+        return False
+    try:
+        path = Path(locator)
+        if path.is_absolute():
+            path = path.relative_to(case_dir)  # Lexical only. Do not resolve external paths.
+        if path.anchor or not path.parts or ".." in path.parts:
+            return False
+        if os.name == "nt":
+            reserved = getattr(os.path, "isreserved", lambda part: Path(part).is_reserved())
+            if any(":" in p or p.endswith((" ", ".")) or reserved(p) for p in path.parts):
+                return False
+        # Starting at the case keeps even the first lookup below an unchecked directory safe.
+        with checked_directory(case_dir, case_roots=(case_dir,)) as (parent, fd), ExitStack() as stack:
+            for part in path.parts[:-1]:
+                if fd is not None:
+                    fd = os.open(part, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=fd)
+                    stack.callback(os.close, fd)
+                else:
+                    parent = parent / part
+                    info = parent.lstat()
+                    if is_link_stat(info) or not stat.S_ISDIR(info.st_mode):
+                        return False
+            info = os.stat(path.name, dir_fd=fd, follow_symlinks=False) if fd is not None else (parent / path.name).lstat()
+            return not is_link_stat(info) and stat.S_ISREG(info.st_mode)
+    except (OSError, ValueError):
+        return False
+
+
 def verify_local_files(case_dir: Path, artifacts: list[dict[str, str]],
-                       errors: list[str], warnings: list[str]) -> dict[str, int]:
-    counts = dict(matched=0, mismatched=0, unavailable=0, unattributed=0, skipped=0)
+                       errors: list[str], warnings: list[str]) -> dict[str, object]:
+    counts = dict(matched=0, mismatched=0, unavailable=0, unattributed=0, skipped=0,
+                  without_local_target=0, without_digest=0)
+    unresolved = set()
     for row in artifacts:
         expected = row.get("sha256", "")
         target = checksum_target(row)
         listed = listed_local_files(row)
-        if not expected or (not listed and (not target or is_url_locator(target))):
+        if not listed and (not target or is_url_locator(target)):
+            counts["without_local_target"] += 1
             counts["skipped"] += 1
             continue
         label = f"{row.get('artifact_id') or '<без ID>'} ({target})"
         if not re.fullmatch(r"[a-fA-F0-9]{64}", expected):
-            warnings.append(f"{label}: некорректный SHA-256 в реестре")
+            if expected:
+                warnings.append(f"{label}: некорректный SHA-256 в реестре")
+            counts["without_digest"] += 1
             counts["skipped"] += 1
+            if not any(unchecked_case_file(case_dir, name) for name in (target, *listed)):
+                unresolved.add(row.get("artifact_id") or "<без ID>")
             continue
         actual = local_sha256(case_dir, target) if target and not is_url_locator(target) else None
         if actual is not None:
@@ -572,7 +630,7 @@ def verify_local_files(case_dir: Path, artifacts: list[dict[str, str]],
             counts["mismatched"] += 1
         else:
             counts["matched"] += 1
-    return counts
+    return dict(counts, unresolved_without_digest=sorted(unresolved))
 
 
 DEFAULT_REPORTS = ("final-report.md", "report.html")
@@ -712,6 +770,9 @@ def main() -> int:
             if claim_id not in claim_by_id:
                 errors.append(f"{artifact_id}: неизвестный related claim_id {claim_id}")
 
+    # Артефакты, на которые опирается хотя бы одно утверждение или связь, в любой роли.
+    evidence_artifact_ids: set[str] = set()
+
     for claim_id, row in claim_by_id.items():
         status = row.get("status", "")
         if status not in VALID_CLAIM_STATUSES:
@@ -727,6 +788,7 @@ def main() -> int:
         for artifact_id in referenced + contradictory:
             if artifact_id not in artifact_by_id:
                 errors.append(f"{claim_id}: неизвестный artifact_id {artifact_id}")
+        evidence_artifact_ids.update(referenced + contradictory)
 
         groups = artifact_groups(referenced, artifact_by_id)
         for group in unbacked_declared_groups(
@@ -784,6 +846,7 @@ def main() -> int:
         for artifact_id in artifact_refs:
             if artifact_id not in artifact_by_id:
                 errors.append(f"{relation_id}: неизвестный artifact_id {artifact_id}")
+        evidence_artifact_ids.update(artifact_refs)
         # Группа засчитывается, только если за ней стоит артефакт: прямой или через claim_ids.
         backing_ids = split_ids(row.get("supporting_artifact_ids", ""))
         contradictory = set(split_ids(row.get("contradicting_artifact_ids", "")))
@@ -906,6 +969,7 @@ def main() -> int:
     # Журнал поисков необязателен; находка без артефакта — предупреждение.
     search_rows: list[dict[str, str]] = []
     artifacts_without_search_rows: list[str] | None = None
+    finds_not_used: list[str] | None = None
     search_errors: list[str] = []
     search_warnings: list[str] = []
     search_id_parts: dict[str, list[str]] = {}
@@ -954,6 +1018,7 @@ def main() -> int:
             errors.append(f"Дублирующийся ID поиска {search_id}: " + ", ".join(sorted(set(parts))))
     if selected_logs:
         searched_artifact_ids: set[str] = set()
+        found_artifact_ids: set[str] = set()
         for row in search_rows:
             for person_id in split_ids(row.get("target_person_ids", "")):
                 if person_id not in person_ids:
@@ -963,20 +1028,29 @@ def main() -> int:
                     )
             artifact_ids = split_ids(row.get("artifact_ids", ""))
             searched_artifact_ids.update(artifact_ids)
+            outcome = row.get("result_status", "").strip().casefold()
+            if outcome and outcome not in {"found", "partial", "blocked", "not-found", "no_results"}:
+                warnings.append(f"{row.get('search_id') or '<без ID>'}: неизвестный result_status")
+            if outcome == "found":
+                found_artifact_ids.update(artifact_ids)
             for artifact_id in artifact_ids:
                 if artifact_id not in artifact_by_id:
                     warnings.append(
                         f"{row.get('search_id') or '<без ID>'}: неизвестный artifact_id {artifact_id} в журнале поиска"
                     )
-            if row.get("result_status", "").strip().casefold() == "found" and not row.get(
-                "artifact_ids", ""
-            ).strip():
+            if outcome == "found" and not row.get("artifact_ids", "").strip():
                 warnings.append(
                     f"{row.get('search_id') or '<без ID>'}: result_status=found, но artifact_ids пуст — "
                     "находка не зарегистрирована как артефакт"
                 )
         if not search_errors and not search_warnings:
             artifacts_without_search_rows = sorted(artifact_by_id.keys() - searched_artifact_ids)
+            # Находка, которая называет лиц дела, но ни на что не опирается: её ещё не разобрали.
+            finds_not_used = sorted(
+                artifact_id
+                for artifact_id in found_artifact_ids - evidence_artifact_ids
+                if split_ids(artifact_by_id.get(artifact_id, {}).get("person_ids", ""))
+            )
 
     # Сводка готовности: что ещё не снято. Не ошибки — для решения, выдавать ли отчёт.
     summary = {
@@ -988,6 +1062,8 @@ def main() -> int:
     }
     if artifacts_without_search_rows is not None:
         summary["artifacts_without_search_rows"] = artifacts_without_search_rows
+    if finds_not_used is not None:
+        summary["finds_not_used_in_claims"] = finds_not_used
 
     if args.check_chronology:
         summary["chronology"] = chronology(persons, relationships, args.limits, errors, warnings)
@@ -1030,16 +1106,27 @@ def main() -> int:
             print(f"- хронология: биологических связей={stats['biological_links']}, "
                   f"связей с родителями без проверки (не biological)={stats['unchecked_parent_links']}, "
                   f"не разобрано непустых дат={stats['skipped_estimates']}")
+            forms = stats.get("unparsed_date_forms") or {}
+            if forms:
+                print("- даты, которые проверка не читает (вид записи, цифры заменены на 9): "
+                      + ", ".join(f"{form} — {count}" for form, count in forms.items()))
         if args.verify_local_files:
             counts = summary["local_files"]
             print(f"- локальные файлы: совпало={counts['matched']}, расхождений={counts['mismatched']}, "
                   f"недоступно={counts['unavailable']}, без привязки={counts['unattributed']}, "
-                  f"пропущено={counts['skipped']}")
+                  f"пропущено={counts['skipped']} (без локального пути={counts['without_local_target']}, "
+                  f"без пригодной суммы={counts['without_digest']})")
+            if counts["unresolved_without_digest"]:
+                print("- без пригодной суммы и подтверждённого файла в папке дела: "
+                      + ", ".join(counts["unresolved_without_digest"]))
         if markers:
             print("- в отчёте: " + ", ".join(f"[{name}]={count}" for name, count in markers.items()))
         if artifacts_without_search_rows:
             print("- артефакты без строки журнала (включая материалы пользователя): "
                   + ", ".join(artifacts_without_search_rows))
+        if finds_not_used:
+            print("- находки из журнала с лицами дела, на которые не опирается ни одно утверждение "
+                  "или связь: " + ", ".join(finds_not_used))
         if errors:
             print("\nОШИБКИ:")
             for item in errors:

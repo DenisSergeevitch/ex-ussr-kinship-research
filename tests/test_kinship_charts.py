@@ -79,6 +79,27 @@ class KinshipCharts(unittest.TestCase):
         self.assertEqual(set(ancestor_slots(family, "P-1", 2)), {1, 2, 3})
         self.assertFalse(hasattr(family.people["P-2"], "sex"))
 
+    def test_links_the_charts_do_not_draw_are_named_once(self):
+        self.add_relation(("R-8", "P-1", "sibling-of", "P-6", "single-source"))
+        self.add_relation(("R-9", "P-1", "sibling-of", "P-7", "single-source"))
+        self.add_relation(("R-10", "P-5", "associate-of", "P-7", "contradicted"))
+        self.add_relation(("R-11", "P-1", "associate-of", "P-404", "hypothesis"))
+        self.add_relation(("R-12", "P-1", "брат Ивана Тестова", "P-7", "hypothesis"))
+        self.add_relation(("R-13", "P-1", "ivan-testov", "P-7", "hypothesis"))
+        family, _ = load_family(self.case)
+        # Contradicted rows and rows with an unknown person are left out before this count.
+        self.assertEqual(len(family.notices), 1)
+        self.assertIn("(sibling-of: 2, другое: 2)", family.notices[0])
+
+        printed = io.StringIO()
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(printed):
+            self.assertEqual(main(["--case-dir", str(self.case), "--root", "P-1"]), 0)
+        self.assertIn("sibling-of: 2", printed.getvalue())
+        self.assertNotIn("Тестова", printed.getvalue())
+        self.assertNotIn("ivan-testov", printed.getvalue())
+        for chart in (self.case / "charts").glob("*.svg"):
+            self.assertNotIn("sibling-of", chart.read_text(encoding="utf-8"), chart.name)
+
     def test_more_than_two_parents_omit_only_affected_expansion(self):
         self.add_relation(("R-8", "P-6", "parent-of", "P-1", "hypothesis"))
         family, _ = load_family(self.case)
@@ -137,6 +158,49 @@ class KinshipCharts(unittest.TestCase):
         family, _ = load_family(self.case)
         self.assertIn(("P-2", "hypothesis"), family.parents["P-1"])
         self.assertTrue(any("противоречащая" in w for w in family.warnings))
+
+    def test_parent_nature_exception_does_not_hide_spouse_conflict(self):
+        path = self.case / "relationship-register.csv"
+        with path.open("w", encoding="utf-8", newline="") as stream:
+            csv.writer(stream).writerows([
+                ("relationship_id", "person_a_id", "relationship_type", "person_b_id", "status",
+                 "biological_legal_household"),
+                ("R-1", "P-2", "spouse-of", "P-3", "corroborated", "legal"),
+                ("R-2", "P-3", "spouse", "P-2", "contradicted", "biological"),
+            ])
+        family, _ = load_family(self.case)
+        self.assertIn(("P-3", "hypothesis"), family.spouses["P-2"])
+
+    def test_rejected_nature_does_not_weaken_another_established_nature(self):
+        path = self.case / "relationship-register.csv"
+        original = path.read_text(encoding="utf-8")
+        cases = (  # установленная строка, опровергнутая строка, ожидаемая прочность, есть ли противоречие
+            ("biological", "adoptive", "corroborated", False),
+            ("legal", "biological", "corroborated", False),
+            ("biological", "step", "corroborated", False),
+            ("biological", "biological", "hypothesis", True),
+            ("Biological", " biological ", "hypothesis", True),
+            ("biological", "", "hypothesis", True),
+            ("", "adoptive", "hypothesis", True),
+            ("biological-or-legal-as-recorded", "legal", "hypothesis", True),
+            ("adoptive", "legal", "hypothesis", True),
+            ("adoptive", "усыновление", "hypothesis", True),
+        )
+        for held, rejected, strength, conflict in cases:
+            with self.subTest(held=held, rejected=rejected):
+                rows = list(csv.DictReader(io.StringIO(original)))
+                fields = [*rows[0], "biological_legal_household"]
+                for row in rows:
+                    row["biological_legal_household"] = held if row["relationship_id"] == "R-2" else ""
+                rows.append(dict(zip(fields, ("R-8", "P-2", "parent-of", "P-1", "contradicted", rejected))))
+                with path.open("w", encoding="utf-8", newline="") as stream:
+                    writer = csv.DictWriter(stream, fieldnames=fields)
+                    writer.writeheader()
+                    writer.writerows(rows)
+                family, _ = load_family(self.case)
+                self.assertIn(("P-2", strength), family.parents["P-1"])
+                self.assertIn(("P-1", strength), family.children["P-2"])
+                self.assertEqual(any("противоречащая" in w for w in family.warnings), conflict)
 
     def test_natures_do_not_cross_relationship_kinds_or_drop_alternatives(self):
         path = self.case / "relationship-register.csv"
@@ -198,6 +262,25 @@ class KinshipCharts(unittest.TestCase):
     def test_descendants_keep_birth_order_for_known_years(self):
         family, _ = load_family(self.case)
         self.assertEqual([pid for _, pid, _ in descendant_tree(family, "P-4", 5)], ["P-4", "P-2", "P-6", "P-1"])
+
+    def test_children_order_reads_every_documented_date_form(self):
+        with (self.case / "person-register.csv").open("a", encoding="utf-8", newline="") as handle:
+            csv.writer(handle).writerows([
+                ("P-8", "Child ISO", "deceased", "1890", ""),
+                ("P-9", "Child day-month-year", "deceased", "17.04.1885", ""),
+                ("P-10", "Child range", "deceased", "1880–1882", ""),
+                ("P-11", "Child before", "deceased", "до 1879", ""),
+                ("P-12", "Child three-digit year", "deceased", "988", ""),
+                ("P-13", "Invalid month", "deceased", "1800-13", ""),
+                ("P-14", "Invalid year", "deceased", "0000", ""),
+                ("P-15", "Invalid short year", "deceased", "000", ""),
+            ])
+        with (self.case / "relationship-register.csv").open("a", encoding="utf-8", newline="") as handle:
+            csv.writer(handle).writerows([(f"R-{n}", "P-7", "parent-of", f"P-{n}", "single-source")
+                                          for n in (8, 9, 10, 11, 12, 13, 14, 15)])
+        family, _ = load_family(self.case)
+        children = [pid for pid, _ in family.children["P-7"]]
+        self.assertEqual(children, ["P-12", "P-11", "P-10", "P-9", "P-8", "P-13", "P-14", "P-15", "P-4"])
 
     def test_all_charts_parse_and_escape_names_and_person_links(self):
         path = self.case / "person-register.csv"

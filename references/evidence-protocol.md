@@ -80,7 +80,7 @@ A marriage record may copy a birth date from an attached parish extract while in
 
 **Military order referring to a list.** If the order cites “список вх. № …”, check the number against the list’s “Приложение к № …” heading or receipt stamp. Compare originating authority and date where given, person’s row and relevant column. Row numbers can change in copying. Keep both locators and context for the number beyond a row crop. Numbers can repeat in separate series. Even a verified citation does not prove that the family detail came from the list. If the order demonstrably copied that field, it shares one chain regardless of archival codes or custodians. The order can still be primary for its own directive. If number or list is unreadable or inaccessible, assert neither copying nor independent support. Seek a separately compiled record with the relationship field.
 
-Existing CSVs give each artifact one `independence_group`. Split a compilation spanning several original lines into artifacts citing each entry. Copies of one entry share a group. `audit_evidence.py` counts distinct labels of linked artifacts without verifying each detail’s origin. For mixed cases explain dependence in `rationale` and keep a conservative status where another chain is unjustified. Multiple groups may support different parts of a compound claim without providing two complete independent chains. For `single-source` with multiple groups, the script warns on an empty or whitespace-only `rationale`. Nonempty text suppresses that warning without validating the reasoning. The researcher judges status and independence. Never inflate status or invent artifacts/groups to pass. Audit success does not prove historical independence.
+Existing CSVs give each artifact one `independence_group`. Split a compilation spanning several original lines into artifacts citing each entry. Copies of one entry share a group. `audit_evidence.py` counts distinct labels of linked artifacts without verifying each detail’s origin. For mixed cases explain dependence in `rationale` and keep a conservative status where another chain is unjustified. Multiple groups may support different parts of a compound claim without providing two complete independent chains. Split independently testable facts before grading, especially when they have different support. For a retained compound row, name the exact proposition covered by the status in `rationale` and state which parts remain open. A confirmed birth alone cannot corroborate a service record or a parent link. For `single-source` with multiple groups, the script warns on an empty or whitespace-only `rationale`. Nonempty text suppresses that warning without validating the reasoning. The researcher judges status and independence. Never inflate status or invent artifacts/groups to pass. Audit success does not prove historical independence.
 
 Assign `independence_group` by originating chain, for example:
 
@@ -113,6 +113,17 @@ A `manual` item accepts separate `source_url` and `local_path`, or legacy `sourc
 Register it with `python3 "/path/to/installed-skill/scripts/register_search.py" --case-dir "/path/to/case" --input manual.json --research-goal "<question>"`. Missing coverage yields `partial`. Describe known scope in `coverage` with `complete: true` or `false` and its boundaries. This does not claim coverage of the entire resource. Empty `items` with unknown coverage cannot establish a missing record.
 
 Optionally recheck saved files with `python3 "/path/to/installed-skill/scripts/audit_evidence.py" --case-dir "/path/to/case" --verify-local-files`. It compares bytes against the recorded checksum. Mismatch is an error, unavailable copy a warning. JSON totals are in `summary.local_files`. Rows with only external links and no snapshot path, or with no hash, are skipped. For `register_search.py` output the check distinguishes copy hashes from JSON snapshot hashes. Relative paths resolve from case root. Another available copy cannot stand in for an explicitly recorded hash target. If `source_url_or_path` lists several locators separated by `;`, a single local entry is the hash target. Put whitespace after a separator following a URL so semicolons within the URL remain part of it. An existing literal file path takes precedence over list interpretation. With several local files, `matched` means one listed file has the recorded digest; it does not verify every listed copy or establish which object was originally hashed. If none of the available files matches, the warning asks you to identify the hash target (`unattributed`). Results concern tested bytes only. They do not establish completeness or provenance.
+
+### Search outcomes
+
+Use `result_status` in `search-log.csv` for the attempt’s actual outcome.
+
+- `found` links a find to `artifact_ids`. It does not settle a claim.
+- `not-found` means no match within the recorded scope. Older `no_results` rows have the same meaning.
+- `partial` means only part of the planned coverage was checked. Preserve any finds and name the gap.
+- `blocked` means an access barrier prevented the check. Describe the barrier in `blocker`. A recorded blocker takes precedence in coverage and follow-up summaries.
+
+Note relevance, offline availability or a repeat reading in the existing details. The audit warns about unfamiliar nonempty values without changing the row.
 
 ## Claim statuses
 
@@ -152,6 +163,10 @@ Insufficient data, dependent sources or an unresolved conflict.
 Status describes the result of verification. Keep useful `single-source` or `unresolved` findings and interim conclusions while seeking distinguishing evidence and exploring other branches.
 
 When revising several claim statuses, an authorized second reader can check the relevant originals and claims before seeing the proposed conclusions. Share only permitted material. The rereading may expose overstatements but adds no independent evidence chain.
+
+## Claim history
+
+When replacing a nonempty `rationale`, `register_edit.py` saves the previous text in the private case’s optional `claims-history.csv` by default. Use `--no-history` when removing sensitive details or when the case should not retain earlier text. Existing copies remain unchanged. The log records the claim ID, the next sequence number for that claim, the old text’s date if supplied with `--previous-date`, the change date and the previous text.
 
 ## The `confidence` field
 
@@ -196,7 +211,7 @@ To screen the existing registers for date conflicts, you can run `python3 script
 Only CHR001 and CHR002 are errors. The other codes prompt review. Set nonnegative integer thresholds with `--min-parent-age`, `--max-parent-age`, `--max-lifespan` and `--max-posthumous-days` alongside `--check-chronology`. These defaults flag cases for review. They do not establish historical or biological limits.
 
 - Use `birth_estimate` and `death_estimate` for the actual events. Distinguish baptism, burial and registration dates. Accepted forms include `1895-04-17`, `17.04.1895`, `1895-04`, `1895`, inclusive `1890–1895` (also hyphen or em dash), `before 1895` / `до 1895` and `after 1895` / `после 1895` (exclusive). A missing day or month spans its full calendar interval.
-- Compare unmarked dates only on a common calendar basis. The helper uses Gregorian calendar arithmetic and performs no calendar conversion. Reconcile Old and New Style against the originals. Explicit calendar labels, dual dates, invalid values, free text and estimates such as `около 1895` or `about 1895` have no inferred bounds. Review these manually. The summary counts skipped nonempty estimates separately from blanks.
+- Compare unmarked dates only on a common calendar basis. The helper uses Gregorian calendar arithmetic and performs no calendar conversion. Reconcile Old and New Style against the originals. Explicit calendar labels, dual dates, invalid values, free text and estimates such as `около 1895` or `about 1895` have no inferred bounds. Review these manually. The summary counts skipped nonempty estimates separately from blanks and lists their ten most common forms with digits replaced by 9 (`unparsed_date_forms`). Values that hold any text besides date words are counted together and never shown.
 - Parent checks require `relationship_type=parent-of` (A parent, B child) and explicit `biological_legal_household=biological`. Contradicted links are excluded from both counts. `biological_links` counts eligible links even when dates are missing. `unchecked_parent_links` counts parent links skipped for a missing or different role, including `biological-or-legal-as-recorded`. Preserve the recorded role. An unflagged link may lack usable dates and does not establish kinship.
 
 ### Comparing proposed parents

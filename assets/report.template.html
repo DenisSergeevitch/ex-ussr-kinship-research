@@ -27,7 +27,7 @@
 <html lang="&lt;report language tag&gt;" dir="&lt;ltr or rtl&gt;">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kZcjta1xWEHso4SaAAvJxuEq6lPZiGtnuFPUYHSLVNA='; style-src 'unsafe-inline'; img-src file: data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CAY0zI3xB8p6rZokfSrDwZ1JZJ3qmBpE6NaFWmf6VcI='; style-src 'unsafe-inline'; img-src file: data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>&lt;Full name and short description of the research&gt;</title>
 <style>
@@ -282,7 +282,7 @@ figcaption { font:.8125rem/1.65 var(--sans); color:var(--muted); margin-top:8px;
 .drawer {
  position:fixed; inset-block:0; inset-inline:auto 0; margin:0; padding:0 24px 30px;
  width:min(415px,100%); max-width:100%; height:100%; max-height:100%; color:inherit;
- background:white; border:0; box-shadow:0 0 28px #1421311f; overflow-y:auto; overscroll-behavior:contain;
+ background:white; border:0; box-shadow:0 0 28px #1421311f; overflow-y:auto; overscroll-behavior-inline:contain;
 }
 .drawer::backdrop { background:#1824280a; }
 .drawer header { display:flex; align-items:center; justify-content:space-between; gap:12px; position:sticky; top:0; padding:20px 0; background:white; }
@@ -295,7 +295,7 @@ figcaption { font:.8125rem/1.65 var(--sans); color:var(--muted); margin-top:8px;
 .drawer .evidence { display:inline-block; padding-block:8px; margin-bottom:18px; font-weight:600; }
 .drawer .line[aria-pressed=true] { font-weight:650; }
 .drawer[open] { display:flex; flex-direction:column; overflow:hidden; padding:0 24px; }
-.drawer .drawer-body { flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding:0 0 16px; }
+.drawer .drawer-body { flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior-inline:contain; padding:0 0 16px; }
 .drawer .profile-history { flex:0 0 auto; display:flex; gap:8px; margin:0; padding:12px 0 22px; background:#fff; border-top:1px solid var(--line); }
 .drawer .profile-history button { flex:1; min-width:0; overflow-wrap:anywhere; min-height:42px; padding:8px 10px; border:1px solid #cbd5dd; border-radius:4px; background:#f7f9fa; font:600 13px/1.2 var(--sans); color:#191c20; }
 .drawer .profile-history button:disabled { opacity:.45; cursor:default; }
@@ -1557,7 +1557,9 @@ figcaption { font:.8125rem/1.65 var(--sans); color:var(--muted); margin-top:8px;
   function changeZoom(factor, x = viewport.clientWidth/2, y = viewport.clientHeight/2) {
     const rx = (viewport.scrollLeft + x)/viewport.scrollWidth;
     const ry = (viewport.scrollTop + y)/viewport.scrollHeight;
-    zoom = Math.min(8,Math.max(1,zoom*factor));
+    const next = Math.min(8,Math.max(1,zoom*factor));
+    if (factor && next === zoom) return;
+    zoom = next;
     render();
     if (factor) {
       viewport.scrollLeft = rx*viewport.scrollWidth - x;
@@ -1584,11 +1586,18 @@ figcaption { font:.8125rem/1.65 var(--sans); color:var(--muted); margin-top:8px;
   viewport.onpointerdown = e => {
     if (e.pointerType !== "mouse" || e.button !== 0 || e.target.closest("button,a")) return;
     viewport.setPointerCapture(e.pointerId);
-    drag = [e.clientX+viewport.scrollLeft,e.clientY+viewport.scrollTop];
+    drag = [e.clientX,e.clientY];
     viewport.classList.add("drag");
   };
   viewport.onpointermove = e => {
-    if (drag) viewport.scrollTo(drag[0]-e.clientX,drag[1]-e.clientY);
+    if (!drag) return;
+    const dx = e.clientX - drag[0], dy = e.clientY - drag[1];
+    drag = [e.clientX,e.clientY];
+    const beforeTop = viewport.scrollTop;
+    viewport.scrollLeft -= dx;
+    viewport.scrollTop = beforeTop - dy;
+    const restY = (beforeTop - dy) - viewport.scrollTop;
+    if (zoom === 1 && (mode === "family" || mode === "tree") && restY) window.scrollBy(0, restY);
   };
   viewport.onlostpointercapture = () => { drag = null; viewport.classList.remove("drag"); };
   let scrollFrame = 0;

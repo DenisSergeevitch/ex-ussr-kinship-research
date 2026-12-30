@@ -106,3 +106,11 @@ def scoped_keys(leads, findings):
         occurrences[identity] = instance + 1
         for lead in fields:
             lead["key"] = fingerprint([identity, instance, lead["locator"]])
+
+
+if __name__ == "__main__":
+    # A direct run reads as a broken command: the module prints nothing and exits 0.
+    raise SystemExit(
+        "citation_leads.py is a module, not a command. Its leads reach the case through "
+        "source_followups.py."
+    )

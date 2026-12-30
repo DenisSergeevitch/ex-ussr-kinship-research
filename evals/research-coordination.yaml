@@ -1,5 +1,5 @@
 skill: ex-ussr-kinship-research
-version: "1.89.0"
+version: "1.92.0"
 
 # Условные ситуации для содержательной проверки, не автоматические unit-тесты.
 logic_cases:
@@ -133,3 +133,11 @@ logic_cases:
     request: "During a handoff we find an older registration notice for a question already answered and closed. The log lacks that notice. Should the question return to the waiting list?"
     expected:
       - "Append the missing event with its historical date and a new event ID. Preserve the closed state. Count the question once and do not schedule a follow-up solely because of this notice."
+
+  - id: coordination_new_settlement_list_other_open_questions
+    request: "In a fictional case we obtained the complete 1850 revision list of the village of Lipovka to trace the miller Osip Karpov, and his household is now read. The case also has Fedot, born about 1843 in Lipovka, whose parents are unknown. Later records call him Fedot Markov and name a brother Savva. What should we do next with this list?"
+    expected:
+      - "Suggest checking the same list for Fedot before ordering or searching elsewhere, using given names, patronymic, age and household members and not a surname alone."
+      - "Treat a household of a Mark with sons Fedot and Savva as a candidate. Compare ages and look for other households in the list that fit equally well before linking."
+      - "Record that the list was checked for Fedot, with the outcome. If nothing fits, limit the conclusion to this list and the entries that were legible."
+      - "Offer the extra check as useful within this multi-family case, without requiring a full reread for every person in it."

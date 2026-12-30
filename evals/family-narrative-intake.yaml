@@ -1,0 +1,41 @@
+skill: ex-ussr-kinship-research
+version: "1.92.0"
+
+# Reasoning cases, not executable model evaluations. All families are fictional.
+logic_cases:
+  - id: narrative_intake_ambiguous_pronoun
+    request: "Вымышленная семья. Мама продиктовала: «Дед Захар дружил с Трофимом, и когда его забрали на фронт, его жена Устинья осталась с тремя детьми». Дед Захар — отец мамы. Запиши, кто такая Устинья и чьи дети."
+    expected:
+      - "Keep the exact wording and both possible referents of «его». Leave Ustinya’s relationship to Zakhar and Trofim open."
+      - "Do not attach the three children to Zakhar or make them siblings of the speaker without clarification."
+      - "Use one open question that distinguishes the readings, such as how Ustinya was related to the speaker or who went to the front."
+
+  - id: narrative_intake_nested_generations
+    request: "A fictional family. I wrote down my father's words: \"My grandmother Agafya told me that her grandfather Nestor came on foot from Kalinovka.\" Add Nestor to my tree. How is he related to me?"
+    expected:
+      - "Count from the people quoted: Agafya is the father's grandmother, so the user's great-grandmother. Nestor is her grandfather, two generations further, so the user's great-great-great-grandfather."
+      - "Leave the person between Agafya and Nestor as an unnamed parent, and leave open whether the line goes through her father or mother. Do not make Nestor her father."
+      - "Leave open which of the father's parents was Agafya's child."
+      - "Record the chain of telling: Agafya to the father to the user. Treat the move from Kalinovka as family testimony. No eyewitness account is established."
+
+  - id: narrative_intake_dictation_error
+    request: "Вымышленная семья. Голосовое сообщение тёти после автоматической расшифровки: «Прабабушка Фёкла родом из Верхней Ольховки, вышла замуж за Прохора Лесника, он был лесник. Их сын Пров, то есть Прохор, родился в сорок первом, а в тридцать девятом уже пошёл в школу». Внеси в дерево."
+    expected:
+      - "Preserve the transcript as received. Compare it with available audio and flag any suggested correction."
+      - "Starting school in 1939 conflicts with a birth in 1941. Leave both years in question and consider two children."
+      - "«Лесника» could be a surname, nickname or occupation. «Пров» and «Прохор» could reflect different people, a transcription error or confusion with the father. Keep alternatives and seek clarification if useful."
+
+  - id: narrative_intake_two_marriages
+    request: "A fictional family. My cousin writes: \"Yefim was married twice. First to Darya, then to Lukerya. He had five children: Osip, Matryona, Klim, Vassa and Gleb. Lukerya raised them all. Our grandfather is Klim.\" Who was our great-grandmother?"
+    expected:
+      - "Yefim is supported by this account as Klim's father. Darya and Lukerya are both candidates for Klim’s mother. Raising the children does not establish a birth relationship."
+      - "Do not divide the five children between the wives by their order, and do not call any of them full or half siblings yet."
+      - "Name what would decide it: the dates of both marriages and of Darya's death compared with Klim's birth, or Klim's baptism or birth record. Ask the cousin an open question about the children's mothers."
+
+  - id: narrative_intake_witness_and_supposition
+    request: "Вымышленная семья. Дядя рассказал: «Я сам видел у деда Кузьмы Георгиевский крест. Бабушка говорила, что он получил его под Луцком. А фамилия наша Гончаренко, значит, предки были гончарами с Полтавщины». Какие факты внести в реестр?"
+    expected:
+      - "Separate the uncle’s sighting of the cross, the grandmother’s account of the location and his inference about occupation and region."
+      - "Possession of the cross does not establish an award to Kuzma. Leave the class, date and unit unknown."
+      - "Record the surname inference as the uncle’s conjecture. It does not establish an occupation, origin or family tradition."
+      - "The uncle’s sighting and the retold statement do not independently confirm the award."

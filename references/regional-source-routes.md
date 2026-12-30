@@ -18,6 +18,10 @@ If an inventory search returns only adjacent years, try the parish name and targ
 | Cross-check Belarusian file titles and inventory references, keeping shared descriptions separate from scans | `Фонд · Опись · Дело` |
 | Examine holdings under the relevant historical jurisdiction | `Национальный исторический архив Беларуси (Минск)` |
 | Examine holdings under the relevant historical jurisdiction | `НИАБ в г. Гродно` |
+| Choose a Minsk Governorate revision list by uyezd, year and social estate | `НИАБ, ф. 333 оп. 9: ревизские сказки по уездам Минской губернии` |
+| Distinguish yearly uyezd volumes from single-parish books in Minsk Governorate | `НИАБ, ф. 136 (Минская духовная консистория): описи метрических книг` |
+| Find Lutheran registers of Minsk Governorate by year | `НИАБ, ф. 1952 оп. 8: лютеранские метрические книги Минской губернии, 1875–1914` |
+| Look for a foreign subject living in Minsk Governorate | `НИАБ, ф. 295 (канцелярия минского губернатора): иностранные подданные` |
 | Candidate parish and locality references | `Карта приходов Shappoff` |
 | Follow the uyezd to candidate Minsk or Hrodna inventories | `Метрические книги в архивах Беларуси — каталог Д. Кудинова` |
 | Match a POW camp number to its dates, changing locations and archive citations | `«Лагеря советских военнопленных в Беларуси» (1941–1944)` |

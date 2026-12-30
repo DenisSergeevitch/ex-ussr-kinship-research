@@ -274,6 +274,16 @@ class Version551Test(GedcomCase):
         result = self.check("", raw)
         self.assertEqual(result["errors"], [f"файл не в UTF-8 (байт {offset}); проверка читает только UTF-8"])
 
+    def test_split_after_a_raw_line_break_is_joined_and_the_line_is_reported(self) -> None:
+        note = "0 @N1@ NOTE <p>начало</p>\n<p>&nbsp;</p>\n<p>продолжение".encode("utf-8")
+        raw = (gedcom(FAMILY)[:-len("0 TRLR\n")].encode("utf-8") + note[:-1]
+               + b"\n1 CONC " + note[-1:] + b"</p>\n0 TRLR\n")
+        result = self.check("", raw)
+        self.assertEqual(result["version"], "5.5.1")
+        self.assertEqual(result["counts"]["INDI"], 3)
+        self.assertEqual(sum("не разбирается как строка GEDCOM" in e for e in result["errors"]), 2, result["errors"])
+        self.assertTrue(any("CONC делит многобайтовый символ UTF-8" in w for w in result["warnings"]))
+
     def test_split_before_unrelated_or_unsupported_conc_stays_invalid(self) -> None:
         raw = self.split_note("CONC", 9)
         invalid_files = {
@@ -359,6 +369,26 @@ class RegisterTest(GedcomCase):
         self.assertEqual(tree.read_bytes(), before_tree)
         self.assertEqual(mapping.read_bytes(), before_map)
         return result
+
+    def test_types_the_check_does_not_read_are_named_once(self) -> None:
+        self.relation("R-0001", "P-0001", "spouse-of", "P-0002", "single-source")
+        self.relation("R-0002", "P-0001", "parent-of", "P-0003", "single-source")
+        self.relation("R-0003", "P-0002", "parent-of", "P-0003", "single-source")
+        self.relation("R-0004", "P-0001", "sibling-of", "P-0002", "single-source")
+        self.relation("R-0005", "P-0002", "sibling-of", "P-0003", "single-source")
+        self.relation("R-0006", "P-0001", "associate-of", "P-0003", "hypothesis")
+        self.relation("R-0007", "P-0001", "cousin", "P-0003", "contradicted")
+        self.relation("R-0008", "P-0001", "брат Ивана Тестова", "P-0003", "hypothesis")
+        self.relation("R-0009", "P-0001", "ivan-testov", "P-0003", "hypothesis")
+        result = self.check(gedcom(FAMILY), case_dir=self.case)
+        unread = [w for w in result["warnings"] if "с древом не сопоставлены" in w]
+        self.assertEqual(len(unread), 1, result["warnings"])
+        self.assertIn("sibling-of: 2", unread[0])
+        self.assertIn("associate-of: 1", unread[0])
+        self.assertIn("другое: 2", unread[0])
+        self.assertNotIn("ivan-testov", unread[0])
+        self.assertNotIn("cousin", unread[0])
+        self.assertNotIn("Тестова", unread[0])
 
     def test_explicit_map_reconciles_export_without_refn(self) -> None:
         self.relation("R-0001", "P-0001", "spouse-of", "P-0002", "single-source")

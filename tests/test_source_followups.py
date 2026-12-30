@@ -218,6 +218,15 @@ class Followups(unittest.TestCase):
         self.write("search-log", rows)
         self.assertEqual(self.invoke()["citations"][0]["state"], "review-history")
 
+    def test_partial_is_distinct_from_a_completed_negative_search(self):
+        key = self.invoke()["routes"][0]["marker"]
+        for status, expected in (("partial", "partial"), ("no_results", "searched-scope-only"),
+                                 ("not-found", "searched-scope-only"), ("custom", "review-attempt")):
+            with self.subTest(status=status):
+                self.write("search-log", [dict(search_id="S1", target_person_ids="P-1",
+                                               filters=key, result_status=status)])
+                self.assertEqual(self.invoke()["routes"][0]["state"], expected)
+
     def test_structured_markers_and_blockers(self):
         token = "followup=abc"
         self.assertFalse(sf.logged(json.dumps({"note": "old " + token + " ignored"}), token))

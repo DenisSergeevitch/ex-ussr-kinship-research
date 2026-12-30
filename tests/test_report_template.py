@@ -52,3 +52,10 @@ class ReportTemplateFeatures(unittest.TestCase):
                           "e.ctrlKey", "e.metaKey", "e.shiftKey"):
             with self.subTest(condition=condition):
                 self.assertIn("return;", guard.split(condition, 1)[1])
+
+    def test_mouse_pan_chains_to_page_at_diagram_edge(self):
+        down = TEMPLATE.split("viewport.onpointerdown = e =>", 1)[1].split("};", 1)[0]
+        self.assertIn("drag = [e.clientX,e.clientY]", down)
+        move = TEMPLATE.split("viewport.onpointermove = e =>", 1)[1].split("viewport.onlostpointercapture", 1)[0]
+        self.assertIn("const restY = (beforeTop - dy) - viewport.scrollTop", move)
+        self.assertIn('if (zoom === 1 && (mode === "family" || mode === "tree") && restY) window.scrollBy(0, restY);', move)

@@ -20,15 +20,18 @@ import re
 import sys
 import urllib.parse
 from dataclasses import dataclass, field
+from datetime import date
 from pathlib import Path
 
 if __package__:
-    from .audit_evidence import read_csv, duplicate_ids
+    from .audit_evidence import duplicate_ids, read_csv, skipped_relationship_types
     from .research_common import outside_skill, SourceError, checked_directory, check_private_output, private_bytes
+    from .chronology import parse_estimate
 else:
     sys.path.insert(0, str(Path(__file__).resolve().parent))  # `python -I` omits the script folder.
-    from audit_evidence import read_csv, duplicate_ids
+    from audit_evidence import duplicate_ids, read_csv, skipped_relationship_types
     from research_common import outside_skill, SourceError, checked_directory, check_private_output, private_bytes
+    from chronology import parse_estimate
 
 MAX_GENERATIONS = 12
 CHARTS = ("pedigree-landscape", "pedigree-portrait", "fan", "hourglass", "descendancy")
@@ -66,6 +69,8 @@ LEGEND = {
         "empty": "в relationship-register.csv нет ни одной рисуемой связи parent-of: "
                  "схемы покажут только корень; заполните реестр связей",
         "isolated": "{pid}: нет связей parent-of в relationship-register.csv; на схемах будет один человек",
+        "skipped": "в реестре связей есть строки, которые схемы не рисуют ({kinds}); они не попадут ни на одну схему",
+        "other-types": "другое",
     },
     "en": {
         "corroborated": "corroborated", "single-source": "single source", "hypothesis": "hypothesis",
@@ -83,6 +88,8 @@ LEGEND = {
         "empty": "No drawable parent-of links in relationship-register.csv. Only the root is shown. "
                  "Fill in the relationship register.",
         "isolated": "{pid}: no parent-of links in relationship-register.csv. Only this person is shown.",
+        "skipped": "The relationship register holds links the charts do not draw ({kinds}). They appear on no chart.",
+        "other-types": "other",
     },
 }
 FONT = "system-ui,-apple-system,'Segoe UI','Noto Sans',Arial,sans-serif"
@@ -104,6 +111,8 @@ class Family:
     nature: dict[tuple[str, str], list[str]] = field(default_factory=dict)
     spouse_nature: dict[tuple[str, str], list[str]] = field(default_factory=dict)
     warnings: list[str] = field(default_factory=list)
+    # For the person who builds the charts: printed, but not written into the SVGs given to the family.
+    notices: list[str] = field(default_factory=list)
     lang: str = "ru"
 
     def warn(self, key: str, **fields: str) -> None:
@@ -127,9 +136,14 @@ def year_span(row: dict[str, str], lang: str = "ru") -> str:
     return f"† {death}" if death else ""
 
 
-def birth_key(person: Person, row_birth: str) -> tuple[int, str]:
-    match = re.fullmatch(r"(\d{3,4})(?:-\d{2}(?:-\d{2})?)?", row_birth.strip())
-    return (int(match.group(1)) if match else 9999, person.pid)
+def birth_key(person: Person, row_birth: str) -> tuple[date, str]:
+    # Read the same date forms as the chronology check, then a bare three-digit year
+    # as before; unread dates sort last.
+    span = parse_estimate(row_birth)
+    if span.first or span.last:
+        return (span.first or span.last, person.pid)
+    match = re.fullmatch(r"[0-9]{3}", row_birth.strip())
+    return (date(int(match[0]), 1, 1) if match and int(match[0]) else date.max, person.pid)
 
 
 RANK = {"corroborated": 3, "single-source": 2, "hypothesis": 1}
@@ -151,6 +165,16 @@ def relation_key(row):
     return ("spouse-of", *sorted(pair)) if kind in ("spouse", "spouse-of") else (kind, *pair)
 
 
+# Any other value may be another word for the same tie, so it does not separate two rows.
+NOT_BY_BIRTH = {"adoptive", "legal", "step", "foster", "guardian", "household"}
+
+
+def separate_natures(first: str, second: str) -> bool:
+    """Whether one row speaks about descent by birth and the other certainly about a different tie."""
+    first, second = first.strip().casefold(), second.strip().casefold()
+    return first == "biological" and second in NOT_BY_BIRTH or second == "biological" and first in NOT_BY_BIRTH
+
+
 def load_family(case_dir: Path, lang: str = "ru") -> tuple[Family, dict[str, str]]:
     people_rows, errors = read_csv(case_dir / "person-register.csv", {"person_id", "preferred_label"})
     rel_rows, rel_errors = read_csv(case_dir / "relationship-register.csv",
@@ -168,7 +192,10 @@ def load_family(case_dir: Path, lang: str = "ru") -> tuple[Family, dict[str, str
         people[pid] = Person(pid, label or pid, year_span(row, lang))
         births[pid] = row.get("birth_estimate", "")
     family = Family(people, lang=lang)
-    contradicted = {relation_key(row) for row in rel_rows if row["status"].casefold() in EXCLUDED}
+    contradicted: dict[tuple, list[str]] = {}
+    for row in rel_rows:
+        if row["status"].casefold() in EXCLUDED:
+            contradicted.setdefault(relation_key(row), []).append(row.get("biological_legal_household") or "")
     for row in rel_rows:
         a, b, kind, status = row["person_a_id"], row["person_b_id"], row["relationship_type"], row["status"].casefold()
         if status in EXCLUDED:
@@ -176,9 +203,10 @@ def load_family(case_dir: Path, lang: str = "ru") -> tuple[Family, dict[str, str
         if a not in people or b not in people:
             family.warn("missing-person", rid=row.get("relationship_id", ""), a=a, b=b)
             continue
-        nature = row.get("biological_legal_household", "")
+        nature = row.get("biological_legal_household") or ""
         strength = STRENGTH.get(status, "hypothesis")
-        if relation_key(row) in contradicted:
+        rejections = contradicted.get(relation_key(row), ())
+        if rejections and (kind != "parent-of" or not all(separate_natures(nature, r) for r in rejections)):
             strength = "hypothesis"
             family.warn("conflict", a=a, b=b)
         if kind == "parent-of":
@@ -191,6 +219,11 @@ def load_family(case_dir: Path, lang: str = "ru") -> tuple[Family, dict[str, str
                 family.spouse_nature[a, b].append(nature)
             add_edge(family.spouses.setdefault(a, []), b, strength)
             add_edge(family.spouses.setdefault(b, []), a, strength)
+    skipped = skipped_relationship_types(
+        (row for row in rel_rows if row["status"].casefold() not in EXCLUDED
+         and row["person_a_id"] in people and row["person_b_id"] in people), LEGEND[lang]["other-types"])
+    if skipped:
+        family.notices.append(LEGEND[lang]["skipped"].format(kinds=skipped))
     for kids in family.children.values():
         kids.sort(key=lambda item: birth_key(people[item[0]], births[item[0]]))
     return family, births
@@ -700,7 +733,7 @@ def build(args: argparse.Namespace) -> tuple[dict[str, str], list[str]]:
         elif chart == "descendancy":
             out[chart] = descendancy(family, args.descendancy_root or args.root, args)
     warnings = list(dict.fromkeys(family.warnings))
-    return {name: with_notes(svg, warnings, args.lang) for name, svg in out.items()}, warnings
+    return {name: with_notes(svg, warnings, args.lang) for name, svg in out.items()}, warnings + family.notices
 
 
 def main(argv: list[str] | None = None) -> int:
