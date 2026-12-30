@@ -199,6 +199,22 @@ class KinshipCharts(unittest.TestCase):
         family, _ = load_family(self.case)
         self.assertEqual([pid for _, pid, _ in descendant_tree(family, "P-4", 5)], ["P-4", "P-2", "P-6", "P-1"])
 
+    def test_children_order_reads_every_documented_date_form(self):
+        with (self.case / "person-register.csv").open("a", encoding="utf-8", newline="") as handle:
+            csv.writer(handle).writerows([
+                ("P-8", "Child ISO", "deceased", "1890", ""),
+                ("P-9", "Child day-month-year", "deceased", "17.04.1885", ""),
+                ("P-10", "Child range", "deceased", "1880–1882", ""),
+                ("P-11", "Child before", "deceased", "до 1879", ""),
+                ("P-12", "Child three-digit year", "deceased", "988", ""),
+            ])
+        with (self.case / "relationship-register.csv").open("a", encoding="utf-8", newline="") as handle:
+            csv.writer(handle).writerows([(f"R-{n}", "P-7", "parent-of", f"P-{n}", "single-source")
+                                          for n in (8, 9, 10, 11, 12)])
+        family, _ = load_family(self.case)
+        children = [pid for pid, _ in family.children["P-7"]]
+        self.assertEqual(children, ["P-12", "P-11", "P-10", "P-9", "P-8", "P-4"])
+
     def test_all_charts_parse_and_escape_names_and_person_links(self):
         path = self.case / "person-register.csv"
         text = path.read_text(encoding="utf-8"); text = text.replace("Тестов Пётр Сидорович", "Имя <script> & пример")
