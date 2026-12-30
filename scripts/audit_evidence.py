@@ -1065,6 +1065,10 @@ def main() -> int:
             print(f"- хронология: биологических связей={stats['biological_links']}, "
                   f"связей с родителями без проверки (не biological)={stats['unchecked_parent_links']}, "
                   f"не разобрано непустых дат={stats['skipped_estimates']}")
+            forms = stats.get("unparsed_date_forms") or {}
+            if forms:
+                print("- даты, которые проверка не читает (вид записи, цифры заменены на 9): "
+                      + ", ".join(f"{form} — {count}" for form, count in forms.items()))
         if args.verify_local_files:
             counts = summary["local_files"]
             print(f"- локальные файлы: совпало={counts['matched']}, расхождений={counts['mismatched']}, "
