@@ -153,6 +153,10 @@ Status describes the result of verification. Keep useful `single-source` or `unr
 
 When revising several claim statuses, an authorized second reader can check the relevant originals and claims before seeing the proposed conclusions. Share only permitted material. The rereading may expose overstatements but adds no independent evidence chain.
 
+## Claim history
+
+When replacing a nonempty `rationale`, `register_edit.py` saves the previous text in the private case’s optional `claims-history.csv` by default. Use `--no-history` when removing sensitive details or when the case should not retain earlier text. Existing copies remain unchanged. The log records the claim ID, the next sequence number for that claim, the old text’s date if supplied with `--previous-date`, the change date and the previous text.
+
 ## The `confidence` field
 
 Use qualitative `low`, `moderate` or `high` and always explain in `rationale`. Confidence is neither status nor a probability. Avoid percentages and increases based on dependent copies. Audit warns on nonempty values outside that scale.
