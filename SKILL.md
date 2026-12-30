@@ -2,7 +2,7 @@
 name: ex-ussr-kinship-research
 description: Research family history and test kinship claims in the former USSR, USSR and Russian Empire. Use personal records, parish registers, civil, military, migration, deportation and repression records, and unindexed scans to distinguish namesakes, build evidence chains and report findings. Read existing trees as leads and export source-cited GEDCOM on request. Reply in the user's language. Excludes tracking living people, finding current contacts or addresses, accessing closed records, bypassing protections and asserting biological kinship without independent confirmation.
 metadata:
-  version: "1.91.0"
+  version: "1.92.0"
   compatibility: Works with Codex, Claude Code and other Agent Skills runtimes. An in-app browser or web search, PDF/DOCX/image reading and file creation are useful. Use available search, catalogues/APIs and local materials. If one tool is unavailable, continue other checks.
   language: "en"
   reply_language: "user"
@@ -96,7 +96,7 @@ Case files (fill progressively; keep unknowns explicit):
 Use ordinary agent tools under existing write coordination or these optional helpers.
 
 - [SQLite snapshot](references/register-sqlite.md) for private joins across registers or cases. Edit the CSVs and rebuild after changes.
-- `register_add.py` appends rows to any of the five registers, sharing the `register_search.py` lock. It assigns IDs, checks references and declared group backing, and reports pending claim references. Unassessed artifacts can have an empty group and default to `lead-only`. It neither assesses evidence nor raises status. Audit under Step 10.
+- `register_add.py` appends rows to any of the five registers, sharing the `register_search.py` lock. It assigns IDs, checks references and declared group backing, and reports pending claim references. For parallel copies, see [reserving ID ranges](references/research-coordination.md#multiple-researchers-and-a-shared-archive). Unassessed artifacts can have an empty group and default to `lead-only`. It neither assesses evidence nor raises status. Audit under Step 10.
 - For a correction to one existing row, `register_edit.py` shares the same lock and preserves other records byte for byte. It changes only the fields you specify. When replacing a claim’s `rationale`, see [history options](references/evidence-protocol.md#claim-history). Audit under Step 10.
 - `hash_artifact.py` computes local SHA-256.
 
@@ -143,7 +143,7 @@ Use `references/field-lessons.md` §4 for female surname changes (gravestone →
 Use web search, catalogues/APIs and browser as permitted (for regional histories/vanished settlements see `references/field-lessons.md` §5).
 
 1. Use normal sequential queries, filters and viewing; avoid bulk requests.
-2. Immediately log exact query, locale/language, filters, URL, access date and outcome in `search-log.csv`.
+2. Immediately log exact query, locale/language, filters, URL, access date and outcome in `search-log.csv`. Use the [search outcome values](references/evidence-protocol.md#search-outcomes).
 3. Capture stable IDs, archival references, page/frame numbers and direct links where available.
 4. Inspect actual scan/PDF pages: check viewer readiness (`references/browser-and-captcha.md` §2), parish books and machine recognition for unindexed runs (`references/metric-books-scans.md`), unindexed scan reading and contested manuscript tables (`references/field-lessons.md` §1) and scan batching/checkpoints (`references/research-coordination.md`); verify machine text against images.
 5. Open underlying pages/cards when available rather than citing search snippets as final sources.
@@ -196,7 +196,7 @@ For complex searches with saved plans or split logs, the optional [coverage chec
 python3 "/path/to/installed-skill/scripts/audit_evidence.py" --case-dir "/path/to/case"
 ```
 
-Verify register–report links, independence and grounds for statuses. The audit checks registers, IDs in existing `final-report.md` and `report.html` (or `--report`), and explicit Markdown status fields. No Markdown copy required. Use repeated `--search-log` for selected parts. An unreadable log is an error. Read warnings about status or confidence near IDs in prose and HTML tables in context, including quoted or historical claims. Spot checks cannot certify the report or dictate a format. Reconcile dates, conclusions, other status text and stale notes. Investigate warnings against sources, fix broken links and preserve open questions. **Never promote a status to pass.** `single-source`, `hypothesis` and `unresolved` are valid. Check GEDCOM separately against registers under `references/gedcom.md`.
+Verify register–report links, independence and grounds for statuses. The audit checks registers, IDs in existing `final-report.md` and `report.html` (or `--report`), and explicit Markdown status fields. No Markdown copy required. Use repeated `--search-log` for selected parts. An unreadable log is an error. Read warnings about status or confidence near IDs in prose and HTML tables in context, including quoted or historical claims. Spot checks cannot certify the report or dictate a format. Reconcile dates, conclusions, other status text and stale notes. Compare each claim’s `next_action` with the search log and request history. Update stale steps, preserving the original evidence and any outstanding questions. Investigate warnings against sources, fix broken links and preserve open questions. **Never promote a status to pass.** `single-source`, `hypothesis` and `unresolved` are valid. Check GEDCOM separately against registers under `references/gedcom.md`.
 
 For a register with possible date conflicts or merged namesakes, the optional [`--check-chronology` audit](references/evidence-protocol.md#check-life-dates-and-parentage) checks life dates and explicitly biological parent links. Review uncertain dates and calendar styles manually.
 

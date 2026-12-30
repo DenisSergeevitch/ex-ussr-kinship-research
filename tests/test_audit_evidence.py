@@ -277,6 +277,16 @@ class AuditCase(unittest.TestCase):
             any("S-0001" in w and "artifact_ids пуст" in w for w in result["warnings"]), result["warnings"]
         )
 
+    def test_unknown_search_outcome_warns_without_echoing_case_text(self):
+        for i, status in enumerate(("partial", "Blocked", "no_results", "not-found", "private-status"), 1):
+            self.append("search-log.csv", f"S-{i:04},,,,q,,,,{status},,,,")
+        result = self.audit()
+        self.assertFalse(result["errors"])
+        warnings = [w for w in result["warnings"] if "result_status" in w]
+        self.assertEqual(len(warnings), 1)
+        self.assertIn("S-0005", warnings[0])
+        self.assertNotIn("private-status", warnings[0])
+
     def test_partial_search_unknown_artifact_warns(self):
         self.append("search-log.csv", "S-0001,,,,q,,,,partial,A-9999,,,")
         result = self.audit()
@@ -812,6 +822,47 @@ class AuditCase(unittest.TestCase):
         summary = self.audit()["summary"]
         self.assertEqual(summary["claims_by_status"], {"hypothesis": 1})
         self.assertEqual(summary["report_markers"], {"неразборчиво": 2, "предположительно": 2})
+
+    def test_skipped_digest_counts_and_unresolved_ids(self):
+        folder = self.case / "pages"
+        folder.mkdir()
+        (folder / "scan.jpg").write_bytes(b"scan")
+        (folder / "a; b.jpg").write_bytes(b"image")
+        locators = ["https://example.invalid/item;parameter", "", "pages/scan.jpg", "pages/*.jpg",
+                    "missing; pages/scan.jpg; https://example.invalid/id", "pages/a; b.jpg",
+                    str((folder / "scan.jpg").resolve()), "pages", "../outside.jpg", "~/private.jpg"]
+        for n, locator in enumerate(locators, 1):
+            aid = f"A-{n:04}"
+            self.append("artifact-register.csv", ARTIFACT.format(id=aid, group=f"G{n}", claims=""))
+            self.update_row("artifact-register.csv", aid, source_url_or_path=locator)
+        result = self.audit("--verify-local-files")
+        self.assertFalse(result["errors"] or result["warnings"], result)
+        counts = result["summary"]["local_files"]
+        self.assertEqual(counts["skipped"], 10)
+        self.assertEqual(counts["without_local_target"], 2)
+        self.assertEqual(counts["without_digest"], 8)
+        self.assertEqual(counts["unresolved_without_digest"], ["A-0004", "A-0008", "A-0009", "A-0010"])
+        self.update_row("artifact-register.csv", "A-0003", sha256="bad")
+        result = self.audit("--verify-local-files")
+        self.assertEqual(result["summary"]["local_files"], counts)
+        self.assertEqual(len(result["warnings"]), 1)
+        self.assertIn("A-0003", result["warnings"][0])
+
+    def test_unhashed_files_do_not_follow_links_or_probe_outside_the_case(self):
+        outside = self.case.parent / "outside.jpg"
+        outside.write_bytes(b"outside")
+        locators = [str(outside.resolve()), "../outside.jpg", "linked/outside.jpg", "alias.jpg"]
+        if os.name != "nt":  # Windows symlinks can require an elevated account.
+            (self.case / "linked").symlink_to(self.case.parent, target_is_directory=True)
+            (self.case / "alias.jpg").symlink_to(outside)
+        ids = []
+        for n, locator in enumerate(locators, 1):
+            ids.append(f"A-{n:04}")
+            self.append("artifact-register.csv", ARTIFACT.format(id=ids[-1], group=f"G{n}", claims=""))
+            self.update_row("artifact-register.csv", ids[-1], source_url_or_path=locator)
+        result = self.audit("--verify-local-files")
+        self.assertFalse(result["errors"] or result["warnings"], result)
+        self.assertEqual(result["summary"]["local_files"]["unresolved_without_digest"], ids)
 
     def test_verify_local_files_detects_changes_and_missing_files_only_on_request(self):
         path = self.case / "scan with spaces.bin"

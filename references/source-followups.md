@@ -36,6 +36,7 @@ When logging an **actual check**, you may include its optional `followup=…` to
 - `inspect-find` directs attention to an existing artifact. Check its original and independence.
 - `searched-scope-only` applies to the recorded attempt. Retry only on new grounds.
 - `blocked` leaves the check pending. Continue accessible work.
+- `partial` marks incomplete coverage. Inspect any finds and the remaining gap.
 - `review-attempt` and `review-history` require reading the log, including incomplete or conflicting attempts.
 - `review-context` and `no-linked-check` are possible gaps. Reconcile existing evidence and external plans before scheduling work.
 

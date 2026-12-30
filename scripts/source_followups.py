@@ -74,6 +74,8 @@ def annotate(scope, kind, key, rows, valid_ids, label=""):
             ids = split_ids(row["artifact_ids"])
             if row["blocker"].strip() or status == "blocked":
                 outcomes.add("blocked")
+            elif status == "partial":
+                outcomes.add("partial")
             elif status == "found" and ids and set(ids) <= valid_ids:
                 outcomes.add("inspect-find")
             elif status in {"not-found", "no_results"} and not ids:
