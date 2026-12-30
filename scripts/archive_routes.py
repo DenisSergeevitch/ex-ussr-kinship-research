@@ -124,3 +124,11 @@ def jurisdiction_matches(rows, text, year, record):
                     if row.label.startswith(destination):
                         matches.setdefault(row, (area, source))
     return matches
+
+
+if __name__ == "__main__":
+    # A direct run reads as a broken command: the module prints nothing and exits 0.
+    raise SystemExit(
+        "archive_routes.py is a module, not a command. Its routes reach the case through "
+        "find_sources.py or source_followups.py."
+    )
