@@ -52,6 +52,17 @@ Read the full wording of a possible reception. The earlier name may appear only 
 
 Distinguish quick selection, close reading and gaps. Give actual sections, frames, fields and illegible areas. For extended searches save the next section in the existing plan. For coverage and negative results see `research-coordination.md`, “Extended scan reading”, and `evidence-protocol.md`, “Negative findings”.
 
+## Coverage of a book read page by page
+
+When comparing whole books, the case plan can link to an optional [coverage CSV](../assets/book-coverage.csv). Keep one row per book and copy. Update that row across sessions, keeping the next step and resumption point in the plan under “Extended scan reading” in `research-coordination.md`. Findings and locators stay in the ordinary registers.
+
+- Identify the archival reference, exact copy, office or title, years and record types. Leave unknown totals blank.
+- Keep the entry number range, entries read and frames opened separate. Note illegible entries and those needing another look.
+- Distinguish missing fronts (`missing_face_count` and `missing_face_list`, where the reverse or a neighboring entry shows the front is missing) from entirely missing entries (`missing_entries`).
+- Compare the range and counts with the closing certificate where available. Record discrepancies and gaps in `notes`. Use `not-started`, `partial` or `read` for the coverage of this copy. Opening every frame cannot establish that every entry was read or that the original was complete.
+
+[#639](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/639) reports a book with 322 entries numbered 1–320, December entries bound at the front of another and gray placeholders replacing pages in a third.
+
 ## Machine recognition of a series
 
 When a series lacks usable machine text, recognition of selected pages can shortlist frames. Choose a tool for the material and environment. For example, the [achimrabus/crnn-ctc-russian model card](https://huggingface.co/achimrabus/crnn-ctc-russian) describes an Apache-2.0 line model for eighteenth- to twentieth-century Russian handwriting, print and typescript, including pre-reform spelling. It requires separate line images. Segmentation affects quality. The skill does not bundle its code or weights. Alternatives are in the [Transkribus catalog](https://www.transkribus.org/models). Apply source and `privacy-and-safety.md` rules before external upload. Published metrics describe the model’s evaluation set. Assess usefulness on the target series against already-read entries.
