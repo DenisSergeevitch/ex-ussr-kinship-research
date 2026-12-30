@@ -15,10 +15,10 @@ import sys
 from pathlib import Path
 
 if __package__:
-    from .audit_evidence import duplicate_ids, read_csv
+    from .audit_evidence import duplicate_ids, read_csv, skipped_relationship_types, type_label
 else:
     sys.path.insert(0, str(Path(__file__).resolve().parent))  # `python -I` omits the script folder.
-    from audit_evidence import duplicate_ids, read_csv
+    from audit_evidence import duplicate_ids, read_csv, skipped_relationship_types, type_label
 
 ESTABLISHED = {"single-source", "corroborated", "strongly-corroborated"}
 
@@ -490,7 +490,7 @@ def check_registers(records: list[Node], case_dir: Path, errors: list[str], warn
                 warning = (f"{record.xref}: для пары {parents[0]} и {parents[1]} нет строки "
                            "spouse-of или spouse в relationship-register.csv.")
                 if pair_rows:
-                    other_rows = ", ".join(f"{r['relationship_id'] or 'без ID'} ({r['relationship_type'] or 'без типа'})"
+                    other_rows = ", ".join(f"{r['relationship_id'] or 'без ID'} ({type_label(r['relationship_type'], 'другое') if r['relationship_type'] else 'без типа'})"
                                            for r in pair_rows)
                     warning += f" Строки других типов для этих лиц — {other_rows}."
                 warnings.append(warning)
@@ -533,6 +533,11 @@ def check_registers(records: list[Node], case_dir: Path, errors: list[str], warn
                                     f"есть установленная и опровергнутая строки. Сверьте записи: {rows}. "
                                     f"Источники по реестру: {relation_details(found)}")
     in_tree = set(person_of.values())
+    # Сверка сопоставляет с древом только эти типы; об остальных строках молчать нельзя.
+    unread = skipped_relationship_types((r for r in relations if r["status"] != "contradicted"), "другое")
+    if unread:
+        warnings.append("relationship-register.csv: сверка читает parent-of, spouse-of и spouse; "
+                        f"остальные строки с древом не сопоставлены ({unread})")
     for r in relations:
         key = (r["person_a_id"], r["person_b_id"])
         if (r["relationship_type"] == "parent-of" and r["status"] in ESTABLISHED

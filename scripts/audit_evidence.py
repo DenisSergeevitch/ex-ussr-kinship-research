@@ -73,8 +73,17 @@ VALID_CLAIM_STATUSES = {
 }
 
 
-# Схемы и сверка GEDCOM читают ровно эти типы; остальные связи они молча пропускают.
+# Схемы и сверка GEDCOM читают ровно эти типы; об остальных строках они сообщают одной строкой.
 DRAWN_RELATIONSHIP_TYPES = {"parent-of", "spouse-of", "spouse"}
+# A lowercase name or place can look like a code. Group custom labels without printing them.
+PUBLIC_RELATIONSHIP_TYPES = DRAWN_RELATIONSHIP_TYPES | {
+    "sibling-of", "associate-of", "same-person-as", "cousin", "nephew-of", "household-with",
+    "godparent-of", "witness-of", "grandparent-of", "aunt-of", "uncle-of", "niece-of",
+}
+
+
+def type_label(kind: str, other: str) -> str:
+    return kind if kind in PUBLIC_RELATIONSHIP_TYPES or kind in RELATIONSHIP_TYPE_LOOKALIKES else other
 # Словарь типов открыт (sibling-of, associate-of), поэтому отмечаются только двойники читаемых типов.
 RELATIONSHIP_TYPE_LOOKALIKES = {
     "parent": "parent-of", "father": "parent-of", "mother": "parent-of",
@@ -83,6 +92,15 @@ RELATIONSHIP_TYPE_LOOKALIKES = {
     "husband": "spouse-of", "wife": "spouse-of", "husband-of": "spouse-of", "wife-of": "spouse-of",
     "spouses": "spouse-of", "married-to": "spouse-of",
 }
+
+
+def skipped_relationship_types(rows: Iterable[dict[str, str]], other: str) -> str:
+    """Счёт строк, которые не читают схемы и сверка GEDCOM: `sibling-of: 2, другое: 1`."""
+    counts = Counter(
+        type_label(kind, other)
+        for kind in (row["relationship_type"] for row in rows) if kind not in DRAWN_RELATIONSHIP_TYPES
+    )
+    return ", ".join(f"{kind}: {count}" for kind, count in sorted(counts.items()))
 
 
 def relationship_type_warning(value: str) -> str | None:

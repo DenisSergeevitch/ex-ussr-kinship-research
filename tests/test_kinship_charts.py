@@ -79,6 +79,27 @@ class KinshipCharts(unittest.TestCase):
         self.assertEqual(set(ancestor_slots(family, "P-1", 2)), {1, 2, 3})
         self.assertFalse(hasattr(family.people["P-2"], "sex"))
 
+    def test_links_the_charts_do_not_draw_are_named_once(self):
+        self.add_relation(("R-8", "P-1", "sibling-of", "P-6", "single-source"))
+        self.add_relation(("R-9", "P-1", "sibling-of", "P-7", "single-source"))
+        self.add_relation(("R-10", "P-5", "associate-of", "P-7", "contradicted"))
+        self.add_relation(("R-11", "P-1", "associate-of", "P-404", "hypothesis"))
+        self.add_relation(("R-12", "P-1", "брат Ивана Тестова", "P-7", "hypothesis"))
+        self.add_relation(("R-13", "P-1", "ivan-testov", "P-7", "hypothesis"))
+        family, _ = load_family(self.case)
+        # Contradicted rows and rows with an unknown person are left out before this count.
+        self.assertEqual(len(family.notices), 1)
+        self.assertIn("(sibling-of: 2, другое: 2)", family.notices[0])
+
+        printed = io.StringIO()
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(printed):
+            self.assertEqual(main(["--case-dir", str(self.case), "--root", "P-1"]), 0)
+        self.assertIn("sibling-of: 2", printed.getvalue())
+        self.assertNotIn("Тестова", printed.getvalue())
+        self.assertNotIn("ivan-testov", printed.getvalue())
+        for chart in (self.case / "charts").glob("*.svg"):
+            self.assertNotIn("sibling-of", chart.read_text(encoding="utf-8"), chart.name)
+
     def test_more_than_two_parents_omit_only_affected_expansion(self):
         self.add_relation(("R-8", "P-6", "parent-of", "P-1", "hypothesis"))
         family, _ = load_family(self.case)
