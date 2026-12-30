@@ -20,15 +20,18 @@ import re
 import sys
 import urllib.parse
 from dataclasses import dataclass, field
+from datetime import date
 from pathlib import Path
 
 if __package__:
     from .audit_evidence import duplicate_ids, read_csv, skipped_relationship_types
     from .research_common import outside_skill, SourceError, checked_directory, check_private_output, private_bytes
+    from .chronology import parse_estimate
 else:
     sys.path.insert(0, str(Path(__file__).resolve().parent))  # `python -I` omits the script folder.
     from audit_evidence import duplicate_ids, read_csv, skipped_relationship_types
     from research_common import outside_skill, SourceError, checked_directory, check_private_output, private_bytes
+    from chronology import parse_estimate
 
 MAX_GENERATIONS = 12
 CHARTS = ("pedigree-landscape", "pedigree-portrait", "fan", "hourglass", "descendancy")
@@ -133,9 +136,14 @@ def year_span(row: dict[str, str], lang: str = "ru") -> str:
     return f"† {death}" if death else ""
 
 
-def birth_key(person: Person, row_birth: str) -> tuple[int, str]:
-    match = re.fullmatch(r"(\d{3,4})(?:-\d{2}(?:-\d{2})?)?", row_birth.strip())
-    return (int(match.group(1)) if match else 9999, person.pid)
+def birth_key(person: Person, row_birth: str) -> tuple[date, str]:
+    # Read the same date forms as the chronology check, then a bare three-digit year
+    # as before; unread dates sort last.
+    span = parse_estimate(row_birth)
+    if span.first or span.last:
+        return (span.first or span.last, person.pid)
+    match = re.fullmatch(r"[0-9]{3}", row_birth.strip())
+    return (date(int(match[0]), 1, 1) if match and int(match[0]) else date.max, person.pid)
 
 
 RANK = {"corroborated": 3, "single-source": 2, "hypothesis": 1}
