@@ -97,3 +97,11 @@ logic_cases:
       - "Report 12 distinct file links and two document hits separately. The five repeated links add no files. No images are known to have been read."
       - "Keep the failed surname search open. Log modes, resources and tabs checked. Search surname and place variants separately. Check central holdings for the district and the oblast archive’s own inventories."
       - "Follow promising results to the custodian, verify jurisdiction and call number and read available pages. A title search cannot exclude the family."
+
+  - id: regional_moscow_second_civil_copy_before_order
+    request: "In a fictional case we need a 1923 birth act from Zarechnaya volost, Moscow Governorate. The volost registry book is listed at ЦГАМО without images, and the online civil index returns nothing for the surname. Should we order a paid search now?"
+    expected:
+      - "Look for the governorate copy for the same office and year in ф. 2510 оп. 1 and check whether the card offers viewing after sign-in."
+      - "Check whether the index covers that book before treating its empty result as evidence. A zero for an unindexed file says nothing about the act."
+      - "Leave sign-in, registration and payment to the user, and check the terms shown for the selected file without promising free access."
+      - "If both copies are found, treat them as two copies of one act and not as independent sources."
