@@ -27,6 +27,8 @@ If surname searches poorly distinguish candidates, or a father's name may have e
 
 `documents` searches WWI archival document catalogue entries (`indices: ["gwar_document"]`, `entities: ["document"]`) by title (`--query` / `--text` → `document_name`) and archive call numbers (`--fond` → `fund`, `--opis` → `opis`, `--delo` → `box`). On the public `/documents/` form checked on 08.12.2026, the example above returned one `_type: "document"` entry (`51538784`, РГВИА f. 2325, op. 2, d. 334, `document_date: "1914-08-27"`), while the call-number query alone returned nine entries and the title query alone returned two. Registration builds `https://gwar.mil.ru/documents/view/?id=<_id>` from numeric `_id`. Like card searches, it uses `--out` as a resumable checkpoint and returns catalogue leads that still require checking the underlying document.
 
+For unit titles try both nominative and genitive forms. On 30 December 2026 [#669](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/669) reported disjoint results for «81-й пехотный Апшеронский полк» and «81-го пехотного Апшеронского полка».
+
 ### Download selected document or file scans
 
 For OCR or handwriting review of a specific document, use `download` when you need the full sequence. Prefer the smaller document over a whole archival file when it covers the question. Use `page` for an individual scan link. Keep downloads and metadata private.
