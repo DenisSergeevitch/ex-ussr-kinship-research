@@ -141,7 +141,12 @@ def join_conc_split_characters(raw: bytes) -> tuple[bytes, list[int]]:
         conc = CONC_PREFIX.match(lines[index + 1])
         if conc is None:
             continue
-        previous = nodes.get(index + 1)
+        # Some exporters leave raw line breaks inside a note. Such a line has no
+        # level number, but its value still continues in the next CONC.
+        before = index
+        while before and before + 1 not in nodes:
+            before -= 1
+        previous = nodes.get(before + 1)
         current = nodes.get(index + 2)
         if previous is None or not previous.value or current is None or current.parent is None:
             continue
