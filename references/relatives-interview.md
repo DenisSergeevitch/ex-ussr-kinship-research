@@ -21,6 +21,15 @@ Record the interview date, source of the account and context of significant answ
 
 **Kinship terms in testimony.** Establish whose “mother”, “father”, “aunt” or other relative is meant for a significant claim: the speaker’s, a quoted person’s or the subject’s. Preserve the wording and context with the extract. Link the mention to an existing person when established. If unclear, leave it open and continue with available information. Assess knowledge event by event. Someone may know their spouse’s relatives firsthand.
 
+**Reading one dictated or retold account.** A single message may hold several generations, two storytellers and dictation errors. Keep it whole and unedited. Before adding people to the registers:
+
+- Resolve every relative to a named or numbered person step by step from the speaker: “my father's grandmother” is a great-grandmother, while “his grandmother” inside the father's story depends on whose “his” it is. Mark a pronoun with two possible referents and keep both readings.
+- When the speaker repeats another person's story, note where that story begins and ends. Kinship words inside it count from the person quoted.
+- Give each marriage its own children. Assign a child to a wife only where the account says so. “His children” after two wives leaves the mother open, and half-siblings follow only once both parents are settled.
+- Treat an impossible or odd word as a possible dictation error. Keep the word as received, propose a reading beside it and let the speaker decide. Similar-sounding names are not merged silently.
+- For each significant statement note whether the speaker saw it, heard it from someone named, or supposes it. “Probably”, “it seems” and “must have” stay in the extract. A conclusion the speaker draws from a surname or a photograph is a supposition.
+- Show the resulting family back in a few lines, starting from the speaker, with the open places marked. Then ask only the questions that decide between readings, and keep the candidates out of them: “Who was taken to the front?” rather than “Was it Zakhar or Trofim?”.
+
 For open questions and prompting effects, see `field-lessons.md` §6. For provenance, dependence and claim status, see `evidence-protocol.md`. For living people, sensitive discoveries and external correspondence, see `privacy-and-safety.md`.
 
 ## Maintaining family questions
