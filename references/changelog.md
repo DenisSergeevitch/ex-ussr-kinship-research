@@ -1,5 +1,12 @@
 # Release history
 
+## 1.93.0 — 2026-12-31
+
+- Use rural RSFSR school lists from 1943 to find children missing from attendance registers. Distinguish parents from other adults acting for a child and identify details copied from village records ([#673](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/673)).
+- Check which relative belongs to a row and count roster entries across page breaks. Trace an old file number to several current files without guessing where a cited folio went ([#674](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/674), [#675](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/675)).
+- Keep citations usable when saving selected frames from shared volumes. Map selections to original frames and printed pages, and distinguish unchecked pages from negative results ([#676](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/676)).
+- Find Don Cossack families in Koryagin’s surname index, follow expanded editions and check published genealogies against their cited records ([#677](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/677)).
+
 ## 1.92.0 — 2026-12-30
 
 - Correct one register row without rewriting untouched records. Preview the change and preserve claim reasoning when it changes. Reserve separate ID ranges across working copies ([#637](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/637), [#641](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/issues/641)).
