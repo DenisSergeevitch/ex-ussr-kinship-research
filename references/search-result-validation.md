@@ -53,6 +53,8 @@ In the [DAOO fonds list, p. 491](https://archive.od.gov.ua/wp-content/old-files/
 
 For a changed or disputed call number, trace each step in existing notes or a working table. An annotation such as «подложено к другому делу, в его составе выбыло в другой фонд» can describe an insertion followed by a transfer. For each step keep the archive, exact references and prefixes, wording, source locator and date, claimed relationship and scope. Distinguish an enclosure from the whole file. Keep competing readings separate and missing destination details unknown. A transfer alone does not establish loss. Similar titles, numbers or dates suggest candidates. Repeated copies of an entry add no independent support.
 
+**One old number on several files.** For example, current files 81 and 82 both cite former file 12. Record both mappings as candidates. Check the inventory preface, old-number column, titles, dates, folio counts and closing tally for evidence of a split. Matching totals alone cannot locate an entry. If the split is confirmed, record the section or range assigned to each file. Use available images from the beginning, middle and end of the relevant section to check filing order and numbering restarts. Record any uncertainty about section boundaries. Leave an old folio citation attached to its original reference until located.
+
 For a large local crosswalk, search either end of the chain with the actual column names and useful variants, including intermediate references (see `table-indexes.md`).
 
 ```bash
