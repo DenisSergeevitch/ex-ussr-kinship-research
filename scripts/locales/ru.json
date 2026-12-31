@@ -1,4 +1,10 @@
 {
+  "unsupported local image format": "формат локального изображения не поддерживается",
+  "Pillow is required to validate local images": "для проверки локальных изображений требуется Pillow",
+  "image exceeds the pixel limit": "изображение превышает допустимое число пикселей",
+  "image could not be decoded in its declared format": "изображение не удалось декодировать в заявленном формате",
+  "embedded images exceed the PDF export size limit": "встроенные изображения превышают лимит размера для экспорта в PDF",
+  "cannot embed image {src}: {error}": "не удалось встроить изображение {src}: {error}",
   "active or external HTML is not allowed: <{tag}>": "активный или внешний HTML запрещён: <{tag}>",
   "unfilled placeholder or unsupported tag: {tag}": "незаполненный плейсхолдер или неподдерживаемый тег: {tag}",
   "automatic meta refresh redirect is not allowed": "автоматический переход meta refresh запрещён",

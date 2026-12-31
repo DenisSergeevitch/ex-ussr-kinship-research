@@ -7,7 +7,7 @@ import argparse
 import base64
 import html
 import html.parser
-import mimetypes
+import io
 import os
 import re
 import shutil
@@ -21,13 +21,17 @@ from urllib.request import url2pathname
 
 if __package__:
     from .i18n import tr
-    from .research_common import configure_utf8_stdio
+    from .research_common import bounded_file_bytes, configure_utf8_stdio
 else:
     sys.path.insert(0, str(Path(__file__).resolve().parent))  # `python -I` omits the script folder.
     from i18n import tr
-    from research_common import configure_utf8_stdio
+    from research_common import bounded_file_bytes, configure_utf8_stdio
 
 PLACEHOLDER_RE = re.compile(r"<[^<>\n]+>")
+IMAGE_FORMATS = {".png": "PNG", ".jpg": "JPEG", ".jpeg": "JPEG", ".gif": "GIF", ".webp": "WEBP"}
+MAX_IMAGE_BYTES = 16 * 1024 * 1024
+MAX_IMAGE_PIXELS = 16_000_000
+MAX_EMBEDDED_BYTES = 48 * 1024 * 1024
 
 CHROME_NAMES = [
     "google-chrome",
@@ -195,6 +199,37 @@ def image_path_for(src: str, html_path: Path) -> Path:
     return local_path(html_path.parent / value)
 
 
+def image_data_url(path: Path, remaining: int) -> str | None:
+    expected = IMAGE_FORMATS.get(path.suffix.lower())
+    if expected is None:
+        raise ValueError(tr("unsupported local image format"))
+    data = bounded_file_bytes(path, MAX_IMAGE_BYTES, label="image")
+    if data is None:
+        return None
+    try:
+        from PIL import Image, ImageOps
+    except ImportError as exc:
+        raise ValueError(tr("Pillow is required to validate local images")) from exc
+
+    # Embed a fresh raster so source metadata and trailing bytes stay out of the PDF.
+    output = io.BytesIO()
+    try:
+        with Image.open(io.BytesIO(data), formats=[expected]) as image:
+            if image.width * image.height > MAX_IMAGE_PIXELS:
+                raise ValueError(tr("image exceeds the pixel limit"))
+            with ImageOps.exif_transpose(image) as oriented:
+                with oriented.convert("RGBA") as raster:
+                    raster.info.clear()
+                    raster.save(output, format="PNG")
+    except (OSError, SyntaxError, EOFError, Image.DecompressionBombError) as exc:
+        raise ValueError(tr("image could not be decoded in its declared format")) from exc
+    prefix = "data:image/png;base64,"
+    size = output.tell()
+    if len(prefix) + 4 * ((size + 2) // 3) > remaining:
+        raise ValueError(tr("embedded images exceed the PDF export size limit"))
+    return prefix + base64.b64encode(output.getbuffer()).decode("ascii")
+
+
 def inspect_report(source: str, html_path: Path):
     parser = VisibleText()
     parser.feed(source)
@@ -208,6 +243,7 @@ def inspect_report(source: str, html_path: Path):
 
     missing: list[str] = []
     local_images = []
+    remaining = MAX_EMBEDDED_BYTES
     for position, tag, attrs in parser.images:
         src = attrs.get("src") or ""
         if not src or "<" in src:
@@ -220,10 +256,16 @@ def inspect_report(source: str, html_path: Path):
         except (ValueError, OSError):
             problems.append(tr("image must be a local file or data:image: {src}", src=src))
             continue
-        if not image_path.is_file():
+        try:
+            data_url = image_data_url(image_path, remaining)
+        except (ValueError, OSError) as exc:
+            problems.append(tr("cannot embed image {src}: {error}", src=src, error=exc))
+            continue
+        if data_url is None:
             missing.append(src)
             continue
-        local_images.append((position, tag, attrs, image_path))
+        remaining -= len(data_url)
+        local_images.append((position, tag, attrs, data_url))
     return problems, missing, local_images
 
 
@@ -236,14 +278,10 @@ def embed_images(source: str, local_images) -> str:
     line_starts = [0, *(match.end() for match in re.finditer("\n", source))]
     pieces = []
     cursor = 0
-    for (line, column), tag, attrs, path in local_images:
+    for (line, column), tag, attrs, data_url in local_images:
         start = line_starts[line - 1] + column
         pieces.append(source[cursor:start])
-        mime_type, _ = mimetypes.guess_type(path.name)
-        if not mime_type or not mime_type.startswith("image/"):
-            mime_type = "application/octet-stream"
-        encoded = base64.b64encode(local_path(path).read_bytes()).decode("ascii")
-        attrs["src"] = f"data:{mime_type};base64,{encoded}"
+        attrs = {**attrs, "src": data_url}
         attributes = "".join(
             f' {name}="{html.escape(value, quote=True)}"' if value is not None else f" {name}"
             for name, value in attrs.items()
