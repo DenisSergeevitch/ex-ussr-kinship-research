@@ -25,6 +25,12 @@ Start with family materials. Assess each photograph and inscription separately (
 - Link a later identification or corrected reading to the photo and source, preserving the previous version. Reassess dependent identities, relationships and outputs under “Handling conflicts” in `evidence-protocol.md`.
 - Preserve conflicting captions and documents, e.g. a reverse labeled “Kyiv, 1930” versus a documented move to Kyiv in 1934.
 
+### Matching loose fronts and backs
+
+- Record what you actually inspected for each file. A contact sheet can locate a print. A text scan can flag a caption. Before relying on a caption, inspect the individual image and the relevant detail at native resolution. Record any cropped edges and distinguish files, views and physical prints in coverage totals.
+- To pair a loose back with a print, orient both consistently and compare the reversed outline. Check distinctive tears, clipped corners, creases and edge losses. Adjacent filenames or scan times can support a proposed pairing. A common paper size or a generic scalloped border carries little weight. Check competing prints and retain separate file references.
+- Grade the pairing separately from the transcription and the identification of the people. A matching tear can link two sides even if the inscription remains unreadable. Preserve the original files and describe any display flip.
+
 ## 3. Dating
 
 Record the proposed date as a hypothesis with its basis.
