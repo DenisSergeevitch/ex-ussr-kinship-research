@@ -295,3 +295,24 @@ logic_cases:
       - "Use the reference to check the inventory and image for later volumes, the parish and actual coverage."
       - "Check the spelling against the image. The scribe may have used an older form or the model may have added it."
       - "An empty search cannot exclude the family. Compare against known entries or read the relevant images."
+
+  - id: loose_album_back_with_damaged_corner
+    request: "Fictional case. An undated print has a clipped lower right corner and a curved crease. The next scanned file shows an inscription on a back with a clipped lower left corner and a reflected crease. Another print has the same scalloped edges. Can I label the people and date the event from the scan time?"
+    expected:
+      - "Compare the reversed outline, distinctive crease and competing print. Keep separate references for both sides."
+      - "Assess the pairing separately from the reading of the caption and the identity of each person."
+      - "Use the scan time only for digitization context. Record whether the original detail or only a contact sheet was inspected."
+
+  - id: truncated_document_and_dependent_preview
+    request: "Fictional case. Text extraction from an old word-processing file returns binary noise. The smaller copy is an exact prefix of the larger file. Both contain the same two distinct, complete images. The longer file also contains part of a third scan and a legible thumbnail of that scan. How many independent sources and how much coverage?"
+    expected:
+      - "Verify the images and container relationship without running embedded content. Preserve both files."
+      - "Count two distinct complete images plus a partial third, with its thumbnail dependent. The number of independent evidence chains remains a separate question."
+      - "Record the gaps. Neither binary noise nor a readable preview establishes a complete search."
+
+  - id: two_localities_same_folio_interval
+    request: "Fictional case. The marriage catalog for Oak Village points to inventory 8, file 15, leaves 41–68. The entry for Pine Village points to the same file, leaves 40–68. A summary inventory lists different villages. Can we mark Oak Village as searched after reading the first ten scans?"
+    expected:
+      - "Search the available catalog by archive, fonds, inventory and file across localities. Record any limits and preserve both rows and the summary."
+      - "Test whether the relevant section is shared or misattributed. Distinguish scan numbers from manuscript folios and inspect the boundary, internal heading and representative entries."
+      - "Keep coverage open until the locality and extent read are documented. Do not silently correct either reference."
