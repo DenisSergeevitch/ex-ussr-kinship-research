@@ -53,6 +53,8 @@ Generate PDF **only when explicitly requested**. A request to share with family 
 
 For an explicitly requested PDF, reuse the finished HTML. The exporter strips the exact bundled viewer before static checks. For an older or edited viewer, remove the viewer script from a separate print copy, preserving the report and relative image paths. Keep the original HTML intact.
 
+On Windows, use local paths for the report, images and output. The exporter rejects network shares, mapped network drives and links or junctions in those paths. Local `<img>` files require Pillow and must be PNG, JPEG, GIF or WebP. The exporter validates and embeds the first frame as a new PNG without source metadata. Each file is limited to 16 MiB and 16 million pixels. The combined size of the newly encoded image URLs is limited to 48 MiB. For SVG charts, use a raster working copy or an embedded data URL. Reports that already embed all their images need no Pillow installation.
+
 ```bash
 python3 "/path/to/installed-skill/scripts/build_pdf.py" --html "/path/to/case/report.html" --out "/path/to/case/report.pdf"
 ```

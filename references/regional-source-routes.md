@@ -76,6 +76,7 @@ For the 1760s–1770s try AGAD’s [Archiwum Tyzenhauzów](https://www.szukajwar
 | Search participating archive descriptions | `Archium: межархивный поисковый портал Украины` |
 | Relevant central historical holdings, when jurisdiction fits | `ЦДІАК (Киев)` |
 | Volhynian Catholic records and parishioner or voter lists | `Волынские католические метрики — указатель wolyn-metryki.pl` |
+| Volhynian szlachta proofs, noble family lists and unresolved claims, 1800–1920 | `ДАЖО (Житомир), ф. 146 «Волынское дворянское депутатское собрание»: опись и дела` |
 | Historical Galicia holdings, when jurisdiction fits | `ЦДІАЛ (Львов)` |
 | Regional archive example for Dnipro, when relevant | `ДАДнО (Днепр): официальный сайт, описи и копии дел` |
 | Find cited Ukrainian archival files and candidate copies | `Вікіджерела: указатель «Архів:…»` |
