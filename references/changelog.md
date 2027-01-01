@@ -1,5 +1,11 @@
 # Release history
 
+## 1.95.0 — 2027-01-01
+
+- Match loose photo backs using distinctive damage and competing prints. Assess the physical pairing, caption and identity separately ([#683](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/683)).
+- Check apparently empty documents for embedded scans. Distinguish complete images from fragments and dependent previews, even when file hashes differ.
+- Compare overlapping folio ranges across localities before reporting which records were searched. Three fictional evaluation cases cover these checks.
+
 ## 1.94.0 — 2027-01-01
 
 - Keep PDF image loading local. The exporter checks the type and size of local PNG, JPEG, GIF and WebP files with Pillow, embeds a fresh copy of the first frame without source metadata, and blocks browser file loads for images and fonts. Windows checks reject network paths, mapped network drives and junctions ([#670](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/670)).
