@@ -1,5 +1,12 @@
 # Release history
 
+## 1.94.0 — 2027-01-01
+
+- Keep PDF image loading local. The exporter checks the type and size of local PNG, JPEG, GIF and WebP files with Pillow, embeds a fresh copy of the first frame without source metadata, and blocks browser file loads for images and fonts. Windows checks reject network paths, mapped network drives and junctions ([#670](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/670)).
+- Trace Volhynian noble claims through the registers, inventories and family files of ДАЖО, ф. 146. Check each claimed generation against the cited records and distinguish an assembly decision from proof of descent ([#679](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/679)).
+- Look for a settler’s place of origin in Tomsk loan lists. Distinguish arrival from settlement on a plot and compare household records with repayment lists and the 1913 plot book ([#680](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/680)).
+- Find regional and specialist discussions in a directory of 23 genealogy communities. Separate later corrections and reposts from independent evidence, and check the original records behind a forum lead ([#681](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/681)).
+
 ## 1.93.0 — 2026-12-31
 
 - Use rural RSFSR school lists from 1943 to find children missing from attendance registers. Distinguish parents from other adults acting for a child and identify details copied from village records ([#673](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/673)).
