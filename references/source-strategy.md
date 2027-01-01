@@ -72,7 +72,7 @@ site:официальный-домен "Фамилия" населённый-п�
 
 Start with distinguishing details, then broaden as needed. Avoid running every combination mechanically.
 
-**Regional guides on ВГД.** Use the [forum directories and worked examples](vgd-regional-guides.md) to find candidate series. Check the historical jurisdiction in a dated directory and the present custodian in an archive inventory.
+**Regional guides on ВГД.** Use the [forum directories and worked examples](vgd-regional-guides.md) to find candidate series. Check the historical jurisdiction in a dated directory and the present custodian in an archive inventory. For other languages, local history or a specialist record type, use the [regional forum directory and verification steps](regional-forums.md).
 
 ## 4. Using catalogs
 
