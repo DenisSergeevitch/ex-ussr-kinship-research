@@ -28,3 +28,4 @@ Adapt this optional outline to the case, or continue an existing plan. Keep the 
 
 ## Last checkpoint
 <!-- Date, last completed action and where to resume. -->
+<!-- If interrupted, distinguish a prepared query from an observed attempt. Link any log row and identify saved material still unread. -->

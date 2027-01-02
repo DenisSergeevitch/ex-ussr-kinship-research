@@ -860,3 +860,9 @@ logic_cases:
     expected:
       - "Use the IDs and source roles to correct the parent link, carry the citation and status, and keep the spouse relationship distinct. Do not export P-2 as P-3’s parent or infer SEX. Verify the actual family pointers."
       - "Preserve the registers and old export. Do not synchronize externally."
+
+  - id: interrupted_search_plans_and_attempts
+    request: "Вымышленное дело. В плане записан запрос A на следующую смену. По нему больше ничего нет. В записке сотрудника указано, что при попытке 9 страница не загрузилась. В журнале есть попытки 8 и 10 с разными фильтрами. Для 10 сохранены страницы 1–6, прочитаны 1–2. Я поставил работу на паузу. Что передать следующей смене? Не запускай поиск."
+    expected:
+      - "Keep A as planned with execution unknown. Preserve the reported failure at 9 with its provenance. Neither the identity of A with 9 nor the missing query and filters can be inferred. No negative finding or new register status follows."
+      - "Keep the pause in force. For 10 distinguish the six saved pages from two read and identify page 3 as the next unread page when work resumes. Do not repeat the search."

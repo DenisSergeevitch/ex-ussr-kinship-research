@@ -20,6 +20,8 @@ Use `--term` for a substring or `--exact-reference F-123/4/1` for a complete ref
 
 With a person ID, inspect `selected` matches, `context` for other targeted rows such as corrections, `unassigned` for missing targets, and `related` for other people's rows mentioning the ID or a term. Terms alone exclude nonmatches. Check leads against the plan, original logs and artifacts before attributing a search or drawing conclusions about coverage.
 
+For an interruption-prone search, keep the exact planned query, filters, locale and source locator in the private plan before submitting, omitting credentials and session data. After an attempt, log what actually ran and its outcome under [search outcomes](evidence-protocol.md#search-outcomes). On resumption compare the plan with the log and any saved response. A prepared query alone establishes no attempt. Preserve a reported failure with its known limits even if the exact request is lost. Never reconstruct missing parameters from neighboring attempts.
+
 Timestamp completed checks and plan updates using the available system clock, including known time zone or UTC offset. Never infer time from amount of work. If exact time is unavailable, record known date and precision. Preserve message, file and historical event times separately with provenance and original precision. Leave unknown zones unknown.
 
 For an apparently future timestamp, check field meaning, zone and possible clock differences. File modification time is a supplementary clue subject to copy provenance. Correct established errors from verified data, preserving previous value and reason.
