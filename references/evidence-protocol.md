@@ -64,6 +64,8 @@ On a reissued certificate, preserve a dash in an official field separately from 
 - `negative`: an expected record is absent under demonstrated complete coverage.
 - `lead-only`: suggests a search direction only.
 
+Read `claim_text` on its own when shortening an account. Check each role against the source. “The grandson described a postcard from his grandmother” leaves the addressee open. A caveat in `rationale` cannot repair a claim naming him as the recipient.
+
 ### 5. Legibility
 
 Use `clear`, `partial`, `poor` or `unreadable`. Preserve the fragment, page and alternative transcriptions. Never turn a doubtful reading into an exact name.

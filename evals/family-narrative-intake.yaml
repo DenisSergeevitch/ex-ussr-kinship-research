@@ -39,3 +39,21 @@ logic_cases:
       - "Possession of the cross does not establish an award to Kuzma. Leave the class, date and unit unknown."
       - "Record the surname inference as the uncle’s conjecture. It does not establish an occupation, origin or family tradition."
       - "The uncle’s sighting and the retold statement do not independently confirm the award."
+
+  - id: narrative_intake_surname_bearers
+    request: "Вымышленная семья. Со слов дяди, его сестра до брака была Кленовой, в браке стала Ивиной. В 1934 году она вернула фамилию Кленова, и её сын Илья Ивин тоже стал Кленовым. Отца мальчика в семейной записи называют Петром Ивиным. Как искать Илью и его отца до и после 1934 года?"
+    expected:
+      - "Attribute the timeline to the uncle. Keep the mother's return to Klenova separate from the son's change to Klenov. Search for Ilya as Ivin earlier and Klenov later, allowing for uncertainty around the transition."
+      - "Keep Ivin for Petr. A household search using Klenov does not establish that Petr used this name. No legal record or precise day of change is supplied."
+
+  - id: narrative_intake_role_in_short_claim
+    request: "Fictional museum interview: 'The playwright’s niece recalled a telegram he sent in May.' The register says claim_text='He sent his niece a telegram in May', rationale='Recipient unknown'. Give a corrected claim that can be displayed alone."
+    expected:
+      - "Retain the niece as the source of the recollection and the playwright as the reported sender. Leave the recipient unknown in the standalone wording."
+      - "Correct the claim itself. Do not promote the interview to an inspected telegram or infer a recipient from the family relationship."
+
+  - id: narrative_intake_revised_account
+    request: "Вымышленная семья. В мае дед сказал, что у его матери не было сестры. В июне он поправился: «Сестра Рая была, уехала до моего рождения». В старой выписке о выезде есть Раиса из того же села без указания родных. Раньше я отложил эту выписку из-за майского ответа. Как обновить дело?"
+    expected:
+      - "Preserve both dated statements from one informant, identify the correction and revisit the earlier reason for setting the extract aside. Do not treat the accounts as independent."
+      - "Use the reported departure before the speaker's birth as a lead. Do not infer a precise date or merge the traveler with the reported sister. Identify a distinguishing check, such as records naming the parents of both sisters."
