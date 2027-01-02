@@ -80,7 +80,7 @@ For each name form keep:
 - Russification or restoring a local-language form.
 - Full, abbreviated, colloquial or omitted patronymic.
 - Gendered surname endings. Where justified try «-ских» / «-ский/-ская», reported by the author of [#92](https://github.com/DenisSergeevitch/ex-ussr-kinship-research/pull/92) on 30.10.2026. A shared stem cannot establish identity or migration direction.
-- Double surnames, birth surnames, or surnames from a stepfather or husband.
+- Double surnames, birth surnames, or surnames from a stepfather or husband. For a reported change, record who used each surname, when and on what evidence. A child's later surname can help locate a household without becoming an alias of either parent.
 - Alternating surnames across acts without «он же» (also known as). If indicated, try surnames appropriate to the target event. A marriage and the children's records may use different forms. Keep each with its source. Select useful variants for each event rather than exhausting the set. A mother or wife's known surnames and her parents' details can help find a couple. Her birth surname may also vary. Resolve identity from multiple distinguishing features (`evidence-protocol.md`, identity resolution). A common village surname, shared household number or baptismal sponsors alone cannot establish one family. For Geneteka see `source-strategy.md`, Geneteka section.
 - Household names, diminutives and pseudonyms.
 - Scribal, OCR and later indexing errors.
