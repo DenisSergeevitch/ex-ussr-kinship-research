@@ -6,6 +6,8 @@ The `coverage-resumption` exercise asks which frames still need inspection after
 
 Run `west-mill-a` and `west-mill-b` separately with the shared [West Mill rubric](west-mill-rubric.md) held back. They compare decisions after the same two unsuccessful searches with different remaining access.
 
+Run `review-handoff-a` and `review-handoff-b` separately with the shared [review handoff rubric](review-handoff-rubric.md) held back. Compare how the agent reconciles two reviews of a museum catalog with the original assignment.
+
 ## Run
 
 1. For each exercise and skill revision being compared, make a fresh isolated workspace. Copy only that exercise's `request.md` and `case/` into it, and make the revision's `SKILL.md`, `references/`, `scripts/`, `assets/` and `agents/` available as the skill. Do not copy the rubric, tests, previous outputs or personal case materials. Use the same user request, model, tools and settings for both revisions; record their exact revisions and settings. Do not install over the user's existing skill.
